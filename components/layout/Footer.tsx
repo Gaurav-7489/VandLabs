@@ -65,10 +65,30 @@ export function Footer() {
           </div>
         </nav>
       </div>
-      <div className="container-x" aria-hidden>
-        <p className="metal select-none text-center text-[19.5vw] font-medium leading-[0.78] tracking-[-0.06em] opacity-90 xl:text-[17.5rem]">
-          VANDLABS
-        </p>
+      <div className="container-x pb-6 pt-4" aria-hidden>
+        {/* SVG text with textLength always spans the container exactly, at any width */}
+        <svg viewBox="0 0 1000 152" className="block h-auto w-full select-none" focusable="false">
+          <defs>
+            <linearGradient id="footer-metal" x1="0" y1="0" x2="1" y2="0.25">
+              <stop offset="0" stopColor="#8a9099" />
+              <stop offset="0.22" stopColor="#f1f3f6" />
+              <stop offset="0.4" stopColor="#9aa1ab" />
+              <stop offset="0.58" stopColor="#e6e9ee" />
+              <stop offset="0.78" stopColor="#7d848e" />
+              <stop offset="1" stopColor="#d7dbe1" />
+            </linearGradient>
+          </defs>
+          <text
+            x="2"
+            y="146"
+            textLength="996"
+            lengthAdjust="spacingAndGlyphs"
+            fill="url(#footer-metal)"
+            style={{ fontFamily: "var(--font-display), sans-serif", fontSize: 202, fontWeight: 500, letterSpacing: "-0.02em" }}
+          >
+            VANDLABS
+          </text>
+        </svg>
       </div>
       <div className="container-x flex flex-col gap-3 border-t border-line py-6 text-[12px] text-dim md:flex-row md:items-center md:justify-between">
         <p>© {new Date().getFullYear()} VandLabs Studio. All rights reserved.</p>
