@@ -1,0 +1,54 @@
+# Content audit: www.vandlabs.com (Framer) → new site
+
+The old site was audited through the Framer project **"VandLabs Studio"**, which is published to
+www.vandlabs.com. The live domain could not be reached from the build environment. Two other Framer projects
+in the workspace are unrelated templates (a real-estate template, and a portfolio template published at
+`vandlabs.framer.website`) and were not used.
+
+## Migrated
+
+| Item | Source | Notes |
+| --- | --- | --- |
+| Logo: "VANDLABS" wordmark and brushed-metal VL mark | Framer assets | The mark was traced to SVG (`components/ui/Logo.tsx`); PNG icons are generated in `public/brand/` |
+| Bhoomi Builders case study: copy and 9 images | CMS "Works" | Images converted to WebP (max 1600px) |
+| SimplYes case study: copy and 8 images | CMS "Works" | One unrelated stage photo was excluded |
+| Process (Understand, Architect, Build, Scale) | Home / About | Copy kept |
+| Principles and "how we work" copy | About | Copy kept |
+| Testimonials: Vishnu K Salim (Bhoomi Builders) and Vishnu Rajesh (SimplYes) | Home | See "needs confirmation" |
+| Email `hello@vandlabs.com`, location "Wyoming, United States" | Footer | |
+| Contact form fields (name, email, budget, service, message) | Contact | Company field added; it is optional |
+
+## Excluded on purpose
+
+| Item | Reason |
+| --- | --- |
+| Six works items (Chroma Syntax, Epoch 00, Submerged, Neo-Genesis, Kinetic Pulse, Aetheris Shell) | Template filler, not VandLabs projects |
+| Awards (Awwwards, FWA, Red Dot, CSS Design Awards) | Could not be verified, and appear to come from the template |
+| Statistics (99.8%, −40%, +160%) | Could not be verified, and appear to come from the template |
+| "2.5x increase in engagement velocity" in the SimplYes testimonial | Unverifiable number, so it was removed from the quote |
+| Social links | The old site pointed at platform homepages (instagram.com, linkedin.com, x.com), not real profiles |
+| Phone / WhatsApp number | The displayed number (+91 79073 80419) doesn't match the link target (+91 79073 90419) |
+| Stock avatar photos next to testimonials | Not real client photos |
+| `contact@horizons.studio` mailto | Template leftover |
+| Google Analytics | Not added without a consent decision (see DEPLOYMENT.md) |
+
+## Needs confirmation before launch
+
+1. **Testimonials.** Confirm both quotes and attributions with Bhoomi Builders and SimplYes, and get
+   permission to publish them. Note that the SimplYes quote has been shortened.
+2. **Client names and imagery.** Confirm permission to show the Bhoomi Builders, SimplYes and Aiswarya Food
+   Products names and project images.
+3. **VandLabs Automotive Intelligence** and **Aiswarya Food Products.** The old site has no case-study content
+   for these. Both are listed as "Case study in preparation" and excluded from search indexing and the sitemap.
+   Supply the copy, images, services, challenge, solution, technologies and any client-confirmed outcomes,
+   then set `published: true` in `lib/content.ts`.
+4. **Outcomes.** No case study shows outcomes yet, because none were verified. Add only figures the client
+   has confirmed.
+5. **Social profiles.** Supply the real LinkedIn, Instagram and X URLs, if they exist.
+6. **Phone number.** Confirm which number is correct if it should be shown.
+7. **Client logos.** None were found as standalone assets, so client names are set as text. Supply vector
+   logos, with permission, if you want logos instead.
+8. **Design references.** The brief mentioned four reference images, but none were attached. The art
+   direction follows the written brief.
+9. **Legal pages.** `/privacy` and `/terms` are reasonable starting points, not legal advice. Have them
+   reviewed.

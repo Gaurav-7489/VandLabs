@@ -1,0 +1,19 @@
+import type { MetadataRoute } from "next";
+import { services, site, works } from "@/lib/content";
+
+export default function sitemap(): MetadataRoute.Sitemap {
+  const now = new Date();
+  const staticRoutes = ["", "/studio", "/intelligence", "/services", "/works", "/about", "/contact", "/privacy", "/terms"];
+  return [
+    ...staticRoutes.map((p) => ({
+      url: `${site.url}${p}`,
+      lastModified: now,
+      changeFrequency: "monthly" as const,
+      priority: p === "" ? 1 : p === "/privacy" || p === "/terms" ? 0.3 : 0.8,
+    })),
+    ...services.map((s) => ({ url: `${site.url}/services/${s.slug}`, lastModified: now, changeFrequency: "monthly" as const, priority: 0.7 })),
+    ...works
+      .filter((w) => w.published)
+      .map((w) => ({ url: `${site.url}/works/${w.slug}`, lastModified: now, changeFrequency: "yearly" as const, priority: 0.7 })),
+  ];
+}

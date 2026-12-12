@@ -1,0 +1,48 @@
+import type { Metadata, Viewport } from "next";
+import { Instrument_Sans, Geist_Mono } from "next/font/google";
+import "./globals.css";
+import { Nav } from "@/components/layout/Nav";
+import { Footer } from "@/components/layout/Footer";
+import { SmoothScroll } from "@/components/layout/SmoothScroll";
+import { RevealObserver } from "@/components/layout/RevealObserver";
+import { site } from "@/lib/content";
+import { JsonLd, organizationLd } from "@/lib/seo";
+
+const display = Instrument_Sans({ subsets: ["latin"], variable: "--font-display", display: "swap" });
+const mono = Geist_Mono({ subsets: ["latin"], variable: "--font-code", display: "swap" });
+
+export const metadata: Metadata = {
+  metadataBase: new URL(site.url),
+  title: { default: "VandLabs — Building systems that think", template: "%s — VandLabs" },
+  description: site.description,
+  applicationName: "VandLabs",
+  alternates: { canonical: site.url },
+  openGraph: { type: "website", siteName: "VandLabs", url: site.url, title: "VandLabs — Building systems that think", description: site.description },
+  twitter: { card: "summary_large_image" },
+  icons: {
+    icon: [{ url: "/icon.svg", type: "image/svg+xml" }, { url: "/brand/mark-64.png", sizes: "64x64" }],
+    apple: "/brand/apple-touch-icon.png",
+  },
+};
+
+export const viewport: Viewport = {
+  themeColor: "#050608",
+  colorScheme: "dark",
+};
+
+export default function RootLayout({ children }: { children: React.ReactNode }) {
+  return (
+    <html lang="en" className={`${display.variable} ${mono.variable}`}>
+      <body className="bg-ink text-fg">
+        <SmoothScroll />
+        <RevealObserver />
+        <Nav />
+        <main id="main" tabIndex={-1} className="outline-none">
+          {children}
+        </main>
+        <Footer />
+        <JsonLd data={organizationLd} />
+      </body>
+    </html>
+  );
+}

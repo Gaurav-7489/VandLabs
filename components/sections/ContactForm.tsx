@@ -1,0 +1,181 @@
+"use client";
+
+import Link from "next/link";
+import { useState, type FormEvent } from "react";
+import { ArrowUpRight, Check, Loader2 } from "lucide-react";
+import { BUDGET_OPTIONS, SERVICE_OPTIONS, type FieldErrors } from "@/lib/contact-schema";
+import { site } from "@/lib/content";
+
+type Status = { kind: "idle" } | { kind: "sending" } | { kind: "sent"; reference: string | null } | { kind: "error"; message: string };
+
+const fieldBase =
+  "mt-2 w-full border-0 border-b border-line-2 bg-transparent px-0 py-3 text-[17px] text-fg outline-none transition-colors placeholder:text-dim focus:border-cyan focus-visible:outline-none aria-[invalid=true]:border-red-400";
+
+export function ContactForm() {
+  const [startedAt] = useState(() => Date.now());
+  const [status, setStatus] = useState<Status>({ kind: "idle" });
+  const [errors, setErrors] = useState<FieldErrors>({});
+
+  async function onSubmit(e: FormEvent<HTMLFormElement>) {
+    e.preventDefault();
+    const form = e.currentTarget;
+    const data = Object.fromEntries(new FormData(form).entries());
+    setStatus({ kind: "sending" });
+    setErrors({});
+    try {
+      const res = await fetch("/api/contact", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ ...data, startedAt }),
+      });
+      const json = (await res.json().catch(() => ({}))) as { ok?: boolean; error?: string; fields?: FieldErrors; reference?: string | null };
+      if (res.ok && json.ok) {
+        setStatus({ kind: "sent", reference: json.reference ?? null });
+        form.reset();
+        return;
+      }
+      if (json.fields) {
+        setErrors(json.fields);
+        const first = Object.keys(json.fields)[0];
+        if (first) form.querySelector<HTMLElement>(`[name="${first}"]`)?.focus();
+      }
+      setStatus({ kind: "error", message: json.error || "Something went wrong. Please try again." });
+    } catch {
+      setStatus({ kind: "error", message: "Network error. Please check your connection and try again." });
+    }
+  }
+
+  if (status.kind === "sent") {
+    return (
+      <div role="status" className="border border-line bg-ink-2 p-8 md:p-12">
+        <span className="flex size-12 items-center justify-center rounded-full border border-cyan text-cyan">
+          <Check className="size-5" aria-hidden />
+        </span>
+        <h2 className="mt-8 text-[clamp(1.8rem,3vw,2.6rem)] font-medium tracking-tight">Thank you. Your message was delivered.</h2>
+        <p className="mt-4 max-w-md text-[16px] leading-relaxed text-mute">
+          We&apos;ve received your enquiry and will be in touch soon.
+          {status.reference ? <span className="label mt-6 block">Reference {status.reference}</span> : null}
+        </p>
+        <button type="button" onClick={() => setStatus({ kind: "idle" })} className="btn btn-ghost mt-10">
+          Send another message
+        </button>
+      </div>
+    );
+  }
+
+  const err = (k: keyof FieldErrors) =>
+    errors[k] ? (
+      <p id={`${k}-error`} className="mt-2 text-[13px] text-red-300">
+        {errors[k]}
+      </p>
+    ) : null;
+  const aria = (k: keyof FieldErrors) => ({
+    "aria-invalid": errors[k] ? true : undefined,
+    "aria-describedby": errors[k] ? `${k}-error` : undefined,
+  });
+
+  return (
+    <form onSubmit={onSubmit} noValidate className="space-y-10" aria-describedby="form-status">
+      <div className="grid gap-10 sm:grid-cols-2">
+        <label className="block">
+          <span className="label">Full name *</span>
+          <input name="name" autoComplete="name" required minLength={2} maxLength={120} className={fieldBase} placeholder="Your name" {...aria("name")} />
+          {err("name")}
+        </label>
+        <label className="block">
+          <span className="label">Email *</span>
+          <input name="email" type="email" autoComplete="email" required maxLength={200} className={fieldBase} placeholder="you@company.com" {...aria("email")} />
+          {err("email")}
+        </label>
+      </div>
+      <label className="block">
+        <span className="label">Company</span>
+        <input name="company" autoComplete="organization" maxLength={160} className={fieldBase} placeholder="Company or organization" {...aria("company")} />
+        {err("company")}
+      </label>
+      <div className="grid gap-10 sm:grid-cols-2">
+        <label className="block">
+          <span className="label">Service *</span>
+          <select name="service" required defaultValue="" className={`${fieldBase} appearance-none`} {...aria("service")}>
+            <option value="" disabled className="bg-ink">
+              Choose a service
+            </option>
+            {SERVICE_OPTIONS.map((o) => (
+              <option key={o} value={o} className="bg-ink">
+                {o}
+              </option>
+            ))}
+          </select>
+          {err("service")}
+        </label>
+        <label className="block">
+          <span className="label">Budget *</span>
+          <select name="budget" required defaultValue="" className={`${fieldBase} appearance-none`} {...aria("budget")}>
+            <option value="" disabled className="bg-ink">
+              Choose a range
+            </option>
+            {BUDGET_OPTIONS.map((o) => (
+              <option key={o} value={o} className="bg-ink">
+                {o}
+              </option>
+            ))}
+          </select>
+          {err("budget")}
+        </label>
+      </div>
+      <label className="block">
+        <span className="label">Project details *</span>
+        <textarea
+          name="message"
+          required
+          minLength={20}
+          maxLength={5000}
+          rows={6}
+          className={`${fieldBase} resize-y`}
+          placeholder="What are you trying to achieve? What's getting in the way?"
+          {...aria("message")}
+        />
+        {err("message")}
+      </label>
+
+      {/* Honeypot: hidden from people and assistive technology */}
+      <div aria-hidden="true" className="absolute -left-[9999px] h-px w-px overflow-hidden">
+        <label>
+          Website
+          <input name="website" tabIndex={-1} autoComplete="off" defaultValue="" />
+        </label>
+      </div>
+
+      <div className="flex flex-col gap-6 border-t border-line pt-8 sm:flex-row sm:items-center sm:justify-between">
+        <p className="max-w-sm text-[13px] leading-relaxed text-dim">
+          We use your details only to reply to this enquiry. See our{" "}
+          <Link href="/privacy" className="text-mute underline underline-offset-4 hover:text-fg">
+            privacy policy
+          </Link>
+          .
+        </p>
+        <button type="submit" className="btn btn-primary justify-center disabled:opacity-60" disabled={status.kind === "sending"}>
+          {status.kind === "sending" ? (
+            <>
+              Sending <Loader2 className="size-4 animate-spin" aria-hidden />
+            </>
+          ) : (
+            <>
+              Send enquiry <ArrowUpRight className="size-4" aria-hidden />
+            </>
+          )}
+        </button>
+      </div>
+      <div id="form-status" role="alert" aria-live="assertive" className="min-h-6">
+        {status.kind === "error" ? (
+          <p className="border border-red-400/40 bg-red-400/5 px-4 py-3 text-[14px] text-red-200">
+            {status.message}{" "}
+            <a className="underline underline-offset-4" href={`mailto:${site.email}`}>
+              Email {site.email}
+            </a>
+          </p>
+        ) : null}
+      </div>
+    </form>
+  );
+}
