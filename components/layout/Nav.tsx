@@ -90,11 +90,7 @@ export function Nav() {
           hidden && !open ? "-translate-y-full" : "translate-y-0"
         }`}
       >
-        <div
-          className={`border-b transition-[background-color,border-color] duration-500 ${
-            scrolled || open ? "border-line bg-ink/90 backdrop-blur-xl" : "border-transparent bg-ink/70 backdrop-blur-md"
-          }`}
-        >
+        <div className={`border-b bg-ink transition-[border-color] duration-500 ${scrolled || open ? "border-line-2" : "border-line"}`}>
           <div className="container-x grid h-16 grid-cols-[1fr_auto] items-center gap-6 lg:h-[66px] lg:grid-cols-[1fr_auto_1fr]">
             <div className="flex items-center gap-8">
               <Link href="/" aria-label="VandLabs home" className="relative z-10">
@@ -115,8 +111,12 @@ export function Nav() {
                         href={item.href}
                         tabIndex={open ? -1 : undefined}
                         aria-current={active ? "page" : undefined}
-                        className="group relative flex h-9 items-center px-3 text-[15px] tracking-[-0.01em] text-fg xl:px-[0.9rem]"
+                        className="group relative flex h-9 items-center gap-1.5 px-3 font-mono text-[12px] uppercase tracking-[0.04em] text-fg xl:px-[0.85rem]"
                       >
+                        <span
+                          className={`size-1.5 transition-colors duration-300 ${active ? "bg-accent" : "bg-transparent group-hover:bg-fg"}`}
+                          aria-hidden
+                        />
                         <span className="relative">
                           {item.label}
                           <span
@@ -134,7 +134,7 @@ export function Nav() {
             </nav>
 
             <div className="flex items-center justify-self-end gap-2">
-              <Link href="/contact" tabIndex={open ? -1 : undefined} className="btn btn-primary hidden sm:inline-flex">
+              <Link href="/contact" tabIndex={open ? -1 : undefined} className="btn btn-accent hidden h-10 sm:inline-flex">
                 Start a project
               </Link>
               <button

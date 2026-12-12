@@ -1,5 +1,5 @@
 import type { Metadata, Viewport } from "next";
-import { Inter, Fragment_Mono } from "next/font/google";
+import { Geist, IBM_Plex_Mono } from "next/font/google";
 import "./globals.css";
 import { Nav } from "@/components/layout/Nav";
 import { Footer } from "@/components/layout/Footer";
@@ -11,8 +11,8 @@ import { Cursor } from "@/components/layout/Cursor";
 import { site } from "@/lib/content";
 import { JsonLd, organizationLd } from "@/lib/seo";
 
-const display = Inter({ subsets: ["latin"], axes: ["opsz"], variable: "--font-display", display: "swap" });
-const mono = Fragment_Mono({ subsets: ["latin"], weight: "400", variable: "--font-code", display: "swap" });
+const display = Geist({ subsets: ["latin"], variable: "--font-display", display: "swap" });
+const mono = IBM_Plex_Mono({ subsets: ["latin"], weight: ["400", "500"], variable: "--font-code", display: "swap" });
 
 export const metadata: Metadata = {
   metadataBase: new URL(site.url),
@@ -29,7 +29,7 @@ export const metadata: Metadata = {
 };
 
 export const viewport: Viewport = {
-  themeColor: "#fdfdfc",
+  themeColor: "#f4f2ed",
   colorScheme: "light",
 };
 

@@ -26,7 +26,6 @@ export function WordReveal({ text, lead = 0, className = "" }: { text: string; l
           const on = i < n;
           s.style.color = on ? "var(--color-fg)" : "var(--color-soft)";
           s.style.opacity = on ? "1" : i < n + 3 ? "0.75" : "0.45";
-          s.style.filter = on || i < n + 3 ? "none" : "blur(1.5px)";
         });
         last = n;
       }
@@ -39,7 +38,7 @@ export function WordReveal({ text, lead = 0, className = "" }: { text: string; l
   return (
     <p ref={ref} className={className}>
       {words.map((w, i) => (
-        <span key={i} data-w className="transition-[color,opacity,filter] duration-500">
+        <span key={i} data-w className="transition-[color,opacity] duration-500">
           {w}
           {i < words.length - 1 ? " " : ""}
         </span>

@@ -39,7 +39,7 @@ export default function WorksPage() {
                   ) : (
                     <div className="grid-bg flex aspect-[4/3] items-center justify-center">
                       <span className="label flex items-center gap-2 text-cyan">
-                        <span className="size-1.5 rounded-full bg-cyan" aria-hidden /> Case study in preparation
+                        <span className="size-1.5 bg-cyan" aria-hidden /> Case study in preparation
                       </span>
                     </div>
                   )}

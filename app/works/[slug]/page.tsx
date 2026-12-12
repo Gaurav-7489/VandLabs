@@ -79,7 +79,7 @@ export default async function WorkPage({ params }: { params: Promise<{ slug: str
         <section className="container-x border-t border-line py-20">
           <div className="grid-bg flex flex-col items-start gap-6 border border-line p-10 md:p-14">
             <span className="label flex items-center gap-2 text-cyan">
-              <span className="size-1.5 rounded-full bg-cyan" aria-hidden /> Case study in preparation
+              <span className="size-1.5 bg-cyan" aria-hidden /> Case study in preparation
             </span>
             <p className="max-w-xl text-[17px] leading-relaxed text-mute">
               We publish case studies only once the details have been approved. If you would like to hear about this

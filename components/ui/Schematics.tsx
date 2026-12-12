@@ -18,12 +18,12 @@ export function CoreSchematic({ className }: { className?: string }) {
       <defs>
         <radialGradient id="core-g" cx="50%" cy="50%" r="50%">
           <stop offset="0%" stopColor="#cfe9ff" stopOpacity="0.9" />
-          <stop offset="35%" stopColor="#ff6a13" stopOpacity="0.35" />
-          <stop offset="100%" stopColor="#ff6a13" stopOpacity="0" />
+          <stop offset="35%" stopColor="#ff650f" stopOpacity="0.35" />
+          <stop offset="100%" stopColor="#ff650f" stopOpacity="0" />
         </radialGradient>
       </defs>
       {nodes.map(([x, y], i) =>
-        i % 3 ? null : <line key={`l${i}`} x1={300} y1={300} x2={x} y2={y} stroke="#ff6a13" strokeOpacity="0.35" />,
+        i % 3 ? null : <line key={`l${i}`} x1={300} y1={300} x2={x} y2={y} stroke="#ff650f" strokeOpacity="0.35" />,
       )}
       <circle cx="300" cy="300" r="120" fill="url(#core-g)" />
       <circle cx="300" cy="300" r="92" fill="none" stroke="#ffb48a" strokeOpacity="0.6" />
@@ -59,7 +59,7 @@ export function ServiceSchematic({ index, className }: { index: number; classNam
       {index === 0 && (
         <g>
           {[60, 85, 110, 135].map((r, i) => (
-            <circle key={r} cx="200" cy="150" r={r} fill="none" stroke={i === 1 ? "#ff6a13" : strokeStrong} />
+            <circle key={r} cx="200" cy="150" r={r} fill="none" stroke={i === 1 ? "#ff650f" : strokeStrong} />
           ))}
           <g transform="translate(200 150) scale(0.18) translate(-630 -552)" fill="#c9ced6">
             <path d="M325 340H442L612 620L556 722Z" />
@@ -74,7 +74,7 @@ export function ServiceSchematic({ index, className }: { index: number; classNam
               <rect width="150" height="110" fill={i === 0 ? "#141a22" : "none"} stroke={i === 3 ? "#ffb48a" : strokeStrong} />
               {i === 2 && <rect x="12" y="14" width="80" height="10" fill="rgba(201,206,214,0.35)" />}
               {i === 2 && <rect x="12" y="34" width="126" height="40" fill="rgba(201,206,214,0.18)" />}
-              {i === 3 && <rect x="12" y="84" width="46" height="12" fill="#ff6a13" />}
+              {i === 3 && <rect x="12" y="84" width="46" height="12" fill="#ff650f" />}
             </g>
           ))}
         </g>
@@ -91,7 +91,7 @@ export function ServiceSchematic({ index, className }: { index: number; classNam
                 {pts.slice(0, -1).flatMap((layer, li) =>
                   layer.flatMap(([x1, y1], i) =>
                     pts[li + 1].map(([x2, y2], j) => (
-                      <line key={`${li}-${i}-${j}`} x1={x1} y1={y1} x2={x2} y2={y2} stroke="#ff6a13" strokeOpacity="0.35" />
+                      <line key={`${li}-${i}-${j}`} x1={x1} y1={y1} x2={x2} y2={y2} stroke="#ff650f" strokeOpacity="0.35" />
                     )),
                   ),
                 )}
@@ -116,7 +116,7 @@ export function ServiceSchematic({ index, className }: { index: number; classNam
                 y={250 - h}
                 width="16"
                 height={h}
-                fill={h > 130 ? "#ffb48a" : h > 80 ? "#ff6a13" : "#2a3240"}
+                fill={h > 130 ? "#ffb48a" : h > 80 ? "#ff650f" : "#2a3240"}
                 fillOpacity={0.85}
               />
             );
@@ -139,7 +139,7 @@ export function ProcessSchematic({ step, className }: { step: number; className?
         ))}
       {step === 1 &&
         cells.map(([x, y]) => (
-          <rect key={`${x}${y}`} x={60 + x * 42} y={60 + y * 42} width="36" height="36" fill="none" stroke="#ff6a13" />
+          <rect key={`${x}${y}`} x={60 + x * 42} y={60 + y * 42} width="36" height="36" fill="none" stroke="#ff650f" />
         ))}
       {step === 2 &&
         cells.map(([x, y]) => <rect key={`${x}${y}`} x={60 + x * 42} y={60 + y * 42} width="36" height="36" fill="#c9ced6" fillOpacity={0.85} />)}

@@ -3,47 +3,53 @@ import { site } from "@/lib/content";
 import { LogoMark } from "@/components/ui/Logo";
 import { Split } from "@/components/ui/Split";
 
-/** Closing call to action. The footer below carries navigation and the large wordmark. */
+/** Closing call to action: a high-contrast graphite slab. */
 export function FinalCta() {
   return (
-    <section aria-labelledby="cta-title" className="pb-24 pt-12 md:pb-32">
-      <div className="container-x">
-        <div className="grid bg-ink-3 p-5 md:p-7 lg:grid-cols-2 lg:gap-7" data-reveal="clip">
-          <div className="flex flex-col p-3 md:p-6 lg:min-h-[34rem]">
-            <p className="dot-label">Start a conversation</p>
-            <h2 id="cta-title" className="display mt-10 max-w-[14ch] text-[clamp(2.4rem,3.9vw,3.75rem)]" data-reveal="split">
-              <Split>Your next advantage starts here.</Split>
-            </h2>
-            <p className="mt-10 max-w-[44ch] text-[17px] leading-[1.6] text-mute lg:mt-auto lg:pt-12">
-              Whether you are launching something new or rebuilding how the business runs, we would like to hear what
-              you are working on.
-            </p>
-            <div className="mt-8">
-              <Link href="/contact" className="btn btn-accent">
-                Start a conversation
-              </Link>
+    <section aria-labelledby="cta-title" className="theme-dark relative overflow-hidden">
+      <div className="grid-bg pointer-events-none absolute inset-0 opacity-50" aria-hidden />
+      <div className="container-x relative py-20 md:py-28">
+        <div className="flex items-center justify-between border-b border-line pb-4">
+          <p className="dot-label">Start a conversation</p>
+          <span className="label">[ 09 ]</span>
+        </div>
+        <div className="grid gap-12 pt-12 md:pt-16 lg:grid-cols-12 lg:gap-6">
+          <h2
+            id="cta-title"
+            className="display text-[clamp(3rem,8.6vw,8.5rem)] leading-[0.88] tracking-[-0.06em] lg:col-span-9"
+            data-reveal="split"
+          >
+            <Split>Your next advantage starts here.</Split>
+          </h2>
+          <div className="relative hidden lg:col-span-3 lg:flex lg:items-start lg:justify-end" aria-hidden>
+            <div className="w-[70%]" data-tilt>
+              <LogoMark className="w-full animate-[float_6s_ease-in-out_infinite] text-accent" />
             </div>
-            <dl className="mt-10 grid grid-cols-2 gap-6 border-t border-line-2 pt-5">
-              <div>
-                <dt className="label">Email</dt>
-                <dd className="mono-copy mt-1.5 normal-case">
-                  <a href={`mailto:${site.email}`} className="link-underline">
-                    {site.email}
-                  </a>
-                </dd>
-              </div>
-              <div>
-                <dt className="label">Studio</dt>
-                <dd className="mono-copy mt-1.5">{site.location}</dd>
-              </div>
-            </dl>
           </div>
-          <div className="stage mt-6 grid min-h-[20rem] place-items-center lg:mt-0" aria-hidden data-spot>
-            <div className="grid-bg absolute inset-0 opacity-60 [--color-line:rgba(255,255,255,0.06)]" />
-            <div className="relative w-[38%]" data-tilt>
-              <LogoMark className="w-full animate-[float_6s_ease-in-out_infinite] text-[#d9d9d6]" />
+        </div>
+        <div className="mt-12 grid gap-8 border-t border-line pt-6 md:mt-16 md:grid-cols-12 md:gap-6">
+          <p className="max-w-[44ch] text-[17px] leading-[1.6] text-mute md:col-span-5">
+            Whether you are launching something new or rebuilding how the business runs, we would like to hear what you
+            are working on.
+          </p>
+          <dl className="grid grid-cols-2 gap-6 md:col-span-4">
+            <div>
+              <dt className="label">Email</dt>
+              <dd className="mono-copy mt-1.5 normal-case">
+                <a href={`mailto:${site.email}`} className="link-underline">
+                  {site.email}
+                </a>
+              </dd>
             </div>
-            <span className="label absolute bottom-5 left-5 text-white/55">VandLabs — Studio &amp; Intelligence</span>
+            <div>
+              <dt className="label">Studio</dt>
+              <dd className="mono-copy mt-1.5">{site.location}</dd>
+            </div>
+          </dl>
+          <div className="md:col-span-3 md:justify-self-end">
+            <Link href="/contact" className="btn btn-accent">
+              Start a conversation
+            </Link>
           </div>
         </div>
       </div>

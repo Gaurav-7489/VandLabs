@@ -2,7 +2,7 @@
 
 import { useEffect, useRef } from "react";
 
-/** Thin gradient bar at the very top that fills as the page is read. */
+/** Thin accent bar at the very top that fills as the page is read. */
 export function ScrollProgress() {
   const ref = useRef<HTMLDivElement>(null);
   useEffect(() => {
@@ -18,7 +18,7 @@ export function ScrollProgress() {
   }, []);
   return (
     <div className="pointer-events-none fixed inset-x-0 top-0 z-[60] h-[2px]" aria-hidden>
-      <div ref={ref} className="h-full origin-left scale-x-0 bg-[linear-gradient(90deg,#ff6a13,#ffb48a_55%,#141414)]" />
+      <div ref={ref} className="h-full origin-left scale-x-0 bg-accent" />
     </div>
   );
 }

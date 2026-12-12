@@ -3,94 +3,99 @@ import { nav, services, site } from "@/lib/content";
 import { LiveWordmark } from "@/components/ui/LiveWordmark";
 import { LiveClock } from "@/components/ui/LiveClock";
 
+/** Architectural footer: a ruled graphite plan with the wordmark set as its foundation. */
 export function Footer() {
   const menu = nav.filter((n) => n.href !== "/");
   return (
-    <footer className="theme-accent relative overflow-hidden" aria-labelledby="footer-heading">
+    <footer className="theme-dark relative overflow-hidden border-t border-line" aria-labelledby="footer-heading">
       <h2 id="footer-heading" className="sr-only">
         Footer
       </h2>
-      <div className="container-x pt-10 md:pt-12">
-        <LiveWordmark className="block w-full" peak={760} />
-      </div>
-
-      <div className="container-x grid gap-14 py-16 md:grid-cols-2 md:py-20">
-        <div>
-          <p className="label text-fg">VandLabs — Studio &amp; Intelligence</p>
-          <p className="mt-6 max-w-[24ch] text-[clamp(1.6rem,2.4vw,2.1rem)] leading-[1.12] tracking-[-0.035em]">
-            Building systems that think, adapt and move businesses forward.
-          </p>
-        </div>
-        <nav aria-label="Footer">
-          <p className="label text-fg">Menu</p>
-          <ul className="mt-6">
-            {menu.map((n) => (
-              <li key={n.href}>
-                <Link
-                  href={n.href}
-                  className="group flex max-w-md items-center justify-between py-0.5 text-[clamp(1.6rem,2.4vw,2.1rem)] leading-[1.2] tracking-[-0.035em]"
-                >
-                  {n.label}
-                  <span className="relative size-3.5" aria-hidden>
-                    <span className="absolute inset-x-0 top-1/2 h-px bg-fg" />
-                    <span className="absolute inset-y-0 left-1/2 w-px bg-fg transition-transform duration-500 group-hover:rotate-90" />
-                  </span>
-                </Link>
-              </li>
-            ))}
-          </ul>
-        </nav>
-      </div>
 
       <div className="container-x">
-        <ul className="flex flex-wrap items-center gap-2 border-b border-line pb-6 md:justify-between" aria-label="Capabilities">
+        <div className="grid border-b border-line md:grid-cols-12">
+          <div className="border-b border-line py-10 md:col-span-5 md:border-b-0 md:border-r md:py-14 md:pr-8">
+            <p className="dot-label">VandLabs — Studio &amp; Intelligence</p>
+            <p className="mt-8 max-w-[22ch] text-[clamp(1.75rem,2.8vw,2.6rem)] font-semibold leading-[1.02] tracking-[-0.045em]">
+              Building systems that think, adapt and move businesses forward.
+            </p>
+          </div>
+
+          <nav aria-label="Footer" className="py-10 md:col-span-4 md:border-r md:border-line md:px-8 md:py-14">
+            <p className="label">Menu</p>
+            <ul className="mt-6">
+              {menu.map((n, i) => (
+                <li key={n.href} className="border-b border-line first:border-t">
+                  <Link href={n.href} className="group flex items-center gap-4 py-2.5 text-[17px] font-medium tracking-[-0.02em]">
+                    <span className="label w-6 text-accent">{String(i + 1).padStart(2, "0")}</span>
+                    <span className="flex-1 transition-transform duration-500 ease-[var(--ease-out-expo)] group-hover:translate-x-1.5">{n.label}</span>
+                    <span className="relative size-3" aria-hidden>
+                      <span className="absolute inset-x-0 top-1/2 h-[1.5px] bg-fg" />
+                      <span className="absolute inset-y-0 left-1/2 w-[1.5px] bg-fg transition-transform duration-500 group-hover:rotate-90" />
+                    </span>
+                  </Link>
+                </li>
+              ))}
+            </ul>
+          </nav>
+
+          <div className="flex flex-col gap-8 py-10 md:col-span-3 md:pl-8 md:py-14">
+            <div>
+              <p className="label">Email</p>
+              <a href={`mailto:${site.email}`} className="link-underline mt-1.5 inline-block break-all text-[16px]">
+                {site.email}
+              </a>
+            </div>
+            <div>
+              <p className="label">Location</p>
+              <p className="mt-1.5 text-[16px]">{site.location}</p>
+            </div>
+            <div>
+              <p className="label">Divisions</p>
+              <p className="mt-1.5 text-[16px]">
+                <Link href="/studio" className="link-underline">
+                  Studio
+                </Link>{" "}
+                &amp;{" "}
+                <Link href="/intelligence" className="link-underline">
+                  Intelligence
+                </Link>
+              </p>
+            </div>
+            <LiveClock className="text-mute" />
+          </div>
+        </div>
+
+        <ul className="grid grid-cols-2 border-b border-line md:grid-cols-4" aria-label="Capabilities">
           {services.map((s, i) => (
-            <li key={s.slug}>
+            <li key={s.slug} className="border-line [&:not(:last-child)]:border-r max-md:[&:nth-child(2)]:border-r-0 max-md:[&:nth-child(-n+2)]:border-b">
               <Link
                 href={`/services/${s.slug}`}
-                className="inline-flex h-8 items-center gap-3 rounded-full bg-white/20 px-3.5 font-mono text-[12px] uppercase tracking-[0.04em] transition-colors hover:bg-fg hover:text-[#ff6a13]"
+                className="group row-fill flex h-full items-center gap-3 px-3 py-4 font-mono text-[12px] uppercase tracking-[0.04em] md:px-4"
               >
-                <span className="opacity-60">{i + 1}.0</span>
+                <span className="text-accent">{i + 1}.0</span>
                 {s.title}
               </Link>
             </li>
           ))}
         </ul>
-        <div className="grid gap-6 border-b border-line py-6 sm:grid-cols-3">
-          <div>
-            <p className="label">Email</p>
-            <a href={`mailto:${site.email}`} className="link-underline mt-1.5 inline-block text-[17px]">
-              {site.email}
-            </a>
-          </div>
-          <div>
-            <p className="label">Location</p>
-            <p className="mt-1.5 text-[17px]">{site.location}</p>
-          </div>
-          <div>
-            <p className="label">Divisions</p>
-            <p className="mt-1.5 text-[17px]">
-              <Link href="/studio" className="link-underline">
-                Studio
-              </Link>{" "}
-              &amp;{" "}
-              <Link href="/intelligence" className="link-underline">
-                Intelligence
-              </Link>
-            </p>
-          </div>
-        </div>
-        <div className="flex flex-col gap-4 py-6 md:flex-row md:items-center md:justify-between">
+      </div>
+
+      <div className="container-x pt-8 md:pt-10">
+        <LiveWordmark className="block w-full text-fg" peak={760} />
+      </div>
+
+      <div className="container-x">
+        <div className="flex flex-col gap-4 border-t border-line py-5 md:flex-row md:items-center md:justify-between">
           <div className="flex gap-6">
-            <Link href="/privacy" className="label text-fg hover:underline">
+            <Link href="/privacy" className="label hover:text-fg">
               Privacy policy
             </Link>
-            <Link href="/terms" className="label text-fg hover:underline">
+            <Link href="/terms" className="label hover:text-fg">
               Terms
             </Link>
           </div>
-          <LiveClock className="text-fg" />
-          <p className="label text-fg">© {new Date().getFullYear()} VandLabs Studio. All rights reserved.</p>
+          <p className="label">© {new Date().getFullYear()} VandLabs Studio. All rights reserved.</p>
         </div>
       </div>
     </footer>

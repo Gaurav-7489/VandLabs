@@ -48,7 +48,7 @@ export function ContactForm() {
   if (status.kind === "sent") {
     return (
       <div role="status" className="border border-line bg-ink-2 p-8 md:p-12">
-        <span className="flex size-12 items-center justify-center rounded-full border border-cyan text-cyan">
+        <span className="flex size-12 items-center justify-center border border-cyan text-cyan">
           <Check className="size-5" aria-hidden />
         </span>
         <h2 className="mt-8 text-[clamp(1.8rem,3vw,2.6rem)] font-medium tracking-tight">Thank you. Your message was delivered.</h2>

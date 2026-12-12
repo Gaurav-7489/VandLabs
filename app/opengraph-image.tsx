@@ -15,7 +15,7 @@ export default function OpengraphImage() {
           flexDirection: "column",
           justifyContent: "space-between",
           padding: 72,
-          background: "#fdfdfc",
+          background: "#f4f2ed",
           color: "#141414",
           fontFamily: "sans-serif",
         }}
@@ -33,7 +33,7 @@ export default function OpengraphImage() {
         </div>
         <div style={{ display: "flex", justifyContent: "space-between", fontSize: 22, color: "#8f8f8f", letterSpacing: 4 }}>
           <div>STUDIO · INTELLIGENCE</div>
-          <div style={{ color: "#ff6a13" }}>vandlabs.com</div>
+          <div style={{ color: "#ff650f" }}>vandlabs.com</div>
         </div>
       </div>
     ),

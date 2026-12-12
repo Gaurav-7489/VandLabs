@@ -2,7 +2,7 @@ import type { ReactNode } from "react";
 import { Split } from "@/components/ui/Split";
 import { Scramble } from "@/components/ui/Scramble";
 
-/** Inner-page header: mono label row, two-tone headline, optional intro and aside. */
+/** Inner-page header: ruled technical label row, large headline, optional intro and aside. */
 export function PageHero({
   label,
   title,
@@ -17,23 +17,38 @@ export function PageHero({
   aside?: ReactNode;
 }) {
   return (
-    <section className="relative overflow-hidden border-b border-line pb-16 pt-32 md:pb-24 md:pt-40">
-      <div className="container-x relative grid gap-12 lg:grid-cols-12">
-        <div className={aside ? "lg:col-span-7" : "lg:col-span-11"}>
-          <p className="dot-label hero-rise mb-10 md:mb-14">
+    <section className="relative overflow-hidden border-b border-line pb-14 pt-24 md:pb-20 md:pt-28">
+      <div className="container-x relative">
+        <div className="flex items-center justify-between border-b border-line pb-4">
+          <p className="dot-label hero-rise">
             <Scramble text={label} />
           </p>
-          <h1 className="display max-w-[18ch] text-[clamp(2.6rem,5.6vw,5.25rem)]" data-reveal="split" style={{ ["--reveal-delay" as string]: "120ms" }}>
-            <Split>{title}</Split>
-          </h1>
-          {intro ? (
-            <div className="hero-rise mt-8 max-w-2xl text-[clamp(1.05rem,1.3vw,1.2rem)] leading-[1.6] text-mute" style={{ ["--d" as string]: "180ms" }}>
-              {intro}
+          <span className="label hero-rise" aria-hidden>
+            VandLabs — Studio &amp; Intelligence
+          </span>
+        </div>
+        <div className="grid gap-12 pt-12 md:pt-16 lg:grid-cols-12 lg:gap-6">
+          <div className={aside ? "lg:col-span-7" : "lg:col-span-11"}>
+            <h1
+              className="display max-w-[16ch] text-[clamp(2.8rem,6.6vw,6.5rem)] leading-[0.92] tracking-[-0.058em]"
+              data-reveal="split"
+              style={{ ["--reveal-delay" as string]: "120ms" }}
+            >
+              <Split>{title}</Split>
+            </h1>
+            {intro ? (
+              <div className="hero-rise mt-8 max-w-2xl text-[clamp(1.05rem,1.3vw,1.2rem)] leading-[1.6] text-mute" style={{ ["--d" as string]: "180ms" }}>
+                {intro}
+              </div>
+            ) : null}
+            {children}
+          </div>
+          {aside ? (
+            <div className="hero-rise lg:col-span-5" style={{ ["--d" as string]: "240ms" }}>
+              {aside}
             </div>
           ) : null}
-          {children}
         </div>
-        {aside ? <div className="hero-rise lg:col-span-5" style={{ ["--d" as string]: "240ms" }}>{aside}</div> : null}
       </div>
     </section>
   );

@@ -10,7 +10,7 @@ export default function NotFound() {
       <CoreSchematic className="pointer-events-none absolute right-[-15%] top-1/2 w-[min(120vw,900px)] -translate-y-1/2 opacity-25 invert hue-rotate-180" />
       <div className="container-x relative">
         <p className="label mb-8 flex items-center gap-3">
-          <span className="inline-block size-1.5 rounded-full bg-accent" aria-hidden /> Error 404 — Signal lost
+          <span className="inline-block size-1.5 bg-accent" aria-hidden /> Error 404 — Signal lost
         </p>
         <h1 className="display max-w-[14ch] text-[clamp(3rem,8vw,8rem)]">This route isn&apos;t part of the system.</h1>
         <p className="mt-8 max-w-md text-[17px] leading-relaxed text-mute">

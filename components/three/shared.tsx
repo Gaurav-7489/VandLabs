@@ -10,8 +10,8 @@ export type PointerRef = RefObject<{ x: number; y: number }>;
 
 export const COLORS = {
   ink: new THREE.Color("#050608"),
-  blue: new THREE.Color("#ff6a13"),
-  cyan: new THREE.Color("#ffb48a"),
+  blue: new THREE.Color("#ff650f"),
+  cyan: new THREE.Color("#ff9a5c"),
   silver: new THREE.Color("#c9ced6"),
 };
 
@@ -21,8 +21,8 @@ export function StudioEnvironment() {
     <Environment resolution={256} frames={1}>
       <color attach="background" args={["#030405"]} />
       <Lightformer form="rect" intensity={2.2} color="#e8eef8" position={[0, 5, -4]} scale={[10, 1.2, 1]} />
-      <Lightformer form="rect" intensity={1.2} color="#ff6a13" position={[-6, 1, 2]} rotation-y={Math.PI / 2} scale={[6, 2, 1]} />
-      <Lightformer form="rect" intensity={1.0} color="#ffb48a" position={[6, -1, 1]} rotation-y={-Math.PI / 2} scale={[5, 1.5, 1]} />
+      <Lightformer form="rect" intensity={1.2} color="#ff650f" position={[-6, 1, 2]} rotation-y={Math.PI / 2} scale={[6, 2, 1]} />
+      <Lightformer form="rect" intensity={1.0} color="#ff9a5c" position={[6, -1, 1]} rotation-y={-Math.PI / 2} scale={[5, 1.5, 1]} />
       <Lightformer form="ring" intensity={0.8} color="#ffffff" position={[0, -4, 3]} scale={3} />
     </Environment>
   );

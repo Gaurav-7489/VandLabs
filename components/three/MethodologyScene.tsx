@@ -155,10 +155,10 @@ function System({ stage, pointer, reduced, low }: Omit<Props, "active" | "classN
         <bufferGeometry>
           <bufferAttribute attach="attributes-position" args={[pointPos, 3]} />
         </bufferGeometry>
-        <pointsMaterial color="#ffb48a" size={0.07} sizeAttenuation transparent depthWrite={false} blending={THREE.AdditiveBlending} />
+        <pointsMaterial color="#ff9a5c" size={0.07} sizeAttenuation transparent depthWrite={false} blending={THREE.AdditiveBlending} />
       </points>
       <lineSegments ref={wire} geometry={edges}>
-        <lineBasicMaterial color="#ff6a13" transparent opacity={0} depthWrite={false} />
+        <lineBasicMaterial color="#ff650f" transparent opacity={0} depthWrite={false} />
       </lineSegments>
       <instancedMesh ref={solid} args={[undefined, undefined, cells.length * copies.length]} frustumCulled={false}>
         <boxGeometry args={[1, 1, 1]} />
@@ -182,7 +182,7 @@ export default function MethodologyScene({ stage, pointer, active, reduced, low,
       <StudioEnvironment />
       <ambientLight intensity={0.2} />
       <directionalLight position={[4, 6, 3]} intensity={1.5} />
-      <pointLight position={[-3, 2, 3]} intensity={6} distance={10} color="#ff6a13" />
+      <pointLight position={[-3, 2, 3]} intensity={6} distance={10} color="#ff650f" />
       <System stage={stage} pointer={pointer} reduced={reduced} low={low} />
     </SceneCanvas>
   );
