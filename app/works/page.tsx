@@ -59,7 +59,7 @@ export default function WorksPage() {
           ))}
         </ul>
       </section>
-      <FinalCta index="—" />
+      <FinalCta />
     </>
   );
 }

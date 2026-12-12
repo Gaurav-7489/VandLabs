@@ -1,5 +1,5 @@
 import type { Metadata, Viewport } from "next";
-import { Instrument_Sans, Geist_Mono } from "next/font/google";
+import { Inter, Fragment_Mono } from "next/font/google";
 import "./globals.css";
 import { Nav } from "@/components/layout/Nav";
 import { Footer } from "@/components/layout/Footer";
@@ -8,8 +8,8 @@ import { RevealObserver } from "@/components/layout/RevealObserver";
 import { site } from "@/lib/content";
 import { JsonLd, organizationLd } from "@/lib/seo";
 
-const display = Instrument_Sans({ subsets: ["latin"], variable: "--font-display", display: "swap" });
-const mono = Geist_Mono({ subsets: ["latin"], variable: "--font-code", display: "swap" });
+const display = Inter({ subsets: ["latin"], axes: ["opsz"], variable: "--font-display", display: "swap" });
+const mono = Fragment_Mono({ subsets: ["latin"], weight: "400", variable: "--font-code", display: "swap" });
 
 export const metadata: Metadata = {
   metadataBase: new URL(site.url),
@@ -26,8 +26,8 @@ export const metadata: Metadata = {
 };
 
 export const viewport: Viewport = {
-  themeColor: "#050608",
-  colorScheme: "dark",
+  themeColor: "#fdfdfc",
+  colorScheme: "light",
 };
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {

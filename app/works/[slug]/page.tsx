@@ -190,7 +190,7 @@ export default async function WorkPage({ params }: { params: Promise<{ slug: str
           </Link>
         </section>
       )}
-      <FinalCta index="—" />
+      <FinalCta />
       {w.published && (
         <JsonLd
           data={{

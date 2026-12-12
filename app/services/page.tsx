@@ -29,10 +29,10 @@ export default function ServicesPage() {
                 <span className="font-mono text-[12px] text-dim md:col-span-1">{s.index}</span>
                 <div className="md:col-span-6">
                   <p className="label mb-4">{s.division === "studio" ? "VandLabs Studio" : "VandLabs Intelligence"}</p>
-                  <h2 className="display text-[clamp(2rem,4.4vw,4rem)] transition-colors group-hover:text-cyan">{s.title}</h2>
+                  <h2 className="display text-[clamp(2rem,4.4vw,4rem)] transition-colors group-hover:text-soft">{s.title}</h2>
                   <p className="mt-5 max-w-lg text-[16px] leading-relaxed text-mute">{s.intro}</p>
                 </div>
-                <div className="relative hidden aspect-[4/3] border border-line bg-ink-2 md:col-span-4 md:block">
+                <div className="stage hidden aspect-[4/3] md:col-span-4 md:block">
                   <ServiceSchematic index={Number(s.index) - 1} className="absolute inset-0 h-full w-full" />
                 </div>
                 <ArrowUpRight className="size-6 text-mute transition-colors group-hover:text-fg md:col-span-1 md:justify-self-end" aria-hidden />
@@ -41,7 +41,7 @@ export default function ServicesPage() {
           ))}
         </ol>
       </section>
-      <FinalCta index="—" />
+      <FinalCta />
     </>
   );
 }

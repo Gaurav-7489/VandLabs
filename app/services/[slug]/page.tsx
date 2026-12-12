@@ -72,9 +72,10 @@ export default async function ServicePage({ params }: { params: Promise<{ slug: 
         <h2 id="deliverables" className="label md:col-span-3">
           Deliverables
         </h2>
-        <ul className="grid gap-px bg-line sm:grid-cols-2 md:col-span-9">
-          {s.deliverables.map((d) => (
-            <li key={d} className="bg-ink px-6 py-6 text-[16px]">
+        <ul className="grid border-l border-t border-line sm:grid-cols-2 md:col-span-9">
+          {s.deliverables.map((d, i) => (
+            <li key={d} className="flex items-baseline gap-4 border-b border-r border-line px-5 py-6 text-[16px]">
+              <span className="font-mono text-[13px] text-accent">{i + 1}.0</span>
               {d}
             </li>
           ))}
@@ -109,7 +110,7 @@ export default async function ServicePage({ params }: { params: Promise<{ slug: 
         </Link>
       </section>
 
-      <FinalCta index="—" />
+      <FinalCta />
       <JsonLd
         data={{
           "@context": "https://schema.org",

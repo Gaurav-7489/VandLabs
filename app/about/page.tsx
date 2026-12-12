@@ -81,7 +81,7 @@ export default function AboutPage() {
           </div>
         </dl>
       </section>
-      <FinalCta index="—" />
+      <FinalCta />
     </>
   );
 }

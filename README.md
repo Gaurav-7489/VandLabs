@@ -1,7 +1,7 @@
 # VandLabs: website
 
 The VandLabs website, built from scratch in Next.js. It replaces the previous Framer site at www.vandlabs.com.
-It is a dark, cinematic site with real-time WebGL scenes. Every page works without WebGL, without JavaScript
+It is a light, editorial site (Inter and Fragment Mono, one orange accent) with real-time WebGL scenes shown in dark stage panels. Every page works without WebGL, without JavaScript
 for reading, and with reduced motion.
 
 ## Stack

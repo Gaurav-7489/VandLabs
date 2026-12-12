@@ -36,7 +36,7 @@ export function DivisionPage({ division }: { division: Division }) {
         <div className="grid gap-px bg-line md:grid-cols-2">
           {caps.map((s) => (
             <Link key={s.slug} href={`/services/${s.slug}`} className="group flex flex-col bg-ink p-8 transition-colors hover:bg-ink-2 md:p-10">
-              <div className="relative mb-10 aspect-[4/3] border border-line bg-ink-2">
+              <div className="stage mb-10 aspect-[4/3]">
                 <ServiceSchematic index={Number(s.index) - 1} className="absolute inset-0 h-full w-full" />
               </div>
               <p className="label mb-4">{s.index}</p>
@@ -82,7 +82,7 @@ export function DivisionPage({ division }: { division: Division }) {
           <ArrowUpRight className="size-8 shrink-0 text-mute group-hover:text-fg" aria-hidden />
         </Link>
       </section>
-      <FinalCta index="—" />
+      <FinalCta />
     </>
   );
 }

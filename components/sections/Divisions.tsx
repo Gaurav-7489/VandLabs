@@ -1,54 +1,56 @@
 import Link from "next/link";
-import { ArrowUpRight } from "lucide-react";
 import { divisions } from "@/lib/content";
 import { SectionHead } from "@/components/ui/SectionHead";
 
-/** Chapter 04: Studio and Intelligence, two halves of one system. */
+/** Chapter 05: Studio and Intelligence, two halves of one system. */
 export function Divisions() {
   const items = [
-    { key: "studio", href: "/studio", tag: "Experience layer", data: divisions.studio },
-    { key: "intelligence", href: "/intelligence", tag: "Operations layer", data: divisions.intelligence },
+    { key: "studio", href: "/studio", n: "1.0", tag: "Experience layer", data: divisions.studio },
+    { key: "intelligence", href: "/intelligence", n: "2.0", tag: "Operations layer", data: divisions.intelligence },
   ] as const;
   return (
-    <section aria-labelledby="divisions-title" className="relative border-t border-line bg-ink py-28 md:py-40">
+    <section aria-labelledby="divisions-title" className="py-24 md:py-36">
       <div className="container-x">
-        <SectionHead index="04" label="Divisions" id="divisions-title" title="Two capabilities. One vision.">
-          Studio shapes how a business presents itself and interacts with customers. Intelligence improves how it
-          operates, understands data and automates decisions. Each makes the other stronger.
+        <SectionHead
+          label="Divisions"
+          id="divisions-title"
+          title="Two capabilities."
+          sub="One vision."
+          aside="Studio shapes how a business presents itself and interacts with customers. Intelligence improves how it operates, understands data and automates decisions. Each makes the other stronger."
+        >
+          VandLabs Studio and VandLabs Intelligence work as one team, on one system.
         </SectionHead>
 
-        <div className="relative mt-20 grid border border-line md:grid-cols-2">
-          <div className="pointer-events-none absolute left-1/2 top-1/2 z-10 hidden -translate-x-1/2 -translate-y-1/2 md:block" aria-hidden>
-            <div className="flex size-24 items-center justify-center rounded-full border border-line-2 bg-ink">
-              <span className="label text-center leading-tight text-fg">One<br />system</span>
-            </div>
-          </div>
+        <div className="mt-16 grid border-l border-t border-line md:mt-20 md:grid-cols-2">
           {items.map((d, i) => (
-            <article
+            <Link
               key={d.key}
-              className={`group relative flex flex-col p-8 md:p-12 ${i === 0 ? "border-b border-line md:border-b-0 md:border-r" : ""}`}
+              href={d.href}
+              className="group tick relative flex min-h-[30rem] flex-col border-b border-r border-line p-5 transition-colors duration-500 hover:bg-ink-2 md:p-6"
               data-reveal
-              style={{ ["--reveal-delay" as string]: `${i * 120}ms` }}
+              style={{ ["--reveal-delay" as string]: `${i * 100}ms` }}
             >
-              <p className="label mb-10 flex items-center justify-between">
-                <span>{d.tag}</span>
-                <span className={i === 0 ? "text-blue" : "text-cyan"}>{i === 0 ? "A" : "B"}</span>
-              </p>
-              <h3 className="display text-[clamp(2rem,3.6vw,3.5rem)]">{d.data.name.replace("VandLabs ", "")}</h3>
-              <p className="mt-4 text-[17px] text-fg/85">{d.data.line}</p>
-              <p className="mt-5 max-w-md text-[15px] leading-relaxed text-mute">{d.data.body}</p>
-              <ul className="mt-10 divide-y divide-line border-y border-line">
-                {d.data.disciplines.map((x, j) => (
-                  <li key={x} className="flex items-center justify-between py-3.5 text-[15px]">
-                    <span>{x}</span>
-                    <span className="font-mono text-[11px] text-dim">{String(j + 1).padStart(2, "0")}</span>
-                  </li>
-                ))}
-              </ul>
-              <Link href={d.href} className="mt-10 inline-flex items-center gap-2 self-start text-[15px] link-underline">
-                Explore {d.data.name} <ArrowUpRight className="size-4" aria-hidden />
-              </Link>
-            </article>
+              <span className="font-mono text-[13px] text-accent">{d.n}</span>
+              <span className="label mt-2">{d.tag}</span>
+              <span className="mt-auto block pt-16">
+                <span className="block text-[clamp(2rem,3.4vw,3rem)] leading-[1.05] tracking-[-0.04em]">{d.data.name}</span>
+                <span className="mt-3 block max-w-md text-[16px] leading-[1.55] text-mute">{d.data.line}</span>
+                <span className="mt-8 flex flex-wrap gap-x-5 gap-y-1.5">
+                  {d.data.disciplines.map((x) => (
+                    <span key={x} className="label">
+                      {x}
+                    </span>
+                  ))}
+                </span>
+                <span className="mt-8 inline-flex items-center gap-3 text-[15px] font-medium">
+                  <span className="relative size-3" aria-hidden>
+                    <span className="absolute inset-x-0 top-1/2 h-px bg-fg" />
+                    <span className="absolute inset-y-0 left-1/2 w-px bg-fg transition-transform duration-500 group-hover:rotate-90" />
+                  </span>
+                  Explore {d.data.name}
+                </span>
+              </span>
+            </Link>
           ))}
         </div>
       </div>

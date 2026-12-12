@@ -21,6 +21,8 @@ type Props = {
   active: boolean;
   reduced: boolean;
   low: boolean;
+  /** Rendered inside a framed panel: keep the core centred. */
+  framed?: boolean;
 };
 
 const coreVertex = /* glsl */ `
@@ -90,8 +92,8 @@ function Core({ progress, reduced }: { progress: ProgressRef; reduced: boolean }
     () => ({
       uTime: { value: 0 },
       uOpen: { value: 0 },
-      uBlue: { value: new THREE.Color("#4285ff") },
-      uCyan: { value: new THREE.Color("#54ddf5") },
+      uBlue: { value: new THREE.Color("#ff6a13") },
+      uCyan: { value: new THREE.Color("#ffb48a") },
     }),
     [],
   );
@@ -127,7 +129,7 @@ function Core({ progress, reduced }: { progress: ProgressRef; reduced: boolean }
       </mesh>
       <mesh ref={heart}>
         <sphereGeometry args={[0.18, 32, 32]} />
-        <meshBasicMaterial color="#cfe9ff" toneMapped={false} />
+        <meshBasicMaterial color="#fff1e6" toneMapped={false} />
       </mesh>
     </group>
   );
@@ -207,7 +209,7 @@ function Modules({ progress, pointer, low, reduced }: { progress: ProgressRef; p
         <bufferGeometry>
           <bufferAttribute attach="attributes-position" args={[linePositions, 3]} />
         </bufferGeometry>
-        <lineBasicMaterial color="#4285ff" transparent opacity={0.1} blending={THREE.AdditiveBlending} depthWrite={false} />
+        <lineBasicMaterial color="#ff6a13" transparent opacity={0.1} blending={THREE.AdditiveBlending} depthWrite={false} />
       </lineSegments>
     </group>
   );
@@ -239,7 +241,7 @@ function Lattice({ progress, low }: { progress: ProgressRef; low: boolean }) {
       <bufferGeometry>
         <bufferAttribute attach="attributes-position" args={[positions, 3]} />
       </bufferGeometry>
-      <pointsMaterial color="#54ddf5" size={0.022} sizeAttenuation transparent opacity={0} depthWrite={false} blending={THREE.AdditiveBlending} />
+      <pointsMaterial color="#ffb48a" size={0.022} sizeAttenuation transparent opacity={0} depthWrite={false} blending={THREE.AdditiveBlending} />
     </points>
   );
 }
@@ -272,31 +274,32 @@ function Particles({ low }: { low: boolean }) {
   );
 }
 
-function CameraRig({ progress, pointer, reduced }: { progress: ProgressRef; pointer: PointerRef; reduced: boolean }) {
+function CameraRig({ progress, pointer, reduced, framed }: { progress: ProgressRef; pointer: PointerRef; reduced: boolean; framed: boolean }) {
   const { camera, size } = useThree();
   const target = useMemo(() => new THREE.Vector3(), []);
   useFrame((_, dt) => {
     const p = progress.current ?? 0;
     const portrait = size.width < size.height;
-    const start = portrait ? 16.5 : 9;
+    const start = framed ? (portrait ? 13 : 9.5) : portrait ? 16.5 : 9;
     const dive = smooth(0.38, 1, p);
     // travel from orbit into the core
     const z = THREE.MathUtils.lerp(start, 0.35, Math.pow(dive, 1.35));
     const px = (pointer.current?.x ?? 0) * (1 - dive) * 0.6;
     const py = (pointer.current?.y ?? 0) * (1 - dive) * 0.4;
     // on wide screens the core sits right of centre, then drifts to centre as we dive in
-    const offsetX = portrait ? 0 : THREE.MathUtils.lerp(-2.5, 0, smooth(0.15, 0.6, p));
+    const offsetX = portrait || framed ? 0 : THREE.MathUtils.lerp(-2.5, 0, smooth(0.15, 0.6, p));
+    const offsetY = portrait && !framed ? -2.4 * (1 - dive) : 0;
     const k = reduced ? 1e3 : 4;
     camera.position.x = damp(camera.position.x, px + offsetX, k, dt || 1);
-    camera.position.y = damp(camera.position.y, py + (portrait ? -2.4 * (1 - dive) : 0), k, dt || 1);
+    camera.position.y = damp(camera.position.y, py + offsetY, k, dt || 1);
     camera.position.z = damp(camera.position.z, z, k * 1.25, dt || 1);
-    target.set(offsetX, portrait ? -2.4 * (1 - dive) : 0, 0);
+    target.set(offsetX, offsetY, 0);
     camera.lookAt(target);
   });
   return null;
 }
 
-export default function HeroScene({ progress, pointer, active, reduced, low }: Props) {
+export default function HeroScene({ progress, pointer, active, reduced, low, framed = false }: Props) {
   return (
     <SceneCanvas
       active={active}
@@ -309,8 +312,8 @@ export default function HeroScene({ progress, pointer, active, reduced, low }: P
       <StudioEnvironment />
       <ambientLight intensity={0.15} />
       <directionalLight position={[4, 6, 5]} intensity={1.4} color="#e9f0ff" />
-      <pointLight position={[0, 0, 0]} intensity={6} distance={6} color="#4285ff" />
-      <CameraRig progress={progress} pointer={pointer} reduced={reduced} />
+      <pointLight position={[0, 0, 0]} intensity={6} distance={6} color="#ff6a13" />
+      <CameraRig progress={progress} pointer={pointer} reduced={reduced} framed={framed} />
       <Core progress={progress} reduced={reduced} />
       <Modules progress={progress} pointer={pointer} low={low} reduced={reduced} />
       <Lattice progress={progress} low={low} />

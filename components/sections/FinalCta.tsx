@@ -1,32 +1,47 @@
 import Link from "next/link";
-import { ArrowUpRight } from "lucide-react";
 import { site } from "@/lib/content";
+import { LogoMark } from "@/components/ui/Logo";
 
-/** Chapter 09. The footer below carries navigation, socials and the large wordmark. */
-export function FinalCta({ index = "09" }: { index?: string }) {
+/** Closing call to action. The footer below carries navigation and the large wordmark. */
+export function FinalCta() {
   return (
-    <section aria-labelledby="cta-title" className="relative overflow-hidden border-t border-line bg-ink py-28 md:py-44">
-      <div className="pointer-events-none absolute inset-0 grid-bg opacity-40 [mask-image:radial-gradient(ellipse_at_center,black,transparent_70%)]" aria-hidden />
-      <div className="pointer-events-none absolute left-1/2 top-full size-[70vw] -translate-x-1/2 -translate-y-1/2 rounded-full bg-[radial-gradient(circle,rgba(66,133,255,0.22),transparent_60%)]" aria-hidden />
-      <div className="container-x relative">
-        <p className="label mb-10 flex items-center gap-3" data-reveal>
-          <span className="text-fg">{index}</span>
-          <span className="h-px w-8 bg-line-2" aria-hidden />
-          Start
-        </p>
-        <h2 id="cta-title" className="display max-w-[17ch] text-[clamp(2.6rem,7vw,7rem)]" data-reveal>
-          Your next competitive advantage starts with a conversation.
-        </h2>
-        <div className="mt-14 flex flex-col gap-8 md:flex-row md:items-center md:justify-between" data-reveal style={{ ["--reveal-delay" as string]: "120ms" }}>
-          <div className="flex flex-wrap gap-3">
-            <Link href="/contact" className="btn btn-primary">
-              Start a project <ArrowUpRight className="size-4" aria-hidden />
-            </Link>
-            <a href={`mailto:${site.email}`} className="btn btn-ghost">
-              {site.email}
-            </a>
+    <section aria-labelledby="cta-title" className="pb-24 pt-12 md:pb-32">
+      <div className="container-x">
+        <div className="grid bg-ink-3 p-5 md:p-7 lg:grid-cols-2 lg:gap-7" data-reveal>
+          <div className="flex flex-col p-3 md:p-6 lg:min-h-[34rem]">
+            <p className="dot-label">Start a conversation</p>
+            <h2 id="cta-title" className="display mt-10 max-w-[14ch] text-[clamp(2.4rem,3.9vw,3.75rem)]">
+              Your next advantage starts here.
+            </h2>
+            <p className="mt-10 max-w-[44ch] text-[17px] leading-[1.6] text-mute lg:mt-auto lg:pt-12">
+              Whether you are launching something new or rebuilding how the business runs, we would like to hear what
+              you are working on.
+            </p>
+            <div className="mt-8">
+              <Link href="/contact" className="btn btn-accent">
+                Start a conversation
+              </Link>
+            </div>
+            <dl className="mt-10 grid grid-cols-2 gap-6 border-t border-line-2 pt-5">
+              <div>
+                <dt className="label">Email</dt>
+                <dd className="mono-copy mt-1.5 normal-case">
+                  <a href={`mailto:${site.email}`} className="link-underline">
+                    {site.email}
+                  </a>
+                </dd>
+              </div>
+              <div>
+                <dt className="label">Studio</dt>
+                <dd className="mono-copy mt-1.5">{site.location}</dd>
+              </div>
+            </dl>
           </div>
-          <p className="label">Based in {site.location}. Working worldwide.</p>
+          <div className="stage mt-6 grid min-h-[20rem] place-items-center lg:mt-0" aria-hidden>
+            <div className="grid-bg absolute inset-0 opacity-60 [--color-line:rgba(255,255,255,0.06)]" />
+            <LogoMark className="relative w-[38%] text-[#d9d9d6]" />
+            <span className="label absolute bottom-5 left-5 text-white/55">VandLabs — Studio &amp; Intelligence</span>
+          </div>
         </div>
       </div>
     </section>
