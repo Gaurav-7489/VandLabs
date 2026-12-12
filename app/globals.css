@@ -193,7 +193,8 @@
     transition:
       background-color 0.35s var(--ease-out-expo),
       color 0.35s var(--ease-out-expo),
-      border-color 0.35s var(--ease-out-expo);
+      border-color 0.35s var(--ease-out-expo),
+      transform 0.5s var(--ease-out-expo);
   }
   .btn::before {
     content: "";
@@ -262,29 +263,206 @@
     overflow: hidden;
     background: radial-gradient(ellipse at 50% 40%, #2a2a2a 0%, #161616 70%);
   }
-  .tick::after {
-    content: "";
-    position: absolute;
-    top: 1.25rem;
-    right: 1.25rem;
-    width: 6px;
-    height: 6px;
-    background: var(--color-line-2);
+  .tick {
+    background-image: linear-gradient(var(--color-line-2), var(--color-line-2));
+    background-repeat: no-repeat;
+    background-size: 6px 6px;
+    background-position: right 1.25rem top 1.25rem;
   }
 }
 
-/* Reveal-on-scroll primitives (progressive enhancement: visible without JS) */
+/* Reveal-on-scroll primitives (progressive enhancement: visible without JS).
+   Elements start animating just before they enter the viewport, so nothing waits on screen. */
 .js [data-reveal] {
   opacity: 0;
-  transform: translate3d(0, 28px, 0);
+  transform: translate3d(0, 26px, 0);
   transition:
-    opacity 1s var(--ease-out-expo),
-    transform 1.2s var(--ease-out-expo);
+    opacity 0.9s var(--ease-out-expo),
+    transform 1.1s var(--ease-out-expo);
   transition-delay: var(--reveal-delay, 0ms);
 }
 .js [data-reveal].is-in {
   opacity: 1;
   transform: none;
+}
+/* Headlines reveal word by word from behind a mask */
+.js [data-reveal="split"] {
+  opacity: 1;
+  transform: none;
+}
+.sw {
+  display: inline-block;
+  overflow: hidden;
+  vertical-align: top;
+  padding-bottom: 0.08em;
+  margin-bottom: -0.08em;
+}
+.sw > span {
+  display: inline-block;
+  will-change: transform;
+}
+.js [data-reveal="split"] .sw > span {
+  transform: translate3d(0, 108%, 0) rotate(3deg);
+  transform-origin: 0 100%;
+  transition: transform 1.1s var(--ease-out-expo);
+  transition-delay: calc(var(--reveal-delay, 0ms) + var(--i, 0) * 45ms);
+}
+.js [data-reveal="split"].is-in .sw > span {
+  transform: none;
+}
+/* Images and panels wipe open from the bottom */
+.js [data-reveal="clip"] {
+  opacity: 1;
+  transform: none;
+  clip-path: inset(100% 0 0 0);
+  transition: clip-path 1.3s var(--ease-in-out-quart);
+  transition-delay: var(--reveal-delay, 0ms);
+}
+.js [data-reveal="clip"].is-in {
+  clip-path: inset(0 0 0 0);
+}
+/* Hairlines draw across */
+.js [data-reveal="line"] {
+  opacity: 1;
+  transform: scaleX(0);
+  transform-origin: 0 50%;
+  transition: transform 1.4s var(--ease-out-expo);
+  transition-delay: var(--reveal-delay, 0ms);
+}
+.js [data-reveal="line"].is-in {
+  transform: none;
+}
+
+/* Crosshair markers on grid boxes */
+.cross::before {
+  content: "";
+  position: absolute;
+  left: -5px;
+  top: -5px;
+  width: 9px;
+  height: 9px;
+  z-index: 1;
+  background:
+    linear-gradient(var(--color-fg), var(--color-fg)) center / 100% 1px no-repeat,
+    linear-gradient(var(--color-fg), var(--color-fg)) center / 1px 100% no-repeat;
+  opacity: 0.55;
+  pointer-events: none;
+}
+/* Gradient line that draws on hover */
+.gline {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: -1px;
+  height: 2px;
+  background: linear-gradient(90deg, #ff6a13, #ffb48a 45%, #141414);
+  transform: scaleX(0);
+  transform-origin: 0 50%;
+  transition: transform 0.9s var(--ease-out-expo);
+  pointer-events: none;
+}
+.group:hover > .gline,
+.group:focus-visible > .gline,
+.is-active > .gline {
+  transform: scaleX(1);
+}
+/* Spotlight that follows the pointer inside a box */
+[data-spot] {
+  isolation: isolate;
+}
+[data-spot]::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  background: radial-gradient(420px circle at var(--mx, 50%) var(--my, 50%), rgba(255, 106, 19, 0.11), transparent 60%);
+  opacity: 0;
+  transition: opacity 0.5s;
+  pointer-events: none;
+}
+[data-spot]:hover::after {
+  opacity: 1;
+}
+[data-tilt] {
+  transition: transform 0.6s var(--ease-out-expo);
+  will-change: transform;
+}
+/* Row hover fill */
+.row-fill {
+  position: relative;
+  isolation: isolate;
+}
+.row-fill::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  background: var(--color-ink-2);
+  transform: scaleY(0);
+  transform-origin: 50% 100%;
+  transition: transform 0.6s var(--ease-out-expo);
+}
+.row-fill:hover::after {
+  transform: scaleY(1);
+}
+/* Marquee */
+.marquee-track {
+  display: flex;
+  width: max-content;
+  will-change: transform;
+}
+/* Custom cursor follower */
+.cursor-dot {
+  position: fixed;
+  left: 0;
+  top: 0;
+  z-index: 90;
+  width: 10px;
+  height: 10px;
+  margin: -5px 0 0 -5px;
+  border-radius: 999px;
+  background: #ff6a13;
+  pointer-events: none;
+  display: grid;
+  place-items: center;
+  transition:
+    width 0.45s var(--ease-out-expo),
+    height 0.45s var(--ease-out-expo),
+    margin 0.45s var(--ease-out-expo),
+    background-color 0.3s,
+    opacity 0.3s;
+}
+.cursor-dot span {
+  font-family: var(--font-mono);
+  font-size: 11px;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: #141414;
+  opacity: 0;
+  transition: opacity 0.3s;
+}
+.cursor-dot.is-link {
+  width: 34px;
+  height: 34px;
+  margin: -17px 0 0 -17px;
+  background: rgba(255, 106, 19, 0.22);
+}
+.cursor-dot.is-view {
+  width: 86px;
+  height: 86px;
+  margin: -43px 0 0 -43px;
+  background: #ff6a13;
+}
+.cursor-dot.is-view span {
+  opacity: 1;
+}
+.cursor-dot.is-hidden {
+  opacity: 0;
+}
+@media (hover: none), (pointer: coarse) {
+  .cursor-dot {
+    display: none;
+  }
 }
 
 @media (prefers-reduced-motion: reduce) {
@@ -296,9 +474,11 @@
     transition-duration: 0.001ms !important;
     scroll-behavior: auto !important;
   }
-  .js [data-reveal] {
+  .js [data-reveal],
+  .js [data-reveal] .sw > span {
     opacity: 1;
     transform: none;
+    clip-path: none;
   }
 }
 
@@ -314,6 +494,27 @@
     transform: none;
     filter: none;
   }
+}
+@keyframes float {
+  0%,
+  100% {
+    transform: translate3d(0, -6px, 0);
+  }
+  50% {
+    transform: translate3d(0, 8px, 0);
+  }
+}
+@keyframes wipe-in {
+  from {
+    clip-path: inset(0 100% 0 0);
+  }
+  to {
+    clip-path: inset(0 0 0 0);
+  }
+}
+.wipe-in {
+  animation: wipe-in 1.6s var(--ease-in-out-quart) both;
+  animation-delay: var(--d, 0ms);
 }
 .hero-rise {
   animation: hero-rise 1.2s var(--ease-out-expo) both;

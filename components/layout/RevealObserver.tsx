@@ -3,7 +3,7 @@
 import { useEffect } from "react";
 import { usePathname } from "next/navigation";
 
-/** Adds `.is-in` to [data-reveal] elements as they enter the viewport. */
+/** Adds `.is-in` to [data-reveal] elements just before they enter the viewport. */
 export function RevealObserver() {
   const pathname = usePathname();
   useEffect(() => {
@@ -21,7 +21,7 @@ export function RevealObserver() {
           }
         }
       },
-      { rootMargin: "0px 0px -8% 0px", threshold: 0.01 },
+      { rootMargin: "0px 0px 12% 0px", threshold: 0 },
     );
     els.forEach((el) => io.observe(el));
     return () => io.disconnect();

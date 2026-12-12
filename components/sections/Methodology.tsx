@@ -7,6 +7,7 @@ import { useScrollProgress } from "@/lib/hooks";
 import { usePointer, useSceneGate } from "@/components/three/gate";
 import { ProcessSchematic } from "@/components/ui/Schematics";
 import { SectionHead } from "@/components/ui/SectionHead";
+import { Marquee } from "@/components/ui/Marquee";
 
 const MethodologyScene = dynamic(() => import("@/components/three/MethodologyScene"), { ssr: false });
 
@@ -32,7 +33,12 @@ export function Methodology() {
   }, [progress, stageRef]);
 
   return (
-    <section aria-labelledby="method-title" className="theme-dark py-24 md:py-36">
+    <section aria-labelledby="method-title" className="theme-dark overflow-hidden pb-24 pt-16 md:pb-36 md:pt-20">
+      <Marquee
+        className="mb-16 text-[clamp(4rem,13vw,12rem)] font-semibold uppercase leading-[0.9] tracking-[-0.055em] md:mb-24"
+        items={["Our approach", "Understand", "Architect", "Build", "Scale"]}
+        speed={0.8}
+      />
       <div className="container-x">
         <SectionHead
           label="Our approach"
@@ -49,8 +55,11 @@ export function Methodology() {
           {steps.map((s, i) => (
             <li
               key={s.index}
-              className={`border-t pt-4 transition-[opacity,border-color] duration-700 ${i === active ? "border-fg" : "border-line lg:opacity-55"}`}
+              className={`relative border-t border-line pt-4 transition-opacity duration-700 ${i === active ? "is-active" : "lg:opacity-55"}`}
+              data-reveal
+              style={{ ["--reveal-delay" as string]: `${i * 90}ms` }}
             >
+              <span className="gline !top-[-1px] !bottom-auto" aria-hidden />
               <p className="flex items-center gap-3">
                 <span className="font-mono text-[13px] text-accent">{s.index}</span>
                 <span className="text-[17px] font-medium tracking-[-0.02em]">{s.title}</span>

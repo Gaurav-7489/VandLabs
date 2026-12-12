@@ -1,6 +1,7 @@
 import { HomeHero } from "@/components/sections/HomeHero";
 import { About } from "@/components/sections/About";
 import { SelectedWork } from "@/components/sections/SelectedWork";
+import { FieldGallery } from "@/components/sections/FieldGallery";
 import { Capabilities } from "@/components/sections/Capabilities";
 import { Divisions } from "@/components/sections/Divisions";
 import { Methodology } from "@/components/sections/Methodology";
@@ -14,6 +15,7 @@ export default function HomePage() {
       <HomeHero />
       <About />
       <SelectedWork />
+      <FieldGallery />
       <Capabilities />
       <Methodology />
       <Divisions />

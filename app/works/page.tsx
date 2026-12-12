@@ -28,6 +28,7 @@ export default function WorksPage() {
                 <div className="relative overflow-hidden border border-line bg-ink-2">
                   {w.cover ? (
                     <Image
+                      loading="eager"
                       src={w.cover.src}
                       alt={w.cover.alt}
                       width={w.cover.width}

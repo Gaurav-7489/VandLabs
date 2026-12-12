@@ -5,6 +5,9 @@ import { Nav } from "@/components/layout/Nav";
 import { Footer } from "@/components/layout/Footer";
 import { SmoothScroll } from "@/components/layout/SmoothScroll";
 import { RevealObserver } from "@/components/layout/RevealObserver";
+import { ScrollFx } from "@/components/layout/ScrollFx";
+import { ScrollProgress } from "@/components/layout/ScrollProgress";
+import { Cursor } from "@/components/layout/Cursor";
 import { site } from "@/lib/content";
 import { JsonLd, organizationLd } from "@/lib/seo";
 
@@ -36,6 +39,9 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
       <body className="bg-ink text-fg">
         <SmoothScroll />
         <RevealObserver />
+        <ScrollFx />
+        <ScrollProgress />
+        <Cursor />
         <Nav />
         <main id="main" tabIndex={-1} className="outline-none">
           {children}

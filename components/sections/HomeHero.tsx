@@ -6,8 +6,11 @@ import { useEffect, useRef, useState } from "react";
 import { useScrollProgress } from "@/lib/hooks";
 import { usePointer, useSceneGate } from "@/components/three/gate";
 import { CoreSchematic } from "@/components/ui/Schematics";
-import { Wordmark } from "@/components/ui/Logo";
+import { LiveWordmark } from "@/components/ui/LiveWordmark";
+import { Scramble } from "@/components/ui/Scramble";
+import { Marquee } from "@/components/ui/Marquee";
 import { services, site } from "@/lib/content";
+import { Split } from "@/components/ui/Split";
 
 const HeroScene = dynamic(() => import("@/components/three/HeroScene"), { ssr: false });
 
@@ -37,19 +40,19 @@ export function HomeHero() {
   return (
     <section aria-labelledby="hero-title" className="relative pt-[66px]">
       <div className="container-x">
-        <Wordmark className="hero-rise mt-8 block w-full text-fg md:mt-10" />
+        <LiveWordmark className="wipe-in mt-8 block w-full text-fg md:mt-10" />
 
         <div className="mt-10 grid gap-6 md:mt-14 md:grid-cols-12">
-          <p className="mono-copy hero-rise md:col-span-4" style={{ ["--d" as string]: "120ms" }}>
-            Studio &amp; Intelligence
-            <br />
-            Digital systems lab
-            <br />
-            {site.location}
+          <p className="mono-copy hero-rise flex flex-col md:col-span-4" style={{ ["--d" as string]: "120ms" }}>
+            <Scramble text="Studio & Intelligence" delay={500} />
+            <Scramble text="Digital systems lab" delay={650} />
+            <Scramble text={site.location} delay={800} />
           </p>
           <p className="mono-copy plus-copy hero-rise max-w-[44ch] md:col-span-4" style={{ ["--d" as string]: "180ms" }}>
-            Systems that think, adapt and engineer the future — brands, platforms and intelligent automation for
-            ambitious businesses.
+            <Scramble
+              delay={700}
+              text="Systems that think, adapt and engineer the future — brands, platforms and intelligent automation for ambitious businesses."
+            />
           </p>
           <ul className="mono-copy hero-rise md:col-span-4" style={{ ["--d" as string]: "240ms" }}>
             {services.map((s) => (
@@ -63,12 +66,15 @@ export function HomeHero() {
         </div>
 
         <div className="mt-20 grid gap-10 md:mt-28 lg:grid-cols-12 lg:items-end">
-          <h1 id="hero-title" className="display text-[clamp(2.5rem,4.5vw,4.5rem)] lg:col-span-8">
-            <span className="hero-rise block" style={{ ["--d" as string]: "200ms" }}>
-              Building systems that think.
+          <h1 id="hero-title" className="display text-[clamp(2.5rem,4.5vw,4.5rem)] lg:col-span-8" data-reveal="split" style={{ ["--reveal-delay" as string]: "350ms" }}>
+            <span className="block">
+              <Split>Building systems that think.</Split>
             </span>
-            <span className="hero-rise block" style={{ ["--d" as string]: "260ms" }}>
-              Adapt. <span className="text-soft">Engineer the future.</span>
+            <span className="block">
+              <Split offset={4}>Adapt.</Split>{" "}
+              <span className="text-soft">
+                <Split offset={5}>Engineer the future.</Split>
+              </span>
             </span>
           </h1>
           <div className="hero-rise lg:col-span-4 lg:col-start-9 lg:pb-1.5" style={{ ["--d" as string]: "340ms" }}>
@@ -104,6 +110,11 @@ export function HomeHero() {
           <p className="label absolute right-5 top-5 hidden text-white/60 md:right-6 md:top-6 md:block">Real-time WebGL</p>
         </div>
       </div>
+
+      <Marquee
+        className="mt-16 text-[clamp(3.5rem,11vw,10rem)] font-medium leading-[1] tracking-[-0.05em] md:mt-24"
+        items={["Strategy", "Design", "Engineering", "Intelligence", "Automation"]}
+      />
     </section>
   );
 }

@@ -4,16 +4,15 @@ import { useEffect, useRef, useState } from "react";
 import { useIsDesktop, useReducedMotion, useWebGL } from "@/lib/hooks";
 
 /**
- * Decides whether a 3D scene should mount (WebGL available, near the viewport) and whether
- * it should render frames (visible). Once mounted a scene stays mounted while the page is
- * open; it simply stops rendering off-screen. Unmounting on navigation disposes GPU memory.
+ * Decides whether a 3D scene should mount (as soon as WebGL is confirmed, no lazy loading) and
+ * whether it should render frames (visible). Scenes stay mounted while the page is open and
+ * simply stop rendering off-screen. Unmounting on navigation disposes GPU memory.
  */
 export function useSceneGate<T extends HTMLElement>(rootMargin = "300px") {
   const ref = useRef<T | null>(null);
   const webgl = useWebGL();
   const reduced = useReducedMotion();
   const desktop = useIsDesktop();
-  const [seen, setSeen] = useState(false);
   const [visible, setVisible] = useState(false);
   const [weak, setWeak] = useState(false);
 
@@ -29,7 +28,6 @@ export function useSceneGate<T extends HTMLElement>(rootMargin = "300px") {
     const io = new IntersectionObserver(
       ([e]) => {
         setVisible(e.isIntersecting);
-        if (e.isIntersecting) setSeen(true);
       },
       { rootMargin },
     );
@@ -45,7 +43,7 @@ export function useSceneGate<T extends HTMLElement>(rootMargin = "300px") {
   return [
     ref,
     {
-    mount: webgl === true && seen,
+    mount: webgl === true,
     fallback: webgl === false,
     active: visible,
     reduced,

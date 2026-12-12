@@ -1,6 +1,6 @@
 import Link from "next/link";
 import { nav, services, site } from "@/lib/content";
-import { Wordmark } from "@/components/ui/Logo";
+import { LiveWordmark } from "@/components/ui/LiveWordmark";
 import { LiveClock } from "@/components/ui/LiveClock";
 
 export function Footer() {
@@ -11,7 +11,7 @@ export function Footer() {
         Footer
       </h2>
       <div className="container-x pt-10 md:pt-12">
-        <Wordmark className="block w-full" />
+        <LiveWordmark className="block w-full" peak={760} />
       </div>
 
       <div className="container-x grid gap-14 py-16 md:grid-cols-2 md:py-20">

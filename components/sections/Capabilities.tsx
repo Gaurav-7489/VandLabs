@@ -19,11 +19,13 @@ export function Capabilities() {
 
         <ol className="mt-16 border-t border-line md:mt-20">
           {services.map((s) => (
-            <li key={s.slug} className="border-b border-line">
+            <li key={s.slug} className="group relative border-b border-line" data-reveal style={{ ["--reveal-delay" as string]: `${Number(s.index) * 70}ms` }}>
               <details className="group/acc">
-                <summary className="grid cursor-pointer list-none grid-cols-[2.5rem_1fr_auto] items-start gap-x-4 gap-y-3 py-7 md:grid-cols-12 md:py-9 [&::-webkit-details-marker]:hidden">
+                <summary className="row-fill grid cursor-pointer list-none grid-cols-[2.5rem_1fr_auto] items-start gap-x-4 gap-y-3 py-7 md:grid-cols-12 md:py-9 [&::-webkit-details-marker]:hidden">
                   <span className="pt-1.5 font-mono text-[13px] text-accent md:col-span-2 md:pl-3.5">{s.index}</span>
-                  <span className="text-[clamp(1.5rem,2.3vw,2rem)] leading-[1.15] tracking-[-0.035em] md:col-span-4">{s.title}</span>
+                  <span className="text-[clamp(1.5rem,2.3vw,2rem)] leading-[1.15] tracking-[-0.035em] transition-transform duration-700 ease-[var(--ease-out-expo)] group-hover:translate-x-3 md:col-span-4">
+                    {s.title}
+                  </span>
                   <span
                     className="relative mt-2.5 size-4 shrink-0 md:order-last md:col-span-1 md:justify-self-end md:mr-5"
                     aria-hidden
@@ -51,6 +53,7 @@ export function Capabilities() {
                   </div>
                 </div>
               </details>
+              <span className="gline" aria-hidden />
             </li>
           ))}
         </ol>

@@ -23,7 +23,7 @@ export function SelectedWork() {
 
         <div className="mt-16 grid gap-x-5 gap-y-20 md:mt-20 md:grid-cols-2">
           {published.map((w, i) => (
-            <article key={w.slug} aria-labelledby={`work-${w.slug}`} data-reveal style={{ ["--reveal-delay" as string]: `${i * 100}ms` }}>
+            <article key={w.slug} aria-labelledby={`work-${w.slug}`} className={i % 2 ? "md:mt-28" : ""}>
               <div className="flex items-end justify-between gap-4 pb-4">
                 <div className="text-[clamp(1.2rem,1.6vw,1.45rem)] leading-[1.15] tracking-[-0.03em]">
                   <p className="text-soft">{w.industry}</p>
@@ -35,19 +35,31 @@ export function SelectedWork() {
                   View project
                 </Link>
               </div>
-              <Link href={`/works/${w.slug}`} className="group block overflow-hidden bg-ink-3" tabIndex={-1} aria-hidden>
+              <Link
+                href={`/works/${w.slug}`}
+                className="group block overflow-hidden bg-ink-3"
+                tabIndex={-1}
+                aria-hidden
+                data-reveal="clip"
+                data-cursor="view"
+                style={{ ["--reveal-delay" as string]: `${i * 120}ms` }}
+              >
                 {w.cover && (
-                  <Image
-                    src={w.cover.src}
-                    alt=""
-                    width={w.cover.width}
-                    height={w.cover.height}
-                    sizes="(min-width: 768px) 50vw, 100vw"
-                    className="aspect-[4/3] h-auto w-full object-cover transition-transform duration-[1.6s] ease-[cubic-bezier(0.16,1,0.3,1)] group-hover:scale-[1.03]"
-                  />
+                  <span className="block overflow-hidden" data-zoom>
+                    <Image
+                      src={w.cover.src}
+                      alt=""
+                      width={w.cover.width}
+                      height={w.cover.height}
+                      loading="eager"
+                      sizes="(min-width: 768px) 50vw, 100vw"
+                      className="aspect-[4/3] h-auto w-full object-cover transition-[transform,filter] duration-[1.4s] ease-[cubic-bezier(0.16,1,0.3,1)] group-hover:scale-[1.05]"
+                    />
+                  </span>
                 )}
               </Link>
-              <dl className="mt-4 border-t border-fg/80">
+              <div className="mt-4 h-px bg-fg/80" data-reveal="line" style={{ ["--reveal-delay" as string]: `${200 + i * 120}ms` }} aria-hidden />
+              <dl>
                 <div className="grid grid-cols-[7.5rem_1fr] border-b border-line py-3">
                   <dt className="label">Services</dt>
                   <dd className="mono-copy">{w.services.join(" · ")}</dd>
@@ -77,7 +89,7 @@ export function SelectedWork() {
             <ul>
               {upcoming.map((w) => (
                 <li key={w.slug} className="border-b border-line">
-                  <Link href={`/works/${w.slug}`} className="group grid grid-cols-12 items-center gap-4 py-5">
+                  <Link href={`/works/${w.slug}`} className="row-fill group grid grid-cols-12 items-center gap-4 px-2 py-5 transition-[padding] duration-500 hover:px-4">
                     <span className="col-span-7 text-[16px] tracking-[-0.01em] md:col-span-6">{w.title}</span>
                     <span className="mono-copy col-span-3 hidden md:block">{w.industry}</span>
                     <span className="col-span-5 flex items-center justify-end gap-5 md:col-span-3">

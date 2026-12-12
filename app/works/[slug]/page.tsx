@@ -106,7 +106,7 @@ export default async function WorkPage({ params }: { params: Promise<{ slug: str
           </section>
           {w.gallery[0] && (
             <div className="container-x">
-              <Image src={w.gallery[0].src} alt={w.gallery[0].alt} width={w.gallery[0].width} height={w.gallery[0].height} sizes="(min-width: 1440px) 1330px, 100vw" className="h-auto w-full border border-line" />
+              <Image loading="eager" src={w.gallery[0].src} alt={w.gallery[0].alt} width={w.gallery[0].width} height={w.gallery[0].height} sizes="(min-width: 1440px) 1330px, 100vw" className="h-auto w-full border border-line" />
             </div>
           )}
           <section aria-labelledby="solution" className="container-x grid gap-12 py-20 md:grid-cols-12 md:py-28">
@@ -165,6 +165,7 @@ export default async function WorkPage({ params }: { params: Promise<{ slug: str
             <section aria-label={`${w.title} gallery`} className="container-x grid gap-4 pb-20 sm:grid-cols-2 md:pb-28">
               {w.gallery.slice(1).map((g, i) => (
                 <Image
+                  loading="eager"
                   key={g.src}
                   src={g.src}
                   alt={g.alt}

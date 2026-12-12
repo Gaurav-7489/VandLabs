@@ -26,14 +26,15 @@ export function Divisions() {
             <Link
               key={d.key}
               href={d.href}
-              className="group tick relative flex min-h-[30rem] flex-col border-b border-r border-line p-5 transition-colors duration-500 hover:bg-ink-2 md:p-6"
+              className="group tick cross relative flex min-h-[30rem] flex-col border-b border-r border-line p-5 md:p-6"
+              data-spot
               data-reveal
               style={{ ["--reveal-delay" as string]: `${i * 100}ms` }}
             >
               <span className="font-mono text-[13px] text-accent">{d.n}</span>
               <span className="label mt-2">{d.tag}</span>
               <span className="mt-auto block pt-16">
-                <span className="block text-[clamp(2rem,3.4vw,3rem)] leading-[1.05] tracking-[-0.04em]">{d.data.name}</span>
+                <span className="block text-[clamp(2rem,3.4vw,3rem)] leading-[1.05] tracking-[-0.04em] transition-transform duration-700 ease-[var(--ease-out-expo)] group-hover:translate-x-2">{d.data.name}</span>
                 <span className="mt-3 block max-w-md text-[16px] leading-[1.55] text-mute">{d.data.line}</span>
                 <span className="mt-8 flex flex-wrap gap-x-5 gap-y-1.5">
                   {d.data.disciplines.map((x) => (
@@ -50,6 +51,7 @@ export function Divisions() {
                   Explore {d.data.name}
                 </span>
               </span>
+              <span className="gline" aria-hidden />
             </Link>
           ))}
         </div>
