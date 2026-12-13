@@ -3,7 +3,8 @@ import Link from "next/link";
 import { ArrowDown, ArrowUpRight } from "lucide-react";
 import { divisions, services, works, type Division } from "@/lib/content";
 import { Split } from "@/components/ui/Split";
-import { Scramble } from "@/components/ui/Scramble";
+import { IconTile } from "@/components/ui/Icons";
+import { IntelArt, StudioArt } from "@/components/ui/Illustrations";
 import { ServiceSchematic } from "@/components/ui/Schematics";
 import { Process } from "@/components/home/Process";
 import { FinalCta } from "@/components/sections/FinalCta";
@@ -12,18 +13,18 @@ const LOOK = {
   studio: {
     theme: "theme-studio",
     palette: "studio",
-    hero: "rings studio x=3.6 scale=1.05",
-    mid: "core studio x=-3.4 alpha=0.6",
-    process: "terrain studio alpha=0.85",
-    cta: "rings studio alpha=1 y=1.2 scale=0.75",
+    hero: "rings studio x=3.6 scale=1.05 my=5.2 ms=0.45",
+    mid: "core studio x=3.8 alpha=0.45 my=5 ms=0.4",
+    process: "terrain studio alpha=0.7",
+    cta: "rings studio alpha=0.9 y=1.6 scale=0.7 my=4.4 ms=0.42",
   },
   intelligence: {
     theme: "theme-intel",
     palette: "intel",
-    hero: "road intel alpha=1",
-    mid: "split intel x=0 alpha=0.5 scale=1.1",
-    process: "terrain intel alpha=0.85",
-    cta: "road intel alpha=0.9",
+    hero: "road intel alpha=0.85 my=3 ms=0.6",
+    mid: "split intel x=0 alpha=0.4 scale=1.1 ms=0.5",
+    process: "terrain intel alpha=0.7",
+    cta: "road intel alpha=0.8 ms=0.6",
   },
 } as const;
 
@@ -38,15 +39,10 @@ export function DivisionPage({ division }: { division: Division }) {
   return (
     <div className={look.theme}>
       {/* Hero */}
-      <section data-scene={look.hero} className="relative flex min-h-svh flex-col justify-end overflow-hidden pb-10 pt-32">
+      <section data-scene={look.hero} className="relative flex min-h-svh flex-col justify-end overflow-hidden pb-16 pt-[46svh] md:pt-32">
         <div className="container-x">
-          <p className="dot-label hero-rise mb-8">
-            <Scramble text={d.kicker} />
-          </p>
-          <p className="label hero-rise mb-5 !text-fg" style={{ ["--d" as string]: "80ms" }}>
-            {d.name}
-          </p>
-          <h1 className="display max-w-[13ch] text-[clamp(3rem,8.4vw,8.6rem)] leading-[0.9] tracking-[-0.058em]" data-reveal="split" style={{ ["--reveal-delay" as string]: "150ms" }}>
+          <p className="eyebrow hero-rise mb-8">{d.name}</p>
+          <h1 className="display max-w-[13ch] text-[clamp(2.8rem,8vw,8rem)] leading-[0.92] tracking-[-0.055em]" data-reveal="split" style={{ ["--reveal-delay" as string]: "150ms" }}>
             <Split>{d.headline}</Split>
           </h1>
           <div className="mt-10 grid gap-8 lg:grid-cols-12 lg:items-end">
@@ -63,67 +59,47 @@ export function DivisionPage({ division }: { division: Division }) {
             </div>
           </div>
         </div>
-        <div className="hero-rise mt-14 border-y border-line py-5" style={{ ["--d" as string]: "680ms" }}>
-          <div className="marquee" style={{ ["--marquee-speed" as string]: "30s" }}>
-            {[0, 1].map((k) => (
-              <ul key={k} className="marquee-track !gap-8 !pr-8" aria-hidden={k === 1 || undefined}>
-                {[...d.disciplines, ...d.disciplines].map((x, i) => (
-                  <li key={`${x}-${i}`} className="flex items-center gap-8 whitespace-nowrap font-mono text-[12px] uppercase tracking-[0.16em] text-mute">
-                    {x}
-                    <span className="size-1 rounded-full bg-accent" aria-hidden />
-                  </li>
-                ))}
-              </ul>
-            ))}
-          </div>
-        </div>
       </section>
 
-      {/* What it covers */}
-      <section data-scene={look.mid} aria-labelledby="disciplines" className="relative py-28 md:py-40">
-        <div className="container-x grid gap-12 lg:grid-cols-12">
-          <div className="lg:col-span-4">
-            <h2 id="disciplines" className="dot-label" data-reveal>
+      {/* What it covers: icon per discipline, with an illustration of the product */}
+      <section data-scene={look.mid} aria-labelledby="disciplines" className="relative py-24 md:py-32">
+        <div className="container-x grid gap-12 lg:grid-cols-12 lg:items-center">
+          <div className="lg:col-span-6">
+            <p className="eyebrow mb-6" data-reveal>
               What {d.short} covers
-            </h2>
-            <p className="mt-6 max-w-sm text-[16px] leading-relaxed text-mute" data-reveal>
-              {d.line}
             </p>
+            <h2 id="disciplines" className="display max-w-[16ch] text-[clamp(2.2rem,4.6vw,4.2rem)]" data-reveal>
+              {d.line}
+            </h2>
+            <ul className="mt-12 grid gap-3 sm:grid-cols-2">
+              {d.disciplines.map((x, i) => (
+                <li key={x} className="panel flex items-center gap-4 p-4" data-reveal style={{ ["--reveal-delay" as string]: `${i * 60}ms` }}>
+                  <IconTile name={x} />
+                  <span className="text-[16px] font-medium">{x}</span>
+                </li>
+              ))}
+            </ul>
           </div>
-          <ol className="lg:col-span-8">
-            {d.disciplines.map((x, i) => (
-              <li key={x} className="group relative overflow-hidden border-t border-line last:border-b" data-reveal style={{ ["--reveal-delay" as string]: `${i * 60}ms` }}>
-                <span
-                  className="absolute inset-0 origin-bottom scale-y-0 bg-accent/10 transition-transform duration-700 ease-[var(--ease-out-expo)] group-hover:scale-y-100"
-                  aria-hidden
-                />
-                <span className="relative flex items-baseline justify-between gap-6 py-6 md:py-8">
-                  <span className="text-[clamp(1.6rem,3.6vw,3.4rem)] font-medium leading-none tracking-[-0.045em] transition-transform duration-700 ease-[var(--ease-out-expo)] group-hover:translate-x-4">
-                    {x}
-                  </span>
-                  <span className="font-mono text-[12px] text-accent">{String(i + 1).padStart(2, "0")}</span>
-                </span>
-              </li>
-            ))}
-          </ol>
+          <div className="stage overflow-hidden p-4 lg:col-span-5 lg:col-start-8" data-reveal>
+            {division === "studio" ? <StudioArt className="h-auto w-full" /> : <IntelArt className="h-auto w-full" />}
+          </div>
         </div>
       </section>
 
       {/* Capabilities */}
       <section id="capabilities" aria-labelledby="caps" className="relative scroll-mt-10 py-28 md:py-36">
         <div className="container-x">
-          <p className="dot-label mb-6" data-reveal>
-            Core capabilities
+          <p className="eyebrow mb-6" data-reveal>
+            Services
           </p>
-          <h2 id="caps" className="display mb-14 max-w-[16ch] text-[clamp(2.4rem,5vw,4.8rem)]" data-reveal="split">
-            <Split>{division === "studio" ? "How we shape the way you are seen." : "How we change the way you operate."}</Split>
+          <h2 id="caps" className="display mb-14 text-[clamp(2.2rem,4.6vw,4.2rem)]" data-reveal>
+            What we deliver
           </h2>
           <div className="grid gap-4 lg:grid-cols-2">
             {caps.map((s, i) => (
               <Link
                 key={s.slug}
                 href={`/services/${s.slug}`}
-                data-spot
                 data-reveal
                 data-cursor="view"
                 data-cursor-label="Open"
@@ -133,19 +109,12 @@ export function DivisionPage({ division }: { division: Division }) {
                 <span className="stage relative block aspect-[16/9]">
                   <ServiceSchematic index={Number(s.index) - 1} className="absolute inset-0 h-full w-full transition-transform duration-[1.4s] ease-[var(--ease-out-expo)] group-hover:scale-110" />
                 </span>
-                <span className="mt-8 flex items-center justify-between">
-                  <span className="font-mono text-[12px] text-accent">{s.index}</span>
-                  <ArrowUpRight className="size-5 text-mute transition-transform duration-500 group-hover:-translate-y-0.5 group-hover:translate-x-0.5 group-hover:text-fg" aria-hidden />
-                </span>
-                <span className="mt-4 block text-[clamp(1.8rem,2.8vw,2.8rem)] font-medium leading-[1.02] tracking-[-0.04em]">{s.title}</span>
-                <span className="mt-4 block max-w-lg text-[15px] leading-relaxed text-mute">{s.intro}</span>
-                <span className="mt-8 grid gap-x-6 gap-y-2 border-t border-line pt-6 sm:grid-cols-2">
-                  {s.deliverables.map((x) => (
-                    <span key={x} className="flex items-center gap-2.5 text-[14px] text-mute">
-                      <span className="size-1 rounded-full bg-accent" aria-hidden />
-                      {x}
-                    </span>
-                  ))}
+                <span className="mt-8 flex items-start justify-between gap-6">
+                  <span>
+                    <span className="block text-[clamp(1.6rem,2.4vw,2.2rem)] font-semibold leading-[1.05] tracking-[-0.03em]">{s.title}</span>
+                    <span className="mt-3 block max-w-md text-[16px] leading-relaxed text-mute">{s.short}</span>
+                  </span>
+                  <ArrowUpRight className="mt-1 size-5 shrink-0 text-mute transition-transform duration-500 group-hover:-translate-y-0.5 group-hover:translate-x-0.5 group-hover:text-fg" aria-hidden />
                 </span>
               </Link>
             ))}
@@ -157,19 +126,17 @@ export function DivisionPage({ division }: { division: Division }) {
         steps={d.steps}
         label="How it works"
         scene={look.process}
-        title={
-          <>
-            {division === "studio" ? "Four steps from idea" : "Four steps from scattered data"}{" "}
-            <em className="text-mute">{division === "studio" ? "to a brand that performs." : "to decisions that run themselves."}</em>
-          </>
-        }
+        title="Four steps, start to finish"
       />
 
       {relatedWork.length > 0 && (
         <section aria-labelledby="dw" className="relative py-28">
           <div className="container-x">
-            <h2 id="dw" className="dot-label mb-12" data-reveal>
-              Studio work
+            <p className="eyebrow mb-6" data-reveal>
+              Case studies
+            </p>
+            <h2 id="dw" className="display mb-12 text-[clamp(2.2rem,4.6vw,4.2rem)]" data-reveal>
+              Recent Studio work
             </h2>
             <ul className="grid gap-6 md:grid-cols-2">
               {relatedWork.map((w) => (
@@ -195,14 +162,17 @@ export function DivisionPage({ division }: { division: Division }) {
       {/* The other product */}
       <section className={`relative py-20 ${division === "studio" ? "theme-intel" : "theme-studio"}`}>
         <div className="container-x">
-          <Link href={other.href} data-spot data-transition-label={other.name} className="panel group flex flex-col gap-10 p-8 transition-colors hover:border-line-2 md:flex-row md:items-end md:justify-between md:p-14">
-            <span>
-              <span className="dot-label">The other half of VandLabs</span>
-              <span className="mt-8 block text-[clamp(2.2rem,5vw,4.6rem)] font-medium leading-[0.95] tracking-[-0.05em]">{other.name}</span>
-              <span className="mt-4 block max-w-lg text-[16px] text-mute">{other.line}</span>
+          <Link href={other.href} data-transition-label={other.name} className="panel group grid grid-cols-1 items-center gap-8 p-5 transition-colors hover:border-line-2 sm:p-6 md:grid-cols-2 md:p-10 [&>*]:min-w-0">
+            <span className="stage block overflow-hidden p-3">
+              {otherKey === "studio" ? <StudioArt className="h-auto w-full" /> : <IntelArt className="h-auto w-full" />}
             </span>
-            <span className="flex size-20 shrink-0 items-center justify-center rounded-full border border-line-2 transition-colors duration-500 group-hover:border-accent group-hover:bg-accent group-hover:text-ink">
-              <ArrowUpRight className="size-7" aria-hidden />
+            <span className="block">
+              <span className="eyebrow">Our other product</span>
+              <span className="mt-6 block text-[clamp(1.9rem,3.6vw,3.2rem)] font-semibold leading-[1] tracking-[-0.04em]">{other.name}</span>
+              <span className="mt-4 block max-w-md text-[16px] text-mute">{other.line}</span>
+              <span className="btn btn-ghost mt-8 group-hover:border-accent">
+                Explore <ArrowUpRight className="size-4" aria-hidden />
+              </span>
             </span>
           </Link>
         </div>

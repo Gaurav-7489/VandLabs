@@ -4,7 +4,7 @@ import { Products } from "@/components/home/Products";
 import { Capabilities } from "@/components/home/Capabilities";
 import { Work } from "@/components/home/Work";
 import { Process } from "@/components/home/Process";
-import { Principles, Testimonials } from "@/components/home/Proof";
+import { Testimonials } from "@/components/home/Proof";
 import { FinalCta } from "@/components/sections/FinalCta";
 import { methodology } from "@/lib/content";
 
@@ -18,13 +18,9 @@ export default function HomePage() {
       <Work />
       <Process
         steps={methodology}
-        title={
-          <>
-            From first question <em className="text-mute">to a system that scales.</em>
-          </>
-        }
+        label="Our process"
+        title="How we work"
       />
-      <Principles />
       <Testimonials />
       <FinalCta />
     </>

@@ -83,7 +83,7 @@ export default async function ServicePage({ params }: { params: Promise<{ slug: 
         </h2>
         <ul className="grid gap-3 sm:grid-cols-2 md:col-span-9">
           {s.deliverables.map((d, i) => (
-            <li key={d} className="panel flex items-baseline gap-4 px-6 py-6 text-[16px]" data-spot>
+            <li key={d} className="panel flex items-baseline gap-4 px-6 py-6 text-[16px]">
               <span className="font-mono text-[13px] text-accent">{i + 1}.0</span>
               {d}
             </li>

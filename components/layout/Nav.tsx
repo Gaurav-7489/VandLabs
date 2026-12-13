@@ -184,7 +184,7 @@ export function Nav() {
               <nav aria-label="Site menu" className="lg:col-span-7">
                 <p className="label mb-6">Menu</p>
                 <ol>
-                  {nav.map((item, i) => {
+                  {nav.filter((n) => n.href !== "/studio" && n.href !== "/intelligence").map((item, i) => {
                     const active = isActive(item.href);
                     return (
                       <motion.li
@@ -230,11 +230,10 @@ export function Nav() {
                       key={k}
                       href={d.href}
                       onClick={() => setOpen(false)}
-                      data-spot
                       className={`panel group block p-6 transition-colors hover:border-line-2 ${k === "studio" ? "theme-studio" : "theme-intel"}`}
                     >
                       <span className="flex items-center justify-between">
-                        <span className="dot-label">{d.kicker}</span>
+                        <span className="text-[13px] font-medium text-accent">{k === "studio" ? "Brand & web" : "AI & data"}</span>
                         <ArrowUpRight className="size-5 text-mute transition-transform duration-500 group-hover:-translate-y-0.5 group-hover:translate-x-0.5 group-hover:text-fg" aria-hidden />
                       </span>
                       <span className="mt-8 block text-[22px] font-medium tracking-[-0.02em]">{d.name}</span>

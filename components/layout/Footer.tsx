@@ -1,9 +1,8 @@
 import Link from "next/link";
-import { nav, services, site } from "@/lib/content";
+import { nav, site } from "@/lib/content";
 import { LiveWordmark } from "@/components/ui/LiveWordmark";
-import { LiveClock } from "@/components/ui/LiveClock";
 
-/** Architectural footer: a ruled graphite plan with the wordmark set as its foundation. */
+/** Footer: contact, menu and the wordmark. */
 export function Footer() {
   const menu = nav.filter((n) => n.href !== "/");
   return (
@@ -15,9 +14,8 @@ export function Footer() {
       <div className="container-x">
         <div className="grid border-b border-line md:grid-cols-12">
           <div className="border-b border-line py-10 md:col-span-5 md:border-b-0 md:border-r md:py-14 md:pr-8">
-            <p className="dot-label">VandLabs — Parent company</p>
-            <p className="mt-8 max-w-[22ch] text-[clamp(1.75rem,2.8vw,2.6rem)] font-medium leading-[1.02] tracking-[-0.045em]">
-              Building systems that think, adapt and move businesses forward.
+            <p className="max-w-[24ch] text-[clamp(1.4rem,2.2vw,2rem)] font-semibold leading-[1.15] tracking-[-0.03em]">
+              VandLabs is the company behind VandLabs Studio and VandLabs Automotive Intelligence.
             </p>
           </div>
 
@@ -50,35 +48,9 @@ export function Footer() {
               <p className="label">Location</p>
               <p className="mt-1.5 text-[16px]">{site.location}</p>
             </div>
-            <div>
-              <p className="label">Products</p>
-              <p className="mt-1.5 text-[16px]">
-                <Link href="/studio" className="link-underline">
-                  Studio
-                </Link>{" "}
-                &amp;{" "}
-                <Link href="/intelligence" className="link-underline">
-                  Automotive Intelligence
-                </Link>
-              </p>
-            </div>
-            <LiveClock className="text-mute" />
           </div>
         </div>
 
-        <ul className="grid grid-cols-2 border-b border-line md:grid-cols-4" aria-label="Capabilities">
-          {services.map((s, i) => (
-            <li key={s.slug} className="border-line [&:not(:last-child)]:border-r max-md:[&:nth-child(2)]:border-r-0 max-md:[&:nth-child(-n+2)]:border-b">
-              <Link
-                href={`/services/${s.slug}`}
-                className="group row-fill flex h-full items-center gap-3 px-3 py-4 font-mono text-[12px] uppercase tracking-[0.04em] md:px-4"
-              >
-                <span className="text-accent">{i + 1}.0</span>
-                {s.title}
-              </Link>
-            </li>
-          ))}
-        </ul>
       </div>
 
       <div className="container-x pt-8 md:pt-10">

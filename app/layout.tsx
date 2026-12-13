@@ -10,6 +10,7 @@ import { ScrollProgress } from "@/components/layout/ScrollProgress";
 import { Cursor } from "@/components/layout/Cursor";
 import { Experience } from "@/components/experience/Experience";
 import { Onboarding } from "@/components/layout/Onboarding";
+import { Loader } from "@/components/layout/Loader";
 import { Transitions } from "@/components/layout/Transitions";
 import { SoundBridge } from "@/components/layout/Sound";
 import { site } from "@/lib/content";
@@ -19,7 +20,7 @@ const display = Geist({ subsets: ["latin"], variable: "--font-display", display:
 const mono = Geist_Mono({ subsets: ["latin"], variable: "--font-code", display: "swap" });
 const serif = Instrument_Serif({ subsets: ["latin"], weight: "400", style: ["italic"], variable: "--font-serif-face", display: "swap" });
 
-const INTRO_SCRIPT = `(function(){var d=document.documentElement;d.classList.add('js');try{var f=/[?&]intro\\b/.test(location.search);if(f||localStorage.getItem('vl-intro')!=='seen'){d.classList.add('intro-active')}}catch(e){}})();`;
+const INTRO_SCRIPT = `(function(){var d=document.documentElement;d.classList.add('js');try{var f=/[?&]intro\\b/.test(location.search);if(f||localStorage.getItem('vl-intro')!=='seen'){d.classList.add('intro-active')}else{d.classList.add('is-loading')}}catch(e){}})();`;
 
 export const metadata: Metadata = {
   metadataBase: new URL(site.url),
@@ -53,6 +54,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
         <SoundBridge />
         <Transitions />
         <Onboarding />
+        <Loader />
         <RevealObserver />
         <ScrollFx />
         <ScrollProgress />

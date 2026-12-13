@@ -56,15 +56,15 @@ export function Capabilities() {
   return (
     // GSAP wraps the pinned section in a spacer; this outer div keeps React's DOM ownership intact.
     <div>
-    <section ref={section} data-scene="rings brand alpha=0.45 scale=1.3" aria-labelledby="caps-title" className="relative overflow-hidden lg:h-svh">
+    <section ref={section} data-scene="rings brand alpha=0.35 scale=1.3 my=6.5 ms=0.5" aria-labelledby="caps-title" className="relative overflow-hidden lg:h-svh">
       <div ref={track} className="flex flex-col gap-4 px-[var(--pad)] py-24 lg:h-full lg:w-max lg:flex-row lg:items-center lg:gap-6 lg:py-0" style={{ perspective: "1400px" }}>
         <div className="flex shrink-0 flex-col justify-center lg:w-[36vw] lg:pr-10">
-          <p className="dot-label mb-6">What we do</p>
-          <h2 id="caps-title" className="display text-[clamp(2.6rem,5.4vw,5.6rem)]">
-            Four capabilities, <em className="text-mute">engineered as one.</em>
+          <p className="eyebrow mb-6">Services</p>
+          <h2 id="caps-title" className="display text-[clamp(2.4rem,5vw,5rem)]">
+            What we do
           </h2>
-          <p className="mt-6 max-w-md text-[16px] leading-relaxed text-mute">
-            We start with the business problem, then bring in the disciplines needed to solve it.
+          <p className="mt-6 max-w-sm text-[16px] leading-relaxed text-mute">
+            Four services. We combine them around the problem you need solved.
           </p>
           <Link href="/services" className="btn btn-ghost mt-10 self-start">
             All services <ArrowUpRight className="size-4" aria-hidden />
@@ -76,14 +76,13 @@ export function Capabilities() {
             key={s.slug}
             href={`/services/${s.slug}`}
             data-cap
-            data-spot
             data-cursor="view"
             data-cursor-label="Open"
             className={`panel group flex shrink-0 flex-col p-7 transition-colors duration-500 hover:border-line-2 md:p-9 lg:h-[72vh] lg:w-[min(31rem,34vw)] ${s.division === "studio" ? "theme-studio" : "theme-intel"}`}
           >
             <span className="flex items-center justify-between">
-              <span className="font-mono text-[12px] text-accent">{s.index} / 04</span>
-              <span className="label">{s.division === "studio" ? "Studio" : "Automotive Intelligence"}</span>
+              <span className="font-mono text-[13px] text-accent">{s.index}</span>
+              <span className="text-[13px] font-medium text-mute">{s.division === "studio" ? "Studio" : "Automotive Intelligence"}</span>
             </span>
             <span className="stage relative my-8 block aspect-[16/10] lg:my-auto">
               <ServiceSchematic index={i} className="absolute inset-0 h-full w-full transition-transform duration-[1.4s] ease-[var(--ease-out-expo)] group-hover:scale-110" />
@@ -92,7 +91,7 @@ export function Capabilities() {
               <span className="block text-[clamp(1.7rem,2.4vw,2.4rem)] font-medium leading-[1.05] tracking-[-0.035em]">{s.title}</span>
               <span className="mt-3 block text-[15px] leading-relaxed text-mute">{s.short}</span>
               <span className="mt-6 flex items-center justify-between border-t border-line pt-5">
-                <span className="label">{s.deliverables.length} deliverables</span>
+                <span className="text-[14px] font-medium">Learn more</span>
                 <ArrowUpRight className="size-5 text-mute transition-transform duration-500 group-hover:-translate-y-0.5 group-hover:translate-x-0.5 group-hover:text-fg" aria-hidden />
               </span>
             </span>

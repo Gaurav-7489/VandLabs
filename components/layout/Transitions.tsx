@@ -14,7 +14,8 @@ export function Transitions() {
   const router = useRouter();
   const pathname = usePathname();
   const root = useRef<HTMLDivElement>(null);
-  const label = useRef<HTMLSpanElement>(null);
+  const label = useRef<HTMLDivElement>(null);
+  const text = useRef<HTMLSpanElement>(null);
   const pending = useRef<string | null>(null);
   const fallback = useRef(0);
 
@@ -57,7 +58,7 @@ export function Transitions() {
       if (pending.current) return;
       pending.current = href;
       sound.play("nav");
-      if (label.current) label.current.textContent = a.dataset.transitionLabel || a.textContent?.trim().slice(0, 40) || "";
+      if (text.current) text.current.textContent = a.dataset.transitionLabel || a.textContent?.trim().slice(0, 40) || "";
       const cols = root.current?.querySelectorAll("i") ?? [];
       gsap.killTweensOf(cols);
       gsap.set(cols, { transformOrigin: "50% 100%" });
@@ -90,11 +91,17 @@ export function Transitions() {
       <i />
       <i />
       <i />
-      <span
+      <div
         ref={label}
-        className="pointer-events-none absolute inset-0 flex items-center justify-center font-mono text-[12px] uppercase tracking-[0.2em] text-mute"
+        className="pointer-events-none absolute inset-0 flex flex-col items-center justify-center gap-5"
         style={{ opacity: 0, transform: "translateY(12px)" }}
-      />
+      >
+        <svg viewBox="300 320 660 470" className="h-9 w-auto text-fg">
+          <path fill="currentColor" d="M325 340H442L612 620L556 722Z" />
+          <path fill="currentColor" d="M762 450H822L652 697H937L898 765H548Z" />
+        </svg>
+        <span ref={text} className="text-[15px] font-medium text-mute" />
+      </div>
     </div>
   );
 }

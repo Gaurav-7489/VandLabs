@@ -235,9 +235,9 @@ function Particles({ count, reduced }: { count: number; reduced: boolean }) {
       const wide = size.width >= 1024;
       if (group.current) {
         // On narrow screens shapes that sit beside text on desktop move above it instead.
-        const y = wide ? target.y : target.y * 0.6 + (target.x !== 0 ? 3.2 : 0);
+        const y = wide ? target.y : Number.isNaN(target.my) ? target.y * 0.6 + (target.x !== 0 ? 3.2 : 0) : target.my;
         gsap.to(group.current.position, { x: wide ? target.x : 0, y, duration: d, ease: "power3.inOut" });
-        const s = target.scale * (size.width < 768 ? 0.68 : 1);
+        const s = wide ? target.scale : Number.isNaN(target.ms) ? target.scale * (size.width < 768 ? 0.68 : 0.85) : target.ms;
         gsap.to(group.current.scale, { x: s, y: s, z: s, duration: d, ease: "power3.inOut" });
       }
       gsap.to(motion.current, { ...MOTION[target.shape], duration: d });

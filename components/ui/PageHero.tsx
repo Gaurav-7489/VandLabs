@@ -1,6 +1,5 @@
 import type { ReactNode } from "react";
 import { Split } from "@/components/ui/Split";
-import { Scramble } from "@/components/ui/Scramble";
 
 /** Inner-page header: ruled technical label row, large headline, optional intro and aside. */
 export function PageHero({
@@ -22,9 +21,7 @@ export function PageHero({
     <section data-scene={scene} className="relative overflow-hidden pb-16 pt-36 md:pb-24 md:pt-48">
       <div className="container-x relative">
         <div className="flex items-center justify-between">
-          <p className="dot-label hero-rise">
-            <Scramble text={label} />
-          </p>
+          <p className="eyebrow hero-rise">{label}</p>
         </div>
         <div className="grid gap-12 pt-10 md:pt-12 lg:grid-cols-12 lg:gap-6">
           <div className={aside ? "lg:col-span-7" : "lg:col-span-11"}>

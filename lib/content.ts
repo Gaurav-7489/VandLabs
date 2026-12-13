@@ -364,24 +364,28 @@ export const methodology = [
     title: "Understand",
     body: "We immerse ourselves in your business to uncover objectives, operational constraints, market positioning, customer behavior, and growth opportunities. Before designing anything, we define what success actually means.",
     state: "Signals gathered",
+    short: "We learn your business, customers and goals before we design anything.",
   },
   {
     index: "02",
     title: "Architect",
     body: "We translate strategy into a complete digital blueprint: information architecture, user journeys, interaction systems, visual language, AI opportunities, and technical foundations, ensuring every decision serves a measurable business objective.",
     state: "Blueprint defined",
+    short: "We plan the structure, user journeys and technology behind the experience.",
   },
   {
     index: "03",
     title: "Build",
     body: "Our multidisciplinary team transforms the blueprint into a high-performance digital experience using modern engineering, premium design systems, intelligent automation, and rigorous quality assurance.",
     state: "System assembled",
+    short: "Design and engineering come together in a fast, reliable product.",
   },
   {
     index: "04",
     title: "Scale",
     body: "Launch is the beginning, not the finish line. We continuously optimize performance, refine user experience, introduce automation, and evolve the platform as your business grows.",
     state: "System replicated",
+    short: "After launch we measure, refine and automate as your business grows.",
   },
 ];
 
@@ -401,11 +405,31 @@ export const pillars = [
 ];
 
 export const manifesto = [
-  "We begin long before the first interface is designed. Every engagement starts with observation. We study the business, operations, customer behavior, communication, and digital infrastructure to understand how every part contributes to the whole before making a single creative decision.",
-  "With that foundation established, we define the system behind the experience. User journeys, information architecture, operational workflows, and technical requirements are organized into a scalable framework that guides every design and engineering decision.",
-  "Design then becomes the visible expression of that structure. Every layout, interaction, animation, and visual element is created to communicate clarity, build trust, and function as part of one connected ecosystem rather than isolated screens.",
-  "Engineering transforms that vision into a resilient digital product through scalable architecture, performance optimization, accessibility, and maintainable systems built to evolve alongside the business.",
-  "The work continues after launch through continuous refinement, measurement, and iteration, ensuring every digital experience grows with the organization instead of becoming obsolete.",
+  {
+    title: "Observe",
+    short: "We study the business, its customers and its systems before deciding anything.",
+    body: "We begin long before the first interface is designed. Every engagement starts with observation. We study the business, operations, customer behavior, communication, and digital infrastructure to understand how every part contributes to the whole before making a single creative decision.",
+  },
+  {
+    title: "Define",
+    short: "We map journeys, structure and requirements into one plan.",
+    body: "With that foundation established, we define the system behind the experience. User journeys, information architecture, operational workflows, and technical requirements are organized into a scalable framework that guides every design and engineering decision.",
+  },
+  {
+    title: "Design",
+    short: "Every screen and interaction is designed to be clear and build trust.",
+    body: "Design then becomes the visible expression of that structure. Every layout, interaction, animation, and visual element is created to communicate clarity, build trust, and function as part of one connected ecosystem rather than isolated screens.",
+  },
+  {
+    title: "Engineer",
+    short: "We build it fast, accessible and easy to maintain.",
+    body: "Engineering transforms that vision into a resilient digital product through scalable architecture, performance optimization, accessibility, and maintainable systems built to evolve alongside the business.",
+  },
+  {
+    title: "Evolve",
+    short: "After launch we measure and keep improving.",
+    body: "The work continues after launch through continuous refinement, measurement, and iteration, ensuring every digital experience grows with the organization instead of becoming obsolete.",
+  },
 ];
 
 export const principles = [

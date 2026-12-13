@@ -17,11 +17,14 @@ export type SceneTarget = {
   /** Overall particle brightness, 0..1 (dim behind dense text). */
   alpha?: number;
   scale?: number;
+  /** Optional y offset and scale used on narrow screens instead of the derived ones. */
+  my?: number;
+  ms?: number;
 };
 
 type Listener = (t: Required<SceneTarget>, opts: { duration: number }) => void;
 
-const defaults: Required<SceneTarget> = { shape: "cloud", palette: "brand", x: 0, y: 0, alpha: 1, scale: 1 };
+const defaults: Required<SceneTarget> = { shape: "cloud", palette: "brand", x: 0, y: 0, alpha: 1, scale: 1, my: NaN, ms: NaN };
 
 let current: Required<SceneTarget> = { ...defaults };
 const listeners = new Set<Listener>();
@@ -30,15 +33,7 @@ export const scene = {
   get: () => current,
   set(target: SceneTarget, duration = 1.8) {
     const next = { ...defaults, ...target };
-    if (
-      next.shape === current.shape &&
-      next.palette === current.palette &&
-      next.x === current.x &&
-      next.y === current.y &&
-      next.alpha === current.alpha &&
-      next.scale === current.scale
-    )
-      return;
+    if ((Object.keys(next) as (keyof SceneTarget)[]).every((k) => Object.is(next[k], current[k]))) return;
     current = next;
     listeners.forEach((l) => l(current, { duration }));
   },
@@ -64,6 +59,8 @@ export function parseScene(value: string): SceneTarget {
       if (k === "y") t.y = n;
       if (k === "alpha") t.alpha = n;
       if (k === "scale") t.scale = n;
+      if (k === "my") t.my = n;
+      if (k === "ms") t.ms = n;
     }
   }
   return t;

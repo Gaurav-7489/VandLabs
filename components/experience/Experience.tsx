@@ -7,6 +7,7 @@ import { gsap } from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
 import { parseScene, scene } from "@/lib/scene";
 import { detectWebGL } from "@/lib/hooks";
+import { Ambient } from "./Ambient";
 
 const Field = dynamic(() => import("./Field"), { ssr: false });
 
@@ -31,6 +32,7 @@ export function Experience() {
 
   return (
     <>
+      <Ambient />
       <div id="experience" aria-hidden>
         {mode?.ok ? <Field low={mode.low} reduced={mode.reduced} /> : null}
       </div>

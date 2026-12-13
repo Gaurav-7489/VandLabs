@@ -3,18 +3,19 @@
 import { useEffect, useRef, useState } from "react";
 import { gsap } from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
+import { IdeaIcon } from "@/components/ui/Icons";
 
-type Step = { title: string; body: string; index?: string; state?: string };
+type Step = { title: string; body: string; short?: string };
 
 /**
- * A process told in steps: the heading and a big step counter stay in place
- * while the steps scroll past; the active step lights up.
+ * A process told in steps. Each step is an icon, a word and one sentence. On wide screens the
+ * heading and a progress rail stay in place while the steps scroll past.
  */
 export function Process({
   steps,
-  label = "How we work",
+  label = "Process",
   title,
-  scene = "terrain brand alpha=0.9",
+  scene = "terrain brand alpha=0.8",
 }: {
   steps: readonly Step[];
   label?: string;
@@ -30,8 +31,8 @@ export function Process({
     const triggers = items.map((el, i) =>
       ScrollTrigger.create({
         trigger: el,
-        start: "top 60%",
-        end: "bottom 60%",
+        start: "top 62%",
+        end: "bottom 62%",
         onToggle: (self) => self.isActive && setActive(i),
       }),
     );
@@ -39,23 +40,22 @@ export function Process({
   }, []);
 
   return (
-    <section data-scene={scene} aria-labelledby="process-title" className="relative py-28 md:py-40">
-      <div className="container-x grid gap-14 lg:grid-cols-12">
+    <section data-scene={scene} aria-labelledby="process-title" className="relative py-28 md:py-36">
+      <div className="container-x grid gap-12 lg:grid-cols-12">
         <div className="lg:col-span-5">
           <div className="lg:sticky lg:top-32">
-            <p className="dot-label mb-6">{label}</p>
-            <h2 id="process-title" className="display text-[clamp(2.6rem,5vw,5rem)]">
+            <p className="eyebrow mb-6">{label}</p>
+            <h2 id="process-title" className="display max-w-[12ch] text-[clamp(2.4rem,5vw,4.8rem)]">
               {title}
             </h2>
-            <div className="mt-12 hidden items-end gap-6 lg:flex" aria-hidden>
-              <span className="font-mono text-[clamp(5rem,9vw,9rem)] leading-[0.8] tracking-[-0.06em] tabular-nums">
-                {String(active + 1).padStart(2, "0")}
-              </span>
-              <span className="mb-2 flex flex-col gap-2">
-                {steps.map((s, i) => (
-                  <span key={s.title} className={`block h-[2px] rounded-full transition-all duration-700 ${i === active ? "w-16 bg-accent" : "w-6 bg-line-2"}`} />
-                ))}
-              </span>
+            {/* progress rail: one segment per step */}
+            <div className="mt-12 hidden gap-2 lg:flex" aria-hidden>
+              {steps.map((s, i) => (
+                <span key={s.title} className="flex flex-col gap-3">
+                  <span className={`block h-[3px] w-16 rounded-full transition-colors duration-700 ${i <= active ? "bg-accent" : "bg-line-2"}`} />
+                  <span className={`text-[13px] font-medium transition-colors duration-700 ${i === active ? "text-fg" : "text-dim"}`}>{s.title}</span>
+                </span>
+              ))}
             </div>
           </div>
         </div>
@@ -63,14 +63,16 @@ export function Process({
           {steps.map((s, i) => (
             <li
               key={s.title}
-              className={`border-t border-line py-12 transition-opacity duration-700 md:py-16 lg:min-h-[52vh] ${i === active ? "opacity-100" : "lg:opacity-35"}`}
+              className={`flex gap-6 border-t border-line py-10 transition-opacity duration-700 md:py-14 lg:min-h-[44vh] ${i === active ? "" : "lg:opacity-50"}`}
             >
-              <p className="label mb-6 flex items-center gap-3">
-                <span className="text-accent">{s.index ?? String(i + 1).padStart(2, "0")}</span>
-                {s.state ? <span>— {s.state}</span> : null}
-              </p>
-              <h3 className="text-[clamp(2rem,3.6vw,3.4rem)] font-medium leading-[1] tracking-[-0.045em]">{s.title}</h3>
-              <p className="mt-6 max-w-xl text-[17px] leading-relaxed text-mute">{s.body}</p>
+              <span className={`flex size-14 shrink-0 items-center justify-center rounded-xl border transition-colors duration-700 ${i <= active ? "border-accent/50 bg-accent/10 text-accent" : "border-line bg-ink-2 text-mute"}`}>
+                <IdeaIcon name={s.title} className="size-6" />
+              </span>
+              <span>
+                <span className="font-mono text-[13px] text-dim">{String(i + 1).padStart(2, "0")}</span>
+                <h3 className="mt-1 text-[clamp(1.6rem,2.6vw,2.4rem)] font-semibold leading-[1.05] tracking-[-0.035em]">{s.title}</h3>
+                <p className="mt-3 max-w-md text-[17px] leading-relaxed text-mute">{s.short ?? s.body}</p>
+              </span>
             </li>
           ))}
         </ol>
