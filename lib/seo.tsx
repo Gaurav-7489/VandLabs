@@ -51,6 +51,6 @@ export const organizationLd = {
   address: { "@type": "PostalAddress", addressRegion: "WY", addressCountry: "US" },
   department: [
     { "@type": "Organization", name: "VandLabs Studio" },
-    { "@type": "Organization", name: "VandLabs Intelligence" },
+    { "@type": "Organization", name: "VandLabs Automotive Intelligence" },
   ],
 };

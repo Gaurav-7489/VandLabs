@@ -20,12 +20,12 @@ export default function WorksPage() {
         title="Systems built for real businesses."
         intro="Every project begins with how the business operates. These are the engagements we can share publicly, documented without inflated numbers."
       />
-      <section aria-label="Case studies" className="container-x py-20 md:py-28">
+      <section data-scene="cloud brand alpha=0.35" aria-label="Case studies" className="container-x py-20 md:py-28">
         <ul className="grid gap-x-8 gap-y-20 md:grid-cols-2">
           {works.map((w, i) => (
             <li key={w.slug} className={i % 2 ? "md:mt-32" : ""}>
               <Link href={`/works/${w.slug}`} className="group block" aria-label={`${w.title}${w.published ? " case study" : ", case study in preparation"}`}>
-                <div className="relative overflow-hidden border border-line bg-ink-2">
+                <div className="relative overflow-hidden rounded-2xl border border-line bg-ink-2" data-cursor="view">
                   {w.cover ? (
                     <Image
                       loading="eager"
@@ -39,7 +39,7 @@ export default function WorksPage() {
                   ) : (
                     <div className="grid-bg flex aspect-[4/3] items-center justify-center">
                       <span className="label flex items-center gap-2 text-cyan">
-                        <span className="size-1.5 bg-cyan" aria-hidden /> Case study in preparation
+                        <span className="size-1.5 animate-pulse rounded-full bg-accent" aria-hidden /> Case study in preparation
                       </span>
                     </div>
                   )}

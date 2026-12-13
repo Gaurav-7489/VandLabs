@@ -9,28 +9,27 @@ export function PageHero({
   intro,
   children,
   aside,
+  scene = "core brand x=3.8 alpha=0.85",
 }: {
   label: string;
   title: ReactNode;
   intro?: ReactNode;
   children?: ReactNode;
   aside?: ReactNode;
+  scene?: string;
 }) {
   return (
-    <section className="relative overflow-hidden border-b border-line pb-14 pt-24 md:pb-20 md:pt-28">
+    <section data-scene={scene} className="relative overflow-hidden pb-16 pt-36 md:pb-24 md:pt-48">
       <div className="container-x relative">
-        <div className="flex items-center justify-between border-b border-line pb-4">
+        <div className="flex items-center justify-between">
           <p className="dot-label hero-rise">
             <Scramble text={label} />
           </p>
-          <span className="label hero-rise" aria-hidden>
-            VandLabs — Studio &amp; Intelligence
-          </span>
         </div>
-        <div className="grid gap-12 pt-12 md:pt-16 lg:grid-cols-12 lg:gap-6">
+        <div className="grid gap-12 pt-10 md:pt-12 lg:grid-cols-12 lg:gap-6">
           <div className={aside ? "lg:col-span-7" : "lg:col-span-11"}>
             <h1
-              className="display max-w-[16ch] text-[clamp(2.8rem,6.6vw,6.5rem)] leading-[0.92] tracking-[-0.058em]"
+              className="display max-w-[15ch] text-[clamp(2.8rem,7vw,7rem)] leading-[0.9] tracking-[-0.058em]"
               data-reveal="split"
               style={{ ["--reveal-delay" as string]: "120ms" }}
             >

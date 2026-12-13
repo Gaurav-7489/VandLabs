@@ -4,10 +4,12 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
 import { AnimatePresence, motion } from "motion/react";
-import { Plus } from "lucide-react";
+import { ArrowUpRight } from "lucide-react";
 import { LiveClock } from "@/components/ui/LiveClock";
 import { Logo } from "@/components/ui/Logo";
-import { nav, site } from "@/lib/content";
+import { divisions, nav, site } from "@/lib/content";
+import { SoundToggle } from "@/components/layout/Sound";
+import { sound } from "@/lib/sound";
 
 export function Nav() {
   const pathname = usePathname();
@@ -42,7 +44,7 @@ export function Nav() {
   useEffect(() => {
     const lenis = (window as unknown as { __lenis?: { stop(): void; start(): void } }).__lenis;
     if (!open) {
-      lenis?.start();
+      if (!document.documentElement.classList.contains("intro-active")) lenis?.start();
       document.body.style.overflow = "";
       return;
     }
@@ -78,88 +80,88 @@ export function Nav() {
 
   const isActive = (href: string) => (href === "/" ? pathname === "/" : pathname.startsWith(href));
 
-  const primary = nav.filter((n) => n.href !== "/");
+  const primary = [
+    { label: "Studio", href: "/studio" },
+    { label: "Automotive Intelligence", href: "/intelligence" },
+    { label: "Work", href: "/works" },
+    { label: "About", href: "/about" },
+  ];
+  const toggle = () =>
+    setOpen((o) => {
+      sound.play(o ? "close" : "open");
+      return !o;
+    });
 
   return (
     <>
-      <a href="#main" className="sr-only z-[100] bg-fg px-4 py-2 text-ink focus:not-sr-only focus:fixed focus:left-4 focus:top-4">
+      <a href="#main" className="sr-only z-[100] rounded-full bg-fg px-4 py-2 text-ink focus:not-sr-only focus:fixed focus:left-4 focus:top-4">
         Skip to content
       </a>
       <header
-        className={`fixed inset-x-0 top-0 z-50 transition-transform duration-700 ease-[var(--ease-out-expo)] ${
-          hidden && !open ? "-translate-y-full" : "translate-y-0"
+        className={`site-chrome fixed inset-x-0 top-0 z-50 transition-transform duration-700 ease-[var(--ease-out-expo)] ${
+          hidden && !open ? "-translate-y-[130%]" : "translate-y-0"
         }`}
       >
-        <div className={`border-b bg-ink transition-[border-color] duration-500 ${scrolled || open ? "border-line-2" : "border-line"}`}>
-          <div className="container-x grid h-16 grid-cols-[1fr_auto] items-center gap-6 lg:h-[66px] lg:grid-cols-[1fr_auto_1fr]">
-            <div className="flex items-center gap-8">
-              <Link href="/" aria-label="VandLabs home" className="relative z-10">
-                <Logo />
-              </Link>
-              <span className="hidden md:inline-flex">
-                <LiveClock className="text-soft" />
+        <div className="container-x grid h-[76px] grid-cols-[1fr_auto] items-center gap-4 lg:grid-cols-[1fr_auto_1fr]">
+          <Link href="/" aria-label="VandLabs home" className="relative z-10 justify-self-start" data-transition-label="VandLabs">
+            <Logo />
+          </Link>
+
+          <nav aria-label="Primary" className="hidden lg:block" aria-hidden={open || undefined}>
+            <ul
+              className={`flex items-center gap-1 rounded-full border p-1 backdrop-blur-xl transition-colors duration-500 ${
+                scrolled ? "border-line bg-ink-2/70" : "border-transparent bg-transparent"
+              }`}
+            >
+              {primary.map((item) => {
+                const active = isActive(item.href);
+                return (
+                  <li key={item.href}>
+                    <Link
+                      href={item.href}
+                      tabIndex={open ? -1 : undefined}
+                      aria-current={active ? "page" : undefined}
+                      className={`relative flex h-9 items-center rounded-full px-4 text-[14px] transition-colors duration-300 ${
+                        active ? "bg-fg/10 text-fg" : "text-mute hover:text-fg"
+                      }`}
+                    >
+                      {item.label}
+                    </Link>
+                  </li>
+                );
+              })}
+            </ul>
+          </nav>
+
+          <div className="flex items-center justify-self-end gap-2">
+            <SoundToggle className="hidden md:inline-flex" />
+            <Link href="/contact" tabIndex={open ? -1 : undefined} className="btn btn-primary hidden !h-11 !px-5 !text-[14px] sm:inline-flex">
+              Start a project
+            </Link>
+            <button
+              ref={toggleRef}
+              type="button"
+              data-silent
+              onClick={toggle}
+              aria-expanded={open}
+              aria-controls="site-menu"
+              aria-label={open ? "Close menu" : "Open menu"}
+              className="group flex h-11 items-center gap-3 rounded-full border border-line bg-ink-2/60 pl-4 pr-3.5 backdrop-blur-xl transition-colors hover:border-line-2"
+            >
+              <span className="hidden font-mono text-[11px] uppercase tracking-[0.14em] text-mute group-hover:text-fg sm:inline">{open ? "Close" : "Menu"}</span>
+              <span className="relative block h-[8px] w-5" aria-hidden>
+                <span
+                  className={`absolute left-0 top-0 block h-[1.5px] w-full rounded bg-fg transition-transform duration-500 ease-[var(--ease-out-expo)] ${
+                    open ? "translate-y-[3.25px] rotate-45" : ""
+                  }`}
+                />
+                <span
+                  className={`absolute bottom-0 left-0 block h-[1.5px] w-full rounded bg-fg transition-transform duration-500 ease-[var(--ease-out-expo)] ${
+                    open ? "-translate-y-[3.25px] -rotate-45" : "group-hover:w-3/5"
+                  }`}
+                />
               </span>
-            </div>
-
-            <nav aria-label="Primary" className="hidden lg:block" aria-hidden={open || undefined}>
-              <ul className="flex items-center gap-1">
-                {primary.map((item) => {
-                  const active = isActive(item.href);
-                  return (
-                    <li key={item.href}>
-                      <Link
-                        href={item.href}
-                        tabIndex={open ? -1 : undefined}
-                        aria-current={active ? "page" : undefined}
-                        className="group relative flex h-9 items-center gap-1.5 px-3 font-mono text-[12px] uppercase tracking-[0.04em] text-fg xl:px-[0.85rem]"
-                      >
-                        <span
-                          className={`size-1.5 transition-colors duration-300 ${active ? "bg-accent" : "bg-transparent group-hover:bg-fg"}`}
-                          aria-hidden
-                        />
-                        <span className="relative">
-                          {item.label}
-                          <span
-                            className={`absolute -bottom-1 left-0 h-px bg-fg transition-[width] duration-500 ease-[var(--ease-out-expo)] ${
-                              active ? "w-full" : "w-0 group-hover:w-full"
-                            }`}
-                            aria-hidden
-                          />
-                        </span>
-                      </Link>
-                    </li>
-                  );
-                })}
-              </ul>
-            </nav>
-
-            <div className="flex items-center justify-self-end gap-2">
-              <Link href="/contact" tabIndex={open ? -1 : undefined} className="btn btn-accent hidden h-10 sm:inline-flex">
-                Start a project
-              </Link>
-              <button
-                ref={toggleRef}
-                type="button"
-                onClick={() => setOpen((o) => !o)}
-                aria-expanded={open}
-                aria-controls="site-menu"
-                aria-label={open ? "Close menu" : "Open menu"}
-                className="group flex size-[42px] items-center justify-center lg:hidden"
-              >
-                <span className="relative block h-[7px] w-7" aria-hidden>
-                  <span
-                    className={`absolute left-0 top-0 block h-px w-full bg-fg transition-transform duration-500 ease-[var(--ease-out-expo)] ${
-                      open ? "translate-y-[3px] rotate-45" : ""
-                    }`}
-                  />
-                  <span
-                    className={`absolute bottom-0 left-0 block h-px w-full bg-fg transition-transform duration-500 ease-[var(--ease-out-expo)] ${
-                      open ? "-translate-y-[3px] -rotate-45" : ""
-                    }`}
-                  />
-                </span>
-              </button>
-            </div>
+            </button>
           </div>
         </div>
       </header>
@@ -172,40 +174,41 @@ export function Nav() {
             role="dialog"
             aria-modal="true"
             aria-label="Site menu"
-            className="fixed inset-0 z-40 overflow-y-auto bg-ink"
-            initial={{ clipPath: "inset(0 0 100% 0)" }}
-            animate={{ clipPath: "inset(0 0 0% 0)" }}
-            exit={{ clipPath: "inset(0 0 100% 0)" }}
-            transition={{ duration: 0.7, ease: [0.76, 0, 0.24, 1] }}
+            className="fixed inset-0 z-40 overflow-y-auto bg-ink/80 backdrop-blur-2xl"
+            initial={{ clipPath: "circle(0% at calc(100% - 3rem) 2.4rem)" }}
+            animate={{ clipPath: "circle(150% at calc(100% - 3rem) 2.4rem)" }}
+            exit={{ clipPath: "circle(0% at calc(100% - 3rem) 2.4rem)" }}
+            transition={{ duration: 0.8, ease: [0.76, 0, 0.24, 1] }}
           >
-            <div className="container-x flex min-h-full flex-col gap-12 pb-8 pt-24">
-              <nav aria-label="Site menu">
-                <p className="label mb-4">Menu</p>
-                <ol className="border-t border-line">
+            <div className="container-x grid min-h-full gap-12 pb-8 pt-28 lg:grid-cols-12">
+              <nav aria-label="Site menu" className="lg:col-span-7">
+                <p className="label mb-6">Menu</p>
+                <ol>
                   {nav.map((item, i) => {
                     const active = isActive(item.href);
                     return (
                       <motion.li
                         key={item.href}
-                        className="border-b border-line"
-                        initial={{ opacity: 0, y: 16 }}
+                        className="overflow-hidden"
+                        initial={{ opacity: 0, y: 40 }}
                         animate={{ opacity: 1, y: 0 }}
                         exit={{ opacity: 0, transition: { duration: 0.15 } }}
-                        transition={{ delay: 0.2 + i * 0.04, duration: 0.7, ease: [0.16, 1, 0.3, 1] }}
+                        transition={{ delay: 0.25 + i * 0.05, duration: 0.9, ease: [0.16, 1, 0.3, 1] }}
                       >
                         <Link
                           href={item.href}
                           onClick={() => setOpen(false)}
                           aria-current={active ? "page" : undefined}
-                          className="group flex items-center gap-4 py-2.5"
+                          className="group flex items-baseline gap-5 py-1.5"
                         >
-                          <span className={`label w-8 shrink-0 ${active ? "text-accent" : ""}`}>{String(i + 1).padStart(2, "0")}</span>
+                          <span className={`label w-7 shrink-0 ${active ? "!text-accent" : ""}`}>{String(i + 1).padStart(2, "0")}</span>
                           <span
-                            className={`display flex-1 text-[clamp(2rem,6.4vh,3.5rem)] leading-[1.05] ${active ? "text-fg" : "text-soft group-hover:text-fg"}`}
+                            className={`display text-[clamp(2.1rem,6.5vh,4.4rem)] leading-[1.08] transition-[color,transform] duration-500 ease-[var(--ease-out-expo)] group-hover:translate-x-3 ${
+                              active ? "text-fg" : "text-soft group-hover:text-fg"
+                            }`}
                           >
                             {item.label}
                           </span>
-                          <Plus className="size-5 text-fg transition-transform duration-500 group-hover:rotate-90" strokeWidth={1.25} aria-hidden />
                         </Link>
                       </motion.li>
                     );
@@ -214,22 +217,42 @@ export function Nav() {
               </nav>
 
               <motion.div
-                className="mt-auto grid gap-6 sm:grid-cols-2"
-                initial={{ opacity: 0, y: 12 }}
-                animate={{ opacity: 1, y: 0, transition: { delay: 0.45, duration: 0.6 } }}
+                className="flex flex-col gap-4 lg:col-span-5 lg:pt-12"
+                initial={{ opacity: 0, y: 24 }}
+                animate={{ opacity: 1, y: 0, transition: { delay: 0.45, duration: 0.8, ease: [0.16, 1, 0.3, 1] } }}
                 exit={{ opacity: 0, transition: { duration: 0.15 } }}
               >
-                <div>
-                  <p className="label mb-2">Email</p>
-                  <a href={`mailto:${site.email}`} className="link-underline text-lg">
-                    {site.email}
-                  </a>
-                </div>
-                <div className="flex flex-col gap-4 sm:items-end">
-                  <LiveClock />
-                  <Link href="/contact" onClick={() => setOpen(false)} className="btn btn-accent w-full sm:w-auto">
-                    Start a project
-                  </Link>
+                <p className="label">Our products</p>
+                {(["studio", "intelligence"] as const).map((k) => {
+                  const d = divisions[k];
+                  return (
+                    <Link
+                      key={k}
+                      href={d.href}
+                      onClick={() => setOpen(false)}
+                      data-spot
+                      className={`panel group block p-6 transition-colors hover:border-line-2 ${k === "studio" ? "theme-studio" : "theme-intel"}`}
+                    >
+                      <span className="flex items-center justify-between">
+                        <span className="dot-label">{d.kicker}</span>
+                        <ArrowUpRight className="size-5 text-mute transition-transform duration-500 group-hover:-translate-y-0.5 group-hover:translate-x-0.5 group-hover:text-fg" aria-hidden />
+                      </span>
+                      <span className="mt-8 block text-[22px] font-medium tracking-[-0.02em]">{d.name}</span>
+                      <span className="mt-1 block text-[14px] text-mute">{d.line}</span>
+                    </Link>
+                  );
+                })}
+                <div className="mt-auto flex flex-wrap items-end justify-between gap-6 border-t border-line pt-6">
+                  <div>
+                    <p className="label mb-2">Email</p>
+                    <a href={`mailto:${site.email}`} className="link-underline text-lg">
+                      {site.email}
+                    </a>
+                  </div>
+                  <div className="flex items-center gap-3">
+                    <LiveClock />
+                    <SoundToggle className="md:hidden" />
+                  </div>
                 </div>
               </motion.div>
             </div>

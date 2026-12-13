@@ -26,15 +26,24 @@ export default async function ServicePage({ params }: { params: Promise<{ slug: 
   if (!s) notFound();
   const i = services.indexOf(s);
   const next = services[(i + 1) % services.length];
+  const sceneFor: Record<string, string> = {
+    "visual-branding": "rings studio x=3.6",
+    "web-design-development": "core studio x=3.6",
+    "ai-automation": "road intel alpha=0.9",
+    "data-intelligence": "terrain intel alpha=0.9",
+  };
+  const theme = s.division === "studio" ? "theme-studio" : "theme-intel";
   const related = works.filter((w) => w.published && w.serviceSlugs.includes(s.slug));
 
   return (
-    <>
+    <div className={theme}>
       <PageHero
-        label={`${s.index} — ${s.division === "studio" ? "VandLabs Studio" : "VandLabs Intelligence"}`}
+        scene={sceneFor[s.slug]}
+        label={`${s.index} — ${s.division === "studio" ? "VandLabs Studio" : "VandLabs Automotive Intelligence"}`}
         title={s.title}
         intro={s.intro}
         aside={<ServiceVisual index={i} label={`${s.environment.label}`} />}
+        
       >
         <Link href="/services" className="label mt-12 inline-flex items-center gap-2 transition-colors hover:text-fg">
           <ArrowLeft className="size-3.5" aria-hidden /> All services
@@ -72,9 +81,9 @@ export default async function ServicePage({ params }: { params: Promise<{ slug: 
         <h2 id="deliverables" className="label md:col-span-3">
           Deliverables
         </h2>
-        <ul className="grid border-l border-t border-line sm:grid-cols-2 md:col-span-9">
+        <ul className="grid gap-3 sm:grid-cols-2 md:col-span-9">
           {s.deliverables.map((d, i) => (
-            <li key={d} className="flex items-baseline gap-4 border-b border-r border-line px-5 py-6 text-[16px]">
+            <li key={d} className="panel flex items-baseline gap-4 px-6 py-6 text-[16px]" data-spot>
               <span className="font-mono text-[13px] text-accent">{i + 1}.0</span>
               {d}
             </li>
@@ -122,6 +131,6 @@ export default async function ServicePage({ params }: { params: Promise<{ slug: 
           url: `${site.url}/services/${s.slug}`,
         }}
       />
-    </>
+    </div>
   );
 }

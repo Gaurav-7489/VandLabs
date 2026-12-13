@@ -44,6 +44,7 @@ const VIEWPORTS = [
   { name: "mobile", width: 390, height: 844, isMobile: true, hasTouch: true },
 ];
 
+const SKIP_INTRO = () => localStorage.setItem("vl-intro", "seen");
 const GL_ARGS = ["--use-angle=swiftshader", "--enable-unsafe-swiftshader", "--ignore-gpu-blocklist"];
 // Messages from headless software rendering that are not application errors.
 const IGNORED = [/GPU stall due to ReadPixels/, /THREE\.Clock: This module has been deprecated/, /WebGL.*Driver Message/];
@@ -157,10 +158,34 @@ async function main() {
   const { url } = server;
   console.log(`Testing ${url}`);
   const browser = await chromium.launch({ args: GL_ARGS });
+
+  // Onboarding: plays on a first visit, can be skipped, and is not shown again.
+  {
+    console.log("\nOnboarding");
+    const ctx = await browser.newContext({ viewport: { width: 1440, height: 900 } });
+    const page = await ctx.newPage();
+    try {
+      await page.goto(url + "/", { waitUntil: "load" });
+      const intro = page.getByRole("dialog", { name: /welcome to vandlabs/i });
+      await intro.waitFor({ state: "visible" });
+      pass("intro plays on first visit");
+      await page.getByRole("button", { name: /skip intro/i }).click();
+      await intro.waitFor({ state: "hidden" });
+      pass("intro can be skipped");
+      await page.reload({ waitUntil: "load" });
+      await page.waitForTimeout(500);
+      if ((await intro.count()) === 0) pass("intro is not shown again");
+      else fail("intro shown again after it was skipped");
+    } catch (e) {
+      fail(`onboarding: ${e.message}`);
+    }
+    await ctx.close();
+  }
   try {
     for (const vp of VIEWPORTS) {
       console.log(`\nRoutes — ${vp.name}`);
       const ctx = await browser.newContext({ viewport: { width: vp.width, height: vp.height }, isMobile: vp.isMobile, hasTouch: vp.hasTouch });
+      await ctx.addInitScript(SKIP_INTRO);
       const page = await ctx.newPage();
       for (const r of ROUTES) await checkPage(page, url, r, vp);
       await ctx.close();
@@ -195,6 +220,7 @@ async function main() {
     console.log("\nNavigation menu");
     {
       const ctx = await browser.newContext({ viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true });
+      await ctx.addInitScript(SKIP_INTRO);
       const page = await ctx.newPage();
       await page.goto(url + "/", { waitUntil: "load" });
       await page.getByRole("button", { name: /open menu/i }).click();
@@ -216,6 +242,7 @@ async function main() {
     console.log("\nContact form");
     {
       const ctx = await browser.newContext({ viewport: { width: 1440, height: 900 } });
+      await ctx.addInitScript(SKIP_INTRO);
       const page = await ctx.newPage();
       await page.goto(url + "/contact", { waitUntil: "load" });
       await page.waitForTimeout(500);
@@ -262,6 +289,7 @@ async function main() {
     {
       const b2 = await chromium.launch({ args: ["--disable-webgl", "--disable-3d-apis"] });
       const page = await b2.newPage({ viewport: { width: 1440, height: 900 } });
+      await page.addInitScript(SKIP_INTRO);
       const errs = [];
       page.on("pageerror", (e) => errs.push(e.message));
       await page.goto(url + "/", { waitUntil: "load" });
@@ -277,6 +305,7 @@ async function main() {
     console.log("\nReduced motion");
     {
       const ctx = await browser.newContext({ viewport: { width: 1440, height: 900 }, reducedMotion: "reduce" });
+      await ctx.addInitScript(SKIP_INTRO);
       const page = await ctx.newPage();
       const errs = [];
       page.on("pageerror", (e) => errs.push(e.message));
