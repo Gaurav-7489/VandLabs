@@ -30,7 +30,7 @@ export default async function WorkPage({ params }: { params: Promise<{ slug: str
 
   return (
     <>
-      <section className="relative border-b border-line pb-16 pt-40 md:pt-52">
+      <section data-scene="cloud brand alpha=0.6" className="relative border-b border-line pb-16 pt-40 md:pt-52">
         <div className="container-x">
           <Link href="/works" className="label mb-10 inline-flex items-center gap-2 transition-colors hover:text-fg">
             <ArrowLeft className="size-3.5" aria-hidden /> All work
@@ -62,11 +62,11 @@ export default async function WorkPage({ params }: { params: Promise<{ slug: str
 
       {w.cover && (
         <div className="container-x pt-12">
-          <Image src={w.cover.src} alt={w.cover.alt} width={w.cover.width} height={w.cover.height} priority sizes="(min-width: 1440px) 1330px, 100vw" className="h-auto w-full border border-line" />
+          <Image src={w.cover.src} alt={w.cover.alt} width={w.cover.width} height={w.cover.height} priority sizes="(min-width: 1440px) 1330px, 100vw" className="h-auto w-full rounded-2xl border border-line" />
         </div>
       )}
 
-      <section aria-labelledby="overview" className="container-x grid gap-12 py-20 md:grid-cols-12 md:py-28">
+      <section data-scene="core brand x=4 alpha=0.35" aria-labelledby="overview" className="container-x grid gap-12 py-20 md:grid-cols-12 md:py-28">
         <h2 id="overview" className="label md:col-span-3">
           Overview
         </h2>
@@ -77,9 +77,9 @@ export default async function WorkPage({ params }: { params: Promise<{ slug: str
 
       {!w.published ? (
         <section className="container-x border-t border-line py-20">
-          <div className="grid-bg flex flex-col items-start gap-6 border border-line p-10 md:p-14">
+          <div className="panel flex flex-col items-start gap-6 p-10 md:p-14">
             <span className="label flex items-center gap-2 text-cyan">
-              <span className="size-1.5 bg-cyan" aria-hidden /> Case study in preparation
+              <span className="size-1.5 animate-pulse rounded-full bg-accent" aria-hidden /> Case study in preparation
             </span>
             <p className="max-w-xl text-[17px] leading-relaxed text-mute">
               We publish case studies only once the details have been approved. If you would like to hear about this
@@ -106,7 +106,7 @@ export default async function WorkPage({ params }: { params: Promise<{ slug: str
           </section>
           {w.gallery[0] && (
             <div className="container-x">
-              <Image loading="eager" src={w.gallery[0].src} alt={w.gallery[0].alt} width={w.gallery[0].width} height={w.gallery[0].height} sizes="(min-width: 1440px) 1330px, 100vw" className="h-auto w-full border border-line" />
+              <Image loading="eager" src={w.gallery[0].src} alt={w.gallery[0].alt} width={w.gallery[0].width} height={w.gallery[0].height} sizes="(min-width: 1440px) 1330px, 100vw" className="h-auto w-full rounded-2xl border border-line" />
             </div>
           )}
           <section aria-labelledby="solution" className="container-x grid gap-12 py-20 md:grid-cols-12 md:py-28">
@@ -172,7 +172,7 @@ export default async function WorkPage({ params }: { params: Promise<{ slug: str
                   width={g.width}
                   height={g.height}
                   sizes="(min-width: 640px) 50vw, 100vw"
-                  className={`h-full w-full border border-line object-cover ${i % 3 === 0 ? "sm:col-span-2" : "aspect-[5/4]"}`}
+                  className={`h-full w-full rounded-2xl border border-line object-cover ${i % 3 === 0 ? "sm:col-span-2" : "aspect-[5/4]"}`}
                 />
               ))}
             </section>

@@ -16,7 +16,7 @@ export const site = {
   location: "Wyoming, United States",
   tagline: "Building systems that think. Adapt. Engineer the future.",
   description:
-    "VandLabs combines strategy, design, engineering and artificial intelligence to create digital ecosystems that move businesses forward. Studio and Intelligence, one vision.",
+    "VandLabs combines strategy, design, engineering and artificial intelligence to create digital ecosystems that move businesses forward. Two products, one vision: VandLabs Studio and VandLabs Automotive Intelligence.",
   // Only verified profiles go here. The previous site linked to generic platform
   // homepages (instagram.com, linkedin.com, x.com), which are not real profiles,
   // so they are intentionally omitted until the real handles are confirmed.
@@ -26,7 +26,7 @@ export const site = {
 export const nav = [
   { label: "Home", href: "/" },
   { label: "Studio", href: "/studio" },
-  { label: "Intelligence", href: "/intelligence" },
+  { label: "Automotive Intelligence", href: "/intelligence" },
   { label: "Services", href: "/services" },
   { label: "Work", href: "/works" },
   { label: "About", href: "/about" },
@@ -167,10 +167,15 @@ export const services: Service[] = [
 
 export const divisions = {
   studio: {
+    slug: "studio",
+    href: "/studio",
     name: "VandLabs Studio",
+    short: "Studio",
+    kicker: "Product 01 — Brand & digital",
     line: "How businesses present themselves and interact with customers.",
+    headline: "Brands and websites people trust on sight.",
     body:
-      "Digital experiences, visual branding, website development, product design and software engineering. Studio shapes perception and builds the interfaces people use to understand and choose you.",
+      "Digital experiences, visual branding, website development, product design and software engineering. Studio shapes how people see you and builds the interfaces they use to understand and choose you.",
     disciplines: [
       "Digital experiences",
       "Visual branding",
@@ -178,18 +183,35 @@ export const divisions = {
       "Product design",
       "Software engineering",
     ],
+    steps: [
+      { title: "Listen", body: "We learn the business, the customer and what has to change." },
+      { title: "Shape", body: "Identity, structure and journeys defined before a single screen." },
+      { title: "Craft", body: "Design and engineering built together, with motion from the start." },
+      { title: "Grow", body: "Launch, measure, refine. The system keeps getting better." },
+    ],
   },
   intelligence: {
-    name: "VandLabs Intelligence",
-    line: "How businesses operate, understand data and automate decisions.",
+    slug: "intelligence",
+    href: "/intelligence",
+    name: "VandLabs Automotive Intelligence",
+    short: "Automotive Intelligence",
+    kicker: "Product 02 — AI, data & automation",
+    line: "How automotive businesses operate, understand their data and automate decisions.",
+    headline: "Intelligence that keeps automotive operations moving.",
     body:
-      "Artificial intelligence, business intelligence, intelligent automation, data infrastructure and connected enterprise systems. Intelligence improves how the organization runs behind the interface.",
+      "Artificial intelligence, business intelligence, intelligent automation, data infrastructure and connected enterprise systems, applied to automotive operations. Automotive Intelligence improves how the business runs behind the interface.",
     disciplines: [
       "Artificial intelligence",
       "Business intelligence",
       "Intelligent automation",
       "Data infrastructure",
       "Connected enterprise systems",
+    ],
+    steps: [
+      { title: "Connect", body: "Bring scattered systems and records into one trusted foundation." },
+      { title: "Understand", body: "Turn raw data into clear views built around real questions." },
+      { title: "Automate", body: "Remove manual hand-offs, with people in the loop where judgement matters." },
+      { title: "Improve", body: "Monitor, learn and refine as the operation changes." },
     ],
   },
 } as const;
@@ -290,22 +312,6 @@ export const works: Work[] = [
       img("simplyes-8", "SimplYes brand application", 2000, 1500),
     ],
     published: true,
-  },
-  {
-    slug: "automotive-intelligence",
-    title: "VandLabs Automotive Intelligence",
-    client: "VandLabs Intelligence",
-    industry: "Automotive",
-    services: ["AI Engineering", "Data & Intelligence"],
-    serviceSlugs: ["ai-automation", "data-intelligence"],
-    summary:
-      "An intelligence initiative applying data infrastructure and automation to automotive operations. The full case study is being prepared and will be published once details are approved.",
-    challenge: [],
-    solution: [],
-    technologies: [],
-    outcomes: [],
-    gallery: [],
-    published: false,
   },
   {
     slug: "aiswarya-food-products",

@@ -7,7 +7,7 @@ import { LiveClock } from "@/components/ui/LiveClock";
 export function Footer() {
   const menu = nav.filter((n) => n.href !== "/");
   return (
-    <footer className="theme-dark relative overflow-hidden border-t border-line" aria-labelledby="footer-heading">
+    <footer className="site-chrome relative overflow-hidden border-t border-line bg-ink/70 backdrop-blur-xl" aria-labelledby="footer-heading">
       <h2 id="footer-heading" className="sr-only">
         Footer
       </h2>
@@ -15,8 +15,8 @@ export function Footer() {
       <div className="container-x">
         <div className="grid border-b border-line md:grid-cols-12">
           <div className="border-b border-line py-10 md:col-span-5 md:border-b-0 md:border-r md:py-14 md:pr-8">
-            <p className="dot-label">VandLabs — Studio &amp; Intelligence</p>
-            <p className="mt-8 max-w-[22ch] text-[clamp(1.75rem,2.8vw,2.6rem)] font-semibold leading-[1.02] tracking-[-0.045em]">
+            <p className="dot-label">VandLabs — Parent company</p>
+            <p className="mt-8 max-w-[22ch] text-[clamp(1.75rem,2.8vw,2.6rem)] font-medium leading-[1.02] tracking-[-0.045em]">
               Building systems that think, adapt and move businesses forward.
             </p>
           </div>
@@ -51,14 +51,14 @@ export function Footer() {
               <p className="mt-1.5 text-[16px]">{site.location}</p>
             </div>
             <div>
-              <p className="label">Divisions</p>
+              <p className="label">Products</p>
               <p className="mt-1.5 text-[16px]">
                 <Link href="/studio" className="link-underline">
                   Studio
                 </Link>{" "}
                 &amp;{" "}
                 <Link href="/intelligence" className="link-underline">
-                  Intelligence
+                  Automotive Intelligence
                 </Link>
               </p>
             </div>

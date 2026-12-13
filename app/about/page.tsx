@@ -64,8 +64,8 @@ export default function AboutPage() {
         </div>
         <dl className="mt-20 grid gap-8 border-t border-line pt-10 sm:grid-cols-3">
           <div>
-            <dt className="label">Divisions</dt>
-            <dd className="mt-3 text-[17px]">VandLabs Studio, VandLabs Intelligence</dd>
+            <dt className="label">Products</dt>
+            <dd className="mt-3 text-[17px]">VandLabs Studio, VandLabs Automotive Intelligence</dd>
           </div>
           <div>
             <dt className="label">Based in</dt>
