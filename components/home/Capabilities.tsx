@@ -42,7 +42,7 @@ export function Capabilities() {
   return (
     // GSAP wraps the pinned section in a spacer; this outer div keeps React's DOM ownership intact.
     <div>
-    <section ref={section} data-scene="network brand x=3.4 alpha=0.3 my=6.5 ms=0.5" aria-labelledby="caps-title" className="relative overflow-hidden lg:h-svh">
+    <section ref={section} data-scene="rings brand x=3.4 alpha=0.3 my=6.5 ms=0.5" aria-labelledby="caps-title" className="relative overflow-hidden lg:h-svh">
       <div ref={track} className="flex flex-col gap-4 px-[var(--pad)] py-24 lg:h-full lg:w-max lg:flex-row lg:items-center lg:gap-6 lg:py-0">
         <div className="flex shrink-0 flex-col justify-center lg:w-[36vw] lg:pr-10">
           <p className="eyebrow mb-6">Services</p>

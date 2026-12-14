@@ -12,7 +12,7 @@ const LOOK = {
   studio: {
     theme: "theme-studio",
     palette: "studio",
-    hero: "connect studio x=4.7 scale=0.8 alpha=0.85 my=5.2 ms=0.45",
+    hero: "rings studio x=4.7 scale=0.8 alpha=0.85 my=5.2 ms=0.45",
     mid: "core studio x=3.8 alpha=0.45 my=5 ms=0.4",
     process: "terrain studio alpha=0.7",
     cta: "terrain studio alpha=0.5",
@@ -21,7 +21,7 @@ const LOOK = {
     theme: "theme-intel",
     palette: "intel",
     hero: "core intel x=3.8 alpha=0.6 my=5.2 ms=0.45",
-    mid: "network intel x=0 alpha=0.3 scale=1.1 ms=0.5",
+    mid: "split intel x=0 alpha=0.3 scale=1.1 ms=0.5",
     process: "terrain intel alpha=0.7",
     cta: "terrain intel alpha=0.5",
   },

@@ -22,7 +22,7 @@ const PATHS: { key: string; href: string | null; title: string; sub: string; ton
     title: divisions.studio.name,
     sub: "Brand, websites & digital products",
     tone: "#ff6a3d",
-    scene: { shape: "connect", palette: "studio" },
+    scene: { shape: "rings", palette: "studio" },
   },
   {
     key: "intel",
@@ -30,7 +30,7 @@ const PATHS: { key: string; href: string | null; title: string; sub: string; ton
     title: divisions.intelligence.name,
     sub: "AI, data & automation for automotive",
     tone: "#5cc8ff",
-    scene: { shape: "network", palette: "intel" },
+    scene: { shape: "core", palette: "intel" },
   },
   {
     key: "all",
@@ -38,7 +38,7 @@ const PATHS: { key: string; href: string | null; title: string; sub: string; ton
     title: "Explore everything",
     sub: "Start with the whole VandLabs picture",
     tone: "#edeae4",
-    scene: { shape: "approach", palette: "split" },
+    scene: { shape: "split", palette: "split" },
   },
 ];
 
@@ -82,8 +82,8 @@ export function Onboarding() {
     if (!active) return;
     (window as unknown as { __lenis?: { stop(): void } }).__lenis?.stop();
     const reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-    scene.set({ shape: "connect", palette: "brand", alpha: 1 }, 0);
-    const t1 = window.setTimeout(() => scene.set({ shape: "signature", palette: "brand", alpha: 1, scale: 1.05 }, reduce ? 0 : 2.8), 250);
+    scene.set({ shape: "cloud", palette: "brand", alpha: 1 }, 0);
+    const t1 = window.setTimeout(() => scene.set({ shape: "mark", palette: "brand", alpha: 1, scale: 1.05 }, reduce ? 0 : 2.8), 250);
     const counter = { v: 0 };
     const fonts = document.fonts?.ready ?? Promise.resolve();
     const tween = gsap.to(counter, {
@@ -120,7 +120,7 @@ export function Onboarding() {
 
   // Lift the mark so the text below has room.
   useEffect(() => {
-    if (stage !== "loading") scene.set({ shape: "signature", palette: "brand", alpha: 1, y: 1.5, scale: 0.72 }, 1.4);
+    if (stage !== "loading") scene.set({ shape: "mark", palette: "brand", alpha: 1, y: 1.5, scale: 0.72 }, 1.4);
   }, [stage]);
 
   const chooseSound = (on: boolean) => {

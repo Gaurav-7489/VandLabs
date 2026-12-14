@@ -10,7 +10,7 @@ export function Products() {
     { key: "intel", theme: "theme-intel", d: divisions.intelligence, Art: IntelArt, cta: "Explore Automotive Intelligence" },
   ] as const;
   return (
-    <section id="products" data-scene="connect split alpha=0.55 y=0.4 scale=0.9 ms=0.5" aria-labelledby="products-title" className="relative scroll-mt-10 py-28 md:py-36">
+    <section id="products" data-scene="split split alpha=0.55 y=0.4 scale=0.9 ms=0.5" aria-labelledby="products-title" className="relative scroll-mt-10 py-28 md:py-36">
       <div className="container-x">
         <div className="mb-12 max-w-2xl md:mb-16">
           <p className="eyebrow mb-6">

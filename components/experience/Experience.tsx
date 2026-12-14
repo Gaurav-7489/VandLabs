@@ -1,28 +1,38 @@
 "use client";
 
+import dynamic from "next/dynamic";
 import { useEffect, useState } from "react";
 import { usePathname } from "next/navigation";
 import { parseScene, scene } from "@/lib/scene";
+import { detectWebGL } from "@/lib/hooks";
 import { Ambient } from "./Ambient";
-import { Connection } from "./Connection";
+
+const Field = dynamic(() => import("./Field"), { ssr: false });
 
 /**
- * The fixed connection field behind every page, plus the director that maps `data-scene`
- * attributes in the page to chapters of the brand story as they scroll into view.
+ * The fixed particle field behind every page, plus the director that maps
+ * `data-scene` attributes in the page to shapes as they scroll into view.
  */
 export function Experience() {
-  const [reduced, setReduced] = useState<boolean | null>(null);
+  const [mode, setMode] = useState<{ ok: boolean; low: boolean; reduced: boolean } | null>(null);
 
   useEffect(() => {
-    // eslint-disable-next-line react-hooks/set-state-in-effect -- preference is read on the client only
-    setReduced(window.matchMedia("(prefers-reduced-motion: reduce)").matches);
+    const nav = navigator as Navigator & { deviceMemory?: number };
+    const weak = (nav.hardwareConcurrency ?? 8) <= 4 || (nav.deviceMemory ?? 8) <= 4;
+    const small = window.matchMedia("(max-width: 1023px)").matches;
+    // eslint-disable-next-line react-hooks/set-state-in-effect -- capability probe runs on the client only
+    setMode({
+      ok: detectWebGL(),
+      low: weak || small,
+      reduced: window.matchMedia("(prefers-reduced-motion: reduce)").matches,
+    });
   }, []);
 
   return (
     <>
       <Ambient />
       <div id="experience" aria-hidden>
-        {reduced !== null ? <Connection reduced={reduced} /> : null}
+        {mode?.ok ? <Field low={mode.low} reduced={mode.reduced} /> : null}
       </div>
       <div className="vignette" aria-hidden />
       <div className="grain" aria-hidden />
@@ -47,7 +57,7 @@ function SceneDirector() {
       raf = 0;
       if (document.documentElement.classList.contains("intro-active")) return;
       if (!els.length) {
-        scene.set({ shape: "connect", alpha: 0.5 });
+        scene.set({ shape: "cloud", alpha: 0.5 });
         return;
       }
       const vh = window.innerHeight;
@@ -58,7 +68,7 @@ function SceneDirector() {
       }
       if (active !== last) {
         last = active;
-        const target = parseScene(active.dataset.scene || "connect");
+        const target = parseScene(active.dataset.scene || "cloud");
         // On narrow screens shapes sit above the text instead of beside it, so after the
         // opening section they stay quieter.
         if (active !== els[0] && window.innerWidth < 1024) target.alpha = (target.alpha ?? 1) * 0.5;

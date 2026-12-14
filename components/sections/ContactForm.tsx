@@ -16,14 +16,8 @@ export function ContactForm() {
   const [status, setStatus] = useState<Status>({ kind: "idle" });
   const [errors, setErrors] = useState<FieldErrors>({});
 
-  /** A gentle connection pulse in the background when someone engages with the form. */
-  function pulse() {
-    window.dispatchEvent(new Event("vl:pulse"));
-  }
-
   async function onSubmit(e: FormEvent<HTMLFormElement>) {
     e.preventDefault();
-    pulse();
     const form = e.currentTarget;
     const data = Object.fromEntries(new FormData(form).entries());
     setStatus({ kind: "sending" });
@@ -81,7 +75,7 @@ export function ContactForm() {
   });
 
   return (
-    <form onSubmit={onSubmit} onFocus={pulse} noValidate className="space-y-10" aria-describedby="form-status">
+    <form onSubmit={onSubmit} noValidate className="space-y-10" aria-describedby="form-status">
       <div className="grid gap-10 sm:grid-cols-2">
         <label className="block">
           <span className="label">Full name *</span>
