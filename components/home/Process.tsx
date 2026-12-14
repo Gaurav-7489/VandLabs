@@ -45,7 +45,7 @@ export function Process({
         <div className="lg:col-span-5">
           <div className="lg:sticky lg:top-32">
             <p className="eyebrow mb-6">{label}</p>
-            <h2 id="process-title" className="display max-w-[12ch] text-[clamp(2.4rem,5vw,4.8rem)]">
+            <h2 id="process-title" className="t-h2 max-w-[12ch]">
               {title}
             </h2>
             {/* progress rail: one segment per step */}
@@ -63,14 +63,14 @@ export function Process({
           {steps.map((s, i) => (
             <li
               key={s.title}
-              className={`flex gap-6 border-t border-line py-10 transition-opacity duration-700 md:py-14 lg:min-h-[44vh] ${i === active ? "" : "lg:opacity-50"}`}
+              className="flex gap-6 border-t border-line py-10 md:py-14 lg:min-h-[40vh]"
             >
               <span className={`flex size-14 shrink-0 items-center justify-center rounded-xl border transition-colors duration-700 ${i <= active ? "border-accent/50 bg-accent/10 text-accent" : "border-line bg-ink-2 text-mute"}`}>
                 <IdeaIcon name={s.title} className="size-6" />
               </span>
               <span>
                 <span className="font-mono text-[13px] text-dim">{String(i + 1).padStart(2, "0")}</span>
-                <h3 className="mt-1 text-[clamp(1.6rem,2.6vw,2.4rem)] font-semibold leading-[1.05] tracking-[-0.035em]">{s.title}</h3>
+                <h3 className="mt-1 text-[clamp(1.6rem,2.6vw,2.4rem)] font-semibold leading-[1.1] tracking-[-0.025em]">{s.title}</h3>
                 <p className="mt-3 max-w-md text-[17px] leading-relaxed text-mute">{s.short ?? s.body}</p>
               </span>
             </li>

@@ -3,8 +3,6 @@
 import dynamic from "next/dynamic";
 import { useEffect, useState } from "react";
 import { usePathname } from "next/navigation";
-import { gsap } from "gsap";
-import { ScrollTrigger } from "gsap/ScrollTrigger";
 import { parseScene, scene } from "@/lib/scene";
 import { detectWebGL } from "@/lib/hooks";
 import { Ambient } from "./Ambient";
@@ -43,48 +41,59 @@ export function Experience() {
   );
 }
 
+/**
+ * Picks the shape for whichever section owns the screen. A section takes over once its top
+ * passes a line on the screen: halfway down by default, or `data-scene-at` (0..1) for sections
+ * whose shape sits above their text and must wait until the previous section has left.
+ * Re-evaluated on scroll in both directions, so the shape always matches what is in view.
+ */
 function SceneDirector() {
   const pathname = usePathname();
   useEffect(() => {
-    gsap.registerPlugin(ScrollTrigger);
-    let triggers: ScrollTrigger[] = [];
-    const setup = () => {
-      triggers.forEach((t) => t.kill());
-      triggers = [];
-      const els = Array.from(document.querySelectorAll<HTMLElement>("[data-scene]"));
+    let els: HTMLElement[] = [];
+    let raf = 0;
+    let last: HTMLElement | null = null;
+    const evaluate = () => {
+      raf = 0;
+      if (document.documentElement.classList.contains("intro-active")) return;
       if (!els.length) {
-        scene.set({ shape: "cloud", alpha: 0.6 });
+        scene.set({ shape: "cloud", alpha: 0.5 });
         return;
       }
-      els.forEach((el) => {
-        const target = parseScene(el.dataset.scene || "cloud");
-        triggers.push(
-          ScrollTrigger.create({
-            trigger: el,
-            start: "top 60%",
-            end: "bottom 40%",
-            onToggle: (self) => {
-              if (self.isActive && !document.documentElement.classList.contains("intro-active")) scene.set(target);
-            },
-          }),
-        );
-      });
-      // Pick the shape for wherever the page currently is.
-      const mid = window.innerHeight * 0.5;
-      const active =
-        els.find((el) => {
-          const r = el.getBoundingClientRect();
-          return r.top <= mid && r.bottom >= mid;
-        }) ?? els[0];
-      if (!document.documentElement.classList.contains("intro-active")) scene.set(parseScene(active.dataset.scene || "cloud"));
+      const vh = window.innerHeight;
+      let active = els[0];
+      for (const el of els) {
+        const at = parseFloat(el.dataset.sceneAt ?? "0.5");
+        if (el.getBoundingClientRect().top <= vh * at) active = el;
+      }
+      if (active !== last) {
+        last = active;
+        const target = parseScene(active.dataset.scene || "cloud");
+        // On narrow screens shapes sit above the text instead of beside it, so after the
+        // opening section they stay quieter.
+        if (active !== els[0] && window.innerWidth < 1024) target.alpha = (target.alpha ?? 1) * 0.5;
+        scene.set(target);
+      }
+    };
+    const queue = () => {
+      if (!raf) raf = requestAnimationFrame(evaluate);
+    };
+    const setup = () => {
+      els = Array.from(document.querySelectorAll<HTMLElement>("[data-scene]"));
+      last = null;
+      evaluate();
     };
     // let the new page lay out first
     const id = window.setTimeout(setup, 60);
     window.addEventListener("vl:intro-done", setup);
+    window.addEventListener("scroll", queue, { passive: true });
+    window.addEventListener("resize", queue);
     return () => {
       window.clearTimeout(id);
+      cancelAnimationFrame(raf);
       window.removeEventListener("vl:intro-done", setup);
-      triggers.forEach((t) => t.kill());
+      window.removeEventListener("scroll", queue);
+      window.removeEventListener("resize", queue);
     };
   }, [pathname]);
   return null;

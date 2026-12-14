@@ -4,15 +4,15 @@ export function Testimonials() {
   return (
     <section data-scene="core brand alpha=0.35 scale=1.4 ms=0.6" aria-labelledby="t-title" className="relative py-28 md:py-36">
       <div className="container-x">
-        <p className="eyebrow mb-6" data-reveal>
+        <p className="eyebrow mb-6">
           Testimonials
         </p>
-        <h2 id="t-title" className="display mb-14 text-[clamp(2.4rem,5vw,4.8rem)]" data-reveal>
+        <h2 id="t-title" className="t-h2 mb-14">
           What clients say
         </h2>
         <div className="grid gap-4 lg:grid-cols-2">
-          {testimonials.map((t, i) => (
-            <figure key={t.name} className="panel flex flex-col p-8 md:p-12" data-reveal style={{ ["--reveal-delay" as string]: `${i * 120}ms` }}>
+          {testimonials.map((t) => (
+            <figure key={t.name} className="panel flex flex-col p-8 md:p-12">
               <svg viewBox="0 0 32 24" className="h-6 w-auto self-start text-accent" aria-hidden>
                 <path fill="currentColor" d="M0 24V14C0 6 4 1 12 0l1 4c-4 1-6 4-6 8h6v12zm18 0V14c0-8 4-13 12-14l1 4c-4 1-6 4-6 8h6v12z" />
               </svg>

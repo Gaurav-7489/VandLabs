@@ -1,23 +1,22 @@
 import Link from "next/link";
 import { ArrowUpRight, Mail } from "lucide-react";
 import { site } from "@/lib/content";
-import { Split } from "@/components/ui/Split";
 
-export function FinalCta({ scene = "mark brand alpha=0.9 y=2.1 scale=0.7 my=4.2 ms=0.45" }: { scene?: string }) {
+export function FinalCta({ scene = "terrain brand alpha=0.5" }: { scene?: string }) {
   return (
-    <section data-scene={scene} aria-labelledby="cta-title" className="relative flex min-h-[85svh] items-end overflow-hidden py-24 md:py-32">
+    <section data-scene={scene} data-scene-at="0.15" aria-labelledby="cta-title" className="relative overflow-hidden py-28 md:py-40">
       <div className="container-x relative text-center">
-        <h2 id="cta-title" className="display mx-auto max-w-[14ch] text-[clamp(2.8rem,7.5vw,7.5rem)] leading-[0.95]" data-reveal="split">
-          <Split>Have a project in mind?</Split>
+        <h2 id="cta-title" className="t-h1 mx-auto max-w-[14ch]">
+          Have a project in mind?
         </h2>
-        <p className="mx-auto mt-7 max-w-md text-[17px] leading-relaxed text-mute" data-reveal>
+        <p className="mx-auto mt-7 max-w-md text-[17px] leading-relaxed text-mute">
           Tell us what you want to achieve. We reply to every enquiry within two working days.
         </p>
-        <div className="mt-10 flex flex-col items-center justify-center gap-3 sm:flex-row" data-reveal>
-          <Link href="/contact" className="btn btn-accent !h-14 !px-8 !text-[16px]">
+        <div className="mt-10 flex flex-col items-center justify-center gap-3 sm:flex-row">
+          <Link href="/contact" className="btn btn-glass btn-lg">
             Start a project <ArrowUpRight className="size-5" aria-hidden />
           </Link>
-          <a href={`mailto:${site.email}`} className="btn btn-ghost !h-14 !px-8 !text-[16px]">
+          <a href={`mailto:${site.email}`} className="btn btn-ghost btn-lg max-w-full">
             <Mail className="size-4" aria-hidden /> {site.email}
           </a>
         </div>

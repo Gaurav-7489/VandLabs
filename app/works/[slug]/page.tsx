@@ -35,11 +35,11 @@ export default async function WorkPage({ params }: { params: Promise<{ slug: str
           <Link href="/works" className="label mb-10 inline-flex items-center gap-2 transition-colors hover:text-fg">
             <ArrowLeft className="size-3.5" aria-hidden /> All work
           </Link>
-          <p className="label hero-rise mb-6">{w.industry}</p>
-          <h1 className="display hero-rise text-[clamp(3rem,9vw,9rem)]" style={{ ["--d" as string]: "80ms" }}>
+          <p className="label mb-6">{w.industry}</p>
+          <h1 className="t-h1">
             {w.title}
           </h1>
-          <dl className="hero-rise mt-14 grid gap-8 border-t border-line pt-8 sm:grid-cols-2 lg:grid-cols-4" style={{ ["--d" as string]: "180ms" }}>
+          <dl className="mt-14 grid gap-8 border-t border-line pt-8 sm:grid-cols-2 lg:grid-cols-4">
             <div>
               <dt className="label">Client</dt>
               <dd className="mt-2 text-[15px]">{w.client}</dd>
@@ -70,7 +70,7 @@ export default async function WorkPage({ params }: { params: Promise<{ slug: str
         <h2 id="overview" className="label md:col-span-3">
           Overview
         </h2>
-        <p className="max-w-[40ch] text-[clamp(1.3rem,2.2vw,2rem)] font-medium leading-[1.3] tracking-tight md:col-span-9" data-reveal>
+        <p className="max-w-[40ch] text-[clamp(1.3rem,2.2vw,2rem)] font-medium leading-[1.3] tracking-tight md:col-span-9">
           {w.summary}
         </p>
       </section>
@@ -98,7 +98,7 @@ export default async function WorkPage({ params }: { params: Promise<{ slug: str
             </h2>
             <div className="space-y-6 md:col-span-6">
               {w.challenge.map((p) => (
-                <p key={p} className="text-[17px] leading-relaxed text-mute" data-reveal>
+                <p key={p} className="text-[17px] leading-relaxed text-mute">
                   {p}
                 </p>
               ))}
@@ -115,7 +115,7 @@ export default async function WorkPage({ params }: { params: Promise<{ slug: str
             </h2>
             <div className="space-y-6 md:col-span-6">
               {w.solution.map((p) => (
-                <p key={p} className="text-[17px] leading-relaxed text-mute" data-reveal>
+                <p key={p} className="text-[17px] leading-relaxed text-mute">
                   {p}
                 </p>
               ))}

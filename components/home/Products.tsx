@@ -13,22 +13,20 @@ export function Products() {
     <section id="products" data-scene="split split alpha=0.55 y=0.4 scale=0.9 ms=0.5" aria-labelledby="products-title" className="relative scroll-mt-10 py-28 md:py-36">
       <div className="container-x">
         <div className="mb-12 max-w-2xl md:mb-16">
-          <p className="eyebrow mb-6" data-reveal>
+          <p className="eyebrow mb-6">
             Our products
           </p>
-          <h2 id="products-title" className="display text-[clamp(2.4rem,5vw,4.8rem)]" data-reveal="split">
+          <h2 id="products-title" className="t-h2">
             Two products, one team behind them.
           </h2>
         </div>
 
         <div className="grid gap-4 lg:grid-cols-2">
-          {items.map(({ key, theme, d, Art, cta }, i) => (
+          {items.map(({ key, theme, d, Art, cta }) => (
             <Link
               key={key}
               href={d.href}
-              data-reveal
               data-transition-label={d.name}
-              style={{ ["--reveal-delay" as string]: `${i * 120}ms` }}
               className={`panel group flex flex-col overflow-hidden transition-[border-color,transform] duration-700 hover:-translate-y-1 hover:border-line-2 ${theme}`}
             >
               <span className="relative block border-b border-line bg-ink-2 px-6 pt-6 md:px-10 md:pt-10">

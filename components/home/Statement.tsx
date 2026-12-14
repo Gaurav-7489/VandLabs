@@ -1,4 +1,3 @@
-import { WordReveal } from "@/components/ui/WordReveal";
 import { clients } from "@/lib/content";
 
 export function Statement() {
@@ -6,14 +5,12 @@ export function Statement() {
   return (
     <section data-scene="core brand x=-5 scale=0.8 alpha=0.45 my=5 ms=0.45" aria-labelledby="about-title" className="relative py-28 md:py-40">
       <div className="container-x grid gap-8 lg:grid-cols-12">
-        <h2 id="about-title" className="eyebrow lg:col-span-4" data-reveal>
+        <h2 id="about-title" className="eyebrow lg:col-span-4">
           About VandLabs
         </h2>
-        <WordReveal
-          lead={4}
-          className="text-[clamp(1.7rem,3.4vw,3.4rem)] font-medium leading-[1.15] tracking-[-0.03em] lg:col-span-8"
-          text="We learn how your business works, find what is holding it back, and build the digital systems that move it forward."
-        />
+        <p className="text-[clamp(1.6rem,3.2vw,3.2rem)] font-medium leading-[1.18] tracking-[-0.03em] text-balance lg:col-span-8">
+          We learn how your business works, find what is holding it back, and build the digital systems that move it forward.
+        </p>
       </div>
 
       <div className="mt-24 md:mt-32">

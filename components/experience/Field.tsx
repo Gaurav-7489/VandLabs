@@ -7,7 +7,7 @@ import { Canvas, useFrame, useThree } from "@react-three/fiber";
 import { EffectComposer, Bloom } from "@react-three/postprocessing";
 import { gsap } from "gsap";
 import { scene, SHAPES, type Palette, type Shape } from "@/lib/scene";
-import { cloudShape, coreShape, markShape, mulberry32, ringsShape, roadShape, splitShape, terrainShape } from "./shapes";
+import { cloudShape, coreShape, markShape, mulberry32, ringsShape, splitShape, terrainShape } from "./shapes";
 
 const vertex = /* glsl */ `
 attribute vec3 aCloud;
@@ -15,14 +15,14 @@ attribute vec3 aMark;
 attribute vec3 aCore;
 attribute vec3 aSplit;
 attribute vec3 aTerrain;
-attribute vec3 aRoad;
 attribute vec3 aRings;
 attribute vec4 aRand;
 
-uniform float uW[7];
+uniform float uW[6];
 uniform float uTime;
 uniform float uChaos;
 uniform float uSize;
+uniform float uScale;
 uniform float uAlpha;
 uniform vec3 uMouse;
 uniform float uMouseStrength;
@@ -66,38 +66,34 @@ void main(){
   terrain.y += sin(terrain.x * 0.45 + t * 0.7) * 0.45 + cos(terrain.z * 0.38 + t * 0.5) * 0.45
              + snoise(vec3(terrain.xz * 0.12, t * 0.08)) * 0.6;
 
-  vec3 road = aRoad;
-  float speed = 3.0 + aRand.x * 9.0;
-  road.z = mod(road.z + 40.0 + t * speed, 46.0) - 40.0;
+  // The logo holds still: no wobble, only the slow shared drift below.
+  vec3 pos = aCloud * uW[0] + aMark * uW[1] + aCore * uW[2] + aSplit * uW[3]
+           + terrain * uW[4] + aRings * uW[5];
 
-  vec3 mark = aMark;
-  mark.z += sin(t * 0.8 + aMark.x * 1.3) * 0.06;
-
-  vec3 pos = aCloud * uW[0] + mark * uW[1] + aCore * uW[2] + aSplit * uW[3]
-           + terrain * uW[4] + road * uW[5] + aRings * uW[6];
-
-  // living turbulence, stronger while morphing
-  vec3 q = pos * 0.32 + vec3(0.0, 0.0, t * 0.12);
+  // gentle turbulence, a little stronger while morphing; almost none on the logo
+  vec3 q = pos * 0.32 + vec3(0.0, 0.0, t * 0.08);
   vec3 n = vec3(snoise(q), snoise(q + 17.1), snoise(q + 41.7));
-  float amp = 0.045 + uChaos * 1.6 + uW[0] * 0.35;
+  float amp = (0.04 + uChaos * 0.9 + uW[0] * 0.3) * (1.0 - uW[1] * 0.85);
   pos += n * amp;
 
   // pointer repulsion
   vec3 d = pos - uMouse;
   float dist = length(d.xy);
-  float push = smoothstep(1.8, 0.0, dist) * uMouseStrength;
+  float push = smoothstep(1.4, 0.0, dist) * uMouseStrength * 0.6 * (1.0 - uW[1]);
   pos.xy += normalize(d.xy + 0.0001) * push * 0.75;
   pos.z += push * 0.6;
 
   vec4 mv = modelViewMatrix * vec4(pos, 1.0);
   gl_Position = projectionMatrix * mv;
-  float size = uSize * (0.55 + aRand.y * 1.05) * (1.0 + push * 1.5);
+  // particles shrink with the shape, so a small shape looks like a scaled copy, not a brighter blob
+  float size = uSize * uScale * (0.55 + aRand.y * 1.05) * (1.0 + push * 0.6);
   gl_PointSize = size / -mv.z;
 
   float accent = step(1.0 - uAccentShare, aRand.z);
   float pick = mix(accent, aRand.w, uSplit);
-  vColor = mix(uColA, uColB, pick) * (1.0 + push * 0.8);
-  float twinkle = 0.65 + 0.35 * sin(t * (1.0 + aRand.x * 2.5) + aRand.y * 40.0);
+  vColor = mix(uColA, uColB, pick);
+  // slow shimmer, switched off on the logo so it stays crisp
+  float twinkle = mix(0.75 + 0.25 * sin(t * (0.6 + aRand.x * 1.2) + aRand.y * 40.0), 1.0, uW[1]);
   float fog = smoothstep(-48.0, -10.0, mv.z);
   vAlpha = uAlpha * twinkle * fog;
 }
@@ -122,15 +118,17 @@ const PALETTES: Record<Palette, { a: string; b: string; split: number; share: nu
   split: { a: "#ff6a3d", b: "#5cc8ff", split: 1, share: 0 },
 };
 
+/** Overall brightness of the field relative to a section's requested alpha. */
+const INTENSITY = 0.55;
+
 /** How much each shape spins idly and how strongly it follows the pointer. */
 const MOTION: Record<Shape, { spin: number; tilt: number }> = {
-  cloud: { spin: 1, tilt: 1 },
-  mark: { spin: 0.25, tilt: 1 },
-  core: { spin: 1, tilt: 1 },
+  cloud: { spin: 0.6, tilt: 0.6 },
+  mark: { spin: 0, tilt: 0.25 },
+  core: { spin: 0.5, tilt: 0.6 },
   split: { spin: 0.2, tilt: 0.8 },
   terrain: { spin: 0, tilt: 0.25 },
-  road: { spin: 0, tilt: 0.2 },
-  rings: { spin: 0.4, tilt: 1 },
+  rings: { spin: 0.2, tilt: 0.5 },
 };
 
 function Particles({ count, reduced }: { count: number; reduced: boolean }) {
@@ -158,7 +156,6 @@ function Particles({ count, reduced }: { count: number; reduced: boolean }) {
     g.setAttribute("aCore", new THREE.BufferAttribute(coreShape(count, r), 3));
     g.setAttribute("aSplit", new THREE.BufferAttribute(splitShape(count, r, side), 3));
     g.setAttribute("aTerrain", new THREE.BufferAttribute(terrainShape(count, r), 3));
-    g.setAttribute("aRoad", new THREE.BufferAttribute(roadShape(count, r), 3));
     g.setAttribute("aRings", new THREE.BufferAttribute(ringsShape(count, r), 3));
     g.setAttribute("aRand", new THREE.BufferAttribute(rand, 4));
     g.boundingSphere = new THREE.Sphere(new THREE.Vector3(), 60);
@@ -180,7 +177,8 @@ function Particles({ count, reduced }: { count: number; reduced: boolean }) {
         uTime: { value: 0 },
         uChaos: { value: 0 },
         uSize: { value: 60 },
-        uAlpha: { value: start.alpha },
+        uScale: { value: 1 },
+        uAlpha: { value: start.alpha * INTENSITY },
         uMouse: { value: new THREE.Vector3(99, 99, 0) },
         uMouseStrength: { value: 0 },
         uColA: { value: new THREE.Color(p.a) },
@@ -222,7 +220,7 @@ function Particles({ count, reduced }: { count: number; reduced: boolean }) {
       });
       if (d > 0) {
         gsap.killTweensOf(u.uChaos);
-        gsap.timeline().to(u.uChaos, { value: 0.55, duration: d * 0.4, ease: "power2.out" }).to(u.uChaos, { value: 0, duration: d * 0.7, ease: "power2.inOut" });
+        gsap.timeline().to(u.uChaos, { value: 0.3, duration: d * 0.4, ease: "power2.out" }).to(u.uChaos, { value: 0, duration: d * 0.7, ease: "power2.inOut" });
       }
       const p = PALETTES[target.palette];
       const ca = new THREE.Color(p.a);
@@ -231,13 +229,18 @@ function Particles({ count, reduced }: { count: number; reduced: boolean }) {
       gsap.to(u.uColB.value, { r: cb.r, g: cb.g, b: cb.b, duration: d * 0.8 });
       gsap.to(u.uSplit, { value: p.split, duration: d * 0.8 });
       gsap.to(u.uAccentShare, { value: p.share, duration: d * 0.8 });
-      gsap.to(u.uAlpha, { value: target.alpha * (size.width < 768 ? 0.5 : 1), duration: d * 0.8 });
+      // The field is background: overall brightness is capped well below the text, and it
+      // dims while morphing so particles travelling between shapes never cross text brightly.
       const wide = size.width >= 1024;
+      const s = wide ? target.scale : Number.isNaN(target.ms) ? target.scale * (size.width < 768 ? 0.68 : 0.85) : target.ms;
+      const alpha = target.alpha * INTENSITY * (size.width < 768 ? 0.8 : 1);
+      gsap.killTweensOf(u.uAlpha);
+      if (d > 0) gsap.timeline().to(u.uAlpha, { value: alpha * 0.25, duration: d * 0.3, ease: "power2.out" }).to(u.uAlpha, { value: alpha, duration: d * 0.7, ease: "power2.inOut" });
+      else u.uAlpha.value = alpha;
       if (group.current) {
         // On narrow screens shapes that sit beside text on desktop move above it instead.
         const y = wide ? target.y : Number.isNaN(target.my) ? target.y * 0.6 + (target.x !== 0 ? 3.2 : 0) : target.my;
         gsap.to(group.current.position, { x: wide ? target.x : 0, y, duration: d, ease: "power3.inOut" });
-        const s = wide ? target.scale : Number.isNaN(target.ms) ? target.scale * (size.width < 768 ? 0.68 : 0.85) : target.ms;
         gsap.to(group.current.scale, { x: s, y: s, z: s, duration: d, ease: "power3.inOut" });
       }
       gsap.to(motion.current, { ...MOTION[target.shape], duration: d });
@@ -279,8 +282,8 @@ function Particles({ count, reduced }: { count: number; reduced: boolean }) {
     tilt.current.y += (m.x * 0.22 * motion.current.tilt - tilt.current.y) * 0.04;
     const lenis = (window as unknown as { __lenis?: { velocity: number } }).__lenis;
     const v = lenis ? Math.max(-40, Math.min(40, lenis.velocity)) : 0;
-    g.rotation.x = tilt.current.x + v * 0.002;
-    g.rotation.y = tilt.current.y + (reduced ? 0 : Math.sin(u.uTime.value * 0.12) * 0.35 * motion.current.spin);
+    g.rotation.x = tilt.current.x + v * 0.0008;
+    g.rotation.y = tilt.current.y + (reduced ? 0 : Math.sin(u.uTime.value * 0.08) * 0.25 * motion.current.spin);
 
     // pointer in the group's local space
     ndc.set(m.x, m.y);
@@ -290,6 +293,7 @@ function Particles({ count, reduced }: { count: number; reduced: boolean }) {
       (u.uMouse.value as THREE.Vector3).lerp(hit, 0.2);
     }
     u.uMouseStrength.value += (m.active - u.uMouseStrength.value) * 0.06;
+    u.uScale.value = g.scale.x;
   });
 
   // Fit the camera so the main shapes always fit the width of the screen.
@@ -326,7 +330,7 @@ export default function Field({ low, reduced }: { low: boolean; reduced: boolean
       <Particles count={count} reduced={reduced} />
       {!low && (
         <EffectComposer multisampling={0}>
-          <Bloom mipmapBlur intensity={0.65} luminanceThreshold={0.15} luminanceSmoothing={0.4} radius={0.7} />
+          <Bloom mipmapBlur intensity={0.32} luminanceThreshold={0.25} luminanceSmoothing={0.4} radius={0.6} />
         </EffectComposer>
       )}
     </Canvas>

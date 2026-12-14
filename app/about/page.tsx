@@ -25,13 +25,13 @@ export default function AboutPage() {
       <section data-scene="terrain brand alpha=0.45" aria-labelledby="approach-title" className="relative py-20 md:py-28">
         <div className="container-x">
           <p className="eyebrow mb-6">Our approach</p>
-          <h2 id="approach-title" className="display mb-14 text-[clamp(2.2rem,4.6vw,4.2rem)]">
+          <h2 id="approach-title" className="t-h2 mb-14">
             Five steps, every project
           </h2>
           <ol className="relative grid gap-10 md:grid-cols-5 md:gap-6">
             <span className="absolute left-[1.375rem] top-0 h-full w-px bg-line md:left-0 md:top-[1.375rem] md:h-px md:w-full" aria-hidden />
             {manifesto.map((m, i) => (
-              <li key={m.title} className="relative flex gap-5 md:flex-col" data-reveal style={{ ["--reveal-delay" as string]: `${i * 90}ms` }}>
+              <li key={m.title} className="relative flex gap-5 md:flex-col">
                 <span className="relative self-start bg-ink">
                   <IconTile name={m.title} />
                 </span>
@@ -46,15 +46,15 @@ export default function AboutPage() {
         </div>
       </section>
 
-      <section data-scene="rings brand alpha=0.3 scale=1.3 ms=0.6" aria-labelledby="pillars" className="relative py-20 md:py-28">
+      <section data-scene="cloud brand alpha=0.3" aria-labelledby="pillars" className="relative py-20 md:py-28">
         <div className="container-x">
           <p className="eyebrow mb-6">Our principles</p>
-          <h2 id="pillars" className="display mb-14 text-[clamp(2.2rem,4.6vw,4.2rem)]">
+          <h2 id="pillars" className="t-h2 mb-14">
             What guides the work
           </h2>
           <div className="grid gap-4 md:grid-cols-3">
-            {pillars.map((p, i) => (
-              <div key={p.title} className="panel p-8 md:p-10" data-reveal style={{ ["--reveal-delay" as string]: `${i * 90}ms` }}>
+            {pillars.map((p) => (
+              <div key={p.title} className="panel p-8 md:p-10">
                 <IconTile name={p.title} size="lg" />
                 <h3 className="mt-8 text-[clamp(1.4rem,2vw,1.8rem)] font-semibold tracking-[-0.025em]">{p.title}</h3>
                 <p className="mt-3 text-[16px] leading-relaxed text-mute">{p.body}</p>
@@ -64,17 +64,17 @@ export default function AboutPage() {
         </div>
       </section>
 
-      <section aria-labelledby="believe" className="relative py-20 md:py-28">
+      <section data-scene="core brand x=-4.6 y=-2.2 scale=0.6 alpha=0.3 ms=0.4" aria-labelledby="believe" className="relative py-20 md:py-28">
         <div className="container-x grid gap-12 md:grid-cols-12">
           <div className="md:col-span-4">
             <p className="eyebrow mb-6">What we believe</p>
-            <h2 id="believe" className="display text-[clamp(2.2rem,4.6vw,4.2rem)]">
+            <h2 id="believe" className="t-h2">
               In our own words
             </h2>
           </div>
           <ul className="md:col-span-8">
             {principles.map((p) => (
-              <li key={p} className="flex gap-5 border-t border-line py-7 text-[clamp(1.15rem,1.8vw,1.5rem)] leading-snug last:border-b" data-reveal>
+              <li key={p} className="flex gap-5 border-t border-line py-7 text-[clamp(1.15rem,1.8vw,1.5rem)] leading-snug last:border-b">
                 <span className="mt-3 h-px w-6 shrink-0 bg-accent" aria-hidden />
                 {p}
               </li>

@@ -2,7 +2,6 @@ import Image from "next/image";
 import Link from "next/link";
 import { ArrowUpRight } from "lucide-react";
 import { works } from "@/lib/content";
-import { Split } from "@/components/ui/Split";
 
 export function Work() {
   const published = works.filter((w) => w.published);
@@ -12,14 +11,14 @@ export function Work() {
       <div className="container-x">
         <div className="mb-16 flex flex-col gap-6 md:mb-24 md:flex-row md:items-end md:justify-between">
           <div>
-            <p className="eyebrow mb-6" data-reveal>
+            <p className="eyebrow mb-6">
               Case studies
             </p>
-            <h2 id="work-title" className="display text-[clamp(2.4rem,5vw,5rem)]" data-reveal="split">
-              <Split>Selected work</Split>
+            <h2 id="work-title" className="t-h2">
+              Selected work
             </h2>
           </div>
-          <Link href="/works" className="btn btn-ghost self-start md:self-auto" data-reveal>
+          <Link href="/works" className="btn btn-ghost self-start md:self-auto">
             All work <ArrowUpRight className="size-4" aria-hidden />
           </Link>
         </div>
@@ -28,7 +27,7 @@ export function Work() {
           {published.map((w, i) => (
             <li key={w.slug} className={i % 2 ? "md:col-span-5 md:col-start-8 md:mt-40" : "md:col-span-7"}>
               <Link href={`/works/${w.slug}`} className="group block" data-cursor="view" data-cursor-label="View" data-transition-label={w.title}>
-                <div className="relative overflow-hidden rounded-2xl border border-line" data-reveal="clip">
+                <div className="relative overflow-hidden rounded-2xl border border-line">
                   {w.cover && (
                     <Image
                       src={w.cover.src}

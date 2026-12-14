@@ -54,7 +54,7 @@ export function SoundToggle({ className = "" }: { className?: string }) {
       onClick={() => sound.set(!on)}
       aria-pressed={on}
       aria-label={on ? "Turn sound off" : "Turn sound on"}
-      className={`group inline-flex h-11 items-center gap-2.5 rounded-full border border-line px-4 font-mono text-[11px] uppercase tracking-[0.14em] text-mute transition-colors hover:border-line-2 hover:text-fg ${className}`}
+      className={`group inline-flex h-11 items-center gap-2.5 rounded-full border border-line px-4 text-[14px] font-medium text-mute transition-colors hover:border-line-2 hover:text-fg ${className}`}
     >
       <span className={`sound-bars ${on ? "is-on" : ""}`} aria-hidden>
         <i />

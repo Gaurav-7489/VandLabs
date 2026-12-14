@@ -1,10 +1,9 @@
 import type { Metadata, Viewport } from "next";
-import { Geist, Geist_Mono, Instrument_Serif } from "next/font/google";
+import { Geist, Geist_Mono } from "next/font/google";
 import "./globals.css";
 import { Nav } from "@/components/layout/Nav";
 import { Footer } from "@/components/layout/Footer";
 import { SmoothScroll } from "@/components/layout/SmoothScroll";
-import { RevealObserver } from "@/components/layout/RevealObserver";
 import { ScrollFx } from "@/components/layout/ScrollFx";
 import { ScrollProgress } from "@/components/layout/ScrollProgress";
 import { Cursor } from "@/components/layout/Cursor";
@@ -16,9 +15,9 @@ import { SoundBridge } from "@/components/layout/Sound";
 import { site } from "@/lib/content";
 import { JsonLd, organizationLd } from "@/lib/seo";
 
-const display = Geist({ subsets: ["latin"], variable: "--font-display", display: "swap" });
-const mono = Geist_Mono({ subsets: ["latin"], variable: "--font-code", display: "swap" });
-const serif = Instrument_Serif({ subsets: ["latin"], weight: "400", style: ["italic"], variable: "--font-serif-face", display: "swap" });
+// Geist, self-hosted by next/font and preloaded: one family for every size, from labels to the hero.
+const display = Geist({ subsets: ["latin"], variable: "--font-display", display: "swap", preload: true });
+const mono = Geist_Mono({ subsets: ["latin"], variable: "--font-code", display: "swap", preload: false });
 
 const INTRO_SCRIPT = `(function(){var d=document.documentElement;d.classList.add('js');try{var f=/[?&]intro\\b/.test(location.search);if(f||localStorage.getItem('vl-intro')!=='seen'){d.classList.add('intro-active')}else{d.classList.add('is-loading')}}catch(e){}})();`;
 
@@ -43,7 +42,7 @@ export const viewport: Viewport = {
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
-    <html lang="en" className={`${display.variable} ${mono.variable} ${serif.variable}`} suppressHydrationWarning>
+    <html lang="en" className={`${display.variable} ${mono.variable}`} suppressHydrationWarning>
       <head>
         {/* Decide before first paint whether the intro plays, so content never flashes. */}
         <script dangerouslySetInnerHTML={{ __html: INTRO_SCRIPT }} />
@@ -55,7 +54,6 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
         <Transitions />
         <Onboarding />
         <Loader />
-        <RevealObserver />
         <ScrollFx />
         <ScrollProgress />
         <Cursor />

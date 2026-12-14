@@ -5,7 +5,8 @@ import { gsap } from "gsap";
 
 /**
  * Loading screen for returning visitors (first visits get the full intro instead).
- * The VL mark draws itself while the page, fonts and 3D field get ready.
+ * A short cover while the fonts load, so text never jumps between typefaces. It never waits for
+ * images or the 3D field, and lifts after at most 700ms.
  */
 export function Loader() {
   const ref = useRef<HTMLDivElement>(null);
@@ -16,11 +17,10 @@ export function Loader() {
     const lenis = (window as unknown as { __lenis?: { stop(): void; start(): void } }).__lenis;
     lenis?.stop();
     const started = performance.now();
-    const loaded = new Promise<void>((res) => (document.readyState === "complete" ? res() : window.addEventListener("load", () => res(), { once: true })));
-    const ready = Promise.race([Promise.all([loaded, document.fonts?.ready ?? Promise.resolve()]), new Promise((r) => setTimeout(r, 3000))]);
+    const ready = Promise.race([document.fonts?.ready ?? Promise.resolve(), new Promise((r) => setTimeout(r, 700))]);
     let cancelled = false;
     void ready.then(() => {
-      const wait = Math.max(0, 1300 - (performance.now() - started));
+      const wait = Math.max(0, 450 - (performance.now() - started));
       window.setTimeout(() => {
         if (cancelled) return;
         const el = ref.current;
@@ -31,8 +31,8 @@ export function Loader() {
         if (el)
           gsap.to(el, {
             clipPath: "inset(0 0 100% 0)",
-            duration: 0.9,
-            ease: "power4.inOut",
+            duration: 0.6,
+            ease: "power3.inOut",
             onComplete: () => el.classList.remove("is-leaving"),
           });
       }, wait);

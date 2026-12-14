@@ -2,7 +2,6 @@ import Image from "next/image";
 import Link from "next/link";
 import { ArrowDown, ArrowUpRight } from "lucide-react";
 import { divisions, services, works, type Division } from "@/lib/content";
-import { Split } from "@/components/ui/Split";
 import { IconTile } from "@/components/ui/Icons";
 import { IntelArt, StudioArt } from "@/components/ui/Illustrations";
 import { ServiceSchematic } from "@/components/ui/Schematics";
@@ -13,18 +12,18 @@ const LOOK = {
   studio: {
     theme: "theme-studio",
     palette: "studio",
-    hero: "rings studio x=3.6 scale=1.05 my=5.2 ms=0.45",
+    hero: "rings studio x=4.7 scale=0.8 alpha=0.85 my=5.2 ms=0.45",
     mid: "core studio x=3.8 alpha=0.45 my=5 ms=0.4",
     process: "terrain studio alpha=0.7",
-    cta: "rings studio alpha=0.9 y=1.6 scale=0.7 my=4.4 ms=0.42",
+    cta: "terrain studio alpha=0.5",
   },
   intelligence: {
     theme: "theme-intel",
     palette: "intel",
-    hero: "road intel alpha=0.85 my=3 ms=0.6",
-    mid: "split intel x=0 alpha=0.4 scale=1.1 ms=0.5",
+    hero: "core intel x=3.8 alpha=0.6 my=5.2 ms=0.45",
+    mid: "split intel x=0 alpha=0.3 scale=1.1 ms=0.5",
     process: "terrain intel alpha=0.7",
-    cta: "road intel alpha=0.8 ms=0.6",
+    cta: "terrain intel alpha=0.5",
   },
 } as const;
 
@@ -39,18 +38,18 @@ export function DivisionPage({ division }: { division: Division }) {
   return (
     <div className={look.theme}>
       {/* Hero */}
-      <section data-scene={look.hero} className="relative flex min-h-svh flex-col justify-end overflow-hidden pb-16 pt-[46svh] md:pt-32">
+      <section data-scene={look.hero} className="relative flex min-h-svh flex-col justify-end overflow-hidden pb-16 pt-[40svh] md:pt-32">
         <div className="container-x">
-          <p className="eyebrow hero-rise mb-8">{d.name}</p>
-          <h1 className="display max-w-[13ch] text-[clamp(2.8rem,8vw,8rem)] leading-[0.92] tracking-[-0.055em]" data-reveal="split" style={{ ["--reveal-delay" as string]: "150ms" }}>
-            <Split>{d.headline}</Split>
+          <p className="eyebrow mb-8">{d.name}</p>
+          <h1 className="t-hero max-w-[13ch]">
+            {d.headline}
           </h1>
           <div className="mt-10 grid gap-8 lg:grid-cols-12 lg:items-end">
-            <p className="hero-rise max-w-xl text-[clamp(1.05rem,1.3vw,1.2rem)] leading-[1.6] text-mute lg:col-span-6" style={{ ["--d" as string]: "420ms" }}>
+            <p className="t-lead max-w-xl lg:col-span-6">
               {d.body}
             </p>
-            <div className="hero-rise flex flex-wrap gap-3 lg:col-span-5 lg:col-start-8 lg:justify-end" style={{ ["--d" as string]: "540ms" }}>
-              <Link href="/contact" className="btn btn-accent">
+            <div className="flex flex-wrap gap-3 lg:col-span-5 lg:col-start-8 lg:justify-end">
+              <Link href="/contact" className="btn btn-glass">
                 Start a project <ArrowUpRight className="size-4" aria-hidden />
               </Link>
               <a href="#capabilities" className="btn btn-ghost" data-no-transition>
@@ -65,22 +64,22 @@ export function DivisionPage({ division }: { division: Division }) {
       <section data-scene={look.mid} aria-labelledby="disciplines" className="relative py-24 md:py-32">
         <div className="container-x grid gap-12 lg:grid-cols-12 lg:items-center">
           <div className="lg:col-span-6">
-            <p className="eyebrow mb-6" data-reveal>
+            <p className="eyebrow mb-6">
               What {d.short} covers
             </p>
-            <h2 id="disciplines" className="display max-w-[16ch] text-[clamp(2.2rem,4.6vw,4.2rem)]" data-reveal>
+            <h2 id="disciplines" className="t-h2 max-w-[16ch]">
               {d.line}
             </h2>
             <ul className="mt-12 grid gap-3 sm:grid-cols-2">
-              {d.disciplines.map((x, i) => (
-                <li key={x} className="panel flex items-center gap-4 p-4" data-reveal style={{ ["--reveal-delay" as string]: `${i * 60}ms` }}>
+              {d.disciplines.map((x) => (
+                <li key={x} className="panel flex items-center gap-4 p-4">
                   <IconTile name={x} />
                   <span className="text-[16px] font-medium">{x}</span>
                 </li>
               ))}
             </ul>
           </div>
-          <div className="stage overflow-hidden p-4 lg:col-span-5 lg:col-start-8" data-reveal>
+          <div className="stage overflow-hidden p-4 lg:col-span-5 lg:col-start-8">
             {division === "studio" ? <StudioArt className="h-auto w-full" /> : <IntelArt className="h-auto w-full" />}
           </div>
         </div>
@@ -89,21 +88,19 @@ export function DivisionPage({ division }: { division: Division }) {
       {/* Capabilities */}
       <section id="capabilities" aria-labelledby="caps" className="relative scroll-mt-10 py-28 md:py-36">
         <div className="container-x">
-          <p className="eyebrow mb-6" data-reveal>
+          <p className="eyebrow mb-6">
             Services
           </p>
-          <h2 id="caps" className="display mb-14 text-[clamp(2.2rem,4.6vw,4.2rem)]" data-reveal>
+          <h2 id="caps" className="t-h2 mb-14">
             What we deliver
           </h2>
           <div className="grid gap-4 lg:grid-cols-2">
-            {caps.map((s, i) => (
+            {caps.map((s) => (
               <Link
                 key={s.slug}
                 href={`/services/${s.slug}`}
-                data-reveal
                 data-cursor="view"
                 data-cursor-label="Open"
-                style={{ ["--reveal-delay" as string]: `${i * 120}ms` }}
                 className="panel group flex flex-col p-7 transition-colors duration-500 hover:border-line-2 md:p-10"
               >
                 <span className="stage relative block aspect-[16/9]">
@@ -132,10 +129,10 @@ export function DivisionPage({ division }: { division: Division }) {
       {relatedWork.length > 0 && (
         <section aria-labelledby="dw" className="relative py-28">
           <div className="container-x">
-            <p className="eyebrow mb-6" data-reveal>
+            <p className="eyebrow mb-6">
               Case studies
             </p>
-            <h2 id="dw" className="display mb-12 text-[clamp(2.2rem,4.6vw,4.2rem)]" data-reveal>
+            <h2 id="dw" className="t-h2 mb-12">
               Recent Studio work
             </h2>
             <ul className="grid gap-6 md:grid-cols-2">
@@ -143,7 +140,7 @@ export function DivisionPage({ division }: { division: Division }) {
                 <li key={w.slug}>
                   <Link href={`/works/${w.slug}`} className="group block" data-cursor="view" data-transition-label={w.title}>
                     {w.cover && (
-                      <div className="overflow-hidden rounded-2xl border border-line" data-reveal="clip">
+                      <div className="overflow-hidden rounded-2xl border border-line">
                         <Image src={w.cover.src} alt={w.cover.alt} width={w.cover.width} height={w.cover.height} sizes="(min-width: 768px) 50vw, 100vw" data-zoom className="aspect-[4/3] h-auto w-full object-cover" />
                       </div>
                     )}

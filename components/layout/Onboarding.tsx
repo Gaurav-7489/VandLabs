@@ -30,7 +30,7 @@ const PATHS: { key: string; href: string | null; title: string; sub: string; ton
     title: divisions.intelligence.name,
     sub: "AI, data & automation for automotive",
     tone: "#5cc8ff",
-    scene: { shape: "road", palette: "intel" },
+    scene: { shape: "core", palette: "intel" },
   },
   {
     key: "all",

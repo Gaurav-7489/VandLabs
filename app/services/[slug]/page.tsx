@@ -29,7 +29,7 @@ export default async function ServicePage({ params }: { params: Promise<{ slug: 
   const sceneFor: Record<string, string> = {
     "visual-branding": "rings studio x=3.6",
     "web-design-development": "core studio x=3.6",
-    "ai-automation": "road intel alpha=0.9",
+   "ai-automation": "core intel x=4 alpha=0.5",
     "data-intelligence": "terrain intel alpha=0.9",
   };
   const theme = s.division === "studio" ? "theme-studio" : "theme-intel";
@@ -53,10 +53,10 @@ export default async function ServicePage({ params }: { params: Promise<{ slug: 
       <section aria-labelledby="problem" className="container-x grid gap-12 border-b border-line py-20 md:grid-cols-12 md:py-28">
         <p className="label md:col-span-3">The problem</p>
         <div className="md:col-span-9">
-          <h2 id="problem" className="max-w-[28ch] text-[clamp(1.6rem,3vw,2.75rem)] font-medium leading-[1.15] tracking-tight" data-reveal>
+          <h2 id="problem" className="max-w-[28ch] text-[clamp(1.6rem,3vw,2.75rem)] font-medium leading-[1.15] tracking-tight">
             {s.problem}
           </h2>
-          <p className="mt-10 max-w-xl border-l border-cyan/60 pl-5 text-[15px] leading-relaxed text-mute" data-reveal>
+          <p className="mt-10 max-w-xl border-l border-cyan/60 pl-5 text-[15px] leading-relaxed text-mute">
             <span className="label mb-2 block text-cyan">The environment — {s.environment.label}</span>
             {s.environment.meaning}
           </p>
@@ -69,7 +69,7 @@ export default async function ServicePage({ params }: { params: Promise<{ slug: 
         </h2>
         <ol className="md:col-span-9">
           {s.approach.map((a, n) => (
-            <li key={a} className="grid grid-cols-[3rem_1fr] border-t border-line py-7 text-[clamp(1.1rem,1.6vw,1.4rem)] leading-snug" data-reveal>
+            <li key={a} className="grid grid-cols-[3rem_1fr] border-t border-line py-7 text-[clamp(1.1rem,1.6vw,1.4rem)] leading-snug">
               <span className="font-mono text-[12px] leading-[2] text-dim">{String(n + 1).padStart(2, "0")}</span>
               {a}
             </li>

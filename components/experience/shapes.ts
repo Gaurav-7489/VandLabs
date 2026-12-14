@@ -170,46 +170,16 @@ export function terrainShape(count: number, r: Rand) {
 }
 
 /** Lanes of moving light running to the horizon. The shader moves them along z. */
-export function roadShape(count: number, r: Rand) {
-  const out = new Float32Array(count * 3);
-  const lanes = [-7, -4.6, -2.3, 0, 2.3, 4.6, 7];
-  for (let i = 0; i < count; i++) {
-    const k = r();
-    if (k < 0.78) {
-      const lane = lanes[Math.floor(r() * lanes.length)];
-      out[i * 3] = lane + (r() - 0.5) * 0.12;
-      out[i * 3 + 1] = -2.1 + (r() - 0.5) * 0.04;
-      out[i * 3 + 2] = -40 + r() * 46;
-    } else {
-      // scattered ground dust between the lanes
-      out[i * 3] = (r() - 0.5) * 26;
-      out[i * 3 + 1] = -2.2 + r() * 0.05;
-      out[i * 3 + 2] = -40 + r() * 46;
-    }
-  }
-  return out;
-}
-
-/** Construction geometry: concentric rings and guide lines, like a logo being drawn. */
+/** Construction geometry: concentric rings, like a logo being drawn. */
 export function ringsShape(count: number, r: Rand) {
   const out = new Float32Array(count * 3);
   const radii = [0.9, 1.6, 2.4, 3.2, 4.1];
   for (let i = 0; i < count; i++) {
-    const k = r();
-    if (k < 0.82) {
-      const R = radii[Math.floor(r() * radii.length)];
-      const th = r() * Math.PI * 2;
-      out[i * 3] = Math.cos(th) * R;
-      out[i * 3 + 1] = Math.sin(th) * R;
-      out[i * 3 + 2] = (r() - 0.5) * 0.08;
-    } else {
-      // guide lines at 0, 60 and 120 degrees
-      const ang = (Math.floor(r() * 3) * Math.PI) / 3;
-      const t = (r() - 0.5) * 9;
-      out[i * 3] = Math.cos(ang) * t;
-      out[i * 3 + 1] = Math.sin(ang) * t;
-      out[i * 3 + 2] = 0;
-    }
+    const R = radii[Math.floor(r() * radii.length)];
+    const th = r() * Math.PI * 2;
+    out[i * 3] = Math.cos(th) * R;
+    out[i * 3 + 1] = Math.sin(th) * R;
+    out[i * 3 + 2] = (r() - 0.5) * 0.08;
   }
   return out;
 }

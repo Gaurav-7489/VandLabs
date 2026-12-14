@@ -102,16 +102,21 @@ export function Nav() {
           hidden && !open ? "-translate-y-[130%]" : "translate-y-0"
         }`}
       >
-        <div className="container-x grid h-[76px] grid-cols-[1fr_auto] items-center gap-4 lg:grid-cols-[1fr_auto_1fr]">
+        {/* Frosted bar behind the header once the page moves, so content never shows through the links. */}
+        <div
+          className={`pointer-events-none absolute inset-0 border-b bg-ink/80 backdrop-blur-xl backdrop-saturate-150 transition-[opacity,border-color] duration-500 ${
+            scrolled && !open ? "border-line opacity-100" : "border-transparent opacity-0"
+          }`}
+          aria-hidden
+        />
+        <div className="container-x relative grid h-[68px] grid-cols-[1fr_auto] items-center gap-4 md:h-[76px] lg:grid-cols-[1fr_auto_1fr]">
           <Link href="/" aria-label="VandLabs home" className="relative z-10 justify-self-start" data-transition-label="VandLabs">
             <Logo />
           </Link>
 
           <nav aria-label="Primary" className="hidden lg:block" aria-hidden={open || undefined}>
             <ul
-              className={`flex items-center gap-1 rounded-full border p-1 backdrop-blur-xl transition-colors duration-500 ${
-                scrolled ? "border-line bg-ink-2/70" : "border-transparent bg-transparent"
-              }`}
+              className="flex items-center gap-1 rounded-full border border-line bg-ink-2/40 p-1"
             >
               {primary.map((item) => {
                 const active = isActive(item.href);
@@ -135,8 +140,8 @@ export function Nav() {
 
           <div className="flex items-center justify-self-end gap-2">
             <SoundToggle className="hidden md:inline-flex" />
-            <Link href="/contact" tabIndex={open ? -1 : undefined} className="btn btn-primary hidden !h-11 !px-5 !text-[14px] sm:inline-flex">
-              Start a project
+            <Link href="/contact" tabIndex={open ? -1 : undefined} className="btn btn-glass btn-sm hidden sm:inline-flex">
+              Start a project <ArrowUpRight className="size-4" aria-hidden />
             </Link>
             <button
               ref={toggleRef}
@@ -148,7 +153,7 @@ export function Nav() {
               aria-label={open ? "Close menu" : "Open menu"}
               className="group flex h-11 items-center gap-3 rounded-full border border-line bg-ink-2/60 pl-4 pr-3.5 backdrop-blur-xl transition-colors hover:border-line-2"
             >
-              <span className="hidden font-mono text-[11px] uppercase tracking-[0.14em] text-mute group-hover:text-fg sm:inline">{open ? "Close" : "Menu"}</span>
+              <span className="hidden text-[14px] font-medium text-mute group-hover:text-fg sm:inline">{open ? "Close" : "Menu"}</span>
               <span className="relative block h-[8px] w-5" aria-hidden>
                 <span
                   className={`absolute left-0 top-0 block h-[1.5px] w-full rounded bg-fg transition-transform duration-500 ease-[var(--ease-out-expo)] ${
@@ -203,7 +208,7 @@ export function Nav() {
                         >
                           <span className={`label w-7 shrink-0 ${active ? "!text-accent" : ""}`}>{String(i + 1).padStart(2, "0")}</span>
                           <span
-                            className={`display text-[clamp(2.1rem,6.5vh,4.4rem)] leading-[1.08] transition-[color,transform] duration-500 ease-[var(--ease-out-expo)] group-hover:translate-x-3 ${
+                            className={`t-h2 transition-[color,transform] duration-500 ease-[var(--ease-out-expo)] group-hover:translate-x-3 ${
                               active ? "text-fg" : "text-soft group-hover:text-fg"
                             }`}
                           >

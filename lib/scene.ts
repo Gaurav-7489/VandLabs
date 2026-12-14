@@ -3,7 +3,7 @@
  * morphs into it. Kept outside React so that scroll handlers can change it without renders.
  */
 
-export const SHAPES = ["cloud", "mark", "core", "split", "terrain", "road", "rings"] as const;
+export const SHAPES = ["cloud", "mark", "core", "split", "terrain", "rings"] as const;
 export type Shape = (typeof SHAPES)[number];
 
 export type Palette = "brand" | "studio" | "intel" | "split";
@@ -45,7 +45,7 @@ export const scene = {
   },
 };
 
-/** Parses `data-scene="road intel x=2 alpha=0.6"` into a target. */
+/** Parses `data-scene="terrain intel x=2 alpha=0.6"` into a target. */
 export function parseScene(value: string): SceneTarget {
   const parts = value.trim().split(/\s+/);
   const t: SceneTarget = { shape: "cloud" };

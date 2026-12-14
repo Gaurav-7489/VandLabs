@@ -1,6 +1,6 @@
 import Link from "next/link";
 import { nav, site } from "@/lib/content";
-import { LiveWordmark } from "@/components/ui/LiveWordmark";
+import { Wordmark } from "@/components/ui/Wordmark";
 
 /** Footer: contact, menu and the wordmark. */
 export function Footer() {
@@ -54,7 +54,7 @@ export function Footer() {
       </div>
 
       <div className="container-x pt-8 md:pt-10">
-        <LiveWordmark className="block w-full text-fg" peak={760} />
+        <Wordmark className="block w-full text-fg" />
       </div>
 
       <div className="container-x">
