@@ -4,7 +4,7 @@ import { ArrowDown, ArrowUpRight } from "lucide-react";
 export function Hero() {
   return (
     <section
-      data-scene="connect brand x=11 y=3 alpha=1 my=4.6 ms=0.5"
+      data-scene="connect brand x=4.3 y=3 alpha=0.9 my=4.6 ms=0.5"
       className="relative flex min-h-svh flex-col justify-end overflow-hidden pb-12 pt-[40svh] md:pt-32"
     >
       <div className="container-x relative">

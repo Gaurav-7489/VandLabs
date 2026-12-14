@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect } from "react";
+import { useEffect, useState } from "react";
 import { usePathname } from "next/navigation";
 import { parseScene, scene } from "@/lib/scene";
 import { Ambient } from "./Ambient";
@@ -11,11 +11,18 @@ import { Connection } from "./Connection";
  * attributes in the page to chapters of the brand story as they scroll into view.
  */
 export function Experience() {
+  const [reduced, setReduced] = useState<boolean | null>(null);
+
+  useEffect(() => {
+    // eslint-disable-next-line react-hooks/set-state-in-effect -- preference is read on the client only
+    setReduced(window.matchMedia("(prefers-reduced-motion: reduce)").matches);
+  }, []);
+
   return (
     <>
       <Ambient />
       <div id="experience" aria-hidden>
-        <Connection />
+        {reduced !== null ? <Connection reduced={reduced} /> : null}
       </div>
       <div className="vignette" aria-hidden />
       <div className="grain" aria-hidden />
