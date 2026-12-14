@@ -27,10 +27,10 @@ const EDGES: [number, number][] = [
   [2, 4],
 ];
 
-const BLUE = "#4f8dff";
-const CYAN = "#7fd0ff";
-const CORAL = "#ff7a59";
-const LINK = "#a9c4ff";
+const BLUE = "#6aa8ff";
+const CYAN = "#8fdcff";
+const CORAL = "#ff8a66";
+const LINK = "#c4d8ff";
 
 /** The VANDLABS wordmark, set as in the site header: Geist, tracked 0.34em. */
 const WORDMARK = "VANDLABS";
@@ -71,7 +71,7 @@ const VARIANTS: Record<Shape, Variant> = {
     flow: 1,
     gather: 0,
     sig: 1,
-    sigHold: 0,
+    sigHold: 1,
     sigScale: 1,
     approach: 0,
     hold: 0,
@@ -245,12 +245,13 @@ type Particle = {
   el: SVGCircleElement;
 };
 
-export function Connection({ reduced }: { reduced: boolean }) {
+export function Connection() {
   const ref = useRef<SVGSVGElement>(null);
 
   useEffect(() => {
     const svg = ref.current;
     if (!svg) return;
+    const reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
     const ns = "http://www.w3.org/2000/svg";
     const make = <K extends keyof SVGElementTagNameMap>(tag: K, attrs: Record<string, string | number>, parent: Element) => {
       const e = document.createElementNS(ns, tag) as SVGElementTagNameMap[K];
@@ -263,25 +264,26 @@ export function Connection({ reduced }: { reduced: boolean }) {
     const defs = make("defs", {}, svg);
     const grad = (id: string, color: string) => {
       const g = make("radialGradient", { id, cx: "50%", cy: "50%", r: "50%" }, defs);
-      make("stop", { offset: "0", "stop-color": color, "stop-opacity": "0.5" }, g);
+      make("stop", { offset: "0", "stop-color": color, "stop-opacity": "0.7" }, g);
       make("stop", { offset: "1", "stop-color": color, "stop-opacity": "0" }, g);
     };
     grad("vl-halo-blue", BLUE);
     grad("vl-halo-coral", CORAL);
 
     const links = make("g", { fill: "none", "stroke-linecap": "round" }, svg);
-    const linkEls = EDGES.map(() => make("path", { stroke: LINK, "stroke-width": 1, "stroke-opacity": 0 }, links));
-    const halos = Array.from({ length: NODES }, () => make("circle", { r: 26, fill: "url(#vl-halo-blue)", opacity: 0 }, svg));
-    const nodes = Array.from({ length: NODES }, () => make("circle", { r: 2.4, fill: BLUE, opacity: 0 }, svg));
+    const glowEls = EDGES.map(() => make("path", { stroke: LINK, "stroke-width": 5, "stroke-opacity": 0 }, links));
+    const linkEls = EDGES.map(() => make("path", { stroke: LINK, "stroke-width": 1.3, "stroke-opacity": 0 }, links));
+    const halos = Array.from({ length: NODES }, () => make("circle", { r: 34, fill: "url(#vl-halo-blue)", opacity: 0 }, svg));
+    const nodes = Array.from({ length: NODES }, () => make("circle", { r: 3.2, fill: BLUE, opacity: 0 }, svg));
 
     // The VANDLABS wordmark: brushed silver, with a restrained sheen during convergence.
     // Its knockout outline lets links pass behind the letters instead of across them.
     const silver = make("linearGradient", { id: "vl-silver", x1: "0", y1: "0", x2: "0.4", y2: "1" }, defs);
-    make("stop", { offset: "0", "stop-color": "#fbfaf6" }, silver);
-    make("stop", { offset: "0.38", "stop-color": "#aeb3ba" }, silver);
-    make("stop", { offset: "0.56", "stop-color": "#f1f0ec" }, silver);
-    make("stop", { offset: "0.8", "stop-color": "#7f858e" }, silver);
-    make("stop", { offset: "1", "stop-color": "#dedcd6" }, silver);
+    make("stop", { offset: "0", "stop-color": "#ffffff" }, silver);
+    make("stop", { offset: "0.38", "stop-color": "#c9ced6" }, silver);
+    make("stop", { offset: "0.56", "stop-color": "#fbfaf6" }, silver);
+    make("stop", { offset: "0.8", "stop-color": "#9aa1ab" }, silver);
+    make("stop", { offset: "1", "stop-color": "#e8e6e1" }, silver);
     const brush = make("pattern", { id: "vl-brush", width: 1, height: 2, patternUnits: "userSpaceOnUse" }, defs);
     make("rect", { width: 1, height: 1, fill: "#000", "fill-opacity": 0.14 }, brush);
     const sheen = make("linearGradient", { id: "vl-sheen", gradientUnits: "userSpaceOnUse", x1: 0, y1: 0, x2: 0, y2: 0 }, defs);
@@ -296,10 +298,14 @@ export function Connection({ reduced }: { reduced: boolean }) {
       "font-family": "var(--font-display), ui-sans-serif, system-ui, sans-serif",
       "font-weight": 400,
     };
+    const reflect = make("linearGradient", { id: "vl-reflect", x1: "0", y1: "0", x2: "0", y2: "1" }, defs);
+    make("stop", { offset: "0", "stop-color": "#e9e7e1", "stop-opacity": 0.5 }, reflect);
+    make("stop", { offset: "1", "stop-color": "#e9e7e1", "stop-opacity": 0 }, reflect);
+    const wmRefl = make("text", { ...textAttrs, fill: "url(#vl-reflect)", opacity: 0 }, wm);
     const wmBody = make("text", { ...textAttrs, fill: "url(#vl-silver)", stroke: INK, "paint-order": "stroke", "stroke-linejoin": "round" }, wm);
     const wmBrush = make("text", { ...textAttrs, fill: "url(#vl-brush)" }, wm);
     const wmSheen = make("text", { ...textAttrs, fill: "url(#vl-sheen)", opacity: 0 }, wm);
-    [wmBody, wmBrush, wmSheen].forEach((t) => (t.textContent = WORDMARK));
+    [wmRefl, wmBody, wmBrush, wmSheen].forEach((t) => (t.textContent = WORDMARK));
 
     const rings = [0, 1].map(() => make("circle", { r: 0, fill: "none", stroke: CORAL, "stroke-width": 1, opacity: 0 }, svg));
 
@@ -407,6 +413,7 @@ export function Connection({ reduced }: { reduced: boolean }) {
     const draw = (tt: number, now: number) => {
       const minDim = Math.min(W, H);
       const dyUse = W < 768 ? s.dyN : s.dy;
+      const dxUse = W < 768 ? 0 : s.dx;
       const sizeK = Math.min(1.25, Math.max(0.6, minDim / 900));
       const scroll = Math.max(1, document.documentElement.scrollHeight - H);
       const f = clamp01(window.scrollY / scroll);
@@ -426,19 +433,19 @@ export function Connection({ reduced }: { reduced: boolean }) {
         const app = s.approach * cEff;
         const wx = Math.sin(timeOfStory * 0.37 + i * 2.1) * 0.008;
         const wy = Math.cos(timeOfStory * 0.29 + i * 1.7) * 0.01;
-        const fx = ease(s.bx[i], s.tx[i], app) + wx + s.dx;
+        const fx = ease(s.bx[i], s.tx[i], app) + wx + dxUse;
         const fy = ease(s.by[i], s.ty[i], app) + wy + dyUse;
         NX[i] = fx * W;
         NY[i] = fy * H;
         const on = s.on[i] * s.alpha;
         nodes[i].setAttribute("cx", NX[i].toFixed(1));
         nodes[i].setAttribute("cy", NY[i].toFixed(1));
-        nodes[i].setAttribute("opacity", (on * 0.9).toFixed(3));
-        nodes[i].setAttribute("r", (2.4 * sizeK).toFixed(2));
+        nodes[i].setAttribute("opacity", (on * 1).toFixed(3));
+        nodes[i].setAttribute("r", (3.2 * sizeK).toFixed(2));
         halos[i].setAttribute("cx", NX[i].toFixed(1));
         halos[i].setAttribute("cy", NY[i].toFixed(1));
-        halos[i].setAttribute("r", (26 * sizeK).toFixed(1));
-        halos[i].setAttribute("opacity", (on * 0.55).toFixed(3));
+        halos[i].setAttribute("r", (34 * sizeK).toFixed(1));
+        halos[i].setAttribute("opacity", (on * 0.8).toFixed(3));
       }
 
       // Links: bend that flattens as they converge, with a little sway.
@@ -454,7 +461,9 @@ export function Connection({ reduced }: { reduced: boolean }) {
         QY[e] = my + py * bend;
         EV[e] = s.ew[e] * edgeMask[e] * s.flow * cEff * s.on[i] * s.on[j];
         linkEls[e].setAttribute("d", `M${ax.toFixed(1)} ${ay.toFixed(1)} Q${QX[e].toFixed(1)} ${QY[e].toFixed(1)} ${bx.toFixed(1)} ${by.toFixed(1)}`);
-        linkEls[e].setAttribute("stroke-opacity", (EV[e] * 0.5 * s.alpha).toFixed(3));
+        linkEls[e].setAttribute("stroke-opacity", (EV[e] * 0.8 * s.alpha).toFixed(3));
+        glowEls[e].setAttribute("d", linkEls[e].getAttribute("d") ?? "");
+        glowEls[e].setAttribute("stroke-opacity", (EV[e] * 0.16 * s.alpha).toFixed(3));
       }
 
       // Particles: independent orbits, flow along links, or gather into the composition.
@@ -481,7 +490,7 @@ export function Connection({ reduced }: { reduced: boolean }) {
         const d = wo + wf + wg;
         const x = d > 1e-6 ? (wo * ox + wf * ex + wg * gxp) / d : ox;
         const y = d > 1e-6 ? (wo * oy + wf * ey + wg * gyp) / d : oy;
-        const vis = Math.min(1, wo * s.on[a] + wf * 1.1 + wg * 0.9) * s.alpha * (p.pulse ? 0.9 : 0.55);
+        const vis = Math.min(1, wo * s.on[a] + wf * 1.1 + wg * 0.9) * s.alpha * (p.pulse ? 1 : 0.8);
 
         p.el.setAttribute("cx", x.toFixed(1));
         p.el.setAttribute("cy", y.toFixed(1));
@@ -491,31 +500,33 @@ export function Connection({ reduced }: { reduced: boolean }) {
 
       // Wordmark: centred in the composition, fading in with the convergence. Stable: no motion of its own.
       const fs = Math.min(64, Math.max(16, minDim * 0.05)) * Math.max(0.8, Math.min(1.2, s.sigScale));
-      const cx = W / 2 + s.dx * W;
+      const cx = W / 2 + dxUse * W;
       const cy = H / 2 + dyUse * H;
       const spacing = fs * TRACKING;
       if (Math.abs(fs - wmSize) > 0.5) {
         wmSize = fs;
-        [wmBody, wmBrush, wmSheen].forEach((t) => {
+        [wmRefl, wmBody, wmBrush, wmSheen].forEach((t) => {
           t.setAttribute("font-size", fs.toFixed(2));
           t.setAttribute("letter-spacing", spacing.toFixed(2));
         });
         wmBody.setAttribute("stroke-width", (fs * 0.14).toFixed(2));
       }
       // letter-spacing adds space after the last letter too; shift by half to keep the word centred.
-      [wmBody, wmBrush, wmSheen].forEach((t) => {
+      [wmRefl, wmBody, wmBrush, wmSheen].forEach((t) => {
         t.setAttribute("x", (cx + spacing / 2).toFixed(1));
         t.setAttribute("y", cy.toFixed(1));
       });
       // Fully opaque letters: links flow behind the word and never show through it.
       wm.setAttribute("opacity", (sigAmt * s.alpha).toFixed(3));
+      wmRefl.setAttribute("transform", `translate(0 ${(2 * cy).toFixed(1)}) scale(1 -1)`);
+      wmRefl.setAttribute("opacity", (sigAmt * 0.3 * s.alpha).toFixed(3));
       // One restrained sheen crosses the word while the links converge, then rests.
       const sweep = clamp01((cyc - 0.42) / 0.2);
       const tw = fs * (WORDMARK.length * 0.62 + WORDMARK.length * TRACKING);
       const sx = cx - tw * 0.8 + tw * 1.6 * sweep;
       sheen.setAttribute("x1", (sx - tw * 0.2).toFixed(1));
       sheen.setAttribute("x2", (sx + tw * 0.2).toFixed(1));
-      wmSheen.setAttribute("opacity", (sweep > 0 && sweep < 1 ? Math.sin(Math.PI * sweep) * 0.5 * sigAmt : 0).toFixed(3));
+      wmSheen.setAttribute("opacity", (sweep > 0 && sweep < 1 ? Math.sin(Math.PI * sweep) * 0.75 * sigAmt : 0).toFixed(3));
 
       // Contact ripple: two delicate rings from the second point.
       if (pulseAt > -Infinity) {
@@ -579,6 +590,8 @@ export function Connection({ reduced }: { reduced: boolean }) {
       s.dx = ease(s.dx, tgt.dx, k);
       s.dy = ease(s.dy, tgt.dy, k);
       s.dyN = ease(s.dyN, tgt.dyN, k);
+      if (t < 0.6) svg.style.opacity = smooth(0, 0.6, t).toFixed(3);
+      else if (svg.style.opacity !== "1") svg.style.opacity = "1";
       draw(t, now);
     };
 
@@ -600,6 +613,8 @@ export function Connection({ reduced }: { reduced: boolean }) {
     if (reduced) {
       still();
     } else {
+      svg.style.opacity = "0";
+      draw(0, performance.now());
       start();
     }
     document.addEventListener("visibilitychange", onVisibility);
@@ -612,7 +627,7 @@ export function Connection({ reduced }: { reduced: boolean }) {
       document.removeEventListener("visibilitychange", onVisibility);
       window.removeEventListener("resize", onResize);
     };
-  }, [reduced]);
+  }, []);
 
   return <svg ref={ref} className="connection" aria-hidden="true" width="100%" height="100%" preserveAspectRatio="xMidYMid meet" />;
 }
