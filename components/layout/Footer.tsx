@@ -1,13 +1,12 @@
 import Link from "next/link";
-import { nav, services, site } from "@/lib/content";
-import { LiveWordmark } from "@/components/ui/LiveWordmark";
-import { LiveClock } from "@/components/ui/LiveClock";
+import { nav, site } from "@/lib/content";
+import { Wordmark } from "@/components/ui/Wordmark";
 
-/** Architectural footer: a ruled graphite plan with the wordmark set as its foundation. */
+/** Footer: contact, menu and the wordmark. */
 export function Footer() {
   const menu = nav.filter((n) => n.href !== "/");
   return (
-    <footer className="theme-dark relative overflow-hidden border-t border-line" aria-labelledby="footer-heading">
+    <footer className="site-chrome relative overflow-hidden border-t border-line bg-ink/70 backdrop-blur-xl" aria-labelledby="footer-heading">
       <h2 id="footer-heading" className="sr-only">
         Footer
       </h2>
@@ -15,9 +14,8 @@ export function Footer() {
       <div className="container-x">
         <div className="grid border-b border-line md:grid-cols-12">
           <div className="border-b border-line py-10 md:col-span-5 md:border-b-0 md:border-r md:py-14 md:pr-8">
-            <p className="dot-label">VandLabs — Studio &amp; Intelligence</p>
-            <p className="mt-8 max-w-[22ch] text-[clamp(1.75rem,2.8vw,2.6rem)] font-semibold leading-[1.02] tracking-[-0.045em]">
-              Building systems that think, adapt and move businesses forward.
+            <p className="max-w-[24ch] text-[clamp(1.4rem,2.2vw,2rem)] font-semibold leading-[1.15] tracking-[-0.03em]">
+              VandLabs is the company behind VandLabs Studio and VandLabs Automotive Intelligence.
             </p>
           </div>
 
@@ -50,39 +48,13 @@ export function Footer() {
               <p className="label">Location</p>
               <p className="mt-1.5 text-[16px]">{site.location}</p>
             </div>
-            <div>
-              <p className="label">Divisions</p>
-              <p className="mt-1.5 text-[16px]">
-                <Link href="/studio" className="link-underline">
-                  Studio
-                </Link>{" "}
-                &amp;{" "}
-                <Link href="/intelligence" className="link-underline">
-                  Intelligence
-                </Link>
-              </p>
-            </div>
-            <LiveClock className="text-mute" />
           </div>
         </div>
 
-        <ul className="grid grid-cols-2 border-b border-line md:grid-cols-4" aria-label="Capabilities">
-          {services.map((s, i) => (
-            <li key={s.slug} className="border-line [&:not(:last-child)]:border-r max-md:[&:nth-child(2)]:border-r-0 max-md:[&:nth-child(-n+2)]:border-b">
-              <Link
-                href={`/services/${s.slug}`}
-                className="group row-fill flex h-full items-center gap-3 px-3 py-4 font-mono text-[12px] uppercase tracking-[0.04em] md:px-4"
-              >
-                <span className="text-accent">{i + 1}.0</span>
-                {s.title}
-              </Link>
-            </li>
-          ))}
-        </ul>
       </div>
 
       <div className="container-x pt-8 md:pt-10">
-        <LiveWordmark className="block w-full text-fg" peak={760} />
+        <Wordmark className="block w-full text-fg" />
       </div>
 
       <div className="container-x">

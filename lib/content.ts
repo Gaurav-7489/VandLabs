@@ -16,7 +16,7 @@ export const site = {
   location: "Wyoming, United States",
   tagline: "Building systems that think. Adapt. Engineer the future.",
   description:
-    "VandLabs combines strategy, design, engineering and artificial intelligence to create digital ecosystems that move businesses forward. Studio and Intelligence, one vision.",
+    "VandLabs combines strategy, design, engineering and artificial intelligence to create digital ecosystems that move businesses forward. Two products, one vision: VandLabs Studio and VandLabs Automotive Intelligence.",
   // Only verified profiles go here. The previous site linked to generic platform
   // homepages (instagram.com, linkedin.com, x.com), which are not real profiles,
   // so they are intentionally omitted until the real handles are confirmed.
@@ -26,7 +26,7 @@ export const site = {
 export const nav = [
   { label: "Home", href: "/" },
   { label: "Studio", href: "/studio" },
-  { label: "Intelligence", href: "/intelligence" },
+  { label: "Automotive Intelligence", href: "/intelligence" },
   { label: "Services", href: "/services" },
   { label: "Work", href: "/works" },
   { label: "About", href: "/about" },
@@ -167,10 +167,15 @@ export const services: Service[] = [
 
 export const divisions = {
   studio: {
+    slug: "studio",
+    href: "/studio",
     name: "VandLabs Studio",
+    short: "Studio",
+    kicker: "Product 01 — Brand & digital",
     line: "How businesses present themselves and interact with customers.",
+    headline: "Brands and websites people trust on sight.",
     body:
-      "Digital experiences, visual branding, website development, product design and software engineering. Studio shapes perception and builds the interfaces people use to understand and choose you.",
+      "Digital experiences, visual branding, website development, product design and software engineering. Studio shapes how people see you and builds the interfaces they use to understand and choose you.",
     disciplines: [
       "Digital experiences",
       "Visual branding",
@@ -178,18 +183,35 @@ export const divisions = {
       "Product design",
       "Software engineering",
     ],
+    steps: [
+      { title: "Listen", body: "We learn the business, the customer and what has to change." },
+      { title: "Shape", body: "Identity, structure and journeys defined before a single screen." },
+      { title: "Craft", body: "Design and engineering built together, with motion from the start." },
+      { title: "Grow", body: "Launch, measure, refine. The system keeps getting better." },
+    ],
   },
   intelligence: {
-    name: "VandLabs Intelligence",
-    line: "How businesses operate, understand data and automate decisions.",
+    slug: "intelligence",
+    href: "/intelligence",
+    name: "VandLabs Automotive Intelligence",
+    short: "Automotive Intelligence",
+    kicker: "Product 02 — AI, data & automation",
+    line: "How automotive businesses operate, understand their data and automate decisions.",
+    headline: "Intelligence that keeps automotive operations moving.",
     body:
-      "Artificial intelligence, business intelligence, intelligent automation, data infrastructure and connected enterprise systems. Intelligence improves how the organization runs behind the interface.",
+      "Artificial intelligence, business intelligence, intelligent automation, data infrastructure and connected enterprise systems, applied to automotive operations. Automotive Intelligence improves how the business runs behind the interface.",
     disciplines: [
       "Artificial intelligence",
       "Business intelligence",
       "Intelligent automation",
       "Data infrastructure",
       "Connected enterprise systems",
+    ],
+    steps: [
+      { title: "Connect", body: "Bring scattered systems and records into one trusted foundation." },
+      { title: "Understand", body: "Turn raw data into clear views built around real questions." },
+      { title: "Automate", body: "Remove manual hand-offs, with people in the loop where judgement matters." },
+      { title: "Improve", body: "Monitor, learn and refine as the operation changes." },
     ],
   },
 } as const;
@@ -292,22 +314,6 @@ export const works: Work[] = [
     published: true,
   },
   {
-    slug: "automotive-intelligence",
-    title: "VandLabs Automotive Intelligence",
-    client: "VandLabs Intelligence",
-    industry: "Automotive",
-    services: ["AI Engineering", "Data & Intelligence"],
-    serviceSlugs: ["ai-automation", "data-intelligence"],
-    summary:
-      "An intelligence initiative applying data infrastructure and automation to automotive operations. The full case study is being prepared and will be published once details are approved.",
-    challenge: [],
-    solution: [],
-    technologies: [],
-    outcomes: [],
-    gallery: [],
-    published: false,
-  },
-  {
     slug: "aiswarya-food-products",
     title: "Aiswarya Food Products",
     client: "Aiswarya Food Products",
@@ -358,24 +364,28 @@ export const methodology = [
     title: "Understand",
     body: "We immerse ourselves in your business to uncover objectives, operational constraints, market positioning, customer behavior, and growth opportunities. Before designing anything, we define what success actually means.",
     state: "Signals gathered",
+    short: "We learn your business, customers and goals before we design anything.",
   },
   {
     index: "02",
     title: "Architect",
     body: "We translate strategy into a complete digital blueprint: information architecture, user journeys, interaction systems, visual language, AI opportunities, and technical foundations, ensuring every decision serves a measurable business objective.",
     state: "Blueprint defined",
+    short: "We plan the structure, user journeys and technology behind the experience.",
   },
   {
     index: "03",
     title: "Build",
     body: "Our multidisciplinary team transforms the blueprint into a high-performance digital experience using modern engineering, premium design systems, intelligent automation, and rigorous quality assurance.",
     state: "System assembled",
+    short: "Design and engineering come together in a fast, reliable product.",
   },
   {
     index: "04",
     title: "Scale",
     body: "Launch is the beginning, not the finish line. We continuously optimize performance, refine user experience, introduce automation, and evolve the platform as your business grows.",
     state: "System replicated",
+    short: "After launch we measure, refine and automate as your business grows.",
   },
 ];
 
@@ -395,11 +405,31 @@ export const pillars = [
 ];
 
 export const manifesto = [
-  "We begin long before the first interface is designed. Every engagement starts with observation. We study the business, operations, customer behavior, communication, and digital infrastructure to understand how every part contributes to the whole before making a single creative decision.",
-  "With that foundation established, we define the system behind the experience. User journeys, information architecture, operational workflows, and technical requirements are organized into a scalable framework that guides every design and engineering decision.",
-  "Design then becomes the visible expression of that structure. Every layout, interaction, animation, and visual element is created to communicate clarity, build trust, and function as part of one connected ecosystem rather than isolated screens.",
-  "Engineering transforms that vision into a resilient digital product through scalable architecture, performance optimization, accessibility, and maintainable systems built to evolve alongside the business.",
-  "The work continues after launch through continuous refinement, measurement, and iteration, ensuring every digital experience grows with the organization instead of becoming obsolete.",
+  {
+    title: "Observe",
+    short: "We study the business, its customers and its systems before deciding anything.",
+    body: "We begin long before the first interface is designed. Every engagement starts with observation. We study the business, operations, customer behavior, communication, and digital infrastructure to understand how every part contributes to the whole before making a single creative decision.",
+  },
+  {
+    title: "Define",
+    short: "We map journeys, structure and requirements into one plan.",
+    body: "With that foundation established, we define the system behind the experience. User journeys, information architecture, operational workflows, and technical requirements are organized into a scalable framework that guides every design and engineering decision.",
+  },
+  {
+    title: "Design",
+    short: "Every screen and interaction is designed to be clear and build trust.",
+    body: "Design then becomes the visible expression of that structure. Every layout, interaction, animation, and visual element is created to communicate clarity, build trust, and function as part of one connected ecosystem rather than isolated screens.",
+  },
+  {
+    title: "Engineer",
+    short: "We build it fast, accessible and easy to maintain.",
+    body: "Engineering transforms that vision into a resilient digital product through scalable architecture, performance optimization, accessibility, and maintainable systems built to evolve alongside the business.",
+  },
+  {
+    title: "Evolve",
+    short: "After launch we measure and keep improving.",
+    body: "The work continues after launch through continuous refinement, measurement, and iteration, ensuring every digital experience grows with the organization instead of becoming obsolete.",
+  },
 ];
 
 export const principles = [

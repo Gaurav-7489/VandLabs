@@ -1,56 +1,24 @@
 import Link from "next/link";
+import { ArrowUpRight, Mail } from "lucide-react";
 import { site } from "@/lib/content";
-import { LogoMark } from "@/components/ui/Logo";
-import { Split } from "@/components/ui/Split";
 
-/** Closing call to action: a high-contrast graphite slab. */
-export function FinalCta() {
+export function FinalCta({ scene = "terrain brand alpha=0.5" }: { scene?: string }) {
   return (
-    <section aria-labelledby="cta-title" className="theme-dark relative overflow-hidden">
-      <div className="grid-bg pointer-events-none absolute inset-0 opacity-50" aria-hidden />
-      <div className="container-x relative py-20 md:py-28">
-        <div className="flex items-center justify-between border-b border-line pb-4">
-          <p className="dot-label">Start a conversation</p>
-          <span className="label">[ 09 ]</span>
-        </div>
-        <div className="grid gap-12 pt-12 md:pt-16 lg:grid-cols-12 lg:gap-6">
-          <h2
-            id="cta-title"
-            className="display text-[clamp(3rem,8.6vw,8.5rem)] leading-[0.88] tracking-[-0.06em] lg:col-span-9"
-            data-reveal="split"
-          >
-            <Split>Your next advantage starts here.</Split>
-          </h2>
-          <div className="relative hidden lg:col-span-3 lg:flex lg:items-start lg:justify-end" aria-hidden>
-            <div className="w-[70%]" data-tilt>
-              <LogoMark className="w-full animate-[float_6s_ease-in-out_infinite] text-accent" />
-            </div>
-          </div>
-        </div>
-        <div className="mt-12 grid gap-8 border-t border-line pt-6 md:mt-16 md:grid-cols-12 md:gap-6">
-          <p className="max-w-[44ch] text-[17px] leading-[1.6] text-mute md:col-span-5">
-            Whether you are launching something new or rebuilding how the business runs, we would like to hear what you
-            are working on.
-          </p>
-          <dl className="grid grid-cols-2 gap-6 md:col-span-4">
-            <div>
-              <dt className="label">Email</dt>
-              <dd className="mono-copy mt-1.5 normal-case">
-                <a href={`mailto:${site.email}`} className="link-underline">
-                  {site.email}
-                </a>
-              </dd>
-            </div>
-            <div>
-              <dt className="label">Studio</dt>
-              <dd className="mono-copy mt-1.5">{site.location}</dd>
-            </div>
-          </dl>
-          <div className="md:col-span-3 md:justify-self-end">
-            <Link href="/contact" className="btn btn-accent">
-              Start a conversation
-            </Link>
-          </div>
+    <section data-scene={scene} data-scene-at="0.15" aria-labelledby="cta-title" className="relative overflow-hidden py-28 md:py-40">
+      <div className="container-x relative text-center">
+        <h2 id="cta-title" className="t-h1 mx-auto max-w-[14ch]">
+          Have a project in mind?
+        </h2>
+        <p className="mx-auto mt-7 max-w-md text-[17px] leading-relaxed text-mute">
+          Tell us what you want to achieve. We reply to every enquiry within two working days.
+        </p>
+        <div className="mt-10 flex flex-col items-center justify-center gap-3 sm:flex-row">
+          <Link href="/contact" className="btn btn-glass btn-lg">
+            Start a project <ArrowUpRight className="size-5" aria-hidden />
+          </Link>
+          <a href={`mailto:${site.email}`} className="btn btn-ghost btn-lg max-w-full">
+            <Mail className="size-4" aria-hidden /> {site.email}
+          </a>
         </div>
       </div>
     </section>

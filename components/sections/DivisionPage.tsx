@@ -1,88 +1,181 @@
+import Image from "next/image";
 import Link from "next/link";
-import { ArrowUpRight } from "lucide-react";
+import { ArrowDown, ArrowUpRight } from "lucide-react";
 import { divisions, services, works, type Division } from "@/lib/content";
-import { PageHero } from "@/components/ui/PageHero";
+import { IconTile } from "@/components/ui/Icons";
+import { IntelArt, StudioArt } from "@/components/ui/Illustrations";
 import { ServiceSchematic } from "@/components/ui/Schematics";
+import { Process } from "@/components/home/Process";
 import { FinalCta } from "@/components/sections/FinalCta";
+
+const LOOK = {
+  studio: {
+    theme: "theme-studio",
+    palette: "studio",
+    hero: "rings studio x=4.7 scale=0.8 alpha=0.85 my=5.2 ms=0.45",
+    mid: "core studio x=3.8 alpha=0.45 my=5 ms=0.4",
+    process: "terrain studio alpha=0.7",
+    cta: "terrain studio alpha=0.5",
+  },
+  intelligence: {
+    theme: "theme-intel",
+    palette: "intel",
+    hero: "core intel x=3.8 alpha=0.6 my=5.2 ms=0.45",
+    mid: "split intel x=0 alpha=0.3 scale=1.1 ms=0.5",
+    process: "terrain intel alpha=0.7",
+    cta: "terrain intel alpha=0.5",
+  },
+} as const;
 
 export function DivisionPage({ division }: { division: Division }) {
   const d = divisions[division];
-  const other = division === "studio" ? divisions.intelligence : divisions.studio;
+  const look = LOOK[division];
+  const otherKey = division === "studio" ? "intelligence" : "studio";
+  const other = divisions[otherKey];
   const caps = services.filter((s) => s.division === division);
-  const relatedWork = works.filter((w) => w.published && division === "studio");
+  const relatedWork = division === "studio" ? works.filter((w) => w.published) : [];
 
   return (
-    <>
-      <PageHero label={d.name} title={d.line} intro={d.body} />
-
-      <section aria-labelledby="disciplines" className="container-x grid gap-12 border-b border-line py-20 md:grid-cols-12 md:py-28">
-        <h2 id="disciplines" className="label md:col-span-3">
-          Disciplines
-        </h2>
-        <ol className="md:col-span-9">
-          {d.disciplines.map((x, i) => (
-            <li key={x} className="flex items-baseline justify-between border-t border-line py-6 text-[clamp(1.4rem,2.6vw,2.4rem)] font-medium tracking-tight" data-reveal>
-              {x}
-              <span className="font-mono text-[12px] font-normal text-dim">{String(i + 1).padStart(2, "0")}</span>
-            </li>
-          ))}
-        </ol>
-      </section>
-
-      <section aria-labelledby="caps" className="container-x py-20 md:py-28">
-        <h2 id="caps" className="label mb-12">
-          Core capabilities
-        </h2>
-        <div className="grid gap-px bg-line md:grid-cols-2">
-          {caps.map((s) => (
-            <Link key={s.slug} href={`/services/${s.slug}`} className="group flex flex-col bg-ink p-8 transition-colors hover:bg-ink-2 md:p-10">
-              <div className="stage mb-10 aspect-[4/3]">
-                <ServiceSchematic index={Number(s.index) - 1} className="absolute inset-0 h-full w-full" />
-              </div>
-              <p className="label mb-4">{s.index}</p>
-              <h3 className="text-[clamp(1.6rem,2.6vw,2.4rem)] font-medium tracking-tight">{s.title}</h3>
-              <p className="mt-3 text-[15px] leading-relaxed text-mute">{s.short}</p>
-              <span className="mt-8 inline-flex items-center gap-2 text-[15px] link-underline self-start">
-                Explore <ArrowUpRight className="size-4" aria-hidden />
-              </span>
-            </Link>
-          ))}
+    <div className={look.theme}>
+      {/* Hero */}
+      <section data-scene={look.hero} className="relative flex min-h-svh flex-col justify-end overflow-hidden pb-16 pt-[40svh] md:pt-32">
+        <div className="container-x">
+          <p className="eyebrow mb-8">{d.name}</p>
+          <h1 className="t-hero max-w-[13ch]">
+            {d.headline}
+          </h1>
+          <div className="mt-10 grid gap-8 lg:grid-cols-12 lg:items-end">
+            <p className="t-lead max-w-xl lg:col-span-6">
+              {d.body}
+            </p>
+            <div className="flex flex-wrap gap-3 lg:col-span-5 lg:col-start-8 lg:justify-end">
+              <Link href="/contact" className="btn btn-glass">
+                Start a project <ArrowUpRight className="size-4" aria-hidden />
+              </Link>
+              <a href="#capabilities" className="btn btn-ghost" data-no-transition>
+                What we do <ArrowDown className="size-4" aria-hidden />
+              </a>
+            </div>
+          </div>
         </div>
       </section>
 
-      {relatedWork.length > 0 && (
-        <section aria-labelledby="dw" className="container-x grid gap-12 border-t border-line py-20 md:grid-cols-12">
-          <h2 id="dw" className="label md:col-span-3">
-            Selected work
+      {/* What it covers: icon per discipline, with an illustration of the product */}
+      <section data-scene={look.mid} aria-labelledby="disciplines" className="relative py-24 md:py-32">
+        <div className="container-x grid gap-12 lg:grid-cols-12 lg:items-center">
+          <div className="lg:col-span-6">
+            <p className="eyebrow mb-6">
+              What {d.short} covers
+            </p>
+            <h2 id="disciplines" className="t-h2 max-w-[16ch]">
+              {d.line}
+            </h2>
+            <ul className="mt-12 grid gap-3 sm:grid-cols-2">
+              {d.disciplines.map((x) => (
+                <li key={x} className="panel flex items-center gap-4 p-4">
+                  <IconTile name={x} />
+                  <span className="text-[16px] font-medium">{x}</span>
+                </li>
+              ))}
+            </ul>
+          </div>
+          <div className="stage overflow-hidden p-4 lg:col-span-5 lg:col-start-8">
+            {division === "studio" ? <StudioArt className="h-auto w-full" /> : <IntelArt className="h-auto w-full" />}
+          </div>
+        </div>
+      </section>
+
+      {/* Capabilities */}
+      <section id="capabilities" aria-labelledby="caps" className="relative scroll-mt-10 py-28 md:py-36">
+        <div className="container-x">
+          <p className="eyebrow mb-6">
+            Services
+          </p>
+          <h2 id="caps" className="t-h2 mb-14">
+            What we deliver
           </h2>
-          <ul className="md:col-span-9">
-            {relatedWork.map((w) => (
-              <li key={w.slug}>
-                <Link href={`/works/${w.slug}`} className="group flex items-center justify-between border-t border-line py-6 text-[clamp(1.3rem,2vw,1.8rem)]">
+          <div className="grid gap-4 lg:grid-cols-2">
+            {caps.map((s) => (
+              <Link
+                key={s.slug}
+                href={`/services/${s.slug}`}
+                data-cursor="view"
+                data-cursor-label="Open"
+                className="panel group flex flex-col p-7 transition-colors duration-500 hover:border-line-2 md:p-10"
+              >
+                <span className="stage relative block aspect-[16/9]">
+                  <ServiceSchematic index={Number(s.index) - 1} className="absolute inset-0 h-full w-full transition-transform duration-[1.4s] ease-[var(--ease-out-expo)] group-hover:scale-110" />
+                </span>
+                <span className="mt-8 flex items-start justify-between gap-6">
                   <span>
-                    {w.title} <span className="label ml-3 align-middle">{w.industry}</span>
+                    <span className="block text-[clamp(1.6rem,2.4vw,2.2rem)] font-semibold leading-[1.05] tracking-[-0.03em]">{s.title}</span>
+                    <span className="mt-3 block max-w-md text-[16px] leading-relaxed text-mute">{s.short}</span>
                   </span>
-                  <ArrowUpRight className="size-5 text-mute group-hover:text-fg" aria-hidden />
-                </Link>
-              </li>
+                  <ArrowUpRight className="mt-1 size-5 shrink-0 text-mute transition-transform duration-500 group-hover:-translate-y-0.5 group-hover:translate-x-0.5 group-hover:text-fg" aria-hidden />
+                </span>
+              </Link>
             ))}
-          </ul>
+          </div>
+        </div>
+      </section>
+
+      <Process
+        steps={d.steps}
+        label="How it works"
+        scene={look.process}
+        title="Four steps, start to finish"
+      />
+
+      {relatedWork.length > 0 && (
+        <section aria-labelledby="dw" className="relative py-28">
+          <div className="container-x">
+            <p className="eyebrow mb-6">
+              Case studies
+            </p>
+            <h2 id="dw" className="t-h2 mb-12">
+              Recent Studio work
+            </h2>
+            <ul className="grid gap-6 md:grid-cols-2">
+              {relatedWork.map((w) => (
+                <li key={w.slug}>
+                  <Link href={`/works/${w.slug}`} className="group block" data-cursor="view" data-transition-label={w.title}>
+                    {w.cover && (
+                      <div className="overflow-hidden rounded-2xl border border-line">
+                        <Image src={w.cover.src} alt={w.cover.alt} width={w.cover.width} height={w.cover.height} sizes="(min-width: 768px) 50vw, 100vw" data-zoom className="aspect-[4/3] h-auto w-full object-cover" />
+                      </div>
+                    )}
+                    <span className="mt-5 flex items-center justify-between">
+                      <span className="text-[clamp(1.4rem,2.2vw,2rem)] font-medium tracking-[-0.03em]">{w.title}</span>
+                      <span className="label">{w.industry}</span>
+                    </span>
+                  </Link>
+                </li>
+              ))}
+            </ul>
+          </div>
         </section>
       )}
 
-      <section className="container-x border-t border-line py-20">
-        <p className="label mb-6">The other half of the system</p>
-        <Link href={division === "studio" ? "/intelligence" : "/studio"} className="group flex items-end justify-between gap-6">
-          <span>
-            <span className="block text-[clamp(2rem,5vw,4.5rem)] font-medium leading-none tracking-tight transition-colors group-hover:text-cyan">
-              {other.name}
+      {/* The other product */}
+      <section className={`relative py-20 ${division === "studio" ? "theme-intel" : "theme-studio"}`}>
+        <div className="container-x">
+          <Link href={other.href} data-transition-label={other.name} className="panel group grid grid-cols-1 items-center gap-8 p-5 transition-colors hover:border-line-2 sm:p-6 md:grid-cols-2 md:p-10 [&>*]:min-w-0">
+            <span className="stage block overflow-hidden p-3">
+              {otherKey === "studio" ? <StudioArt className="h-auto w-full" /> : <IntelArt className="h-auto w-full" />}
             </span>
-            <span className="mt-5 block max-w-lg text-[16px] text-mute">{other.line}</span>
-          </span>
-          <ArrowUpRight className="size-8 shrink-0 text-mute group-hover:text-fg" aria-hidden />
-        </Link>
+            <span className="block">
+              <span className="eyebrow">Our other product</span>
+              <span className="mt-6 block text-[clamp(1.9rem,3.6vw,3.2rem)] font-semibold leading-[1] tracking-[-0.04em]">{other.name}</span>
+              <span className="mt-4 block max-w-md text-[16px] text-mute">{other.line}</span>
+              <span className="btn btn-ghost mt-8 group-hover:border-accent">
+                Explore <ArrowUpRight className="size-4" aria-hidden />
+              </span>
+            </span>
+          </Link>
+        </div>
       </section>
-      <FinalCta />
-    </>
+
+      <FinalCta scene={look.cta} />
+    </div>
   );
 }

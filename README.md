@@ -1,8 +1,28 @@
 # VandLabs: website
 
 The VandLabs website, built from scratch in Next.js. It replaces the previous Framer site at www.vandlabs.com.
-It is a light, editorial site (Inter and Fragment Mono, one orange accent) with real-time WebGL scenes shown in dark stage panels. Every page works without WebGL, without JavaScript
+VandLabs is the parent company of two products: **VandLabs Studio** (brand and digital) and
+**VandLabs Automotive Intelligence** (AI, data and automation).
+
+The site is dark ("night engineering": Geist, Geist Mono and Instrument Serif italics). Ember `#ff6a3d` marks
+Studio and the brand, and ion `#5cc8ff` marks Automotive Intelligence. A single fixed WebGL particle field sits
+behind every page and morphs between shapes as you scroll. Every page works without WebGL, without JavaScript
 for reading, and with reduced motion.
+
+## Experience
+
+- **Onboarding** (`components/layout/Onboarding.tsx`): on a first visit, particles gather into the VL mark while a
+  counter loads. The visitor then chooses sound on or off, and where to start (Studio, Automotive Intelligence or
+  everything). It can be skipped (button or Escape), and plays once per visitor. Add `?intro` to any URL to replay it.
+- **Particle field** (`components/experience/`): one draw call and seven GPU-blended shapes (cloud, mark, core,
+  split, terrain, road, rings), with pointer repulsion and bloom. Sections choose a shape declaratively:
+  `data-scene="road intel alpha=0.9 x=3"`. See `lib/scene.ts`.
+- **Sound** (`lib/sound.ts`): interface tones synthesised with Web Audio, with nothing to download and no latency.
+  Sound is off by default, and the choice is remembered.
+- **Page transitions** (`components/layout/Transitions.tsx`): a column curtain on every internal link. Normal
+  links still work (new tab, no JS).
+- GSAP ScrollTrigger (pinned horizontal capabilities, scroll-linked steps), Lenis smooth scrolling, Motion for
+  menus and the intro.
 
 ## Stack
 
@@ -74,19 +94,13 @@ All copy lives in `lib/content.ts`.
 
 ## 3D and performance
 
-The homepage has three scenes: the intelligence core (chapters 01–02), the capability environments (03) and
-the evolving system (06). Each capability page reuses its own environment.
-
-- Scenes load through `next/dynamic` with `ssr: false`. They mount only when WebGL is available and the scene
-  is near the viewport. Rendering stops (`frameloop: "never"`) when a scene is off-screen or the tab is hidden.
-- **Adaptive quality:** `AdaptiveDpr`, a `PerformanceMonitor` that lowers the DPR when frames drop, and a "low"
-  mode on small screens or low-core and low-memory devices. Low mode uses fewer instances and particles, no
-  post-processing and no MSAA.
-- Instancing (`InstancedMesh`) for modules, nodes and data columns. Lighting comes from local `Lightformer`s,
-  so no HDR files are downloaded.
-- GPU resources are released when a scene unmounts. Geometries built by hand are disposed explicitly.
-- With reduced motion, Lenis is off, CSS animation is disabled and scenes render on demand as still frames.
-- Without WebGL, vector schematics (`components/ui/Schematics.tsx`) carry the same meaning.
+- There is one WebGL context for the whole site, loaded with `next/dynamic` (`ssr: false`) after the page renders.
+  All page text is server-rendered.
+- Low mode (phones, tablets, and devices with 4 or fewer cores or 4 GB or less memory) uses 9k particles instead
+  of 22k, a lower DPR and no bloom.
+- With reduced motion, Lenis is off, CSS animation is disabled, and the field changes shape instantly and only
+  renders on demand.
+- Without WebGL, the page keeps its dark design and the intro shows the vector mark.
 
 ## Accessibility and SEO
 

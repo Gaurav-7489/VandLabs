@@ -1,5 +1,6 @@
 import { site, services } from "@/lib/content";
 import { pageMetadata } from "@/lib/seo";
+import { IconTile } from "@/components/ui/Icons";
 import { ContactForm } from "@/components/sections/ContactForm";
 
 export const metadata = pageMetadata({
@@ -10,18 +11,16 @@ export const metadata = pageMetadata({
 
 export default function ContactPage() {
   return (
-    <section className="relative border-b border-line pb-24 pt-40 md:pt-52">
-      <div className="pointer-events-none absolute inset-0 grid-bg opacity-50" aria-hidden />
+    <section data-scene="rings brand x=4.2 alpha=0.3 ms=0.5" className="relative pb-24 pt-40 md:pt-52">
       <div className="container-x relative grid gap-16 lg:grid-cols-12">
         <div className="lg:col-span-5">
-          <p className="label hero-rise mb-8 flex items-center gap-3">
-            <span className="inline-block size-1.5 bg-cyan" aria-hidden />
+          <p className="eyebrow mb-8">
             Contact
           </p>
-          <h1 className="display hero-rise text-[clamp(2.8rem,6vw,5.75rem)]" style={{ ["--d" as string]: "80ms" }}>
+          <h1 className="t-h1">
             Start a conversation.
           </h1>
-          <p className="hero-rise mt-8 max-w-md text-[17px] leading-relaxed text-mute" style={{ ["--d" as string]: "160ms" }}>
+          <p className="mt-8 max-w-md text-[17px] leading-relaxed text-mute">
             Tell us about the business, the problem and what success should look like. We read every enquiry
             ourselves.
           </p>
@@ -40,9 +39,10 @@ export default function ContactPage() {
             </div>
             <div>
               <dt className="label">We can help with</dt>
-              <dd className="mt-3 flex flex-wrap gap-2">
+              <dd className="mt-4 grid gap-3 sm:grid-cols-2">
                 {services.map((s) => (
-                  <span key={s.slug} className="border border-line px-3 py-1.5 font-mono text-[11px] uppercase tracking-wider text-mute">
+                  <span key={s.slug} className="flex items-center gap-3 text-[15px]">
+                    <IconTile name={s.title} />
                     {s.title}
                   </span>
                 ))}
@@ -50,7 +50,7 @@ export default function ContactPage() {
             </div>
           </dl>
         </div>
-        <div className="lg:col-span-6 lg:col-start-7">
+        <div className="panel p-6 sm:p-10 lg:col-span-6 lg:col-start-7">
           <ContactForm />
         </div>
       </div>

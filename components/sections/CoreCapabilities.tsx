@@ -1,5 +1,4 @@
 import { BrainCircuit, ChartColumn, Database, Network, Workflow, type LucideIcon } from "lucide-react";
-import { SectionHead } from "@/components/ui/SectionHead";
 
 /** The five core technology capabilities. Wording describes what VandLabs does, without superlatives or outcome claims. */
 export const coreCapabilities: { title: string; icon: LucideIcon; body: string }[] = [
@@ -34,16 +33,16 @@ export const coreCapabilities: { title: string; icon: LucideIcon; body: string }
 export function CoreCapabilities() {
   return (
     <section aria-labelledby="core-capabilities-title" className="container-x py-20 md:py-28">
-      <SectionHead
-        index="05"
-        label="Core capabilities"
-        id="core-capabilities-title"
-        title="Five capabilities."
-        sub="One connected ecosystem."
-      >
-        VandLabs provides more than isolated development services. Each capability connects to the others, so intelligence, data and
-        operations work as one system.
-      </SectionHead>
+      <header>
+        <p className="eyebrow mb-6">Core capabilities</p>
+        <h2 id="core-capabilities-title" className="t-h2 max-w-[22ch]">
+          Five capabilities. <span className="text-mute">One connected ecosystem.</span>
+        </h2>
+        <p className="mt-6 max-w-[60ch] text-[17px] leading-relaxed text-mute">
+          VandLabs provides more than isolated development services. Each capability connects to the others, so intelligence, data and
+          operations work as one system.
+        </p>
+      </header>
 
       <ol className="mt-14 border-t border-line md:mt-20" aria-label="Core capability categories">
         {coreCapabilities.map((c, i) => {
