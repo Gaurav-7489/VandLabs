@@ -30,14 +30,12 @@ const EDGES: [number, number][] = [
 const BLUE = "#4f8dff";
 const CYAN = "#7fd0ff";
 const CORAL = "#ff7a59";
-const WARM = "#f4f2ed";
 const LINK = "#a9c4ff";
 
-/** The VandLabs mark, from components/ui/Logo.tsx, in its own coordinate space (viewBox 300 320 660 470). */
-const MARK_V = "M325 340H442L612 620L556 722Z";
-const MARK_L = "M762 450H822L652 697H937L898 765H548Z";
-const MARK_CENTER = [618, 542] as const;
-const MARK_HEIGHT = 445;
+/** The VANDLABS wordmark, set as in the site header: Geist, tracked 0.34em. */
+const WORDMARK = "VANDLABS";
+const TRACKING = 0.34;
+const INK = "#06070a";
 
 type NodeSpec = { base: [number, number]; to?: [number, number]; on?: boolean };
 type Variant = {
@@ -276,11 +274,32 @@ export function Connection({ reduced }: { reduced: boolean }) {
     const halos = Array.from({ length: NODES }, () => make("circle", { r: 26, fill: "url(#vl-halo-blue)", opacity: 0 }, svg));
     const nodes = Array.from({ length: NODES }, () => make("circle", { r: 2.4, fill: BLUE, opacity: 0 }, svg));
 
-    // The signature: the mark's own V and L outlines, traced once per cycle.
-    const sigG = make("g", { fill: "none", stroke: WARM, "stroke-width": 1, opacity: 0 }, svg);
-    const sigEls = [MARK_V, MARK_L].map((d) =>
-      make("path", { d, pathLength: 1, "stroke-dasharray": 1, "stroke-dashoffset": 1, "vector-effect": "non-scaling-stroke" }, sigG),
-    );
+    // The VANDLABS wordmark: brushed silver, with a restrained sheen during convergence.
+    // Its knockout outline lets links pass behind the letters instead of across them.
+    const silver = make("linearGradient", { id: "vl-silver", x1: "0", y1: "0", x2: "0.4", y2: "1" }, defs);
+    make("stop", { offset: "0", "stop-color": "#fbfaf6" }, silver);
+    make("stop", { offset: "0.38", "stop-color": "#aeb3ba" }, silver);
+    make("stop", { offset: "0.56", "stop-color": "#f1f0ec" }, silver);
+    make("stop", { offset: "0.8", "stop-color": "#7f858e" }, silver);
+    make("stop", { offset: "1", "stop-color": "#dedcd6" }, silver);
+    const brush = make("pattern", { id: "vl-brush", width: 1, height: 2, patternUnits: "userSpaceOnUse" }, defs);
+    make("rect", { width: 1, height: 1, fill: "#000", "fill-opacity": 0.14 }, brush);
+    const sheen = make("linearGradient", { id: "vl-sheen", gradientUnits: "userSpaceOnUse", x1: 0, y1: 0, x2: 0, y2: 0 }, defs);
+    make("stop", { offset: "0", "stop-color": "#ffffff", "stop-opacity": 0 }, sheen);
+    make("stop", { offset: "0.5", "stop-color": "#ffffff", "stop-opacity": 1 }, sheen);
+    make("stop", { offset: "1", "stop-color": "#ffffff", "stop-opacity": 0 }, sheen);
+
+    const wm = make("g", { opacity: 0, "aria-hidden": "true" }, svg);
+    const textAttrs = {
+      "text-anchor": "middle",
+      "dominant-baseline": "central",
+      "font-family": "var(--font-display), ui-sans-serif, system-ui, sans-serif",
+      "font-weight": 400,
+    };
+    const wmBody = make("text", { ...textAttrs, fill: "url(#vl-silver)", stroke: INK, "paint-order": "stroke", "stroke-linejoin": "round" }, wm);
+    const wmBrush = make("text", { ...textAttrs, fill: "url(#vl-brush)" }, wm);
+    const wmSheen = make("text", { ...textAttrs, fill: "url(#vl-sheen)", opacity: 0 }, wm);
+    [wmBody, wmBrush, wmSheen].forEach((t) => (t.textContent = WORDMARK));
 
     const rings = [0, 1].map(() => make("circle", { r: 0, fill: "none", stroke: CORAL, "stroke-width": 1, opacity: 0 }, svg));
 
@@ -303,6 +322,8 @@ export function Connection({ reduced }: { reduced: boolean }) {
       };
     });
 
+    svg.appendChild(wm);
+
     // ----- state -----
     let W = window.innerWidth;
     let H = window.innerHeight;
@@ -321,6 +342,7 @@ export function Connection({ reduced }: { reduced: boolean }) {
     let pulseAt = -Infinity;
     let tgt = target;
     const frameTimes: number[] = [];
+    let wmSize = 0;
 
     const NX = new Array<number>(NODES).fill(0);
     const NY = new Array<number>(NODES).fill(0);
@@ -467,13 +489,33 @@ export function Connection({ reduced }: { reduced: boolean }) {
         p.el.setAttribute("opacity", vis.toFixed(3));
       }
 
-      // Signature: the mark's own geometry, drawn in or out, at a small, fixed scale.
-      const k = (0.26 * minDim / MARK_HEIGHT) * s.sigScale * Math.max(0.6, s.scale);
+      // Wordmark: centred in the composition, fading in with the convergence. Stable: no motion of its own.
+      const fs = Math.min(64, Math.max(16, minDim * 0.05)) * Math.max(0.8, Math.min(1.2, s.sigScale));
       const cx = W / 2 + s.dx * W;
       const cy = H / 2 + dyUse * H;
-      sigG.setAttribute("transform", `translate(${(cx - MARK_CENTER[0] * k).toFixed(1)} ${(cy - MARK_CENTER[1] * k).toFixed(1)}) scale(${k.toFixed(4)})`);
-      sigG.setAttribute("opacity", (sigAmt * 0.42 * s.alpha).toFixed(3));
-      sigEls.forEach((el) => el.setAttribute("stroke-dashoffset", (1 - sigAmt).toFixed(3)));
+      const spacing = fs * TRACKING;
+      if (Math.abs(fs - wmSize) > 0.5) {
+        wmSize = fs;
+        [wmBody, wmBrush, wmSheen].forEach((t) => {
+          t.setAttribute("font-size", fs.toFixed(2));
+          t.setAttribute("letter-spacing", spacing.toFixed(2));
+        });
+        wmBody.setAttribute("stroke-width", (fs * 0.14).toFixed(2));
+      }
+      // letter-spacing adds space after the last letter too; shift by half to keep the word centred.
+      [wmBody, wmBrush, wmSheen].forEach((t) => {
+        t.setAttribute("x", (cx + spacing / 2).toFixed(1));
+        t.setAttribute("y", cy.toFixed(1));
+      });
+      // Fully opaque letters: links flow behind the word and never show through it.
+      wm.setAttribute("opacity", (sigAmt * s.alpha).toFixed(3));
+      // One restrained sheen crosses the word while the links converge, then rests.
+      const sweep = clamp01((cyc - 0.42) / 0.2);
+      const tw = fs * (WORDMARK.length * 0.62 + WORDMARK.length * TRACKING);
+      const sx = cx - tw * 0.8 + tw * 1.6 * sweep;
+      sheen.setAttribute("x1", (sx - tw * 0.2).toFixed(1));
+      sheen.setAttribute("x2", (sx + tw * 0.2).toFixed(1));
+      wmSheen.setAttribute("opacity", (sweep > 0 && sweep < 1 ? Math.sin(Math.PI * sweep) * 0.5 * sigAmt : 0).toFixed(3));
 
       // Contact ripple: two delicate rings from the second point.
       if (pulseAt > -Infinity) {
