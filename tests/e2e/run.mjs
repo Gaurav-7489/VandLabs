@@ -33,7 +33,6 @@ const ROUTES = [
   "/works/bhoomi-builders",
   "/works/simplyes",
   "/works/automotive-intelligence",
-  "/works/aiswarya-food-products",
   "/contact",
   "/privacy",
   "/terms",
