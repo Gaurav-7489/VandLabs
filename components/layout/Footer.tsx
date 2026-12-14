@@ -94,6 +94,9 @@ export function Footer() {
             <Link href="/terms" className="label hover:text-fg">
               Terms
             </Link>
+            <Link href="/contact" className="label hover:text-fg">
+              Contact us
+            </Link>
           </div>
           <p className="label">© {new Date().getFullYear()} VandLabs Studio. All rights reserved.</p>
         </div>

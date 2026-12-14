@@ -612,7 +612,7 @@
 .legal li + li {
   margin-top: 0.4rem;
 }
-.legal a {
+.legal a:not([class]) {
   color: var(--color-fg);
   text-decoration: underline;
   text-underline-offset: 4px;

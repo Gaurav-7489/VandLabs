@@ -5,11 +5,12 @@ import { pageMetadata } from "@/lib/seo";
 import { PageHero } from "@/components/ui/PageHero";
 import { ServiceSchematic } from "@/components/ui/Schematics";
 import { FinalCta } from "@/components/sections/FinalCta";
+import { CoreCapabilities } from "@/components/sections/CoreCapabilities";
 
 export const metadata = pageMetadata({
   title: "Services",
   description:
-    "Visual branding, website design and development, AI engineering and automation, and data intelligence: four capabilities engineered as one connected system.",
+    "Artificial intelligence, business intelligence, intelligent automation, data infrastructure and connected enterprise systems, plus website and brand services, engineered as one connected system.",
   path: "/services",
 });
 
@@ -41,6 +42,7 @@ export default function ServicesPage() {
           ))}
         </ol>
       </section>
+      <CoreCapabilities />
       <FinalCta />
     </>
   );
