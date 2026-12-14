@@ -399,8 +399,14 @@
   z-index: 0;
   pointer-events: none;
 }
-#experience canvas {
+/* The background is decorative: it never receives pointer events and stays inside its own layer. */
+#experience {
+  contain: strict;
+  overflow: hidden;
+}
+#experience .connection {
   display: block;
+  pointer-events: none;
 }
 #site {
   position: relative;

@@ -11,7 +11,7 @@ export const metadata = pageMetadata({
 
 export default function ContactPage() {
   return (
-    <section data-scene="rings brand x=4.2 alpha=0.3 ms=0.5" className="relative pb-24 pt-40 md:pt-52">
+    <section data-scene="approach brand alpha=0.45 my=9.5" className="relative pb-24 pt-40 md:pt-52">
       <div className="container-x relative grid gap-16 lg:grid-cols-12">
         <div className="lg:col-span-5">
           <p className="eyebrow mb-8">

@@ -22,7 +22,7 @@ export default function ServicesPage() {
         title="Capabilities engineered around how your business works."
         intro="We don't start with deliverables. We start with the operational problem, then combine the disciplines needed to solve it."
       />
-      <section data-scene="rings brand x=4 alpha=0.22" aria-label="All services" className="container-x py-20 md:py-28">
+      <section data-scene="network brand x=4 alpha=0.22" aria-label="All services" className="container-x py-20 md:py-28">
         <ol className="border-t border-line">
           {services.map((s) => (
             <li key={s.slug} className={`border-b border-line ${s.division === "studio" ? "theme-studio" : "theme-intel"}`}>
