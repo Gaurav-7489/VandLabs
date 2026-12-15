@@ -6,6 +6,7 @@ import { JsonLd, pageMetadata } from "@/lib/seo";
 import { PageHero } from "@/components/ui/PageHero";
 import { ServiceVisual } from "@/components/sections/ServiceVisual";
 import { FinalCta } from "@/components/sections/FinalCta";
+import { ScrollStory } from "@/components/sections/ScrollStory";
 
 export const dynamicParams = false;
 
@@ -63,18 +64,15 @@ export default async function ServicePage({ params }: { params: Promise<{ slug: 
         </div>
       </section>
 
-      <section aria-labelledby="approach" className="container-x grid gap-12 border-b border-line py-20 md:grid-cols-12 md:py-28">
-        <h2 id="approach" className="label md:col-span-3">
+      <section aria-labelledby="approach" className="container-x border-b border-line py-20 md:py-28">
+        <h2 id="approach" className="label mb-12">
           Approach
         </h2>
-        <ol className="md:col-span-9">
-          {s.approach.map((a, n) => (
-            <li key={a} className="grid grid-cols-[3rem_1fr] border-t border-line py-7 text-[clamp(1.1rem,1.6vw,1.4rem)] leading-snug">
-              <span className="font-mono text-[12px] leading-[2] text-dim">{String(n + 1).padStart(2, "0")}</span>
-              {a}
-            </li>
-          ))}
-        </ol>
+        <ScrollStory
+          id="approach"
+          label={s.environment.label}
+          steps={s.approach.map((a, n) => ({ index: String(n + 1).padStart(2, "0"), title: a }))}
+        />
       </section>
 
       <section aria-labelledby="deliverables" className="container-x grid gap-12 py-20 md:grid-cols-12 md:py-28">
