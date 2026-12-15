@@ -34,7 +34,7 @@ export default function WorksPage() {
                       width={w.cover.width}
                       height={w.cover.height}
                       sizes="(min-width: 768px) 46vw, 100vw"
-                      className="aspect-[4/3] h-auto w-full object-cover transition-transform duration-[1.6s] ease-[cubic-bezier(0.16,1,0.3,1)] group-hover:scale-[1.03]"
+                      className="mask-notch aspect-[4/3] h-auto w-full object-cover transition-transform duration-[1.6s] ease-[cubic-bezier(0.16,1,0.3,1)] group-hover:scale-[1.03]"
                     />
                   ) : (
                     <div className="grid-bg flex aspect-[4/3] items-center justify-center">

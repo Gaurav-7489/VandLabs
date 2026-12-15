@@ -55,6 +55,8 @@ components/
   sections/              homepage chapters 01–09 and shared page sections
   three/                 WebGL scenes, plus gate.ts (when to mount and render)
   ui/                    Logo, PageHero, SectionHead, Schematics (vector fallbacks)
+  scenes/                SVG/CSS scenes: ConnectedHub (home), ServicesHub, CapabilityOrbit (services),
+                         WorkflowDiagram (intelligence, illustrative), StudioScreen (studio)
 lib/
   content.ts             the single source of truth for copy, services, work and testimonials
   contact-schema.ts      zod schema and spam checks, shared by the client and the server
@@ -74,8 +76,10 @@ All copy lives in `lib/content.ts`.
 
 ## 3D and performance
 
-The homepage has three scenes: the intelligence core (chapters 01–02), the capability environments (03) and
-the evolving system (06). Each capability page reuses its own environment.
+WebGL is used for the homepage's capability environments (chapter 03) and the evolving system (chapter 06); each
+capability page reuses its own environment. The connected-system hero, the services hub, the core-capabilities orbit,
+the illustrative workflow on `/intelligence` and the responsive screen on `/studio` are SVG and CSS. They need no
+WebGL, draw their final state without JavaScript, and stop their signal motion under reduced motion.
 
 - Scenes load through `next/dynamic` with `ssr: false`. They mount only when WebGL is available and the scene
   is near the viewport. Rendering stops (`frameloop: "never"`) when a scene is off-screen or the tab is hidden.

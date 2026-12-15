@@ -617,3 +617,212 @@
   text-decoration: underline;
   text-underline-offset: 4px;
 }
+
+/* ---------- Scenes (ConnectedHub, ServicesHub, CapabilityOrbit, WorkflowDiagram, StudioScreen) ---------- */
+@keyframes hub-draw {
+  to {
+    stroke-dashoffset: 0;
+  }
+}
+@keyframes hub-fade {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+@keyframes hub-pop {
+  from {
+    opacity: 0;
+    transform: scale(0.6);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+/* the hub's connecting lines draw from the core outward (pathLength=1) */
+.hub-link {
+  stroke-dasharray: 1;
+  stroke-dashoffset: 1;
+  animation: hub-draw 1.4s var(--ease-in-out-quart) both;
+  animation-delay: var(--d, 0ms);
+}
+.hub-fade {
+  animation: hub-fade 1s ease-out both;
+  animation-delay: var(--d, 0ms);
+}
+.hub-pop {
+  opacity: 0;
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: hub-pop 0.9s var(--ease-out-expo) both;
+  animation-delay: var(--d, 0ms);
+}
+.hub-label {
+  opacity: 0;
+  font-size: 16px;
+  letter-spacing: 0.08em;
+  fill: #a3a19b;
+  text-transform: uppercase;
+  animation: hub-fade 0.9s ease-out both;
+  animation-delay: var(--d, 0ms);
+}
+
+/* orbit: labels are shown at desktop width and for the selected item only on smaller screens */
+.orbit-label {
+  display: none;
+}
+.orbit-label[data-active] {
+  display: inline-block;
+}
+@media (min-width: 1024px) {
+  .orbit-label {
+    display: inline-block;
+  }
+}
+
+/* workflow: nodes switch on in sequence and conduits draw once the diagram is in view */
+.flow-edge {
+  stroke-linecap: square;
+}
+.flow-run .flow-edge {
+  stroke-dasharray: 1;
+  stroke-dashoffset: 1;
+  animation: hub-draw 1s var(--ease-in-out-quart) both;
+  animation-delay: var(--d, 0ms);
+}
+.flow-run .flow-node {
+  animation: hub-fade 0.7s var(--ease-out-expo) both;
+  animation-delay: var(--d, 0ms);
+}
+.flow-signal {
+  opacity: 0;
+  transition: opacity 0.6s ease;
+}
+.flow-run .flow-signal {
+  opacity: 1;
+}
+
+/* studio: the screen reflows between widths (the frame animates its width) */
+.studio-screen {
+  width: 100%;
+  max-width: min(960px, 100%);
+  margin-inline: auto;
+  background: #151515;
+  border: 1px solid rgba(244, 242, 237, 0.18);
+  color: #f4f2ed;
+  transition:
+    max-width 450ms var(--ease-out-expo),
+    box-shadow 450ms var(--ease-out-expo);
+}
+.studio-screen[data-size="tablet"] {
+  max-width: min(600px, 100%);
+}
+.studio-screen[data-size="mobile"] {
+  max-width: min(350px, 100%);
+}
+.studio-screen__bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 12px 16px;
+  border-bottom: 1px solid rgba(244, 242, 237, 0.14);
+}
+.studio-screen__menu-mobile {
+  display: none;
+}
+.studio-screen__body {
+  position: relative;
+  display: grid;
+  grid-template-columns: minmax(0, 1.1fr) minmax(0, 0.9fr);
+  gap: 18px;
+  padding: 22px;
+  overflow: hidden;
+  transition: padding 450ms var(--ease-out-expo);
+}
+.studio-screen__body::after {
+  content: "";
+  position: absolute;
+  right: -18%;
+  top: -28%;
+  width: 70%;
+  aspect-ratio: 1;
+  border: 1px solid rgba(244, 242, 237, 0.07);
+  border-radius: 0;
+  transform: rotate(45deg);
+  pointer-events: none;
+}
+.studio-screen__media {
+  display: grid;
+  gap: 12px;
+  align-content: start;
+}
+.studio-screen__photo {
+  aspect-ratio: 4 / 3;
+  clip-path: polygon(0 0, 100% 0, 100% 88%, 90% 100%, 0 100%);
+}
+.studio-screen__photo--small {
+  aspect-ratio: 1;
+}
+.studio-screen__headline {
+  font-size: clamp(1.5rem, 2.6vw, 2.25rem);
+}
+.studio-screen[data-size="tablet"] .studio-screen__body {
+  grid-template-columns: 1fr;
+}
+.studio-screen[data-size="tablet"] .studio-screen__media {
+  grid-template-columns: 1.3fr 0.7fr;
+}
+.studio-screen[data-size="mobile"] .studio-screen__body {
+  grid-template-columns: 1fr;
+  padding: 16px;
+}
+.studio-screen[data-size="mobile"] .studio-screen__media {
+  grid-template-columns: 1fr 1fr;
+}
+.studio-screen[data-size="mobile"] .studio-screen__menu {
+  display: none;
+}
+.studio-screen[data-size="mobile"] .studio-screen__menu-mobile {
+  display: block;
+}
+.studio-screen[data-size="mobile"] .studio-screen__headline {
+  font-size: 1.45rem;
+}
+
+/* works: notched image masks on case-study covers */
+.mask-notch {
+  clip-path: polygon(0 0, 100% 0, 100% 88%, 90% 100%, 0 100%);
+}
+
+/* page transitions: the destination's content enters in 420 ms; the shared header stays put */
+@keyframes page-enter {
+  from {
+    opacity: 0;
+    transform: translate3d(0, 16px, 0);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+.page-enter {
+  animation: page-enter 420ms var(--ease-out-expo) both;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .hub-link,
+  .hub-fade,
+  .hub-pop,
+  .hub-label,
+  .flow-run .flow-edge,
+  .flow-run .flow-node {
+    animation-delay: 0ms !important;
+  }
+  .flow-signal {
+    transition: none;
+  }
+}

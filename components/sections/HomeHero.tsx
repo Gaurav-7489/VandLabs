@@ -1,50 +1,14 @@
 "use client";
 
-import dynamic from "next/dynamic";
 import Link from "next/link";
-import { useEffect, useRef } from "react";
-import { usePointer, useSceneGate } from "@/components/three/gate";
 import { Scramble } from "@/components/ui/Scramble";
 import { Marquee } from "@/components/ui/Marquee";
 import { services, site } from "@/lib/content";
 import { Split } from "@/components/ui/Split";
-
-const StructureScene = dynamic(() => import("@/components/three/StructureScene"), { ssr: false });
-
-/** Static drawing shown before WebGL is confirmed, and instead of it when WebGL is unavailable. */
-function StructureDrawing() {
-  return (
-    <svg viewBox="0 0 400 400" className="absolute left-1/2 top-1/2 w-[72%] max-w-[520px] -translate-x-1/2 -translate-y-1/2" aria-hidden>
-      <g fill="none" stroke="#141414" strokeWidth="1.2">
-        <rect x="70" y="70" width="260" height="260" transform="rotate(8 200 200)" />
-        <rect x="108" y="108" width="184" height="184" transform="rotate(-14 200 200)" />
-        <rect x="142" y="142" width="116" height="116" transform="rotate(45 200 200)" />
-        <rect x="186" y="186" width="28" height="28" fill="#141414" />
-      </g>
-      <line x1="200" y1="10" x2="200" y2="390" stroke="#ff650f" strokeWidth="3" />
-      <g stroke="#141414" strokeOpacity=".25">
-        <line x1="0" y1="200" x2="400" y2="200" />
-      </g>
-    </svg>
-  );
-}
+import { ConnectedHub } from "@/components/scenes/ConnectedHub";
 
 /** Chapter 01: the headline is the hero; the structure and the studio's disciplines frame it. */
 export function HomeHero() {
-  const [gateRef, gate] = useSceneGate<HTMLDivElement>("0px");
-  const pointer = usePointer();
-  const progress = useRef(0);
-
-  // How far the visitor has scrolled past the hero, 0..1, written to a ref (no re-renders).
-  useEffect(() => {
-    const onScroll = () => {
-      progress.current = Math.min(1, Math.max(0, window.scrollY / Math.max(1, window.innerHeight)));
-    };
-    onScroll();
-    window.addEventListener("scroll", onScroll, { passive: true });
-    return () => window.removeEventListener("scroll", onScroll);
-  }, [progress]);
-
   return (
     <section aria-labelledby="hero-title" className="relative overflow-hidden pt-16 lg:pt-[66px]">
       {/* architectural column lines */}
@@ -107,24 +71,14 @@ export function HomeHero() {
             </div>
           </div>
 
-          {/* the structure */}
+          {/* the connected system: VandLabs at the centre, Studio and Intelligence joined to it */}
           <div className="relative lg:col-span-5">
-            <div
-              ref={gateRef}
-              className="wipe-in relative aspect-square w-full border border-line bg-ink-2 lg:absolute lg:inset-0 lg:aspect-auto"
-              style={{ ["--d" as string]: "200ms" }}
-              aria-hidden={!gate.mount}
-            >
-              {gate.mount ? (
-                <StructureScene progress={progress} pointer={pointer} active={gate.active} reduced={gate.reduced} low={gate.low} />
-              ) : (
-                <StructureDrawing />
-              )}
-              {/* corner annotations */}
-              <span className="fig absolute left-3 top-3">Fig. 01 — The core</span>
-              <span className="fig absolute right-3 top-3">Studio / Intelligence</span>
-              <span className="fig absolute bottom-3 left-3">Real-time WebGL</span>
-              <span className="absolute bottom-3 right-3 size-2 bg-accent" />
+            <div className="wipe-in relative aspect-square w-full border border-line bg-[#111] lg:absolute lg:inset-0 lg:aspect-auto" style={{ ["--d" as string]: "200ms" }}>
+              <ConnectedHub />
+              <span className="fig absolute left-3 top-3 text-[#a3a19b]">Fig. 01 — The core</span>
+              <span className="fig absolute right-3 top-3 text-[#a3a19b]">Studio / Intelligence</span>
+              <span className="fig absolute bottom-3 left-3 text-[#a3a19b]">Connected system</span>
+              <span className="absolute bottom-3 right-3 size-2 bg-accent" aria-hidden />
             </div>
           </div>
         </div>

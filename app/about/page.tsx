@@ -54,6 +54,23 @@ export default function AboutPage() {
         <h2 id="pillars" className="label mb-12">
           Principles in practice
         </h2>
+        <div className="mb-10" data-reveal aria-hidden="true">
+          <svg viewBox="0 0 1200 40" className="h-10 w-full overflow-visible" focusable="false">
+            <path
+              d="M6 20H1194"
+              pathLength={1}
+              fill="none"
+              stroke="#141414"
+              strokeOpacity="0.35"
+              strokeWidth="1"
+              className="draw"
+              style={{ ["--len" as string]: 1 }}
+            />
+            {[6, 600, 1194].map((x) => (
+              <rect key={x} x={x - 4} y={16} width="8" height="8" fill="#ff650f" transform={`rotate(45 ${x} 20)`} />
+            ))}
+          </svg>
+        </div>
         <div className="grid gap-px bg-line md:grid-cols-3">
           {pillars.map((p) => (
             <div key={p.title} className="bg-ink p-8 md:p-10">

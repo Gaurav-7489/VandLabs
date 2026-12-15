@@ -4,6 +4,8 @@ import { divisions, services, works, type Division } from "@/lib/content";
 import { PageHero } from "@/components/ui/PageHero";
 import { ServiceSchematic } from "@/components/ui/Schematics";
 import { FinalCta } from "@/components/sections/FinalCta";
+import { StudioScreen } from "@/components/scenes/StudioScreen";
+import { WorkflowDiagram } from "@/components/scenes/WorkflowDiagram";
 
 export function DivisionPage({ division }: { division: Division }) {
   const d = divisions[division];
@@ -28,6 +30,17 @@ export function DivisionPage({ division }: { division: Division }) {
           ))}
         </ol>
       </section>
+
+      {division === "studio" && <StudioScreen />}
+
+      {division === "intelligence" && (
+        <section aria-labelledby="flow-title" className="container-x py-20 md:py-28">
+          <h2 id="flow-title" className="label mb-12">
+            How information moves
+          </h2>
+          <WorkflowDiagram />
+        </section>
+      )}
 
       <section aria-labelledby="caps" className="container-x py-20 md:py-28">
         <h2 id="caps" className="label mb-12">

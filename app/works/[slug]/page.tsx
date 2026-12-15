@@ -62,7 +62,7 @@ export default async function WorkPage({ params }: { params: Promise<{ slug: str
 
       {w.cover && (
         <div className="container-x pt-12">
-          <Image src={w.cover.src} alt={w.cover.alt} width={w.cover.width} height={w.cover.height} priority sizes="(min-width: 1440px) 1330px, 100vw" className="h-auto w-full border border-line" />
+          <Image src={w.cover.src} alt={w.cover.alt} width={w.cover.width} height={w.cover.height} priority sizes="(min-width: 1440px) 1330px, 100vw" className="mask-notch h-auto w-full border border-line" />
         </div>
       )}
 

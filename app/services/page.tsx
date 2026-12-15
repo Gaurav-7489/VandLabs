@@ -5,6 +5,8 @@ import { pageMetadata } from "@/lib/seo";
 import { PageHero } from "@/components/ui/PageHero";
 import { ServiceSchematic } from "@/components/ui/Schematics";
 import { FinalCta } from "@/components/sections/FinalCta";
+import { ServicesHub } from "@/components/scenes/ServicesHub";
+import { CapabilityOrbit } from "@/components/scenes/CapabilityOrbit";
 
 export const metadata = pageMetadata({
   title: "Services",
@@ -21,7 +23,14 @@ export default function ServicesPage() {
         title="Capabilities engineered around how your business works."
         intro="We don't start with deliverables. We start with the operational problem, then combine the disciplines needed to solve it."
       />
-      <section aria-label="All services" className="container-x py-20 md:py-28">
+      <section aria-labelledby="hub-title" className="container-x pb-16 pt-20 md:pb-20 md:pt-28">
+        <h2 id="hub-title" className="sr-only">
+          The four services
+        </h2>
+        <ServicesHub />
+      </section>
+
+      <section aria-label="All services" className="container-x border-t border-line py-20 md:py-28">
         <ol className="border-t border-line">
           {services.map((s) => (
             <li key={s.slug} className="border-b border-line">
@@ -40,6 +49,12 @@ export default function ServicesPage() {
             </li>
           ))}
         </ol>
+      </section>
+      <section aria-labelledby="core-caps" className="container-x border-t border-line py-20 md:py-28">
+        <h2 id="core-caps" className="label mb-12">
+          Core capabilities
+        </h2>
+        <CapabilityOrbit />
       </section>
       <FinalCta />
     </>
