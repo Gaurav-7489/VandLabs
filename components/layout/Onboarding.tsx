@@ -21,7 +21,7 @@ const PATHS: { key: string; href: string | null; title: string; sub: string; ton
     href: "/studio",
     title: divisions.studio.name,
     sub: "Brand, websites & digital products",
-    tone: "#ff6a3d",
+    tone: "#4B9DFF",
     scene: { shape: "rings", palette: "studio" },
   },
   {
@@ -29,7 +29,7 @@ const PATHS: { key: string; href: string | null; title: string; sub: string; ton
     href: "/intelligence",
     title: divisions.intelligence.name,
     sub: "AI, data & automation for automotive",
-    tone: "#5cc8ff",
+    tone: "#A9CFFF",
     scene: { shape: "core", palette: "intel" },
   },
   {
@@ -37,7 +37,7 @@ const PATHS: { key: string; href: string | null; title: string; sub: string; ton
     href: null,
     title: "Explore everything",
     sub: "Start with the whole VandLabs picture",
-    tone: "#edeae4",
+    tone: "#FFFFFF",
     scene: { shape: "split", palette: "split" },
   },
 ];

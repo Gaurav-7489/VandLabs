@@ -4,8 +4,8 @@
  * feeding live data into a dashboard. Animations are CSS-only and stop with reduced motion.
  */
 
-const stroke = "rgba(237,234,228,0.55)";
-const faint = "rgba(237,234,228,0.18)";
+const stroke = "rgba(203, 211, 223,0.55)";
+const faint = "rgba(203, 211, 223,0.18)";
 
 export function StudioArt({ className = "" }: { className?: string }) {
   return (
@@ -19,7 +19,7 @@ export function StudioArt({ className = "" }: { className?: string }) {
         @media (prefers-reduced-motion:reduce){.sa-pen,.sa-sw{animation:none;stroke-dashoffset:0}}
       `}</style>
       {/* browser window */}
-      <rect x="20" y="16" width="300" height="200" rx="10" fill="#0b0d12" stroke={faint} />
+      <rect x="20" y="16" width="300" height="200" rx="10" fill="#0B1728" stroke={faint} />
       <line x1="20" y1="40" x2="320" y2="40" stroke={faint} />
       <circle cx="36" cy="28" r="3.5" fill={faint} />
       <circle cx="48" cy="28" r="3.5" fill={faint} />
@@ -48,13 +48,13 @@ export function StudioArt({ className = "" }: { className?: string }) {
       <rect x="214" y="184" width="90" height="18" rx="4" fill={faint} opacity="0.6" />
       {/* palette */}
       <rect className="sa-sw" x="338" y="40" width="40" height="40" rx="8" fill="var(--accent)" />
-      <rect className="sa-sw" x="338" y="88" width="40" height="40" rx="8" fill="#edeae4" />
+      <rect className="sa-sw" x="338" y="88" width="40" height="40" rx="8" fill="#FFFFFF" />
       <rect className="sa-sw" x="338" y="136" width="40" height="40" rx="8" fill="#2a2f3a" />
       {/* pen curve with anchors */}
       <path className="sa-pen" d="M40 236 C 120 196, 180 250, 250 222 S 350 190, 380 214" fill="none" stroke="var(--accent)" strokeWidth="2" />
-      <circle cx="40" cy="236" r="4" fill="#0b0d12" stroke="var(--accent)" strokeWidth="1.5" />
-      <circle cx="250" cy="222" r="4" fill="#0b0d12" stroke="var(--accent)" strokeWidth="1.5" />
-      <circle cx="380" cy="214" r="4" fill="#0b0d12" stroke="var(--accent)" strokeWidth="1.5" />
+      <circle cx="40" cy="236" r="4" fill="#0B1728" stroke="var(--accent)" strokeWidth="1.5" />
+      <circle cx="250" cy="222" r="4" fill="#0B1728" stroke="var(--accent)" strokeWidth="1.5" />
+      <circle cx="380" cy="214" r="4" fill="#0B1728" stroke="var(--accent)" strokeWidth="1.5" />
     </svg>
   );
 }
@@ -78,15 +78,15 @@ export function IntelArt({ className = "" }: { className?: string }) {
       <g transform="translate(14 120)">
         <path
           d="M8 62 L8 48 Q8 42 16 40 L44 34 L70 14 Q76 10 86 10 L132 10 Q142 10 150 18 L170 34 L196 38 Q206 40 206 50 L206 62 Z"
-          fill="#0b0d12"
+          fill="#0B1728"
           stroke={stroke}
           strokeWidth="1.5"
           strokeLinejoin="round"
         />
         <path d="M76 18 L100 18 L100 34 L56 34 Z M108 18 L134 18 Q140 18 146 24 L156 34 L108 34 Z" fill={faint} />
-        <circle cx="52" cy="62" r="15" fill="#0b0d12" stroke={stroke} strokeWidth="1.5" />
+        <circle cx="52" cy="62" r="15" fill="#0B1728" stroke={stroke} strokeWidth="1.5" />
         <circle cx="52" cy="62" r="5" fill={stroke} />
-        <circle cx="166" cy="62" r="15" fill="#0b0d12" stroke={stroke} strokeWidth="1.5" />
+        <circle cx="166" cy="62" r="15" fill="#0B1728" stroke={stroke} strokeWidth="1.5" />
         <circle cx="166" cy="62" r="5" fill={stroke} />
         <rect x="196" y="42" width="8" height="5" rx="2" fill="var(--accent)" />
         <line x1="-6" y1="78" x2="226" y2="78" stroke={faint} />
@@ -95,14 +95,14 @@ export function IntelArt({ className = "" }: { className?: string }) {
       <path className="ia-flow" d="M120 128 C 140 80, 200 70, 236 70" fill="none" stroke="var(--accent)" strokeWidth="1.5" />
       <path className="ia-flow" d="M200 150 C 230 150, 236 190, 250 196" fill="none" stroke="var(--accent)" strokeWidth="1.5" />
       {/* dashboard panel */}
-      <rect x="236" y="20" width="150" height="212" rx="10" fill="#0b0d12" stroke={faint} />
+      <rect x="236" y="20" width="150" height="212" rx="10" fill="#0B1728" stroke={faint} />
       {/* gauge */}
       <path d="M262 112 A 38 38 0 0 1 338 112" fill="none" stroke={faint} strokeWidth="6" strokeLinecap="round" />
       <path d="M262 112 A 38 38 0 0 1 320 80" fill="none" stroke="var(--accent)" strokeWidth="6" strokeLinecap="round" />
       <g className="ia-needle">
-        <line x1="300" y1="112" x2="300" y2="82" stroke="#edeae4" strokeWidth="2" strokeLinecap="round" />
+        <line x1="300" y1="112" x2="300" y2="82" stroke="#FFFFFF" strokeWidth="2" strokeLinecap="round" />
       </g>
-      <circle cx="300" cy="112" r="4" fill="#edeae4" />
+      <circle cx="300" cy="112" r="4" fill="#FFFFFF" />
       <rect x="252" y="34" width="50" height="5" rx="2" fill={stroke} />
       <rect x="252" y="44" width="34" height="4" rx="2" fill={faint} />
       {/* chart */}

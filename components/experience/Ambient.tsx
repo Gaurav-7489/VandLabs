@@ -4,10 +4,10 @@ import { useEffect, useRef } from "react";
 import { scene, type Palette } from "@/lib/scene";
 
 const LIGHT: Record<Palette, [string, string]> = {
-  brand: ["rgba(255, 106, 61, 0.13)", "rgba(70, 92, 170, 0.16)"],
-  studio: ["rgba(255, 106, 61, 0.22)", "rgba(255, 168, 96, 0.10)"],
-  intel: ["rgba(92, 200, 255, 0.18)", "rgba(58, 88, 230, 0.20)"],
-  split: ["rgba(255, 106, 61, 0.17)", "rgba(92, 200, 255, 0.17)"],
+  brand: ["rgba(75, 157, 255, 0.13)", "rgba(70, 92, 170, 0.16)"],
+  studio: ["rgba(75, 157, 255, 0.22)", "rgba(169, 207, 255, 0.10)"],
+  intel: ["rgba(169, 207, 255, 0.18)", "rgba(58, 88, 230, 0.20)"],
+  split: ["rgba(75, 157, 255, 0.17)", "rgba(169, 207, 255, 0.17)"],
 };
 
 /** Coloured ambient light behind the particle field; it follows the active section. */

@@ -3,28 +3,28 @@
 /*
  * VandLabs design system: "Night engineering".
  * A deep blue-black surface, warm white type and two signal colours:
- *   ember (#ff6a3d)  — VandLabs and VandLabs Studio, warm
- *   ion   (#5cc8ff)  — VandLabs Automotive Intelligence, cool
+ *   ember (#4B9DFF)  — VandLabs and VandLabs Studio, warm
+ *   ion   (#A9CFFF)  — VandLabs Automotive Intelligence, cool
  * One fixed WebGL particle field lives behind every page. Content sits on top of it.
  */
 @theme {
-  --color-ink: #06070a;
-  --color-ink-2: #0c0e13;
+  --color-ink: #07111F;
+  --color-ink-2: #0B1728;
   --color-ink-3: #141821;
-  --color-fg: #edeae4;
+  --color-fg: #FFFFFF;
   --color-mute: #b3b6be;
   --color-soft: #959aa4;
   --color-dim: #8a8e98;
-  --color-line: rgba(237, 234, 228, 0.11);
-  --color-line-2: rgba(237, 234, 228, 0.22);
-  --color-ember: #ff6a3d;
-  --color-ion: #5cc8ff;
-  --color-accent: var(--accent, #ff6a3d);
-  --color-accent-ink: #06070a;
-  --color-graphite: #0c0e13;
+  --color-line: rgba(203, 211, 223, 0.11);
+  --color-line-2: rgba(203, 211, 223, 0.22);
+  --color-ember: #4B9DFF;
+  --color-ion: #A9CFFF;
+  --color-accent: var(--accent, #4B9DFF);
+  --color-accent-ink: #07111F;
+  --color-graphite: #0B1728;
   /* legacy names used by older markup map onto the active accent */
-  --color-cyan: var(--accent, #ff6a3d);
-  --color-blue: var(--accent, #ff6a3d);
+  --color-cyan: var(--accent, #4B9DFF);
+  --color-blue: var(--accent, #4B9DFF);
   --color-silver: #c9c6bf;
 
   --font-sans: var(--font-display), ui-sans-serif, system-ui, sans-serif;
@@ -35,17 +35,17 @@
 }
 
 :root {
-  --accent: #ff6a3d;
-  --accent-rgb: 255 106 61;
+  --accent: #4B9DFF;
+  --accent-rgb: 75 157 255;
   --pad: clamp(1.25rem, 4vw, 3.5rem);
 }
 .theme-studio {
-  --accent: #ff6a3d;
-  --accent-rgb: 255 106 61;
+  --accent: #4B9DFF;
+  --accent-rgb: 75 157 255;
 }
 .theme-intel {
-  --accent: #5cc8ff;
-  --accent-rgb: 92 200 255;
+  --accent: #A9CFFF;
+  --accent-rgb: 169 207 255;
 }
 
 @layer base {
@@ -100,7 +100,7 @@
   }
   /* Keep text readable when it sits over the particle field. */
   #main :is(h1, h2, h3, p, li, blockquote, dd) {
-    text-shadow: 0 1px 20px rgba(6, 7, 10, 0.75);
+    text-shadow: 0 1px 20px rgba(7, 17, 31, 0.75);
   }
 }
 
@@ -127,11 +127,9 @@
     font-weight: 500;
     color: var(--color-mute);
   }
+  /* No rule before the eyebrow text: the brief asks for plain text here. */
   .eyebrow::before {
-    content: "";
-    width: 1.5rem;
-    height: 1px;
-    background: var(--accent);
+    content: none;
   }
   /*
    * Type scale. One family (Geist), weights 400/500/600, tight tracking only on large sizes.
@@ -246,11 +244,11 @@
     color: var(--color-fg);
   }
   .btn-ghost::before {
-    background: rgba(237, 234, 228, 0.07);
+    background: rgba(203, 211, 223, 0.07);
   }
   .btn-ghost:hover,
   .btn-ghost:focus-visible {
-    border-color: rgba(237, 234, 228, 0.28);
+    border-color: rgba(203, 211, 223, 0.28);
   }
   .btn:active {
     transform: scale(0.98);
@@ -275,7 +273,7 @@
    */
   .btn-glass {
     color: var(--color-fg);
-    border: 1px solid rgba(237, 234, 228, 0.18);
+    border: 1px solid rgba(203, 211, 223, 0.18);
     background:
       radial-gradient(120% 140% at 50% -20%, rgba(255, 255, 255, 0.16), transparent 60%),
       linear-gradient(180deg, rgba(200, 210, 230, 0.13), rgba(120, 130, 155, 0.06) 55%, rgba(200, 210, 230, 0.09));
@@ -313,13 +311,13 @@
   }
   .btn-glass:hover,
   .btn-glass:focus-visible {
-    border-color: rgba(237, 234, 228, 0.32);
+    border-color: rgba(203, 211, 223, 0.32);
     background-color: rgba(220, 228, 245, 0.06);
     box-shadow:
       inset 0 1px 0 rgba(255, 255, 255, 0.45),
       inset 0 -1px 0 rgba(255, 255, 255, 0.08),
       inset 0 -10px 18px -12px rgba(0, 0, 0, 0.5),
-      0 0 0 4px rgba(237, 234, 228, 0.04),
+      0 0 0 4px rgba(203, 211, 223, 0.04),
       0 16px 40px -14px rgba(0, 0, 0, 0.95);
     transform: translateY(-1px);
   }
@@ -391,7 +389,7 @@
   inset: 0;
   z-index: 1;
   pointer-events: none;
-  background: radial-gradient(120% 90% at 50% 40%, transparent 55%, rgba(3, 4, 6, 0.75) 100%);
+  background: radial-gradient(120% 90% at 50% 40%, transparent 55%, rgba(7, 17, 31, 0.75) 100%);
 }
 #experience {
   position: fixed;
@@ -449,7 +447,7 @@
   width: 28px;
   height: 28px;
   border-radius: 999px;
-  border: 1px solid rgba(237, 234, 228, 0.35);
+  border: 1px solid rgba(203, 211, 223, 0.35);
   transition:
     transform 0.4s var(--ease-out-expo),
     border-color 0.3s,
@@ -469,8 +467,8 @@
 }
 .cursor-ring.is-link::before {
   transform: scale(1.55);
-  border-color: rgba(237, 234, 228, 0.5);
-  background-color: rgba(237, 234, 228, 0.05);
+  border-color: rgba(203, 211, 223, 0.5);
+  background-color: rgba(203, 211, 223, 0.05);
 }
 .cursor-ring.is-view::before {
   transform: scale(2.6);
@@ -530,10 +528,10 @@ html.intro-active .site-chrome {
 }
 .curtain > i {
   display: block;
-  background: #0b0d12;
+  background: #0B1728;
   transform: scaleY(0);
   transform-origin: 50% 100%;
-  border-right: 1px solid rgba(237, 234, 228, 0.04);
+  border-right: 1px solid rgba(203, 211, 223, 0.04);
 }
 
 /* Legal text */
@@ -610,7 +608,7 @@ html.intro-active .site-chrome {
 @property --amb-a {
   syntax: "<color>";
   inherits: true;
-  initial-value: rgba(255, 106, 61, 0.16);
+  initial-value: rgba(75, 157, 255, 0.16);
 }
 @property --amb-b {
   syntax: "<color>";

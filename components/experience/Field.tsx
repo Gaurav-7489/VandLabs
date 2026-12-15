@@ -112,10 +112,10 @@ void main(){
 `;
 
 const PALETTES: Record<Palette, { a: string; b: string; split: number; share: number }> = {
-  brand: { a: "#d8d2c8", b: "#ff6a3d", split: 0, share: 0.16 },
-  studio: { a: "#ffd9c7", b: "#ff6a3d", split: 0, share: 0.38 },
-  intel: { a: "#cfe8ff", b: "#5cc8ff", split: 0, share: 0.42 },
-  split: { a: "#ff6a3d", b: "#5cc8ff", split: 1, share: 0 },
+  brand: { a: "#d8d2c8", b: "#4B9DFF", split: 0, share: 0.16 },
+  studio: { a: "#ffd9c7", b: "#4B9DFF", split: 0, share: 0.38 },
+  intel: { a: "#cfe8ff", b: "#A9CFFF", split: 0, share: 0.42 },
+  split: { a: "#4B9DFF", b: "#A9CFFF", split: 1, share: 0 },
 };
 
 /** Overall brightness of the field relative to a section's requested alpha. */
