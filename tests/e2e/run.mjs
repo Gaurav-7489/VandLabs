@@ -27,6 +27,7 @@ const ROUTES = [
   "/services/web-design-development",
   "/services/ai-automation",
   "/services/data-intelligence",
+  "/services/digital-products",
   "/studio",
   "/intelligence",
   "/works",

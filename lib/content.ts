@@ -163,6 +163,34 @@ export const services: Service[] = [
       meaning: "A field of columns rises and settles as values change: raw records becoming a readable landscape.",
     },
   },
+  {
+    slug: "digital-products",
+    index: "05",
+    title: "Digital Products & Software Systems",
+    short: "Software engineered to be maintained, not just launched.",
+    division: "studio",
+    intro:
+      "Some businesses need more than a website: a product, a portal or an internal tool that customers or teams use every day. We design and engineer software as modular systems, so each part can change without breaking the rest.",
+    problem:
+      "Products built as one-off projects become fragile. Every new feature takes longer than the last, and the people who built the system become its only guardians.",
+    approach: [
+      "Product definition around the users, roles and decisions the software must support",
+      "Modular architecture with clear boundaries between interface, logic and data",
+      "Engineering standards for testing, deployment and documentation from day one",
+      "Handover and iteration plans so your team can own and extend the system",
+    ],
+    deliverables: [
+      "Product strategy & scoping",
+      "Interface design systems",
+      "Full-stack software engineering",
+      "Internal tools & customer portals",
+      "Maintenance & technical roadmap",
+    ],
+    environment: {
+      label: "Modular system blocks",
+      meaning: "Independent modules sit in one architecture. One is extracted and connected: change a part without rebuilding the whole.",
+    },
+  },
 ];
 
 export const divisions = {

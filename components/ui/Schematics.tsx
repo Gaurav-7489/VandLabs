@@ -124,6 +124,28 @@ export function ServiceSchematic({ index, className }: { index: number; classNam
           <line x1="50" y1="250" x2="350" y2="250" stroke={strokeStrong} />
         </g>
       )}
+      {index === 4 && (
+        <g>
+          {/* modular software: independent blocks, one module extracted and connected */}
+          {[0, 1, 2].flatMap((x) =>
+            [0, 1, 2].map((y) => {
+              const extracted = x === 2 && y === 0;
+              return (
+                <rect
+                  key={`${x}${y}`}
+                  x={80 + x * 62 + (extracted ? 18 : 0)}
+                  y={60 + y * 62 + (extracted ? -16 : 0)}
+                  width="50"
+                  height="50"
+                  fill={extracted ? "#4B9DFF" : "#0B1728"}
+                  stroke={extracted ? "#A9CFFF" : "rgba(203,211,223,0.6)"}
+                />
+              );
+            }),
+          )}
+          <path d="M242 90 H 262 V 118" fill="none" stroke="#A9CFFF" strokeDasharray="3 4" />
+        </g>
+      )}
     </svg>
   );
 }
