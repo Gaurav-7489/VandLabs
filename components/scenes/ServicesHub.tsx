@@ -55,10 +55,10 @@ function box(w: number, z0: number, z1: number) {
 }
 
 const BLOCKS = [
-  { w: 128, z0: 0, z1: 14, top: "#1c1c1c", side: "#131313" },
-  { w: 46, z0: 14, z1: 196, top: "#202020", side: "#161616" },
-  { w: 78, z0: 110, z1: 124, top: "#262626", side: "#1a1a1a" },
-  { w: 66, z0: 196, z1: 214, top: "#2c2c2c", side: "#1d1d1d" },
+  { w: 128, z0: 0, z1: 14, top: "#131A27", side: "#0D111A" },
+  { w: 46, z0: 14, z1: 196, top: "#131A27", side: "#0D111A" },
+  { w: 78, z0: 110, z1: 124, top: "#1A2332", side: "#131A27" },
+  { w: 66, z0: 196, z1: 214, top: "#1A2332", side: "#131A27" },
 ] as const;
 
 const FLOOR = [iso(-4 * S, -4 * S), iso(4 * S, -4 * S), iso(4 * S, 4 * S), iso(-4 * S, 4 * S)].map(f).join(" ");
@@ -82,12 +82,12 @@ export function ServicesHub() {
       <div className="relative lg:col-span-7">
         <div className="stage aspect-[4/3] w-full border border-line">
           <svg viewBox={`0 0 ${W} ${H}`} className="absolute inset-0 h-full w-full" aria-hidden="true" focusable="false">
-            <g stroke="rgba(244,242,237,0.07)" strokeWidth="1" fill="none">
+            <g stroke="rgba(236,237,238,0.07)" strokeWidth="1" fill="none">
               {GRID.map((d, i) => (
                 <path key={i} d={d} />
               ))}
             </g>
-            <polygon points={FLOOR} fill="none" stroke="rgba(244,242,237,0.16)" strokeWidth="1" />
+            <polygon points={FLOOR} fill="none" stroke="rgba(236,237,238,0.16)" strokeWidth="1" />
 
             {/* arcs: the active service is brought forward in accent */}
             {SITES.map((p, i) => (
@@ -95,7 +95,7 @@ export function ServicesHub() {
                 key={`arc-${i}`}
                 d={arcPath(p)}
                 fill="none"
-                stroke={i === active ? "#ff650f" : "rgba(244,242,237,0.24)"}
+                stroke={i === active ? "#92BCDD" : "rgba(236,237,238,0.24)"}
                 strokeWidth={i === active ? 1.6 : 1}
                 strokeDasharray={i === active ? undefined : "3 5"}
                 className="transition-[stroke] duration-300"
@@ -105,7 +105,7 @@ export function ServicesHub() {
             {/* signals travel along every arc; the active one is brighter */}
             {!reduced &&
               SITES.map((p, i) => (
-                <circle key={`sig-${i}`} r={i === active ? 4 : 2.5} fill={i === active ? "#ff650f" : "#ffb48a"} fillOpacity={i === active ? 1 : 0.6}>
+                <circle key={`sig-${i}`} r={i === active ? 4 : 2.5} fill={i === active ? "#92BCDD" : "#BAD6EF"} fillOpacity={i === active ? 1 : 0.6}>
                   <animateMotion dur={`${3.2 + i * 0.45}s`} begin={`${i * 0.7}s`} repeatCount="indefinite" path={arcPath(p)} />
                 </circle>
               ))}
@@ -114,20 +114,20 @@ export function ServicesHub() {
             {BLOCKS.map((b, i) => {
               const s = box(b.w, b.z0, b.z1);
               return (
-                <g key={`blk-${i}`} stroke="rgba(244,242,237,0.28)" strokeWidth="1" strokeLinejoin="round">
+                <g key={`blk-${i}`} stroke="rgba(236,237,238,0.28)" strokeWidth="1" strokeLinejoin="round">
                   <polygon points={s.left} fill={b.side} />
                   <polygon points={s.right} fill={b.side} />
                   <polygon points={s.top} fill={b.top} />
                 </g>
               );
             })}
-            <line x1={CROWN.x} y1={CROWN.y} x2={CROWN.x} y2={CROWN.y - 64} stroke="rgba(244,242,237,0.5)" strokeWidth="1" />
-            <circle cx={CROWN.x} cy={CROWN.y - 64} r="4" fill="#ff650f" />
+            <line x1={CROWN.x} y1={CROWN.y} x2={CROWN.x} y2={CROWN.y - 64} stroke="rgba(236,237,238,0.5)" strokeWidth="1" />
+            <circle cx={CROWN.x} cy={CROWN.y - 64} r="4" fill="#92BCDD" />
 
             {/* ground markers */}
             {SITES.map((p, i) => (
               <g key={`gm-${i}`} transform={`translate(${p.x} ${p.y})`}>
-                <rect x="-7" y="-7" width="14" height="14" transform="rotate(45)" fill="#111" stroke={i === active ? "#ff650f" : "rgba(244,242,237,0.5)"} />
+                <rect x="-7" y="-7" width="14" height="14" transform="rotate(45)" fill="#0D111A" stroke={i === active ? "#92BCDD" : "rgba(236,237,238,0.5)"} />
               </g>
             ))}
           </svg>
@@ -146,7 +146,7 @@ export function ServicesHub() {
             >
               <span
                 className={`grid size-7 place-items-center border font-mono text-[11px] transition-colors duration-200 ${
-                  i === active ? "border-accent bg-accent text-[#141414]" : "border-[rgba(244,242,237,0.45)] bg-[#111] text-[#d6d3cc]"
+                  i === active ? "border-accent bg-accent text-[#070710]" : "border-[rgba(236,237,238,0.45)] bg-[#0D111A] text-[#B4BDC9]"
                 }`}
               >
                 {services[i].index}
@@ -154,7 +154,7 @@ export function ServicesHub() {
             </button>
           ))}
 
-          <span className="fig absolute left-3 top-3 text-[#a3a19b]">Fig. 02 — Connected services</span>
+          <span className="fig absolute left-3 top-3 text-[#8290A0]">Fig. 02 — Connected services</span>
           <span className="absolute bottom-3 right-3 size-2 bg-accent" aria-hidden />
         </div>
       </div>

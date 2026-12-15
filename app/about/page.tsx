@@ -60,14 +60,14 @@ export default function AboutPage() {
               d="M6 20H1194"
               pathLength={1}
               fill="none"
-              stroke="#141414"
+              stroke="#ECEDEE"
               strokeOpacity="0.35"
               strokeWidth="1"
               className="draw"
               style={{ ["--len" as string]: 1 }}
             />
             {[6, 600, 1194].map((x) => (
-              <rect key={x} x={x - 4} y={16} width="8" height="8" fill="#ff650f" transform={`rotate(45 ${x} 20)`} />
+              <rect key={x} x={x - 4} y={16} width="8" height="8" fill="#92BCDD" transform={`rotate(45 ${x} 20)`} />
             ))}
           </svg>
         </div>

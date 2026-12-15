@@ -20,8 +20,8 @@ function Visual({ index, label, className = "" }: { index: number; label: string
           <ServiceSchematic index={i} className="absolute inset-0 m-auto w-[82%]" />
         </div>
       ))}
-      <span className="fig absolute left-4 top-4 text-[#a3a19b]">Fig. {services[index].index}</span>
-      <span className="fig absolute bottom-4 left-4 text-[#a3a19b]">{label}</span>
+      <span className="fig absolute left-4 top-4 text-[#8290A0]">Fig. {services[index].index}</span>
+      <span className="fig absolute bottom-4 left-4 text-[#8290A0]">{label}</span>
       <span className="absolute right-4 top-4 size-2 bg-accent" aria-hidden />
     </div>
   );

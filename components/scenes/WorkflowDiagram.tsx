@@ -160,7 +160,7 @@ export function WorkflowDiagram() {
         <svg ref={svgRef} viewBox={`0 0 ${W} ${H}`} className="absolute inset-0 h-full w-full" aria-hidden="true" focusable="false">
           <defs>
             <pattern id="flow-grid" width="40" height="40" patternUnits="userSpaceOnUse">
-              <path d="M40 0H0V40" fill="none" stroke="rgba(244,242,237,0.05)" />
+              <path d="M40 0H0V40" fill="none" stroke="rgba(236,237,238,0.05)" />
             </pattern>
           </defs>
           <rect width={W} height={H} fill="url(#flow-grid)" />
@@ -171,7 +171,7 @@ export function WorkflowDiagram() {
               d={e.d}
               pathLength={1}
               fill="none"
-              stroke={e.id === "e4" || e.id === "e5" || e.id === "e6" ? "rgba(255,101,15,0.85)" : "rgba(244,242,237,0.42)"}
+              stroke={e.id === "e4" || e.id === "e5" || e.id === "e6" ? "rgba(146,188,221,0.85)" : "rgba(236,237,238,0.42)"}
               strokeWidth="1.6"
               className="flow-edge"
               style={{ ["--d" as string]: `${e.delay * 1000}ms` }}
@@ -180,7 +180,7 @@ export function WorkflowDiagram() {
 
           {!reduced &&
             EDGES.map((e, i) => (
-              <circle key={`sig-${e.id}`} className="flow-signal" r="4" fill="#ffb48a">
+              <circle key={`sig-${e.id}`} className="flow-signal" r="4" fill="#BAD6EF">
                 <animateMotion dur={`${3.6 + (i % 3) * 0.5}s`} begin={`${3 + i * 0.55}s`} repeatCount="indefinite" path={e.d} />
               </circle>
             ))}
@@ -195,7 +195,7 @@ export function WorkflowDiagram() {
               aria-pressed={on}
               onClick={() => setSelected(n.id)}
               className={`flow-node absolute flex flex-col justify-between border px-4 py-3 text-left transition-[border-color,background-color] duration-300 focus-visible:outline-offset-4 ${
-                on ? "border-accent bg-[#1d1d1d]" : n.stage === "Approval" ? "border-accent/70 bg-[#141414]" : "border-[rgba(244,242,237,0.3)] bg-[#141414] hover:border-[rgba(244,242,237,0.7)]"
+                on ? "border-accent bg-[#131A27]" : n.stage === "Approval" ? "border-accent/70 bg-[#0D111A]" : "border-[rgba(236,237,238,0.3)] bg-[#0D111A] hover:border-[rgba(236,237,238,0.7)]"
               }`}
               style={{
                 left: pct(n.cx - NW / 2, W),
@@ -205,15 +205,15 @@ export function WorkflowDiagram() {
                 ["--d" as string]: `${(ON[n.id] ?? 0) * 1000}ms`,
               }}
             >
-              <span className={`font-mono text-[10px] uppercase tracking-[0.08em] ${n.stage === "Approval" ? "text-accent" : "text-[#a3a19b]"}`}>
+              <span className={`font-mono text-[10px] uppercase tracking-[0.08em] ${n.stage === "Approval" ? "text-accent" : "text-[#8290A0]"}`}>
                 {String(NODES.indexOf(n) + 1).padStart(2, "0")} · {n.stage}
               </span>
-              <span className="text-[clamp(0.8rem,1.15vw,1.05rem)] font-medium leading-tight tracking-[-0.02em] text-[#f4f2ed]">{n.name}</span>
+              <span className="text-[clamp(0.8rem,1.15vw,1.05rem)] font-medium leading-tight tracking-[-0.02em] text-[#ECEDEE]">{n.name}</span>
             </button>
           );
         })}
 
-        <span className="fig absolute bottom-3 left-3 text-[#a3a19b]">Illustrative — not a live product</span>
+        <span className="fig absolute bottom-3 left-3 text-[#8290A0]">Illustrative — not a live product</span>
         <span className="absolute bottom-3 right-3 size-2 bg-accent" aria-hidden />
       </div>
 

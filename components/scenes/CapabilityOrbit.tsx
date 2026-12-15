@@ -248,19 +248,19 @@ export function CapabilityOrbit() {
           style={{ cursor: "grab" }}
         >
           <svg viewBox="0 0 500 400" className="absolute inset-0 h-full w-full" aria-hidden="true" focusable="false">
-            <g fill="none" stroke="rgba(244,242,237,0.14)">
+            <g fill="none" stroke="rgba(236,237,238,0.14)">
               <ellipse cx="250" cy="200" rx="175" ry="68" />
               <ellipse cx="250" cy="200" rx="128" ry="50" strokeOpacity="0.1" />
               <ellipse cx="250" cy="200" rx="78" ry="30" strokeOpacity="0.2" />
             </g>
             {TICKS.map((t, i) => (
-              <circle key={i} cx={t.x} cy={t.y} r={i % 6 === 0 ? 1.6 : 0.8} fill="rgba(244,242,237,0.35)" />
+              <circle key={i} cx={t.x} cy={t.y} r={i % 6 === 0 ? 1.6 : 0.8} fill="rgba(236,237,238,0.35)" />
             ))}
-            <circle cx="250" cy="200" r="58" fill="#161616" stroke="rgba(244,242,237,0.3)" />
+            <circle cx="250" cy="200" r="58" fill="#0D111A" stroke="rgba(236,237,238,0.3)" />
           </svg>
 
           <div className="absolute left-1/2 top-1/2 grid size-[104px] -translate-x-1/2 -translate-y-1/2 place-items-center" aria-hidden="true">
-            <LogoMark className="h-9 w-auto text-[#f4f2ed]" />
+            <LogoMark className="h-9 w-auto text-[#ECEDEE]" />
           </div>
 
           {CAPS.map((label, i) => {
@@ -289,14 +289,14 @@ export function CapabilityOrbit() {
               >
                 <span
                   className={`grid size-11 place-items-center border transition-colors duration-300 md:size-12 ${
-                    on ? "border-accent bg-accent text-[#141414]" : "border-[rgba(244,242,237,0.4)] bg-[#111] text-[#f4f2ed]"
+                    on ? "border-accent bg-accent text-[#070710]" : "border-[rgba(236,237,238,0.4)] bg-[#0D111A] text-[#ECEDEE]"
                   }`}
                 >
                   <Icon className="size-5" strokeWidth={1.4} aria-hidden />
                 </span>
                 <span
                   data-active={on || undefined}
-                  className="orbit-label whitespace-nowrap font-mono text-[11px] uppercase tracking-[0.06em] text-[#f4f2ed]"
+                  className="orbit-label whitespace-nowrap font-mono text-[11px] uppercase tracking-[0.06em] text-[#ECEDEE]"
                 >
                   {label}
                 </span>
@@ -304,8 +304,8 @@ export function CapabilityOrbit() {
             );
           })}
 
-          <span className="fig absolute left-3 top-3 text-[#a3a19b]">Fig. 03 — Core capabilities</span>
-          <span className="fig absolute bottom-3 left-3 text-[#a3a19b]">Drag to rotate</span>
+          <span className="fig absolute left-3 top-3 text-[#8290A0]">Fig. 03 — Core capabilities</span>
+          <span className="fig absolute bottom-3 left-3 text-[#8290A0]">Drag to rotate</span>
           <span className="absolute bottom-3 right-3 size-2 bg-accent" aria-hidden />
         </div>
       </div>

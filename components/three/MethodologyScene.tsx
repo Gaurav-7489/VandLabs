@@ -155,16 +155,16 @@ function System({ stage, pointer, reduced, low }: Omit<Props, "active" | "classN
         <bufferGeometry>
           <bufferAttribute attach="attributes-position" args={[pointPos, 3]} />
         </bufferGeometry>
-        <pointsMaterial color="#ff9a5c" size={0.07} sizeAttenuation transparent depthWrite={false} blending={THREE.AdditiveBlending} />
+        <pointsMaterial color="#BAD6EF" size={0.07} sizeAttenuation transparent depthWrite={false} blending={THREE.AdditiveBlending} />
       </points>
       <lineSegments ref={wire} geometry={edges}>
-        <lineBasicMaterial color="#ff650f" transparent opacity={0} depthWrite={false} />
+        <lineBasicMaterial color="#92BCDD" transparent opacity={0} depthWrite={false} />
       </lineSegments>
       <instancedMesh ref={solid} args={[undefined, undefined, cells.length * copies.length]} frustumCulled={false}>
         <boxGeometry args={[1, 1, 1]} />
-        <meshPhysicalMaterial color="#d4d9e0" metalness={0.8} roughness={0.32} clearcoat={0.4} envMapIntensity={1.9} />
+        <meshPhysicalMaterial color="#B4BDC9" metalness={0.8} roughness={0.32} clearcoat={0.4} envMapIntensity={1.9} />
       </instancedMesh>
-      <gridHelper args={[14, 28, "#232c38", "#141a22"]} position={[0, -1.2, 0]} />
+      <gridHelper args={[14, 28, "#1A2332", "#0D111A"]} position={[0, -1.2, 0]} />
     </group>
   );
 }
@@ -182,7 +182,7 @@ export default function MethodologyScene({ stage, pointer, active, reduced, low,
       <StudioEnvironment />
       <ambientLight intensity={0.2} />
       <directionalLight position={[4, 6, 3]} intensity={1.5} />
-      <pointLight position={[-3, 2, 3]} intensity={6} distance={10} color="#ff650f" />
+      <pointLight position={[-3, 2, 3]} intensity={2} distance={10} color="#92BCDD" />
       <System stage={stage} pointer={pointer} reduced={reduced} low={low} />
     </SceneCanvas>
   );

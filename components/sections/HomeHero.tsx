@@ -73,11 +73,11 @@ export function HomeHero() {
 
           {/* the connected system: VandLabs at the centre, Studio and Intelligence joined to it */}
           <div className="relative lg:col-span-5">
-            <div className="wipe-in relative aspect-square w-full border border-line bg-[#111] lg:absolute lg:inset-0 lg:aspect-auto" style={{ ["--d" as string]: "200ms" }}>
+            <div className="wipe-in relative aspect-square w-full border border-line bg-[#0D111A] lg:absolute lg:inset-0 lg:aspect-auto" style={{ ["--d" as string]: "200ms" }}>
               <ConnectedHub />
-              <span className="fig absolute left-3 top-3 text-[#a3a19b]">Fig. 01 — The core</span>
-              <span className="fig absolute right-3 top-3 text-[#a3a19b]">Studio / Intelligence</span>
-              <span className="fig absolute bottom-3 left-3 text-[#a3a19b]">Connected system</span>
+              <span className="fig absolute left-3 top-3 text-[#8290A0]">Fig. 01 — The core</span>
+              <span className="fig absolute right-3 top-3 text-[#8290A0]">Studio / Intelligence</span>
+              <span className="fig absolute bottom-3 left-3 text-[#8290A0]">Connected system</span>
               <span className="absolute bottom-3 right-3 size-2 bg-accent" aria-hidden />
             </div>
           </div>
@@ -112,7 +112,7 @@ export function HomeHero() {
         </div>
       </div>
 
-      <div className="border-y border-line bg-fg text-ink">
+      <div className="border-y border-line bg-ink-2 text-fg">
         <Marquee
           className="py-4 text-[clamp(2.25rem,6vw,5.5rem)] font-semibold uppercase leading-[1] tracking-[-0.05em]"
           items={["Strategy", "Design", "Engineering", "Intelligence", "Automation"]}

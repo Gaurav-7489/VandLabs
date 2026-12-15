@@ -1,28 +1,29 @@
 @import "tailwindcss";
 
 /*
- * VandLabs design system — industrial editorial.
- * Warm paper surface, ink type, one signal orange, graphite dark sections.
+ * VandLabs design system: deep navy, silver-white geometry, one ice-blue accent.
+ * Palette source of truth: lib/palette.ts (used by SVG and 3D code). Keep both in step.
  * Square geometry throughout: no gradients, no glass, no rounded cards.
  */
 @theme {
   /* "ink" is the surface and "fg" the text; scoped themes below swap them. */
-  --color-ink: #f4f2ed;
-  --color-ink-2: #ebe8e1;
-  --color-ink-3: #e1ddd4;
-  --color-fg: #141414;
-  --color-mute: #686864;
-  --color-soft: #8c8b85;
-  --color-dim: #686864;
-  --color-line: rgba(20, 20, 20, 0.12);
-  --color-line-2: rgba(20, 20, 20, 0.28);
-  --color-accent: #ff650f;
-  --color-accent-ink: #141414;
-  --color-graphite: #111111;
-  /* legacy accent names map to the single accent */
-  --color-blue: #ff650f;
-  --color-cyan: #ff650f;
-  --color-silver: #c9c6bf;
+  --color-ink: #070710; /* main background */
+  --color-ink-2: #0D111A; /* secondary surfaces */
+  --color-ink-3: #131A27; /* lifted surfaces */
+  --color-fg: #ECEDEE; /* main headings */
+  --color-mute: #B4BDC9; /* body text */
+  --color-soft: #8290A0; /* secondary labels */
+  --color-dim: #8290A0;
+  --color-line: rgba(186, 214, 239, 0.15);
+  --color-line-2: rgba(186, 214, 239, 0.3);
+  --color-accent: #92BCDD; /* primary accent */
+  --color-accent-ink: #070710;
+  --color-highlight: #BAD6EF; /* bright highlights */
+  --color-graphite: #0D111A;
+  --color-silver: #B4BDC9;
+  /* legacy accent names map onto the single accent */
+  --color-blue: #92BCDD;
+  --color-cyan: #92BCDD;
 
   --font-sans: var(--font-display), ui-sans-serif, system-ui, sans-serif;
   --font-mono: var(--font-code), ui-monospace, SFMono-Regular, Menlo, monospace;
@@ -38,7 +39,7 @@
     -webkit-font-smoothing: antialiased;
     -moz-osx-font-smoothing: grayscale;
     text-rendering: optimizeLegibility;
-    scrollbar-color: #b9b5ac var(--color-ink);
+    scrollbar-color: #2A3446 var(--color-ink);
   }
   html.lenis,
   html.lenis body {
@@ -53,10 +54,10 @@
   }
   ::selection {
     background: var(--color-accent);
-    color: #141414;
+    color: #070710;
   }
   :focus-visible {
-    outline: 1.5px solid var(--color-accent);
+    outline: 1.5px solid var(--color-highlight);
     outline-offset: 3px;
   }
   img,
@@ -67,34 +68,34 @@
 }
 
 @layer components {
-  /* Scoped themes: every utility reads these variables, so a section can flip its palette. */
+  /* Scoped themes: every utility reads these variables, so a section can change its surface. */
   .theme-dark {
-    --color-ink: #111111;
-    --color-ink-2: #1a1a1a;
-    --color-ink-3: #232323;
-    --color-fg: #f4f2ed;
-    --color-mute: #a3a19b;
-    --color-soft: #7d7b76;
-    --color-dim: #a3a19b;
-    --color-line: rgba(244, 242, 237, 0.13);
-    --color-line-2: rgba(244, 242, 237, 0.3);
+    --color-ink: #0D111A;
+    --color-ink-2: #131A27;
+    --color-ink-3: #1A2332;
+    --color-fg: #ECEDEE;
+    --color-mute: #B4BDC9;
+    --color-soft: #8290A0;
+    --color-dim: #8290A0;
+    --color-line: rgba(186, 214, 239, 0.15);
+    --color-line-2: rgba(186, 214, 239, 0.3);
     background-color: var(--color-ink);
     color: var(--color-fg);
   }
   .theme-accent {
-    --color-ink: #ff650f;
-    --color-ink-2: #ff7426;
-    --color-ink-3: #ff843d;
-    --color-fg: #141414;
-    --color-mute: rgba(20, 20, 20, 0.74);
-    --color-soft: rgba(20, 20, 20, 0.6);
-    --color-dim: rgba(20, 20, 20, 0.66);
-    --color-line: rgba(20, 20, 20, 0.22);
-    --color-line-2: rgba(20, 20, 20, 0.4);
+    --color-ink: #131A27;
+    --color-ink-2: #1A2332;
+    --color-ink-3: #2A3446;
+    --color-fg: #ECEDEE;
+    --color-mute: #B4BDC9;
+    --color-soft: #8290A0;
+    --color-dim: #8290A0;
+    --color-line: rgba(186, 214, 239, 0.15);
+    --color-line-2: rgba(186, 214, 239, 0.3);
     background-color: var(--color-ink);
     color: var(--color-fg);
   }
-  .container-x {
+.container-x {
     width: 100%;
     max-width: 1560px;
     margin-inline: auto;
@@ -252,13 +253,13 @@
   }
   .btn-primary:hover,
   .btn-primary:focus-visible {
-    color: #141414;
+    color: #070710;
     border-color: var(--color-accent);
   }
   .btn-accent {
     background: var(--color-accent);
     border-color: var(--color-accent);
-    color: #141414;
+    color: #070710;
     --btn-hover: var(--color-fg);
   }
   .btn-accent:hover,
@@ -284,7 +285,7 @@
   .stage {
     position: relative;
     overflow: hidden;
-    background: #111111;
+    background: #0D111A;
   }
   .tick {
     background-image: linear-gradient(var(--color-line-2), var(--color-line-2));
@@ -461,7 +462,7 @@
   width: 0;
   height: 0;
   margin: 0;
-  background: #ff650f;
+  background: #92BCDD;
   pointer-events: none;
   display: grid;
   place-items: center;
@@ -477,7 +478,7 @@
   font-size: 11px;
   letter-spacing: 0.08em;
   text-transform: uppercase;
-  color: #141414;
+  color: #070710;
   opacity: 0;
   transition: opacity 0.3s;
 }
@@ -664,7 +665,7 @@
   opacity: 0;
   font-size: 16px;
   letter-spacing: 0.08em;
-  fill: #a3a19b;
+  fill: #8290A0;
   text-transform: uppercase;
   animation: hub-fade 0.9s ease-out both;
   animation-delay: var(--d, 0ms);
@@ -710,9 +711,9 @@
   width: 100%;
   max-width: min(960px, 100%);
   margin-inline: auto;
-  background: #151515;
-  border: 1px solid rgba(244, 242, 237, 0.18);
-  color: #f4f2ed;
+  background: #0D111A;
+  border: 1px solid rgba(236, 237, 238, 0.18);
+  color: #ECEDEE;
   transition:
     max-width 450ms var(--ease-out-expo),
     box-shadow 450ms var(--ease-out-expo);
@@ -729,7 +730,7 @@
   justify-content: space-between;
   gap: 12px;
   padding: 12px 16px;
-  border-bottom: 1px solid rgba(244, 242, 237, 0.14);
+  border-bottom: 1px solid rgba(236, 237, 238, 0.14);
 }
 .studio-screen__menu-mobile {
   display: none;
@@ -750,7 +751,7 @@
   top: -28%;
   width: 70%;
   aspect-ratio: 1;
-  border: 1px solid rgba(244, 242, 237, 0.07);
+  border: 1px solid rgba(236, 237, 238, 0.07);
   border-radius: 0;
   transform: rotate(45deg);
   pointer-events: none;

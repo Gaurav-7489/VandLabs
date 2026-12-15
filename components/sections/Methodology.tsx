@@ -86,14 +86,14 @@ export function Methodology() {
                   <ProcessSchematic step={active} className="absolute inset-0 m-auto h-3/4 w-3/4" />
                 )}
                 <div className="absolute inset-x-0 top-0 flex justify-between p-4 md:p-5">
-                  <p className="label text-[#a3a19b]">
-                    <span className="text-[#f4f2ed]">{steps[active].index}</span> / {steps[active].title}
+                  <p className="label text-[#8290A0]">
+                    <span className="text-[#ECEDEE]">{steps[active].index}</span> / {steps[active].title}
                   </p>
                   <p className="label text-accent">{steps[active].state}</p>
                 </div>
                 <div className="absolute inset-x-4 bottom-4 grid grid-cols-4 gap-1 md:inset-x-5 md:bottom-5" aria-hidden>
                   {steps.map((s, i) => (
-                    <span key={s.index} className={`h-[3px] transition-colors duration-500 ${i <= active ? "bg-accent" : "bg-[#2a2a2a]"}`} />
+                    <span key={s.index} className={`h-[3px] transition-colors duration-500 ${i <= active ? "bg-accent" : "bg-[#1A2332]"}`} />
                   ))}
                 </div>
               </div>

@@ -64,29 +64,29 @@ export function StudioScreen() {
           <div className="stage flex min-w-0 justify-center p-4 md:p-8" style={{ minHeight: 420 }}>
             <div className="studio-screen w-full" data-size={size}>
               <div className="studio-screen__bar">
-                <span className="flex items-center gap-2 text-[#f4f2ed]">
+                <span className="flex items-center gap-2 text-[#ECEDEE]">
                   <LogoMark className="h-3.5 w-auto" />
                   <span className="text-[11px] tracking-[0.3em]">VANDLABS</span>
                 </span>
-                <span className="studio-screen__menu flex gap-4 font-mono text-[10px] uppercase tracking-[0.08em] text-[#a3a19b]">
+                <span className="studio-screen__menu flex gap-4 font-mono text-[10px] uppercase tracking-[0.08em] text-[#8290A0]">
                   {nav.slice(1, 5).map((n) => (
                     <span key={n.href}>{n.label}</span>
                   ))}
                 </span>
-                <span className="studio-screen__menu-mobile font-mono text-[10px] uppercase tracking-[0.08em] text-[#a3a19b]">Menu</span>
+                <span className="studio-screen__menu-mobile font-mono text-[10px] uppercase tracking-[0.08em] text-[#8290A0]">Menu</span>
               </div>
 
               <div className="studio-screen__body">
                 <div className="studio-screen__hero">
                   <p className="font-mono text-[10px] uppercase tracking-[0.08em] text-accent">VandLabs Studio</p>
-                  <p className="studio-screen__headline mt-3 font-semibold leading-[0.95] tracking-[-0.05em] text-[#f4f2ed]">{divisions.studio.line}</p>
-                  <p className="mt-4 max-w-[46ch] text-[12px] leading-relaxed text-[#a3a19b]">{divisions.studio.body}</p>
-                  <span className="studio-screen__cta mt-5 inline-flex h-8 items-center border border-accent bg-accent px-3 font-mono text-[10px] uppercase tracking-[0.08em] text-[#141414]">
+                  <p className="studio-screen__headline mt-3 font-semibold leading-[0.95] tracking-[-0.05em] text-[#ECEDEE]">{divisions.studio.line}</p>
+                  <p className="mt-4 max-w-[46ch] text-[12px] leading-relaxed text-[#8290A0]">{divisions.studio.body}</p>
+                  <span className="studio-screen__cta mt-5 inline-flex h-8 items-center border border-accent bg-accent px-3 font-mono text-[10px] uppercase tracking-[0.08em] text-[#070710]">
                     Start a project
                   </span>
                   <ul className="mt-6 flex flex-wrap gap-1.5">
                     {divisions.studio.disciplines.map((d) => (
-                      <li key={d} className="border border-[rgba(244,242,237,0.28)] px-2 py-1 font-mono text-[9px] uppercase tracking-[0.06em] text-[#d6d3cc]">
+                      <li key={d} className="border border-[rgba(236,237,238,0.28)] px-2 py-1 font-mono text-[9px] uppercase tracking-[0.06em] text-[#B4BDC9]">
                         {d}
                       </li>
                     ))}
@@ -104,7 +104,7 @@ export function StudioScreen() {
                         sizes="(min-width: 1024px) 40vw, 90vw"
                         className="h-full w-full object-cover"
                       />
-                      <span className="absolute bottom-2 left-2 bg-[#111] px-2 py-1 font-mono text-[9px] uppercase tracking-[0.08em] text-[#f4f2ed]">
+                      <span className="absolute bottom-2 left-2 bg-[#0D111A] px-2 py-1 font-mono text-[9px] uppercase tracking-[0.08em] text-[#ECEDEE]">
                         {bhoomi.title}
                       </span>
                     </div>
@@ -119,7 +119,7 @@ export function StudioScreen() {
                         sizes="(min-width: 1024px) 20vw, 45vw"
                         className="h-full w-full object-cover"
                       />
-                      <span className="absolute bottom-2 left-2 bg-[#111] px-2 py-1 font-mono text-[9px] uppercase tracking-[0.08em] text-[#f4f2ed]">
+                      <span className="absolute bottom-2 left-2 bg-[#0D111A] px-2 py-1 font-mono text-[9px] uppercase tracking-[0.08em] text-[#ECEDEE]">
                         {simplyes.title}
                       </span>
                     </div>

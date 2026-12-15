@@ -109,16 +109,16 @@ function Branding({ index, reduced }: { index: ProgressRef; reduced: boolean }) 
         {[1.6, 2.05, 2.5, 2.95].map((r, i) => (
           <mesh key={r}>
             <torusGeometry args={[r, i === 1 ? 0.012 : 0.006, 8, 160]} />
-            <meshBasicMaterial color={i === 1 ? "#ff650f" : "#7c8696"} transparent opacity={i === 1 ? 0.9 : 0.5} />
+            <meshBasicMaterial color={i === 1 ? "#92BCDD" : "#8290A0"} transparent opacity={i === 1 ? 0.9 : 0.5} />
           </mesh>
         ))}
       </group>
-      <gridHelper args={[9, 18, "#2a3442", "#18202b"]} position={[0, -2.2, 0]} />
+      <gridHelper args={[9, 18, "#2A3446", "#131A27"]} position={[0, -2.2, 0]} />
       <group ref={mark} scale={0.9}>
         {shapes.map((s, i) => (
           <mesh key={i} castShadow>
             <extrudeGeometry args={[s, { depth: 0.22, bevelEnabled: true, bevelSize: 0.02, bevelThickness: 0.02, bevelSegments: 3 }]} />
-            <meshPhysicalMaterial color="#e3e7ec" metalness={0.75} roughness={0.32} clearcoat={0.6} envMapIntensity={2.2} />
+            <meshPhysicalMaterial color="#B4BDC9" metalness={0.75} roughness={0.32} clearcoat={0.6} envMapIntensity={2.2} />
           </mesh>
         ))}
       </group>
@@ -177,12 +177,12 @@ function Web({ index, reduced }: { index: ProgressRef; reduced: boolean }) {
       {[0, 1, 2, 3].map((li) => (
         <group key={li}>
           <lineSegments geometry={frame}>
-            <lineBasicMaterial color={li === 3 ? "#ff9a5c" : "#8792a3"} transparent opacity={li === 3 ? 0.9 : 0.55} />
+            <lineBasicMaterial color={li === 3 ? "#BAD6EF" : "#8290A0"} transparent opacity={li === 3 ? 0.9 : 0.55} />
           </lineSegments>
           {li === 0 && (
             <mesh>
               <boxGeometry args={[3.3, 2.5, 0.02]} />
-              <meshPhysicalMaterial color="#1a2029" metalness={0.9} roughness={0.45} transparent opacity={0.95} />
+              <meshPhysicalMaterial color="#131A27" metalness={0.9} roughness={0.45} transparent opacity={0.95} />
             </mesh>
           )}
           {li > 0 &&
@@ -190,7 +190,7 @@ function Web({ index, reduced }: { index: ProgressRef; reduced: boolean }) {
               <mesh key={bi} position={[x + w / 2, y - h / 2, 0.01]}>
                 <planeGeometry args={[w, h]} />
                 <meshBasicMaterial
-                  color={li === 3 ? (bi === 0 ? "#ff650f" : "#ff9a5c") : li === 2 ? "#c9ced6" : "#4a5566"}
+                  color={li === 3 ? (bi === 0 ? "#92BCDD" : "#BAD6EF") : li === 2 ? "#B4BDC9" : "#2A3446"}
                   transparent
                   opacity={li === 2 ? 0.28 : 0.85}
                   side={THREE.DoubleSide}
@@ -265,17 +265,17 @@ function Network({ reduced, low }: { reduced: boolean; low: boolean }) {
         <bufferGeometry>
           <bufferAttribute attach="attributes-position" args={[layout.linePos, 3]} />
         </bufferGeometry>
-        <lineBasicMaterial color="#ff650f" transparent opacity={0.22} blending={THREE.AdditiveBlending} depthWrite={false} />
+        <lineBasicMaterial color="#92BCDD" transparent opacity={0.22} blending={THREE.AdditiveBlending} depthWrite={false} />
       </lineSegments>
       <instancedMesh ref={nodesMesh} args={[undefined, undefined, layout.flat.length]} frustumCulled={false}>
         <sphereGeometry args={[1, 20, 20]} />
-        <meshPhysicalMaterial color="#d5dae1" metalness={1} roughness={0.25} envMapIntensity={1.2} />
+        <meshPhysicalMaterial color="#B4BDC9" metalness={1} roughness={0.25} envMapIntensity={1.2} />
       </instancedMesh>
       <points ref={pulses} frustumCulled={false}>
         <bufferGeometry>
           <bufferAttribute attach="attributes-position" args={[pulsePos, 3]} />
         </bufferGeometry>
-        <pointsMaterial color="#ff9a5c" size={0.09} sizeAttenuation transparent opacity={1} depthWrite={false} blending={THREE.AdditiveBlending} />
+        <pointsMaterial color="#BAD6EF" size={0.09} sizeAttenuation transparent opacity={1} depthWrite={false} blending={THREE.AdditiveBlending} />
       </points>
     </group>
   );
@@ -288,9 +288,9 @@ function Terrain({ reduced, low }: { reduced: boolean; low: boolean }) {
   const mesh = useRef<THREE.InstancedMesh>(null);
   const dummy = useMemo(() => new THREE.Object3D(), []);
   const color = useMemo(() => new THREE.Color(), []);
-  const a = useMemo(() => new THREE.Color("#2a3240"), []);
-  const b = useMemo(() => new THREE.Color("#ff650f"), []);
-  const c = useMemo(() => new THREE.Color("#ff9a5c"), []);
+  const a = useMemo(() => new THREE.Color("#2A3446"), []);
+  const b = useMemo(() => new THREE.Color("#92BCDD"), []);
+  const c = useMemo(() => new THREE.Color("#BAD6EF"), []);
   useFrame((state) => {
     const t = reduced ? 2 : state.clock.elapsedTime;
     if (!mesh.current) return;
@@ -321,7 +321,7 @@ function Terrain({ reduced, low }: { reduced: boolean; low: boolean }) {
         <boxGeometry args={[1, 1, 1]} />
         <meshPhysicalMaterial metalness={0.85} roughness={0.35} envMapIntensity={1} />
       </instancedMesh>
-      <gridHelper args={[5, n, "#2a3442", "#18202b"]} position={[0, -1, 0]} />
+      <gridHelper args={[5, n, "#2A3446", "#131A27"]} position={[0, -1, 0]} />
     </group>
   );
 }
@@ -340,7 +340,7 @@ export default function CapabilitiesScene({ index, pointer, active, reduced, low
       <StudioEnvironment />
       <ambientLight intensity={0.2} />
       <directionalLight position={[3, 5, 4]} intensity={1.6} />
-      <pointLight position={[-3, -1, 3]} intensity={8} distance={10} color="#ff650f" />
+      <pointLight position={[-3, -1, 3]} intensity={2.2} distance={10} color="#92BCDD" />
       <ParallaxGroup pointer={pointer} reduced={reduced} groupRef={root}>
         <Slot slot={0} index={index}>
           <Branding index={index} reduced={reduced} />

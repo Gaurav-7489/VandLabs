@@ -27,22 +27,22 @@ export function ConnectedHub() {
     <svg viewBox="0 0 600 600" className="absolute inset-0 h-full w-full" aria-hidden="true" focusable="false">
       <defs>
         <pattern id="hub-grid" width="30" height="30" patternUnits="userSpaceOnUse">
-          <path d="M30 0H0V30" fill="none" stroke="rgba(244,242,237,0.06)" strokeWidth="1" />
+          <path d="M30 0H0V30" fill="none" stroke="rgba(236,237,238,0.06)" strokeWidth="1" />
         </pattern>
         <radialGradient id="hub-glow" cx="50%" cy="50%" r="50%">
-          <stop offset="0%" stopColor="#ff650f" stopOpacity="0.22" />
-          <stop offset="100%" stopColor="#ff650f" stopOpacity="0" />
+          <stop offset="0%" stopColor="#92BCDD" stopOpacity="0.22" />
+          <stop offset="100%" stopColor="#92BCDD" stopOpacity="0" />
         </radialGradient>
       </defs>
 
       <rect width="600" height="600" fill="url(#hub-grid)" />
-      <ellipse cx="300" cy="438" rx="250" ry="70" fill="none" stroke="rgba(244,242,237,0.12)" />
-      <ellipse cx="300" cy="438" rx="168" ry="44" fill="none" stroke="rgba(244,242,237,0.08)" />
+      <ellipse cx="300" cy="438" rx="250" ry="70" fill="none" stroke="rgba(236,237,238,0.12)" />
+      <ellipse cx="300" cy="438" rx="168" ry="44" fill="none" stroke="rgba(236,237,238,0.08)" />
 
       <g className="hub-fade" style={{ ["--d" as string]: "0ms" }}>
         <circle cx={CORE.x} cy={CORE.y} r="150" fill="url(#hub-glow)" />
-        <circle cx={CORE.x} cy={CORE.y} r="112" fill="none" stroke="rgba(244,242,237,0.14)" strokeDasharray="2 6" className="spin-slow" />
-        <circle cx={CORE.x} cy={CORE.y} r="78" fill="#161616" stroke="rgba(244,242,237,0.35)" />
+        <circle cx={CORE.x} cy={CORE.y} r="112" fill="none" stroke="rgba(236,237,238,0.14)" strokeDasharray="2 6" className="spin-slow" />
+        <circle cx={CORE.x} cy={CORE.y} r="78" fill="#0D111A" stroke="rgba(236,237,238,0.35)" />
       </g>
 
       {LINKS.map((l) => (
@@ -51,7 +51,7 @@ export function ConnectedHub() {
           d={linkPath(l.to, l.c)}
           pathLength={1}
           fill="none"
-          stroke="#ff650f"
+          stroke="#92BCDD"
           strokeOpacity="0.75"
           strokeWidth="1.5"
           className="hub-link"
@@ -61,7 +61,7 @@ export function ConnectedHub() {
 
       {/* the VandLabs mark, drawn at the centre */}
       <g transform={`translate(${CORE.x} ${CORE.y}) scale(0.19) translate(-631 -552)`}>
-        <g fill="#f4f2ed" className="hub-pop" style={{ ["--d" as string]: "200ms" }}>
+        <g fill="#ECEDEE" className="hub-pop" style={{ ["--d" as string]: "200ms" }}>
           <path d="M325 340H442L612 620L556 722Z" />
           <path d="M762 450H822L652 697H937L898 765H548Z" />
         </g>
@@ -70,8 +70,8 @@ export function ConnectedHub() {
       {LINKS.map((l) => (
         <g key={`node-${l.id}`}>
           <g className="hub-pop" style={{ ["--d" as string]: `${(l.delay + 0.35) * 1000}ms` }}>
-            <rect x={l.to.x - 15} y={l.to.y - 15} width="30" height="30" fill="#111" stroke="rgba(244,242,237,0.55)" transform={`rotate(45 ${l.to.x} ${l.to.y})`} />
-            <rect x={l.to.x - 4} y={l.to.y - 4} width="8" height="8" fill="#ff650f" />
+            <rect x={l.to.x - 15} y={l.to.y - 15} width="30" height="30" fill="#0D111A" stroke="rgba(236,237,238,0.55)" transform={`rotate(45 ${l.to.x} ${l.to.y})`} />
+            <rect x={l.to.x - 4} y={l.to.y - 4} width="8" height="8" fill="#92BCDD" />
           </g>
           <text
             x={l.to.x}
@@ -87,10 +87,10 @@ export function ConnectedHub() {
 
       {!reduced &&
         LINKS.flatMap((l, i) => [
-          <circle key={`s-out-${l.id}`} r="3.5" fill="#ffb48a">
+          <circle key={`s-out-${l.id}`} r="3.5" fill="#BAD6EF">
             <animateMotion dur={`${3.4 + i * 0.5}s`} begin={`${2.6 + i * 0.4}s`} repeatCount="indefinite" path={linkPath(l.to, l.c)} />
           </circle>,
-          <circle key={`s-in-${l.id}`} r="2.5" fill="#f4f2ed" fillOpacity="0.85">
+          <circle key={`s-in-${l.id}`} r="2.5" fill="#ECEDEE" fillOpacity="0.85">
             <animateMotion
               dur={`${4.1 + i * 0.4}s`}
               begin={`${4.2 + i * 0.6}s`}
