@@ -24,9 +24,9 @@ export function SelectedWork() {
   const strip = frames();
 
   return (
-    <section data-theme="night" aria-labelledby="work-title" className="overflow-hidden pb-14 md:pb-24">
+    <section data-theme="work" aria-labelledby="work-title" className="overflow-hidden pb-14 md:pb-24">
       <div className="container-x">
-        <Eyebrow index="01" label="Selected work" />
+        <Eyebrow label="Selected work" />
         <div className="mt-10 flex flex-wrap items-end justify-between gap-6 md:mt-14">
           <h2 id="work-title" className="display text-[clamp(2.75rem,7vw,7rem)] leading-[0.9] tracking-[-0.06em]" data-reveal="split">
             <Split>Recent work.</Split>
@@ -36,7 +36,7 @@ export function SelectedWork() {
           </Link>
         </div>
 
-        <div className="mt-12 grid gap-x-5 gap-y-14 md:mt-16 lg:grid-cols-2">
+        <div className="mt-12 grid gap-x-5 gap-y-14 md:mt-16 md:grid-cols-2">
           {published.map((w, i) =>
             w.cover ? (
               <Link
@@ -44,7 +44,6 @@ export function SelectedWork() {
                 href={`/works/${w.slug}`}
                 className={`group block ${i === 1 ? "lg:mt-32" : ""}`}
                 data-cursor="view"
-                aria-label={`${w.title}, ${w.industry}`}
               >
                 <span className="block overflow-hidden bg-ink-2" data-reveal="clip" style={{ ["--reveal-delay" as string]: `${i * 120}ms` }}>
                   <span className="block" data-zoom>
@@ -65,6 +64,10 @@ export function SelectedWork() {
                   <span className="label shrink-0">
                     {w.industry} {w.year ? `· ${w.year}` : ""}
                   </span>
+                </span>
+                <span className="mt-3 flex items-center justify-between gap-4 border-t border-line pt-3">
+                  <span className="text-[15px] text-mute">{w.services.join(" · ")}</span>
+                  <span className="shrink-0 text-[15px] font-medium text-accent transition-transform duration-500 group-hover:translate-x-1">View case study →</span>
                 </span>
               </Link>
             ) : null,

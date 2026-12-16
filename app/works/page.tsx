@@ -16,6 +16,7 @@ export default function WorksPage() {
   return (
     <>
       <PageHero
+        theme="work"
         label="Selected work"
         title="Systems built for real businesses."
         intro="Every project begins with how the business operates. These are the engagements we can share publicly, documented without inflated numbers."
@@ -37,7 +38,7 @@ export default function WorksPage() {
                       className="aspect-[4/3] h-auto w-full object-cover transition-transform duration-[1.6s] ease-[cubic-bezier(0.16,1,0.3,1)] group-hover:scale-[1.03]"
                     />
                   ) : (
-                    <div className="grid-bg flex aspect-[4/3] items-center justify-center">
+                    <div className="flex aspect-[4/3] items-center justify-center bg-ink-2">
                       <span className="label flex items-center gap-2 text-cyan">
                         <span className="size-1.5 bg-cyan" aria-hidden /> Case study in preparation
                       </span>

@@ -30,14 +30,23 @@ export const metadata: Metadata = {
 };
 
 export const viewport: Viewport = {
-  themeColor: "#0a0a0a",
+  themeColor: "#060b18",
   colorScheme: "dark",
 };
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
-    <html lang="en" className={`${display.variable} ${mono.variable}`}>
+    <html lang="en" className={`${display.variable} ${mono.variable}`} suppressHydrationWarning>
+      <head>
+        {/* The opening animation plays once per browser session; this runs before paint so it never flashes. */}
+        <script
+          dangerouslySetInnerHTML={{
+            __html: `try{if(sessionStorage.getItem("vl-intro"))document.documentElement.classList.add("intro-seen");else sessionStorage.setItem("vl-intro","1")}catch(e){}`,
+          }}
+        />
+      </head>
       <body className="bg-ink text-fg">
+        <div className="spatial-light" aria-hidden />
         <SmoothScroll />
         <RevealObserver />
         <ScrollFx />

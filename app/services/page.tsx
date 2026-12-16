@@ -17,6 +17,7 @@ export default function ServicesPage() {
   return (
     <>
       <PageHero
+        theme="teal"
         label="Services"
         title="Capabilities engineered around how your business works."
         intro="We don't start with deliverables. We start with the operational problem, then combine the disciplines needed to solve it."

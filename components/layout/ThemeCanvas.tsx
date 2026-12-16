@@ -13,7 +13,7 @@ export function ThemeCanvas() {
 
   useEffect(() => {
     const root = document.documentElement;
-    const sections = Array.from(document.querySelectorAll<HTMLElement>("main [data-theme]"));
+    const sections = Array.from(document.querySelectorAll<HTMLElement>("main [data-theme], footer[data-theme]"));
     const set = (theme?: string) => {
       if (!theme || theme === "night") delete root.dataset.theme;
       else root.dataset.theme = theme;

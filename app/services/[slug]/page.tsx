@@ -31,6 +31,7 @@ export default async function ServicePage({ params }: { params: Promise<{ slug: 
   return (
     <>
       <PageHero
+        theme={s.division === "studio" ? "studio" : "ocean"}
         label={`${s.index} — ${s.division === "studio" ? "VandLabs Studio" : "VandLabs Intelligence"}`}
         title={s.title}
         intro={s.intro}

@@ -1,36 +1,47 @@
-import { clients, testimonials } from "@/lib/content";
+import { clients, testimonials, works } from "@/lib/content";
 import { Eyebrow } from "@/components/ui/Eyebrow";
-import { Marquee } from "@/components/ui/Marquee";
+import { Split } from "@/components/ui/Split";
 
-/** Client names as a moving band, then the two attributed quotes. */
+/** Clients and their words: the one light, quiet chapter. Verified quotes only, no ratings or photos. */
 export function Clients() {
+  const sector = (c: string) => works.find((w) => w.client === c)?.industry;
   return (
-    <section data-theme="cobalt" aria-labelledby="clients-title" className="overflow-hidden py-14 md:py-24">
+    <section data-theme="neutral" aria-labelledby="clients-title" className="py-14 md:py-24">
       <div className="container-x">
-        <Eyebrow index="05" label="Clients" />
-        <h2 id="clients-title" className="sr-only">
-          Clients: {clients.join(", ")}
-        </h2>
-      </div>
+        <Eyebrow label="Clients" />
+        <div className="mt-10 grid gap-10 md:mt-12 lg:grid-cols-12 lg:gap-6">
+          <div className="lg:col-span-4">
+            <h2 id="clients-title" className="display max-w-[12ch] text-[clamp(2.4rem,4.6vw,4.5rem)] leading-[0.95] tracking-[-0.055em]" data-reveal="split">
+              <Split>Built with the people behind the business.</Split>
+            </h2>
+            <ul className="mt-8 border-t border-line" aria-label="Clients">
+              {clients.map((c) => (
+                <li key={c} className="flex items-baseline justify-between gap-4 border-b border-line py-3">
+                  <span className="text-[17px] font-medium tracking-[-0.02em]">{c}</span>
+                  {sector(c) ? <span className="label text-right">{sector(c)}</span> : null}
+                </li>
+              ))}
+            </ul>
+          </div>
 
-      <Marquee
-        className="mt-10 text-[clamp(3.5rem,11vw,10rem)] font-semibold uppercase leading-[0.95] tracking-[-0.055em] md:mt-14"
-        items={clients}
-        speed={0.7}
-      />
-
-      <div className="container-x mt-10 grid gap-y-10 md:mt-12 lg:grid-cols-2 lg:gap-x-5">
-        {testimonials.map((t, i) => (
-          <figure key={t.name} className={`border-t border-fg pt-6 ${i === 1 ? "lg:mt-24" : ""}`} data-reveal style={{ ["--reveal-delay" as string]: `${i * 100}ms` }}>
-            <blockquote className="text-[clamp(1.3rem,2vw,1.8rem)] font-medium leading-[1.25] tracking-[-0.03em]">“{t.quote}”</blockquote>
-            <figcaption className="mt-8 flex items-baseline justify-between gap-4">
-              <span className="text-[15px] font-medium">{t.name}</span>
-              <span className="label">
-                {t.role}, {t.company}
-              </span>
-            </figcaption>
-          </figure>
-        ))}
+          <div className="grid gap-12 lg:col-span-7 lg:col-start-6">
+            {testimonials.map((t, i) => (
+              <figure key={t.name} data-reveal style={{ ["--reveal-delay" as string]: `${i * 100}ms` }}>
+                <blockquote className="text-[clamp(1.35rem,2.1vw,1.95rem)] font-medium leading-[1.3] tracking-[-0.03em]">
+                  <span className="text-accent">“</span>
+                  {t.quote}
+                  <span className="text-accent">”</span>
+                </blockquote>
+                <figcaption className="mt-6 flex flex-wrap items-baseline gap-x-3 gap-y-1">
+                  <span className="text-[15px] font-semibold">{t.name}</span>
+                  <span className="text-[15px] text-mute">
+                    {t.role}, {t.company}
+                  </span>
+                </figcaption>
+              </figure>
+            ))}
+          </div>
+        </div>
       </div>
     </section>
   );

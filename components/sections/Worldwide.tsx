@@ -1,6 +1,7 @@
 "use client";
 
 import dynamic from "next/dynamic";
+import Link from "next/link";
 import { useEffect, useRef } from "react";
 import { reach } from "@/lib/content";
 import { useScrollProgress } from "@/lib/hooks";
@@ -57,6 +58,8 @@ export function Worldwide() {
       if (skyText.current) {
         skyText.current.style.opacity = String(a);
         skyText.current.style.transform = `translate3d(0, ${(1 - a) * -40}px, 0)`;
+        // hidden captions must not keep their buttons clickable
+        skyText.current.style.visibility = a < 0.02 ? "hidden" : "visible";
       }
       if (globeText.current) {
         globeText.current.style.opacity = String(b);
@@ -83,20 +86,36 @@ export function Worldwide() {
           )}
 
           {/* the flight dissolves into the black section below, so there is no hard edge between them */}
-          <div className="pointer-events-none absolute inset-x-0 bottom-0 z-[1] h-[38%] bg-[linear-gradient(to_bottom,rgba(10,10,10,0),#0a0a0a_92%)]" aria-hidden />
+          <div className="pointer-events-none absolute inset-x-0 bottom-0 z-[1] h-[38%] bg-[linear-gradient(to_bottom,rgba(6,11,24,0),#060b18_92%)]" aria-hidden />
 
           {/* soft vignette so captions stay readable over the sky */}
           <div className="pointer-events-none absolute inset-0 bg-[radial-gradient(ellipse_at_center,transparent_45%,rgba(0,0,0,0.55)_100%)]" aria-hidden />
 
-          <div className="container-x pointer-events-none relative z-[2] flex h-full flex-col justify-between pb-10 pt-24 text-[#f2f0ea] md:pb-14">
+          <div className="container-x pointer-events-none relative z-[2] flex h-full flex-col justify-between pb-10 pt-24 text-[#f7f9ff] md:pb-14">
             <div className="relative flex-1">
               <div ref={skyText} className="absolute inset-x-0 top-[18%] will-change-transform">
-                <h1 className="display text-center text-[clamp(3.5rem,11vw,11rem)] leading-[0.85] tracking-[-0.065em] text-[#0a0a0a]">
+                <h1 className="display text-center text-[clamp(3.5rem,11vw,11rem)] leading-[0.85] tracking-[-0.065em] text-[#060b18]">
                   VandLabs<span className="text-[#ff650f]">.</span>
                 </h1>
                 <p className="mt-5 text-center text-[clamp(1.4rem,2.6vw,2.4rem)] font-semibold tracking-[-0.03em] text-[#ff650f] drop-shadow-[0_1px_10px_rgba(0,0,0,0.35)]">
                   Innovate. Create. Solve.
                 </p>
+                <p className="mx-auto mt-8 max-w-[30ch] text-center text-[clamp(1.05rem,1.5vw,1.35rem)] leading-[1.4] text-[#060b18]">
+                  <span className="font-semibold">Building systems that think.</span>{" "}
+                  <span className="text-[#060b18]/75">Brands, websites and AI infrastructure, designed and engineered as one.</span>
+                </p>
+                <div className="pointer-events-auto mt-8 flex flex-wrap justify-center gap-2">
+                  <Link href="/contact" className="btn btn-accent">
+                    Start a project
+                  </Link>
+                  <Link
+                    href="/works"
+                    className="btn border-[#060b18]/45 text-[#060b18] hover:border-[#060b18] hover:text-[#f7f9ff]"
+                    style={{ ["--btn-hover" as string]: "#060b18" }}
+                  >
+                    Explore our work
+                  </Link>
+                </div>
               </div>
 
               <div ref={globeText} className="absolute inset-x-0 bottom-0 opacity-0 will-change-transform">
@@ -105,8 +124,8 @@ export function Worldwide() {
                 </h2>
                 <ul className="mt-6 flex flex-wrap gap-2">
                   {reach.map((r) => (
-                    <li key={r.name} className="flex h-8 items-center gap-2 border border-[#f2f0ea]/30 bg-black/30 px-3 font-mono text-[11px] uppercase tracking-[0.06em] backdrop-blur-sm">
-                      <span className={`size-1.5 ${r.hq ? "bg-[#f2f0ea]" : "bg-[#ff650f]"}`} aria-hidden />
+                    <li key={r.name} className="flex h-8 items-center gap-2 border border-[#f7f9ff]/30 bg-black/30 px-3 font-mono text-[11px] uppercase tracking-[0.06em] backdrop-blur-sm">
+                      <span className={`size-1.5 ${r.hq ? "bg-[#f7f9ff]" : "bg-[#ff650f]"}`} aria-hidden />
                       {r.name}, {r.detail.split(" · ")[0]}
                     </li>
                   ))}

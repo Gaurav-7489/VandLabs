@@ -4,9 +4,20 @@ import { useEffect, useRef } from "react";
 
 /**
  * A statement whose words darken one by one as it scrolls through the viewport.
- * The first `lead` words start dark. Without JS (or with reduced motion) all words are dark.
+ * The first `lead` words start lit. Words listed in `emphasis` light up in the chapter accent.
+ * Without JS (or with reduced motion) all words are lit.
  */
-export function WordReveal({ text, lead = 0, className = "" }: { text: string; lead?: number; className?: string }) {
+export function WordReveal({
+  text,
+  lead = 0,
+  emphasis = [],
+  className = "",
+}: {
+  text: string;
+  lead?: number;
+  emphasis?: string[];
+  className?: string;
+}) {
   const ref = useRef<HTMLParagraphElement>(null);
   const words = text.split(" ");
 
@@ -29,7 +40,7 @@ export function WordReveal({ text, lead = 0, className = "" }: { text: string; l
       if (n !== last) {
         spans.forEach((s, i) => {
           const on = i < n;
-          s.style.color = on ? "var(--color-fg)" : "var(--color-soft)";
+          s.style.color = on ? (s.dataset.em ? "var(--color-accent)" : "var(--color-fg)") : "var(--color-soft)";
           s.style.opacity = on ? "1" : i < n + 3 ? "0.75" : "0.45";
         });
         last = n;
@@ -46,7 +57,12 @@ export function WordReveal({ text, lead = 0, className = "" }: { text: string; l
   return (
     <p ref={ref} className={className}>
       {words.map((w, i) => (
-        <span key={i} data-w className="transition-[color,opacity] duration-500">
+        <span
+          key={i}
+          data-w
+          data-em={emphasis.includes(w.replace(/[^\p{L}]/gu, "")) ? "1" : undefined}
+          className="transition-[color,opacity] duration-500"
+        >
           {w}
           {i < words.length - 1 ? " " : ""}
         </span>
