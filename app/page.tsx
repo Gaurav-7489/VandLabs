@@ -1,3 +1,4 @@
+import { Intro } from "@/components/layout/Intro";
 import { Worldwide } from "@/components/sections/Worldwide";
 import { Statement } from "@/components/sections/Statement";
 import { SelectedWork } from "@/components/sections/SelectedWork";
@@ -10,6 +11,7 @@ import { FinalCta } from "@/components/sections/FinalCta";
 export default function HomePage() {
   return (
     <>
+      <Intro />
       <Worldwide />
       <Statement />
       <SelectedWork />

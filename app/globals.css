@@ -698,3 +698,56 @@ html[data-theme="cobalt"] {
   text-decoration: underline;
   text-underline-offset: 4px;
 }
+
+/* Opening animation: black panel with the mark and name, then it lifts away to reveal the page. */
+.intro {
+  position: fixed;
+  inset: 0;
+  z-index: 80;
+  display: grid;
+  place-items: center;
+  background: #0a0a0a;
+  animation: intro-out 1s var(--ease-in-out-quart) 2.7s both;
+}
+.intro-word {
+  display: inline-block;
+  transform: translate3d(0, 110%, 0);
+  animation: intro-rise 1s var(--ease-out-expo) var(--d, 0s) forwards;
+}
+.intro-mark,
+.intro-tag {
+  opacity: 0;
+  animation: intro-fade 0.9s ease forwards;
+}
+.intro-mark {
+  animation-delay: 0.1s;
+}
+.intro-tag {
+  animation-delay: 1.5s;
+}
+@keyframes intro-rise {
+  to {
+    transform: none;
+  }
+}
+@keyframes intro-fade {
+  to {
+    opacity: 1;
+  }
+}
+@keyframes intro-out {
+  0%,
+  99% {
+    transform: translate3d(0, 0, 0);
+    visibility: visible;
+  }
+  100% {
+    transform: translate3d(0, -100%, 0);
+    visibility: hidden;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .intro {
+    display: none;
+  }
+}
