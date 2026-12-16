@@ -23,15 +23,14 @@ type Props = {
   low: boolean;
 };
 
-/** Light, architectural reflections for a paper-coloured page (no remote HDR files). */
-function DaylightEnvironment() {
+/** Studio reflections for a black page: dark room, hard strip lights, one orange kicker (no remote HDR files). */
+function StudioEnvironment() {
   return (
     <Environment resolution={256} frames={1}>
-      <color attach="background" args={["#d9d5cc"]} />
-      <Lightformer form="rect" intensity={3} color="#ffffff" position={[0, 6, -2]} scale={[12, 2, 1]} />
-      <Lightformer form="rect" intensity={1.4} color="#f4f2ed" position={[-7, 1, 3]} rotation-y={Math.PI / 2} scale={[8, 3, 1]} />
-      <Lightformer form="rect" intensity={0.9} color="#ff650f" position={[7, -1, 2]} rotation-y={-Math.PI / 2} scale={[3, 6, 1]} />
-      <Lightformer form="rect" intensity={1.2} color="#141414" position={[0, -6, 0]} rotation-x={-Math.PI / 2} scale={[12, 12, 1]} />
+      <color attach="background" args={["#050505"]} />
+      <Lightformer form="rect" intensity={4} color="#ffffff" position={[0, 6, -2]} scale={[12, 1.2, 1]} />
+      <Lightformer form="rect" intensity={2} color="#f2f0ea" position={[-7, 1, 3]} rotation-y={Math.PI / 2} scale={[8, 2, 1]} />
+      <Lightformer form="rect" intensity={2.4} color="#ff650f" position={[7, -1, 2]} rotation-y={-Math.PI / 2} scale={[3, 6, 1]} />
     </Environment>
   );
 }
@@ -88,10 +87,10 @@ function Drafting() {
   return (
     <group>
       <lineSegments geometry={geo}>
-        <lineBasicMaterial color="#141414" transparent opacity={0.14} />
+        <lineBasicMaterial color="#f2f0ea" transparent opacity={0.1} />
       </lineSegments>
       <lineSegments geometry={cross}>
-        <lineBasicMaterial color="#141414" transparent opacity={0.22} />
+        <lineBasicMaterial color="#f2f0ea" transparent opacity={0.18} />
       </lineSegments>
     </group>
   );
@@ -105,7 +104,7 @@ function Structure({ progress, pointer, reduced }: { progress: ProgressRef; poin
   const axis = useRef<THREE.Group>(null);
 
   const steel = useMemo(
-    () => new THREE.MeshStandardMaterial({ color: "#2a2a2a", metalness: 0.92, roughness: 0.3, envMapIntensity: 1.15 }),
+    () => new THREE.MeshStandardMaterial({ color: "#3a3a3a", metalness: 0.92, roughness: 0.28, envMapIntensity: 1.15 }),
     [],
   );
   const brushed = useMemo(
@@ -188,8 +187,8 @@ export default function StructureScene({ progress, pointer, active, reduced, low
       camera={{ position: [0, 0.2, 13.5], fov: 34 }}
       label="An interlocking steel structure: three square frames turning around one orange axis, which stands for separate disciplines engineered around a shared core."
     >
-      <DaylightEnvironment />
-      <ambientLight intensity={0.35} />
+      <StudioEnvironment />
+      <ambientLight intensity={0.25} />
       <directionalLight position={[4, 6, 5]} intensity={1.4} />
       <directionalLight position={[-5, -2, -3]} intensity={0.4} color="#ff650f" />
       <Structure progress={progress} pointer={pointer} reduced={reduced} />

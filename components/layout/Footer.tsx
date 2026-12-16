@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { nav, services, site } from "@/lib/content";
+import { nav, site } from "@/lib/content";
 import { LiveWordmark } from "@/components/ui/LiveWordmark";
 import { LiveClock } from "@/components/ui/LiveClock";
 
@@ -15,10 +15,7 @@ export function Footer() {
       <div className="container-x">
         <div className="grid border-b border-line md:grid-cols-12">
           <div className="border-b border-line py-10 md:col-span-5 md:border-b-0 md:border-r md:py-14 md:pr-8">
-            <p className="dot-label">VandLabs — Studio &amp; Intelligence</p>
-            <p className="mt-8 max-w-[22ch] text-[clamp(1.75rem,2.8vw,2.6rem)] font-semibold leading-[1.02] tracking-[-0.045em]">
-              Building systems that think, adapt and move businesses forward.
-            </p>
+            <p className="dot-label">VandLabs Studio &amp; Intelligence</p>
           </div>
 
           <nav aria-label="Footer" className="py-10 md:col-span-4 md:border-r md:border-line md:px-8 md:py-14">
@@ -39,7 +36,7 @@ export function Footer() {
             </ul>
           </nav>
 
-          <div className="flex flex-col gap-8 py-10 md:col-span-3 md:pl-8 md:py-14">
+          <div className="flex flex-col gap-8 py-10 md:col-span-3 md:py-14 md:pl-8">
             <div>
               <p className="label">Email</p>
               <a href={`mailto:${site.email}`} className="link-underline mt-1.5 inline-block break-all text-[16px]">
@@ -50,35 +47,10 @@ export function Footer() {
               <p className="label">Location</p>
               <p className="mt-1.5 text-[16px]">{site.location}</p>
             </div>
-            <div>
-              <p className="label">Divisions</p>
-              <p className="mt-1.5 text-[16px]">
-                <Link href="/studio" className="link-underline">
-                  Studio
-                </Link>{" "}
-                &amp;{" "}
-                <Link href="/intelligence" className="link-underline">
-                  Intelligence
-                </Link>
-              </p>
-            </div>
             <LiveClock className="text-mute" />
           </div>
         </div>
 
-        <ul className="grid grid-cols-2 border-b border-line md:grid-cols-4" aria-label="Capabilities">
-          {services.map((s, i) => (
-            <li key={s.slug} className="border-line [&:not(:last-child)]:border-r max-md:[&:nth-child(2)]:border-r-0 max-md:[&:nth-child(-n+2)]:border-b">
-              <Link
-                href={`/services/${s.slug}`}
-                className="group row-fill flex h-full items-center gap-3 px-3 py-4 font-mono text-[12px] uppercase tracking-[0.04em] md:px-4"
-              >
-                <span className="text-accent">{i + 1}.0</span>
-                {s.title}
-              </Link>
-            </li>
-          ))}
-        </ul>
       </div>
 
       <div className="container-x pt-8 md:pt-10">

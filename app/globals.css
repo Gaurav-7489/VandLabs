@@ -1,27 +1,24 @@
 @import "tailwindcss";
 
 /*
- * VandLabs design system — industrial editorial.
- * Warm paper surface, ink type, one signal orange, graphite dark sections.
- * Square geometry throughout: no gradients, no glass, no rounded cards.
+ * VandLabs design system.
+ * The page is a black canvas. Each homepage section names a theme (data-theme) and the whole
+ * page eases into that palette as the section reaches the middle of the screen.
+ * Square geometry, one signal orange, no gradients.
  */
 @theme {
-  /* "ink" is the surface and "fg" the text; scoped themes below swap them. */
-  --color-ink: #f4f2ed;
-  --color-ink-2: #ebe8e1;
-  --color-ink-3: #e1ddd4;
-  --color-fg: #141414;
-  --color-mute: #686864;
-  --color-soft: #8c8b85;
-  --color-dim: #686864;
-  --color-line: rgba(20, 20, 20, 0.12);
-  --color-line-2: rgba(20, 20, 20, 0.28);
+  --color-ink: #0a0a0a;
+  --color-ink-2: #151515;
+  --color-ink-3: #1f1f1f;
+  --color-fg: #f2f0ea;
+  --color-mute: #a09d96;
+  --color-soft: #6e6c67;
+  --color-dim: #a09d96;
+  --color-line: rgba(242, 240, 234, 0.12);
+  --color-line-2: rgba(242, 240, 234, 0.28);
   --color-accent: #ff650f;
-  --color-accent-ink: #141414;
-  --color-graphite: #111111;
-  /* legacy accent names map to the single accent */
-  --color-blue: #ff650f;
-  --color-cyan: #ff650f;
+  --color-accent-ink: #0a0a0a;
+  --color-graphite: #0a0a0a;
   --color-silver: #c9c6bf;
 
   --font-sans: var(--font-display), ui-sans-serif, system-ui, sans-serif;
@@ -31,6 +28,68 @@
   --ease-in-out-quart: cubic-bezier(0.76, 0, 0.24, 1);
 }
 
+/* Registered so the browser can interpolate them when the page theme changes. */
+@property --color-ink { syntax: "<color>"; inherits: true; initial-value: #0a0a0a; }
+@property --color-ink-2 { syntax: "<color>"; inherits: true; initial-value: #151515; }
+@property --color-ink-3 { syntax: "<color>"; inherits: true; initial-value: #1f1f1f; }
+@property --color-fg { syntax: "<color>"; inherits: true; initial-value: #f2f0ea; }
+@property --color-mute { syntax: "<color>"; inherits: true; initial-value: #a09d96; }
+@property --color-soft { syntax: "<color>"; inherits: true; initial-value: #6e6c67; }
+@property --color-line { syntax: "<color>"; inherits: true; initial-value: rgba(242, 240, 234, 0.12); }
+@property --color-line-2 { syntax: "<color>"; inherits: true; initial-value: rgba(242, 240, 234, 0.28); }
+@property --color-accent { syntax: "<color>"; inherits: true; initial-value: #ff650f; }
+@property --color-accent-ink { syntax: "<color>"; inherits: true; initial-value: #0a0a0a; }
+
+html {
+  transition:
+    --color-ink 0.8s var(--ease-in-out-quart),
+    --color-ink-2 0.8s var(--ease-in-out-quart),
+    --color-ink-3 0.8s var(--ease-in-out-quart),
+    --color-fg 0.8s var(--ease-in-out-quart),
+    --color-mute 0.8s var(--ease-in-out-quart),
+    --color-soft 0.8s var(--ease-in-out-quart),
+    --color-line 0.8s var(--ease-in-out-quart),
+    --color-line-2 0.8s var(--ease-in-out-quart),
+    --color-accent 0.8s var(--ease-in-out-quart),
+    --color-accent-ink 0.8s var(--ease-in-out-quart);
+}
+html[data-theme="signal"] {
+  --color-ink: #ff650f;
+  --color-ink-2: #ff7a2e;
+  --color-ink-3: #ff8a47;
+  --color-fg: #0a0a0a;
+  --color-mute: rgba(10, 10, 10, 0.7);
+  --color-soft: rgba(10, 10, 10, 0.5);
+  --color-line: rgba(10, 10, 10, 0.2);
+  --color-line-2: rgba(10, 10, 10, 0.42);
+  --color-accent: #0a0a0a;
+  --color-accent-ink: #ff650f;
+}
+html[data-theme="bone"] {
+  --color-ink: #ece9e2;
+  --color-ink-2: #e1ddd4;
+  --color-ink-3: #d5d0c5;
+  --color-fg: #0a0a0a;
+  --color-mute: #5f5d58;
+  --color-soft: #8f8c85;
+  --color-line: rgba(10, 10, 10, 0.12);
+  --color-line-2: rgba(10, 10, 10, 0.3);
+  --color-accent: #ff650f;
+  --color-accent-ink: #0a0a0a;
+}
+html[data-theme="cobalt"] {
+  --color-ink: #1b2bf0;
+  --color-ink-2: #2a39f4;
+  --color-ink-3: #3a48f6;
+  --color-fg: #f2f0ea;
+  --color-mute: rgba(242, 240, 234, 0.74);
+  --color-soft: rgba(242, 240, 234, 0.5);
+  --color-line: rgba(242, 240, 234, 0.22);
+  --color-line-2: rgba(242, 240, 234, 0.45);
+  --color-accent: #ff650f;
+  --color-accent-ink: #0a0a0a;
+}
+
 @layer base {
   html {
     background: var(--color-ink);
@@ -38,7 +97,7 @@
     -webkit-font-smoothing: antialiased;
     -moz-osx-font-smoothing: grayscale;
     text-rendering: optimizeLegibility;
-    scrollbar-color: #b9b5ac var(--color-ink);
+    scrollbar-color: var(--color-line-2) var(--color-ink);
   }
   html.lenis,
   html.lenis body {
@@ -53,7 +112,7 @@
   }
   ::selection {
     background: var(--color-accent);
-    color: #141414;
+    color: var(--color-accent-ink);
   }
   :focus-visible {
     outline: 1.5px solid var(--color-accent);
@@ -68,16 +127,19 @@
 
 @layer components {
   /* Scoped themes: every utility reads these variables, so a section can flip its palette. */
+  /* Pins a block to the night palette whatever the page theme is (footer, media panels). */
   .theme-dark {
-    --color-ink: #111111;
-    --color-ink-2: #1a1a1a;
-    --color-ink-3: #232323;
-    --color-fg: #f4f2ed;
-    --color-mute: #a3a19b;
-    --color-soft: #7d7b76;
-    --color-dim: #a3a19b;
-    --color-line: rgba(244, 242, 237, 0.13);
-    --color-line-2: rgba(244, 242, 237, 0.3);
+    --color-ink: #0a0a0a;
+    --color-ink-2: #151515;
+    --color-ink-3: #1f1f1f;
+    --color-fg: #f2f0ea;
+    --color-mute: #a09d96;
+    --color-soft: #6e6c67;
+    --color-dim: #a09d96;
+    --color-line: rgba(242, 240, 234, 0.12);
+    --color-line-2: rgba(242, 240, 234, 0.28);
+    --color-accent: #ff650f;
+    --color-accent-ink: #0a0a0a;
     background-color: var(--color-ink);
     color: var(--color-fg);
   }
@@ -91,6 +153,8 @@
     --color-dim: rgba(20, 20, 20, 0.66);
     --color-line: rgba(20, 20, 20, 0.22);
     --color-line-2: rgba(20, 20, 20, 0.4);
+    --color-accent: #0a0a0a;
+    --color-accent-ink: #ff650f;
     background-color: var(--color-ink);
     color: var(--color-fg);
   }
@@ -252,13 +316,13 @@
   }
   .btn-primary:hover,
   .btn-primary:focus-visible {
-    color: #141414;
+    color: var(--color-accent-ink);
     border-color: var(--color-accent);
   }
   .btn-accent {
     background: var(--color-accent);
     border-color: var(--color-accent);
-    color: #141414;
+    color: var(--color-accent-ink);
     --btn-hover: var(--color-fg);
   }
   .btn-accent:hover,
@@ -284,7 +348,7 @@
   .stage {
     position: relative;
     overflow: hidden;
-    background: #111111;
+    background: #0d0d0d;
   }
   .tick {
     background-image: linear-gradient(var(--color-line-2), var(--color-line-2));

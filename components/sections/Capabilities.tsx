@@ -1,128 +1,52 @@
-"use client";
-
 import Link from "next/link";
-import { useState } from "react";
-import { services } from "@/lib/content";
-import { SectionHead } from "@/components/ui/SectionHead";
+import { divisions, services } from "@/lib/content";
+import { Eyebrow } from "@/components/ui/Eyebrow";
+import { Split } from "@/components/ui/Split";
 import { ServiceSchematic } from "@/components/ui/Schematics";
 
-function Visual({ index, label, className = "" }: { index: number; label: string; className?: string }) {
-  return (
-    <div className={`stage ${className}`}>
-      {services.map((s, i) => (
-        <div
-          key={s.slug}
-          className={`absolute inset-0 transition-[opacity,transform] duration-700 ease-[var(--ease-out-expo)] ${
-            i === index ? "scale-100 opacity-100" : "scale-[0.96] opacity-0"
-          }`}
-          aria-hidden
-        >
-          <ServiceSchematic index={i} className="absolute inset-0 m-auto w-[82%]" />
-        </div>
-      ))}
-      <span className="fig absolute left-4 top-4 text-[#a3a19b]">Fig. {services[index].index}</span>
-      <span className="fig absolute bottom-4 left-4 text-[#a3a19b]">{label}</span>
-      <span className="absolute right-4 top-4 size-2 bg-accent" aria-hidden />
-    </div>
-  );
-}
+const groups = [
+  { key: "studio", href: "/studio", name: divisions.studio.name, tag: "How you look" },
+  { key: "intelligence", href: "/intelligence", name: divisions.intelligence.name, tag: "How you run" },
+] as const;
 
-/** Chapter 04: the four capabilities as a numbered, expandable index with a visual per capability. */
+/** What VandLabs does: four services, each shown as a drawing, grouped under the two divisions. */
 export function Capabilities() {
-  const [open, setOpen] = useState(0);
-  const current = services[open] ?? services[0];
-
   return (
-    <section aria-labelledby="capabilities-title" className="py-20 md:py-32">
+    <section data-theme="signal" aria-labelledby="capabilities-title" className="py-24 md:py-36">
       <div className="container-x">
-        <SectionHead
-          index="04"
-          label="Capabilities"
-          id="capabilities-title"
-          title="Four disciplines."
-          sub="One connected system."
-          action={{ href: "/services", label: "Discover our services", variant: "primary" }}
-        >
-          Each capability is engineered to solve an operational problem, not to decorate one.
-        </SectionHead>
+        <Eyebrow index="02" label="What we do" />
+        <h2 id="capabilities-title" className="display mt-10 text-[clamp(2.75rem,7vw,7rem)] leading-[0.9] tracking-[-0.06em] md:mt-14" data-reveal="split">
+          <Split>Two teams. Four services.</Split>
+        </h2>
 
-        <div className="mt-14 grid gap-10 md:mt-20 lg:grid-cols-12 lg:gap-6">
-          <ol className="border-t border-line lg:col-span-7">
-            {services.map((s, i) => {
-              const isOpen = open === i;
-              return (
-                <li
-                  key={s.slug}
-                  className={`group relative border-b border-line ${isOpen ? "is-active" : ""}`}
-                  data-reveal
-                  style={{ ["--reveal-delay" as string]: `${i * 70}ms` }}
-                >
-                  <h3>
-                    <button
-                      type="button"
-                      id={`cap-btn-${s.slug}`}
-                      aria-expanded={isOpen}
-                      aria-controls={`cap-panel-${s.slug}`}
-                      onClick={() => setOpen(isOpen ? -1 : i)}
-                      onMouseEnter={() => window.matchMedia("(hover: hover)").matches && setOpen(i)}
-                      className="row-fill grid w-full grid-cols-[3rem_1fr_auto] items-baseline gap-x-4 py-6 text-left md:grid-cols-[4.5rem_1fr_auto] md:py-8"
-                    >
-                      <span className={`font-mono text-[13px] transition-colors duration-300 ${isOpen ? "text-accent" : "text-mute"}`}>{s.index}</span>
-                      <span
-                        className={`text-[clamp(1.75rem,3.4vw,3.25rem)] font-semibold leading-[1] tracking-[-0.05em] transition-[transform,color] duration-700 ease-[var(--ease-out-expo)] ${
-                          isOpen ? "translate-x-2 text-fg" : "text-soft group-hover:text-fg"
-                        }`}
-                      >
-                        {s.title}
-                      </span>
-                      <span className="relative size-4 shrink-0 self-center" aria-hidden>
-                        <span className="absolute inset-x-0 top-1/2 h-[1.5px] -translate-y-1/2 bg-fg" />
-                        <span
-                          className={`absolute inset-y-0 left-1/2 w-[1.5px] -translate-x-1/2 bg-fg transition-transform duration-500 ${isOpen ? "scale-y-0" : ""}`}
-                        />
-                      </span>
-                    </button>
-                  </h3>
-                  <div
-                    id={`cap-panel-${s.slug}`}
-                    role="region"
-                    aria-labelledby={`cap-btn-${s.slug}`}
-                    className={`grid transition-[grid-template-rows] duration-700 ease-[var(--ease-out-expo)] ${isOpen ? "grid-rows-[1fr]" : "grid-rows-[0fr]"}`}
-                  >
-                    <div className="overflow-hidden" inert={!isOpen || undefined}>
-                      <div className="grid gap-6 pb-8 md:grid-cols-[4.5rem_1fr] md:gap-x-4">
-                        <div className="md:col-start-2">
-                          <p className="max-w-[56ch] text-[16px] leading-[1.6] text-fg">
-                            {s.short} {s.problem}
-                          </p>
-                          <Visual index={i} label={s.environment.label} className="mt-6 aspect-[4/3] lg:hidden" />
-                          <ul className="mt-6 flex flex-wrap gap-2">
-                            {s.deliverables.map((d) => (
-                              <li key={d} className="pill">
-                                {d}
-                              </li>
-                            ))}
-                          </ul>
-                          <p className="mt-6 max-w-[56ch] text-[15px] leading-[1.6] text-mute">{s.intro}</p>
-                          <Link href={`/services/${s.slug}`} className="btn btn-ghost mt-6">
-                            Explore {s.title}
-                          </Link>
-                        </div>
-                      </div>
-                    </div>
-                  </div>
-                  <span className="gline" aria-hidden />
-                </li>
-              );
-            })}
-          </ol>
-
-          <div className="hidden lg:col-span-5 lg:block">
-            <div className="sticky top-24">
-              <Visual index={Math.max(0, open)} label={current.environment.label} className="aspect-[4/4.6]" />
-              <p className="mono-copy plus-copy mt-4 max-w-[46ch] text-mute">{current.environment.meaning}</p>
+        <div className="mt-14 grid gap-14 md:mt-20 lg:grid-cols-2 lg:gap-5">
+          {groups.map((g) => (
+            <div key={g.key}>
+              <Link href={g.href} className="group flex items-baseline justify-between border-b border-fg pb-3">
+                <span className="text-[clamp(1.25rem,1.8vw,1.6rem)] font-semibold tracking-[-0.03em]">{g.name}</span>
+                <span className="label transition-colors group-hover:text-fg">{g.tag} →</span>
+              </Link>
+              <ul className="mt-5 grid gap-5 sm:grid-cols-2">
+                {services
+                  .filter((s) => s.division === g.key)
+                  .map((s, i) => (
+                    <li key={s.slug} data-reveal style={{ ["--reveal-delay" as string]: `${i * 90}ms` }}>
+                      <Link href={`/services/${s.slug}`} className="group block">
+                        <span className="stage block aspect-square">
+                          <span className="absolute inset-0 transition-transform duration-[1.2s] ease-[var(--ease-out-expo)] group-hover:scale-[1.08]">
+                            <ServiceSchematic index={Number(s.index) - 1} className="absolute inset-0 m-auto w-[86%]" />
+                          </span>
+                          <span className="fig absolute left-3 top-3 text-[#a09d96]">{s.index}</span>
+                          <span className="absolute bottom-3 right-3 size-2 bg-[#ff650f] transition-transform duration-500 group-hover:scale-150" aria-hidden />
+                        </span>
+                        <span className="mt-4 block text-[clamp(1.2rem,1.6vw,1.5rem)] font-semibold leading-[1.1] tracking-[-0.035em]">{s.title}</span>
+                        <span className="mt-1.5 block text-[15px] leading-[1.45] text-mute">{s.short}</span>
+                      </Link>
+                    </li>
+                  ))}
+              </ul>
             </div>
-          </div>
+          ))}
         </div>
       </div>
     </section>

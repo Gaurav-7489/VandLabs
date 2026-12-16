@@ -16,6 +16,11 @@ export function WordReveal({ text, lead = 0, className = "" }: { text: string; l
     const spans = Array.from(el.querySelectorAll<HTMLSpanElement>("[data-w]"));
     let raf = 0;
     let last = -1;
+    // only run the frame loop while the statement is on screen
+    const io = new IntersectionObserver(([e]) => {
+      cancelAnimationFrame(raf);
+      if (e.isIntersecting) raf = requestAnimationFrame(loop);
+    });
     const loop = () => {
       const r = el.getBoundingClientRect();
       const vh = window.innerHeight;
@@ -31,8 +36,11 @@ export function WordReveal({ text, lead = 0, className = "" }: { text: string; l
       }
       raf = requestAnimationFrame(loop);
     };
-    raf = requestAnimationFrame(loop);
-    return () => cancelAnimationFrame(raf);
+    io.observe(el);
+    return () => {
+      io.disconnect();
+      cancelAnimationFrame(raf);
+    };
   }, [lead]);
 
   return (

@@ -1,26 +1,21 @@
 import { HomeHero } from "@/components/sections/HomeHero";
-import { About } from "@/components/sections/About";
+import { Statement } from "@/components/sections/Statement";
 import { SelectedWork } from "@/components/sections/SelectedWork";
-import { FieldGallery } from "@/components/sections/FieldGallery";
 import { Capabilities } from "@/components/sections/Capabilities";
-import { Divisions } from "@/components/sections/Divisions";
-import { Methodology } from "@/components/sections/Methodology";
-import { WhyVandlabs } from "@/components/sections/WhyVandlabs";
-import { Testimonials } from "@/components/sections/Testimonials";
+import { Process } from "@/components/sections/Process";
+import { Clients } from "@/components/sections/Clients";
 import { FinalCta } from "@/components/sections/FinalCta";
 
+/* Each section sets the page palette as it scrolls in: night → signal → bone → cobalt → night. */
 export default function HomePage() {
   return (
     <>
       <HomeHero />
-      <About />
+      <Statement />
       <SelectedWork />
-      <FieldGallery />
       <Capabilities />
-      <Methodology />
-      <Divisions />
-      <WhyVandlabs />
-      <Testimonials />
+      <Process />
+      <Clients />
       <FinalCta />
     </>
   );

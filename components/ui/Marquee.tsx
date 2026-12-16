@@ -17,28 +17,34 @@ export function Marquee({ items, className = "", speed = 0.6 }: { items: string[
     let boost = 0;
     let dir = 1;
     let raf = 0;
-    let visible = true;
-    const io = new IntersectionObserver(([e]) => (visible = e.isIntersecting));
-    io.observe(el);
+    let half = el.scrollWidth / 2;
+    const onResize = () => (half = el.scrollWidth / 2);
+    window.addEventListener("resize", onResize);
+    // the frame loop only runs while the band is on screen
+    const io = new IntersectionObserver(([e]) => {
+      cancelAnimationFrame(raf);
+      if (e.isIntersecting && !reduce) {
+        lastY = window.scrollY;
+        raf = requestAnimationFrame(loop);
+      }
+    });
     const loop = () => {
       const y = window.scrollY;
       const dy = y - lastY;
       lastY = y;
       if (Math.abs(dy) > 0.5) dir = dy > 0 ? 1 : -1;
       boost += (Math.min(40, Math.abs(dy)) * 0.35 - boost) * 0.08;
-      if (visible && !reduce) {
-        const half = el.scrollWidth / 2;
-        x -= (speed + boost) * dir;
-        if (x <= -half) x += half;
-        if (x > 0) x -= half;
-        el.style.transform = `translate3d(${x}px,0,0)`;
-      }
+      x -= (speed + boost) * dir;
+      if (x <= -half) x += half;
+      if (x > 0) x -= half;
+      el.style.transform = `translate3d(${x}px,0,0)`;
       raf = requestAnimationFrame(loop);
     };
-    raf = requestAnimationFrame(loop);
+    io.observe(el);
     return () => {
       cancelAnimationFrame(raf);
       io.disconnect();
+      window.removeEventListener("resize", onResize);
     };
   }, [speed]);
 
