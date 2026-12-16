@@ -410,5 +410,17 @@ export const principles = [
   "Technology changes quickly. Clear thinking doesn't.",
 ];
 
+/**
+ * Places shown on the homepage globe. Only verified locations: the studio itself and
+ * clients whose location is public (Bhoomi Builders lists Thrissur, Kerala on its site).
+ * Add an entry here for each new client country and the globe draws a route to it.
+ */
+export type Place = { name: string; detail: string; lat: number; lon: number; hq?: boolean };
+
+export const reach: Place[] = [
+  { name: "Wyoming", detail: "United States · Studio", lat: 43.07, lon: -107.29, hq: true },
+  { name: "Kerala", detail: "India · Bhoomi Builders", lat: 10.52, lon: 76.21 },
+];
+
 export const getService = (slug: string) => services.find((s) => s.slug === slug);
 export const getWork = (slug: string) => works.find((w) => w.slug === slug);

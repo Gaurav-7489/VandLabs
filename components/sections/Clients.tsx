@@ -7,7 +7,7 @@ export function Clients() {
   return (
     <section data-theme="cobalt" aria-labelledby="clients-title" className="overflow-hidden py-24 md:py-36">
       <div className="container-x">
-        <Eyebrow index="04" label="Clients" />
+        <Eyebrow index="05" label="Clients" />
         <h2 id="clients-title" className="sr-only">
           Clients: {clients.join(", ")}
         </h2>

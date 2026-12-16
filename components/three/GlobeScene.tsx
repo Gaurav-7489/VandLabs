@@ -1,0 +1,462 @@
+"use client";
+
+/**
+ * Worldwide: a scroll-driven flight from a dusk sky, up through the clouds, into space, where
+ * the Earth turns with routes from the studio to each client location.
+ *
+ *   progress 0.00–0.20  inside the sky, clouds drifting at eye level
+ *   progress 0.15–0.70  the camera climbs: clouds fall away, the sky fades to space
+ *   progress 0.45–0.85  the Earth comes down into frame
+ *   progress 0.70–0.95  markers light up and routes draw
+ *
+ * Everything moves through refs in useFrame: scrolling never re-renders React.
+ */
+
+import { Suspense, useMemo, useRef } from "react";
+import { useFrame } from "@react-three/fiber";
+import { Cloud, Clouds, Html, useTexture } from "@react-three/drei";
+import * as THREE from "three";
+import { SceneCanvas, damp, smooth, type PointerRef, type ProgressRef } from "./shared";
+import type { Place } from "@/lib/content";
+
+const R = 2; // globe radius
+const SUN = new THREE.Vector3(1, 0.35, 0.75).normalize();
+
+function toVec3(lat: number, lon: number, r: number) {
+  const phi = THREE.MathUtils.degToRad(90 - lat);
+  const theta = THREE.MathUtils.degToRad(lon + 180);
+  return new THREE.Vector3(-r * Math.sin(phi) * Math.cos(theta), r * Math.cos(phi), r * Math.sin(phi) * Math.sin(theta));
+}
+
+/* ---------------------------------------------------------------- sky */
+
+const skyVert = /* glsl */ `
+varying vec3 vDir;
+void main() {
+  vDir = normalize(position);
+  gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0);
+}`;
+
+const skyFrag = /* glsl */ `
+uniform float uSpace;
+uniform vec3 uSun;
+varying vec3 vDir;
+void main() {
+  vec3 d = normalize(vDir);
+  float h = d.y;
+  vec3 horizon = vec3(1.0, 0.56, 0.28);
+  vec3 low = vec3(0.86, 0.62, 0.58);
+  vec3 mid = vec3(0.32, 0.42, 0.68);
+  vec3 zenith = vec3(0.05, 0.09, 0.24);
+  vec3 col = mix(horizon, low, smoothstep(-0.02, 0.12, h));
+  col = mix(col, mid, smoothstep(0.08, 0.35, h));
+  col = mix(col, zenith, smoothstep(0.35, 0.95, h));
+  // haze below the horizon
+  col = mix(col, vec3(0.42, 0.3, 0.3), smoothstep(0.0, -0.4, h));
+  float s = max(dot(d, normalize(uSun)), 0.0);
+  col += vec3(1.0, 0.72, 0.45) * pow(s, 220.0) * 2.5;
+  col += vec3(1.0, 0.5, 0.2) * pow(s, 8.0) * 0.35;
+  col = mix(col, vec3(0.0, 0.0, 0.008), uSpace);
+  gl_FragColor = vec4(col, 1.0);
+  #include <colorspace_fragment>
+}`;
+
+function SkyDome({ space }: { space: { current: number } }) {
+  const mat = useMemo(
+    () =>
+      new THREE.ShaderMaterial({
+        vertexShader: skyVert,
+        fragmentShader: skyFrag,
+        side: THREE.BackSide,
+        depthWrite: false,
+        uniforms: { uSpace: { value: 0 }, uSun: { value: new THREE.Vector3(0.35, 0.04, -1) } },
+      }),
+    [],
+  );
+  useFrame(() => {
+    mat.uniforms.uSpace.value = space.current;
+  });
+  return (
+    <mesh material={mat} renderOrder={-1}>
+      <sphereGeometry args={[80, 32, 32]} />
+    </mesh>
+  );
+}
+
+/** Small seeded generator so the star field is the same on every render. */
+function seeded(seed: number) {
+  return () => {
+    seed = (seed + 0x6d2b79f5) | 0;
+    let t = Math.imul(seed ^ (seed >>> 15), 1 | seed);
+    t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
+    return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+  };
+}
+
+function Stars({ space }: { space: { current: number } }) {
+  const geo = useMemo(() => {
+    const n = 1800;
+    const pos = new Float32Array(n * 3);
+    const rand = seeded(7);
+    for (let i = 0; i < n; i++) {
+      const z = rand() * 2 - 1;
+      const a = rand() * Math.PI * 2;
+      const r = Math.sqrt(1 - z * z);
+      const v = new THREE.Vector3(r * Math.cos(a), z, r * Math.sin(a)).multiplyScalar(45 + rand() * 20);
+      pos.set([v.x, v.y, v.z], i * 3);
+    }
+    const g = new THREE.BufferGeometry();
+    g.setAttribute("position", new THREE.BufferAttribute(pos, 3));
+    return g;
+  }, []);
+  const mat = useMemo(
+    () => new THREE.PointsMaterial({ color: "#f2f0ea", size: 0.14, sizeAttenuation: true, transparent: true, opacity: 0, depthWrite: false }),
+    [],
+  );
+  useFrame(() => {
+    mat.opacity = space.current * 0.85;
+  });
+  return <points geometry={geo} material={mat} />;
+}
+
+/* ---------------------------------------------------------------- earth */
+
+const earthVert = /* glsl */ `
+varying vec2 vUv;
+varying vec3 vNormal;
+varying vec3 vWorld;
+void main() {
+  vUv = uv;
+  vNormal = normalize(mat3(modelMatrix) * normal);
+  vec4 w = modelMatrix * vec4(position, 1.0);
+  vWorld = w.xyz;
+  gl_Position = projectionMatrix * viewMatrix * w;
+}`;
+
+const earthFrag = /* glsl */ `
+uniform sampler2D uDay;
+uniform sampler2D uNight;
+uniform sampler2D uSpec;
+uniform vec3 uSun;
+varying vec2 vUv;
+varying vec3 vNormal;
+varying vec3 vWorld;
+void main() {
+  vec3 n = normalize(vNormal);
+  vec3 v = normalize(cameraPosition - vWorld);
+  float d = dot(n, uSun);
+  float dayMix = smoothstep(-0.18, 0.22, d);
+  vec3 day = texture2D(uDay, vUv).rgb * (0.08 + 1.15 * max(d, 0.0));
+  float lights = texture2D(uNight, vUv).r;
+  vec3 night = vec3(1.0, 0.55, 0.22) * pow(lights, 1.6) * 2.2;
+  vec3 col = mix(night, day, dayMix);
+  // sun glint on the oceans
+  vec3 h = normalize(uSun + v);
+  col += vec3(1.0, 0.88, 0.75) * pow(max(dot(n, h), 0.0), 140.0) * texture2D(uSpec, vUv).r * dayMix * 0.3;
+  // thin atmosphere at the limb
+  float f = pow(1.0 - max(dot(n, v), 0.0), 3.0);
+  col += mix(vec3(0.02, 0.04, 0.1), vec3(0.35, 0.6, 1.0), dayMix) * f * 0.9;
+  gl_FragColor = vec4(col, 1.0);
+  #include <colorspace_fragment>
+}`;
+
+const cloudFrag = /* glsl */ `
+uniform sampler2D uClouds;
+uniform vec3 uSun;
+varying vec2 vUv;
+varying vec3 vNormal;
+varying vec3 vWorld;
+void main() {
+  vec3 n = normalize(vNormal);
+  float d = dot(n, uSun);
+  float a = texture2D(uClouds, vUv).r;
+  float lit = 0.06 + max(d, 0.0) * 1.05;
+  vec3 col = vec3(1.0, 0.97, 0.94) * lit;
+  gl_FragColor = vec4(col, smoothstep(0.08, 0.6, a) * (0.15 + 0.8 * smoothstep(-0.25, 0.2, d)));
+  #include <colorspace_fragment>
+}`;
+
+const glowVert = /* glsl */ `
+varying vec3 vN;
+void main() {
+  vN = normalize(normalMatrix * normal);
+  gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0);
+}`;
+
+const glowFrag = /* glsl */ `
+varying vec3 vN;
+void main() {
+  float i = pow(0.62 - dot(vN, vec3(0.0, 0.0, 1.0)), 5.0);
+  gl_FragColor = vec4(vec3(0.3, 0.58, 1.0) * i * 2.2, 1.0);
+}`;
+
+const arcVert = /* glsl */ `
+varying float vT;
+void main() {
+  vT = uv.x;
+  gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0);
+}`;
+
+const arcFrag = /* glsl */ `
+uniform float uDraw;
+uniform float uTime;
+varying float vT;
+void main() {
+  if (vT > uDraw) discard;
+  float head = fract(uTime * 0.28);
+  float pulse = smoothstep(0.12, 0.0, abs(vT - head));
+  vec3 col = vec3(1.0, 0.4, 0.06) * (0.55 + pulse * 2.5);
+  gl_FragColor = vec4(col, 0.5 + pulse * 0.5);
+}`;
+
+function Marker({ place, show }: { place: Place; show: { current: number } }) {
+  const pos = useMemo(() => toVec3(place.lat, place.lon, R), [place.lat, place.lon]);
+  const quat = useMemo(() => new THREE.Quaternion().setFromUnitVectors(new THREE.Vector3(0, 0, 1), pos.clone().normalize()), [pos]);
+  const ring = useRef<THREE.Mesh>(null);
+  const group = useRef<THREE.Group>(null);
+  const label = useRef<HTMLDivElement>(null);
+  const world = useMemo(() => new THREE.Vector3(), []);
+  const normal = useMemo(() => new THREE.Vector3(), []);
+  const toCam = useMemo(() => new THREE.Vector3(), []);
+  const ringMat = useMemo(() => new THREE.MeshBasicMaterial({ color: "#ff650f", transparent: true, side: THREE.DoubleSide, depthWrite: false }), []);
+
+  useFrame((state) => {
+    const s = show.current;
+    if (group.current) group.current.scale.setScalar(Math.max(0.0001, s));
+    if (ring.current) {
+      const t = (state.clock.elapsedTime * 0.7 + (place.hq ? 0 : 0.5)) % 1;
+      ring.current.scale.setScalar(1 + t * (place.hq ? 4 : 3));
+      ringMat.opacity = (1 - t) * 0.9 * s;
+    }
+    // fade the label when its point turns to the far side of the globe
+    if (label.current && group.current) {
+      group.current.getWorldPosition(world);
+      normal.copy(world).sub(group.current.parent!.getWorldPosition(toCam)).normalize();
+      toCam.copy(state.camera.position).sub(world).normalize();
+      const facing = THREE.MathUtils.smoothstep(normal.dot(toCam), 0.05, 0.35);
+      label.current.style.opacity = String(facing * s);
+    }
+  });
+
+  return (
+    <group ref={group} position={pos} quaternion={quat}>
+      <mesh>
+        <sphereGeometry args={[place.hq ? 0.045 : 0.035, 16, 16]} />
+        <meshBasicMaterial color={place.hq ? "#ffffff" : "#ff650f"} />
+      </mesh>
+      <mesh ref={ring} material={ringMat}>
+        <ringGeometry args={[0.05, 0.062, 48]} />
+      </mesh>
+      <Html position={[0, 0, 0.02]} zIndexRange={[20, 0]} style={{ pointerEvents: "none" }}>
+        <div ref={label} className="ml-4 -mt-3 whitespace-nowrap" style={{ opacity: 0, transition: "opacity .2s" }}>
+          <p className="text-[15px] font-semibold leading-none tracking-[-0.02em] text-[#f2f0ea]">{place.name}</p>
+          <p className="mt-1 font-mono text-[10px] uppercase tracking-[0.08em] text-[#ff8a47]">{place.detail}</p>
+        </div>
+      </Html>
+    </group>
+  );
+}
+
+function Routes({ places, draw }: { places: Place[]; draw: { current: number } }) {
+  const hq = places.find((p) => p.hq) ?? places[0];
+  const mat = useMemo(
+    () =>
+      new THREE.ShaderMaterial({
+        vertexShader: arcVert,
+        fragmentShader: arcFrag,
+        transparent: true,
+        depthWrite: false,
+        blending: THREE.AdditiveBlending,
+        uniforms: { uDraw: { value: 0 }, uTime: { value: 0 } },
+      }),
+    [],
+  );
+  const geos = useMemo(
+    () =>
+      places
+        .filter((p) => p !== hq)
+        .map((p) => {
+          const a = toVec3(hq.lat, hq.lon, R);
+          const b = toVec3(p.lat, p.lon, R);
+          const lift = 1 + Math.min(0.45, a.distanceTo(b) * 0.12);
+          const mid = a.clone().add(b);
+          // antipodal points: lift over the north pole instead of through the core
+          if (mid.lengthSq() < 0.01) mid.set(0, 1, 0);
+          mid.normalize().multiplyScalar(R * lift);
+          const c1 = a.clone().lerp(mid, 0.66).normalize().multiplyScalar(R * lift * 0.92);
+          const c2 = b.clone().lerp(mid, 0.66).normalize().multiplyScalar(R * lift * 0.92);
+          return new THREE.TubeGeometry(new THREE.CubicBezierCurve3(a, c1, c2, b), 160, 0.009, 8, false);
+        }),
+    [places, hq],
+  );
+  useFrame((state) => {
+    mat.uniforms.uDraw.value = draw.current;
+    mat.uniforms.uTime.value = state.clock.elapsedTime;
+  });
+  return (
+    <>
+      {geos.map((g, i) => (
+        <mesh key={i} geometry={g} material={mat} />
+      ))}
+    </>
+  );
+}
+
+function Earth({ places, show, draw, reduced }: { places: Place[]; show: { current: number }; draw: { current: number }; reduced: boolean }) {
+  const [day, night, spec, clouds] = useTexture([
+    "/textures/earth-day.webp",
+    "/textures/earth-night.webp",
+    "/textures/earth-specular.webp",
+    "/textures/earth-clouds.webp",
+  ]);
+  day.colorSpace = THREE.SRGBColorSpace;
+  day.anisotropy = 8;
+
+  const earthMat = useMemo(
+    () => new THREE.ShaderMaterial({ vertexShader: earthVert, fragmentShader: earthFrag, uniforms: { uDay: { value: day }, uNight: { value: night }, uSpec: { value: spec }, uSun: { value: SUN } } }),
+    [day, night, spec],
+  );
+  const cloudMat = useMemo(
+    () =>
+      new THREE.ShaderMaterial({ vertexShader: earthVert, fragmentShader: cloudFrag, transparent: true, depthWrite: false, uniforms: { uClouds: { value: clouds }, uSun: { value: SUN } } }),
+    [clouds],
+  );
+  const glowMat = useMemo(
+    () => new THREE.ShaderMaterial({ vertexShader: glowVert, fragmentShader: glowFrag, side: THREE.BackSide, transparent: true, blending: THREE.AdditiveBlending, depthWrite: false }),
+    [],
+  );
+
+  const spin = useRef<THREE.Group>(null);
+  const cloudShell = useRef<THREE.Mesh>(null);
+  useFrame((_, dt) => {
+    if (reduced) return;
+    if (spin.current) spin.current.rotation.y += dt * 0.1;
+    if (cloudShell.current) cloudShell.current.rotation.y += dt * 0.012;
+  });
+
+  return (
+    <group rotation={[0.38, 0, -0.12]}>
+      {/* start with the Americas facing the camera, so the route sweeps over as it turns */}
+      <group ref={spin} rotation-y={-1.2}>
+        <mesh material={earthMat}>
+          <sphereGeometry args={[R, 128, 128]} />
+        </mesh>
+        <mesh ref={cloudShell} material={cloudMat} scale={1.012}>
+          <sphereGeometry args={[R, 96, 96]} />
+        </mesh>
+        <Routes places={places} draw={draw} />
+        {places.map((p) => (
+          <Marker key={p.name} place={p} show={show} />
+        ))}
+      </group>
+      <mesh material={glowMat} scale={1.1}>
+        <sphereGeometry args={[R, 64, 64]} />
+      </mesh>
+    </group>
+  );
+}
+
+/* ---------------------------------------------------------------- choreography */
+
+function Flight({ progress, pointer, places, reduced, low }: { progress: ProgressRef; pointer: PointerRef; places: Place[]; reduced: boolean; low: boolean }) {
+  const space = useRef(0);
+  const show = useRef(0);
+  const draw = useRef(0);
+  const p = useRef(0);
+  const cloudLayer = useRef<THREE.Group>(null);
+  const globe = useRef<THREE.Group>(null);
+
+  useFrame((state, dt) => {
+    // ease toward the scroll position so the flight glides rather than steps
+    const target = reduced ? 1 : (progress.current ?? 0);
+    p.current = reduced ? 1 : damp(p.current, target, 4, dt);
+    const k = p.current;
+
+    space.current = smooth(0.32, 0.66, k);
+    show.current = smooth(0.7, 0.86, k);
+    draw.current = smooth(0.74, 0.96, k);
+
+    if (cloudLayer.current) {
+      const climb = smooth(0.12, 0.72, k);
+      cloudLayer.current.position.y = THREE.MathUtils.lerp(0, -18, climb * climb);
+      cloudLayer.current.visible = climb < 0.99;
+    }
+    if (globe.current) {
+      const arrive = smooth(0.42, 0.86, k);
+      const e = 1 - Math.pow(1 - arrive, 3);
+      globe.current.position.y = THREE.MathUtils.lerp(9.5, state.size.width < state.size.height ? 1.4 : 0, e);
+      // wide screens: sit the globe right of centre so the caption has room on the left
+      const wide = state.size.width / state.size.height > 1.25;
+      globe.current.position.x = wide ? 1.9 : 0;
+      globe.current.visible = arrive > 0;
+      globe.current.rotation.x = damp(globe.current.rotation.x, -(pointer.current?.y ?? 0) * 0.12, 2, dt);
+      globe.current.rotation.y = damp(globe.current.rotation.y, (pointer.current?.x ?? 0) * 0.2, 2, dt);
+    }
+    const cam = state.camera;
+    // narrow screens: step back far enough that the whole globe fits the width
+    const aspect = state.size.width / state.size.height;
+    const fit = Math.max(8.6, 2.55 / (Math.tan(THREE.MathUtils.degToRad(20)) * aspect));
+    cam.position.z = THREE.MathUtils.lerp(7.6, fit, smooth(0.5, 1, k));
+    cam.position.x = damp(cam.position.x, (pointer.current?.x ?? 0) * 0.25, 2, dt);
+    cam.lookAt(globe.current ? globe.current.position.x * 0.35 * smooth(0.6, 1, k) : 0, 0, 0);
+  });
+
+  return (
+    <>
+      <SkyDome space={space} />
+      <Stars space={space} />
+
+      {/* sunset light for the cloud layer, from behind the viewer so the faces we see are lit */}
+      <ambientLight intensity={1.1} color="#c9c3d9" />
+      <directionalLight position={[5, 4, 8]} intensity={2.4} color="#ffcfa6" />
+      <directionalLight position={[-6, 2, 4]} intensity={0.7} color="#bcc8ff" />
+
+      {/* a sea of cloud below the horizon, puffs in the distance and a ceiling above that the camera climbs through */}
+      <group ref={cloudLayer}>
+        <Clouds material={THREE.MeshLambertMaterial} texture="/textures/cloud.png" limit={low ? 160 : 300}>
+          {/* the sea of cloud, horizon to foreground */}
+          <Cloud seed={1} segments={low ? 26 : 50} bounds={[40, 1.2, 12]} volume={10} position={[0, -4.2, -10]} color="#ffeadc" fade={80} speed={0.05} />
+          <Cloud seed={4} segments={low ? 10 : 18} bounds={[16, 0.8, 4]} volume={6} position={[0, -3.6, 1]} color="#f3dcd2" fade={40} speed={0.07} />
+          {/* towers on the horizon, lit by the low sun */}
+          <Cloud seed={2} segments={low ? 8 : 14} bounds={[6, 2.4, 2]} volume={7} position={[-12, -1.6, -24]} color="#ffcfaa" fade={80} speed={0.04} />
+          <Cloud seed={3} segments={low ? 8 : 14} bounds={[8, 2.6, 2]} volume={8} position={[14, -1.4, -26]} color="#ffd6b8" fade={80} speed={0.04} />
+          {/* a thin ceiling the camera climbs through */}
+          <Cloud seed={5} segments={low ? 10 : 18} bounds={[24, 0.5, 10]} volume={6} position={[0, 5.4, -2]} color="#efe4ec" fade={40} speed={0.06} opacity={0.7} />
+          <Cloud seed={6} segments={low ? 5 : 8} bounds={[4, 0.6, 1.5]} volume={3} position={[-5.5, 2.4, 2]} color="#f6e7e6" fade={20} speed={0.1} opacity={0.6} />
+        </Clouds>
+      </group>
+
+      <group ref={globe} position-y={9.5}>
+        <Suspense fallback={null}>
+          <Earth places={places} show={show} draw={draw} reduced={reduced} />
+        </Suspense>
+      </group>
+    </>
+  );
+}
+
+type Props = {
+  progress: ProgressRef;
+  pointer: PointerRef;
+  places: Place[];
+  active: boolean;
+  reduced: boolean;
+  low: boolean;
+};
+
+export default function GlobeScene({ progress, pointer, places, active, reduced, low }: Props) {
+  return (
+    <SceneCanvas
+      active={active}
+      reduced={reduced}
+      low={low}
+      className="absolute inset-0"
+      camera={{ position: [0, 0, 7.6], fov: 40 }}
+      label="A flight from a dusk sky up through the clouds into space, where the Earth turns with a route from the VandLabs studio in Wyoming to each client location."
+    >
+      <Suspense fallback={null}>
+        <Flight progress={progress} pointer={pointer} places={places} reduced={reduced} low={low} />
+      </Suspense>
+    </SceneCanvas>
+  );
+}

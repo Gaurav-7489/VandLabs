@@ -1,0 +1,104 @@
+"use client";
+
+import dynamic from "next/dynamic";
+import { useEffect, useRef } from "react";
+import { reach } from "@/lib/content";
+import { useScrollProgress } from "@/lib/hooks";
+import { smooth } from "@/components/three/shared";
+import { usePointer, useSceneGate } from "@/components/three/gate";
+
+const GlobeScene = dynamic(() => import("@/components/three/GlobeScene"), { ssr: false });
+
+/**
+ * A tall section with a pinned full-screen canvas. Scrolling through it flies from a dusk sky,
+ * up through the clouds, to the Earth with routes to each client location.
+ */
+export function Worldwide() {
+  const [trackRef, progress] = useScrollProgress<HTMLDivElement>("pinned");
+  const [gateRef, gate] = useSceneGate<HTMLDivElement>("400px");
+  const pointer = usePointer();
+  const skyText = useRef<HTMLDivElement>(null);
+  const globeText = useRef<HTMLDivElement>(null);
+  const bar = useRef<HTMLSpanElement>(null);
+
+  // Captions cross-fade with the flight. Written straight to the DOM, only while on screen.
+  useEffect(() => {
+    if (gate.reduced) {
+      if (skyText.current) skyText.current.style.opacity = "0";
+      if (globeText.current) globeText.current.style.opacity = "1";
+      return;
+    }
+    let raf = 0;
+    const loop = () => {
+      const p = progress.current ?? 0;
+      const a = 1 - smooth(0.14, 0.3, p);
+      const b = smooth(0.78, 0.92, p);
+      if (skyText.current) {
+        skyText.current.style.opacity = String(a);
+        skyText.current.style.transform = `translate3d(0, ${(1 - a) * -40}px, 0)`;
+      }
+      if (globeText.current) {
+        globeText.current.style.opacity = String(b);
+        globeText.current.style.transform = `translate3d(0, ${(1 - b) * 40}px, 0)`;
+      }
+      if (bar.current) bar.current.style.transform = `scaleX(${p})`;
+      raf = requestAnimationFrame(loop);
+    };
+    if (gate.active) raf = requestAnimationFrame(loop);
+    return () => cancelAnimationFrame(raf);
+  }, [gate.active, gate.reduced, progress]);
+
+  return (
+    <section data-theme="night" aria-labelledby="world-title" className="relative">
+      <div ref={trackRef} className="relative h-[320svh] motion-reduce:h-[100svh]">
+        <div ref={gateRef} className="sticky top-0 h-[100svh] overflow-hidden bg-[#000]">
+          {gate.mount ? (
+            <GlobeScene progress={progress} pointer={pointer} places={reach} active={gate.active} reduced={gate.reduced} low={gate.low} />
+          ) : (
+            // without WebGL: a still dusk-to-space gradient behind the captions
+            <div className="absolute inset-0 bg-[linear-gradient(to_top,#ff8f47_0%,#c77d7a_18%,#47538f_42%,#0b1230_70%,#000_100%)]" aria-hidden />
+          )}
+
+          {/* soft vignette so captions stay readable over the sky */}
+          <div className="pointer-events-none absolute inset-0 bg-[radial-gradient(ellipse_at_center,transparent_45%,rgba(0,0,0,0.55)_100%)]" aria-hidden />
+
+          <div className="container-x pointer-events-none relative flex h-full flex-col justify-between pb-10 pt-24 text-[#f2f0ea] md:pb-14">
+            <div className="flex items-center justify-between">
+              <span className="dot-label !text-[#f2f0ea]">Worldwide</span>
+              <span className="label !text-[#f2f0ea]/70">[ 04 ]</span>
+            </div>
+
+            <div className="relative flex-1">
+              <div ref={skyText} className="absolute inset-x-0 top-[18%] will-change-transform">
+                <p className="display text-center text-[clamp(3rem,9vw,9rem)] leading-[0.88] tracking-[-0.065em] drop-shadow-[0_4px_40px_rgba(0,0,0,0.25)]">
+                  Work that
+                  <br />
+                  travels.
+                </p>
+              </div>
+
+              <div ref={globeText} className="absolute inset-x-0 bottom-0 opacity-0 will-change-transform">
+                <h2 id="world-title" className="display max-w-[12ch] text-[clamp(2.4rem,5.6vw,5.5rem)] leading-[0.9] tracking-[-0.06em]">
+                  Built in Wyoming. <span className="text-[#ff650f]">Working across borders.</span>
+                </h2>
+                <ul className="mt-6 flex flex-wrap gap-2">
+                  {reach.map((r) => (
+                    <li key={r.name} className="flex h-8 items-center gap-2 border border-[#f2f0ea]/30 bg-black/30 px-3 font-mono text-[11px] uppercase tracking-[0.06em] backdrop-blur-sm">
+                      <span className={`size-1.5 ${r.hq ? "bg-[#f2f0ea]" : "bg-[#ff650f]"}`} aria-hidden />
+                      {r.name}, {r.detail.split(" · ")[0]}
+                    </li>
+                  ))}
+                </ul>
+              </div>
+            </div>
+          </div>
+
+          {/* flight progress */}
+          <span className="absolute inset-x-0 bottom-0 h-[2px] bg-white/10" aria-hidden>
+            <span ref={bar} className="block h-full origin-left scale-x-0 bg-[#ff650f]" />
+          </span>
+        </div>
+      </div>
+    </section>
+  );
+}
