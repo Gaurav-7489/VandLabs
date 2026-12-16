@@ -20,6 +20,25 @@ export function Worldwide() {
   const skyText = useRef<HTMLDivElement>(null);
   const globeText = useRef<HTMLDivElement>(null);
   const bar = useRef<HTMLSpanElement>(null);
+  const sticky = useRef<HTMLDivElement>(null);
+
+  // While the flight fills the screen, the nav drops its solid bar and sits on a soft scrim.
+  useEffect(() => {
+    const root = document.documentElement;
+    const check = () => {
+      const el = sticky.current;
+      if (!el) return;
+      const r = el.getBoundingClientRect();
+      if (r.top <= 0 && r.bottom > 160) root.dataset.flight = "on";
+      else delete root.dataset.flight;
+    };
+    check();
+    window.addEventListener("scroll", check, { passive: true });
+    return () => {
+      window.removeEventListener("scroll", check);
+      delete root.dataset.flight;
+    };
+  }, []);
 
   // Captions cross-fade with the flight. Written straight to the DOM, only while on screen.
   useEffect(() => {
@@ -51,7 +70,7 @@ export function Worldwide() {
   return (
     <section data-theme="night" aria-labelledby="world-title" className="relative">
       <div ref={trackRef} className="relative h-[320svh] motion-reduce:h-[100svh]">
-        <div ref={gateRef} className="sticky top-0 h-[100svh] overflow-hidden bg-[#6b4d4d]">
+        <div ref={(el) => { gateRef.current = el; sticky.current = el; }} className="sticky top-0 h-[100svh] overflow-hidden bg-[#6b4d4d]">
           {gate.mount ? (
             <GlobeScene progress={progress} pointer={pointer} places={reach} active={gate.active} reduced={gate.reduced} low={gate.low} />
           ) : (
@@ -70,10 +89,11 @@ export function Worldwide() {
 
             <div className="relative flex-1">
               <div ref={skyText} className="absolute inset-x-0 top-[18%] will-change-transform">
-                <p className="display text-center text-[clamp(3rem,9vw,9rem)] leading-[0.88] tracking-[-0.065em] drop-shadow-[0_4px_40px_rgba(0,0,0,0.25)]">
-                  Work that
-                  <br />
-                  travels.
+                <p className="display text-center text-[clamp(3.5rem,11vw,11rem)] leading-[0.85] tracking-[-0.065em] drop-shadow-[0_4px_40px_rgba(0,0,0,0.25)]">
+                  VandLabs<span className="text-[#ff650f]">.</span>
+                </p>
+                <p className="mt-4 text-center font-mono text-[12px] uppercase tracking-[0.08em] text-[#f2f0ea] drop-shadow-[0_1px_8px_rgba(0,0,0,0.6)]">
+                  Studio &amp; Intelligence — work that travels
                 </p>
               </div>
 
