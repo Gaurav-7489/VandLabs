@@ -707,7 +707,11 @@ html[data-theme="cobalt"] {
   display: grid;
   place-items: center;
   background: #0a0a0a;
-  animation: intro-out 0.8s var(--ease-in-out-quart) 2s both;
+  animation: intro-out 1.2s var(--ease-in-out-quart) 2s both;
+}
+/* the name settles from cream to the page's black as the panel dissolves, so nothing jumps */
+.intro-name {
+  animation: intro-ink 1.2s var(--ease-in-out-quart) 2s both;
 }
 .intro-word {
   display: inline-block;
@@ -738,12 +742,17 @@ html[data-theme="cobalt"] {
 @keyframes intro-out {
   0%,
   99% {
-    transform: translate3d(0, 0, 0);
+    opacity: 1;
     visibility: visible;
   }
   100% {
-    transform: translate3d(0, -100%, 0);
+    opacity: 0;
     visibility: hidden;
+  }
+}
+@keyframes intro-ink {
+  to {
+    color: #0a0a0a;
   }
 }
 @media (prefers-reduced-motion: reduce) {

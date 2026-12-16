@@ -10,7 +10,7 @@ export function Intro() {
     <div className="intro" aria-hidden>
       <div className="flex flex-col items-center gap-6">
         <LogoMark className="intro-mark h-16 w-auto text-[#f2f0ea] md:h-20" />
-        <p className="display text-[clamp(3.5rem,11vw,11rem)] leading-[0.85] tracking-[-0.065em] text-[#f2f0ea]">
+        <p className="intro-name display text-[clamp(3.5rem,11vw,11rem)] leading-[0.85] tracking-[-0.065em] text-[#f2f0ea]">
           <span className="inline-block overflow-hidden align-top">
             <span className="intro-word" style={{ ["--d" as string]: "0.35s" }}>
               VandLabs

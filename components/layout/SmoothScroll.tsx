@@ -19,7 +19,7 @@ export function SmoothScroll() {
     gsap.registerPlugin(ScrollTrigger);
     if (reduce) return;
 
-    const lenis = new Lenis({ duration: 0.75, smoothWheel: true, syncTouch: false });
+    const lenis = new Lenis({ duration: 1.15, smoothWheel: true, syncTouch: false });
     (window as unknown as { __lenis?: Lenis }).__lenis = lenis;
     lenis.on("scroll", ScrollTrigger.update);
     const tick = (time: number) => lenis.raf(time * 1000);
