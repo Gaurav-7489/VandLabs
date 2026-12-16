@@ -29,9 +29,12 @@
 }
 
 /* Homepage flight: the nav is hidden through the sky, then appears as a soft scrim once the globe shows. */
-html[data-flight="on"][data-phase="sky"] header {
-  translate: 0 -100%;
-  transition: translate 0.7s var(--ease-out-expo);
+/* Desktop only: on phones the header keeps its menu button, so the menu stays reachable. */
+@media (min-width: 1024px) {
+  html[data-flight="on"][data-phase="sky"] header {
+    translate: 0 -100%;
+    transition: translate 0.7s var(--ease-out-expo);
+  }
 }
 html[data-flight="on"][data-phase="globe"] header {
   translate: 0 0 !important;
