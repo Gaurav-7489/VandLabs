@@ -64,7 +64,6 @@ export function Capabilities() {
                       aria-expanded={isOpen}
                       aria-controls={`cap-panel-${s.slug}`}
                       onClick={() => setOpen(isOpen ? -1 : i)}
-                      onMouseEnter={() => window.matchMedia("(hover: hover)").matches && setOpen(i)}
                       className="row-fill grid w-full grid-cols-[3rem_1fr_auto] items-baseline gap-x-4 py-6 text-left md:grid-cols-[4.5rem_1fr_auto] md:py-8"
                     >
                       <span className={`font-mono text-[13px] transition-colors duration-300 ${isOpen ? "text-accent" : "text-mute"}`}>{s.index}</span>

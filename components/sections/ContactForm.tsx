@@ -154,7 +154,7 @@ export function ContactForm() {
           </Link>
           .
         </p>
-        <button type="submit" className="btn btn-primary justify-center disabled:opacity-60" disabled={status.kind === "sending"}>
+        <button type="submit" className="btn btn-primary shrink-0 justify-center disabled:opacity-60" disabled={status.kind === "sending"}>
           {status.kind === "sending" ? (
             <>
               Sending <Loader2 className="size-4 animate-spin" aria-hidden />

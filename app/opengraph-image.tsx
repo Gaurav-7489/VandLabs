@@ -15,15 +15,15 @@ export default function OpengraphImage() {
           flexDirection: "column",
           justifyContent: "space-between",
           padding: 72,
-          background: "#f4f2ed",
-          color: "#141414",
+          background: "#070d1c",
+          color: "#f4f7ff",
           fontFamily: "sans-serif",
         }}
       >
         <div style={{ display: "flex", alignItems: "center", gap: 18 }}>
           <svg width="58" height="42" viewBox="300 320 660 470">
-            <path fill="#141414" d="M325 340H442L612 620L556 722Z" />
-            <path fill="#141414" d="M762 450H822L652 697H937L898 765H548Z" />
+            <path fill="#f4f7ff" d="M325 340H442L612 620L556 722Z" />
+            <path fill="#f4f7ff" d="M762 450H822L652 697H937L898 765H548Z" />
           </svg>
           <div style={{ fontSize: 28, letterSpacing: 10 }}>VANDLABS</div>
         </div>
@@ -33,7 +33,7 @@ export default function OpengraphImage() {
         </div>
         <div style={{ display: "flex", justifyContent: "space-between", fontSize: 22, color: "#8f8f8f", letterSpacing: 4 }}>
           <div>STUDIO · INTELLIGENCE</div>
-          <div style={{ color: "#ff650f" }}>vandlabs.com</div>
+          <div style={{ color: "#80c5ff" }}>vandlabs.com</div>
         </div>
       </div>
     ),

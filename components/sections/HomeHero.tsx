@@ -4,26 +4,33 @@ import dynamic from "next/dynamic";
 import Link from "next/link";
 import { useEffect, useRef } from "react";
 import { usePointer, useSceneGate } from "@/components/three/gate";
-import { Scramble } from "@/components/ui/Scramble";
-import { Marquee } from "@/components/ui/Marquee";
-import { services, site } from "@/lib/content";
+
+import { services } from "@/lib/content";
 import { Split } from "@/components/ui/Split";
 
-const StructureScene = dynamic(() => import("@/components/three/StructureScene"), { ssr: false });
+const StructureScene = dynamic(() => import("@/components/three/StructureScene"), { ssr: false, loading: StructureDrawing });
 
 /** Static drawing shown before WebGL is confirmed, and instead of it when WebGL is unavailable. */
 function StructureDrawing() {
   return (
-    <svg viewBox="0 0 400 400" className="absolute left-1/2 top-1/2 w-[72%] max-w-[520px] -translate-x-1/2 -translate-y-1/2" aria-hidden>
-      <g fill="none" stroke="#141414" strokeWidth="1.2">
-        <rect x="70" y="70" width="260" height="260" transform="rotate(8 200 200)" />
-        <rect x="108" y="108" width="184" height="184" transform="rotate(-14 200 200)" />
-        <rect x="142" y="142" width="116" height="116" transform="rotate(45 200 200)" />
-        <rect x="186" y="186" width="28" height="28" fill="#141414" />
-      </g>
-      <line x1="200" y1="10" x2="200" y2="390" stroke="#ff650f" strokeWidth="3" />
-      <g stroke="#141414" strokeOpacity=".25">
-        <line x1="0" y1="200" x2="400" y2="200" />
+    <svg viewBox="0 0 400 400" className="absolute inset-0 m-auto w-full" aria-hidden>
+      <defs>
+        <linearGradient id="steel" x2=".7" y2="1">
+          <stop stopColor="#80ecff" />
+          <stop offset=".22" stopColor="#4377ff" />
+          <stop offset=".48" stopColor="#d5efff" />
+          <stop offset=".65" stopColor="#3861d2" />
+          <stop offset="1" stopColor="#ac85ff" />
+        </linearGradient>
+      </defs>
+      <g fill="none" stroke="url(#steel)" strokeWidth="5">
+        {[270, 194, 115].map((w, i) => (
+          <g key={w} transform={`translate(200 200) rotate(${[32, -20, 46][i]}) scale(.84 1)`}>
+            {[-8, 0, 8].map(x => <rect key={x} x={x-w/2} y={-w/2} width={w} height={w} rx="20" />)}
+          </g>
+        ))}
+        <path stroke="#88eaff" strokeWidth="2" d="M156 24L244 376" />
+        <rect x="186" y="186" width="28" height="28" fill="#c7faff" />
       </g>
     </svg>
   );
@@ -47,122 +54,38 @@ export function HomeHero() {
 
   return (
     <section aria-labelledby="hero-title" className="relative overflow-hidden pt-16 lg:pt-[66px]">
-      {/* architectural column lines */}
-      <div className="pointer-events-none absolute inset-0 hidden md:block" aria-hidden>
-        <div className="container-x relative h-full">
-          <div className="arch-cols absolute inset-y-0 left-[clamp(1.25rem,2.4vw,2.25rem)] right-[clamp(1.25rem,2.4vw,2.25rem)] border-r border-line" />
-        </div>
-      </div>
-
-      <div className="container-x relative">
-        {/* technical header row */}
-        <div className="grid grid-cols-2 gap-6 border-b border-line py-4 md:grid-cols-12">
-          <p className="mono-copy hero-rise flex flex-col md:col-span-4" style={{ ["--d" as string]: "60ms" }}>
-            <Scramble text="Studio & Intelligence" delay={300} />
-            <span className="text-mute">
-              <Scramble text="Digital systems lab" delay={420} />
-            </span>
-          </p>
-          <p className="mono-copy hero-rise hidden text-mute md:col-span-4 md:block" style={{ ["--d" as string]: "100ms" }}>
-            <Scramble text={site.location} delay={520} />
-          </p>
-          <p className="label hero-rise text-right md:col-span-4" style={{ ["--d" as string]: "140ms" }}>
-            [ 01 ] Index
-          </p>
-        </div>
-
-        <div className="grid gap-y-8 pb-8 pt-10 md:pt-12 lg:min-h-[calc(100svh-66px-73px-118px)] lg:grid-cols-12 lg:gap-x-6 lg:pb-14">
-          {/* headline: the primary element */}
-          <div className="relative z-10 flex flex-col lg:col-span-7">
-            <h1
-              id="hero-title"
-              className="display text-[clamp(2.9rem,6.3vw,6.6rem)] leading-[0.9] tracking-[-0.06em]"
-              data-reveal="split"
-              style={{ ["--reveal-delay" as string]: "120ms" }}
-            >
-              <span className="block">
-                <Split>Building systems</Split>
-              </span>
-              <span className="block">
-                <Split offset={2}>that think. Adapt.</Split>
-              </span>
-              <span className="block text-accent">
-                <Split offset={5}>Engineer the future.</Split>
-              </span>
+      <div className="container-x">
+        <div className="hero-layout grid items-center lg:grid-cols-2">
+          <div className="relative z-10">
+            <p className="dot-label hero-rise mb-7">VandLabs Studio &amp; Intelligence</p>
+            <h1 id="hero-title" className="display hero-type" data-reveal="split">
+              <Split>Building systems</Split>{" "}
+              <span className="block text-accent"><Split offset={2}>that think.</Split></span>
             </h1>
-
-            <div className="mt-10 grid gap-8 sm:grid-cols-2 lg:mt-auto lg:pt-12">
-              <p className="hero-rise max-w-[44ch] text-[17px] leading-[1.55] text-fg" style={{ ["--d" as string]: "420ms" }}>
-                VandLabs combines strategy, design, engineering and artificial intelligence to create digital ecosystems
-                that move businesses forward.
-              </p>
-              <div className="hero-rise flex flex-wrap items-start gap-2 sm:justify-end lg:justify-start" style={{ ["--d" as string]: "500ms" }}>
-                <Link href="/contact" className="btn btn-accent">
-                  Start a project
-                </Link>
-                <Link href="/works" className="btn btn-ghost">
-                  Explore our work
-                </Link>
-              </div>
+            <p className="hero-rise mt-7 max-w-[41ch] text-[clamp(1rem,1.3vw,1.25rem)] leading-relaxed text-mute">
+              We build brands, websites and AI systems that help businesses reach customers and automate daily work.
+            </p>
+            <div className="hero-rise mt-8 flex flex-wrap gap-3">
+              <Link href="/contact" className="btn btn-accent">Start a project</Link>
+              <Link href="/works" className="btn btn-ghost">Explore our work</Link>
             </div>
           </div>
-
-          {/* the structure */}
-          <div className="relative lg:col-span-5">
-            <div
-              ref={gateRef}
-              className="wipe-in relative aspect-square w-full border border-line bg-ink-2 lg:absolute lg:inset-0 lg:aspect-auto"
-              style={{ ["--d" as string]: "200ms" }}
-              aria-hidden={!gate.mount}
-            >
-              {gate.mount ? (
-                <StructureScene progress={progress} pointer={pointer} active={gate.active} reduced={gate.reduced} low={gate.low} />
-              ) : (
-                <StructureDrawing />
-              )}
-              {/* corner annotations */}
-              <span className="fig absolute left-3 top-3">Fig. 01 — The core</span>
-              <span className="fig absolute right-3 top-3">Studio / Intelligence</span>
-              <span className="fig absolute bottom-3 left-3">Real-time WebGL</span>
-              <span className="absolute bottom-3 right-3 size-2 bg-accent" />
-            </div>
+          <div ref={gateRef} className="sculpture relative aspect-square" aria-hidden>
+            {gate.mount && !gate.reduced ? (
+              <StructureScene progress={progress} pointer={pointer} active={gate.active} reduced={gate.reduced} low={gate.low} />
+            ) : <StructureDrawing />}
           </div>
         </div>
-
-        {/* what VandLabs does, in the first viewport */}
-        <div className="grid border-t border-line md:grid-cols-12">
-          <p className="mono-copy plus-copy hero-rise py-5 md:col-span-5 md:border-r md:border-line md:pr-8" style={{ ["--d" as string]: "560ms" }}>
-            <Scramble
-              delay={900}
-              text="Systems that think, adapt and engineer the future — brands, platforms and intelligent automation for ambitious businesses."
-            />
-          </p>
-          <ul className="grid grid-cols-2 md:col-span-7 md:grid-cols-4">
-            {services.map((s, i) => (
-              <li key={s.slug} className="border-t border-line md:border-l md:border-t-0 first:md:border-l-0">
-                <Link
-                  href={`/services/${s.slug}`}
-                  className="group row-fill flex h-full flex-col justify-between gap-6 px-0 py-5 md:px-5"
-                >
-                  <span className="label">0{i + 1}</span>
-                  <span className="text-[15px] font-medium leading-tight tracking-[-0.02em]">
-                    {s.title}
-                    <span className="ml-1 inline-block text-accent transition-transform duration-500 group-hover:translate-x-1" aria-hidden>
-                      →
-                    </span>
-                  </span>
-                </Link>
-              </li>
-            ))}
-          </ul>
-        </div>
-      </div>
-
-      <div className="border-y border-line bg-fg text-ink">
-        <Marquee
-          className="py-4 text-[clamp(2.25rem,6vw,5.5rem)] font-semibold uppercase leading-[1] tracking-[-0.05em]"
-          items={["Strategy", "Design", "Engineering", "Intelligence", "Automation"]}
-        />
+        <ul className="grid grid-cols-2 border-t border-line md:grid-cols-4">
+          {services.map((s, i) => (
+            <li key={s.slug} className="border-b border-line">
+              <Link href={`/services/${s.slug}`} className="group flex h-full items-baseline gap-3 py-5 pr-3 text-sm md:py-7 md:text-base">
+                <span className="label text-accent">0{i+1}</span>
+                <span className="transition-colors group-hover:text-accent">{s.title}</span>
+              </Link>
+            </li>
+          ))}
+        </ul>
       </div>
     </section>
   );

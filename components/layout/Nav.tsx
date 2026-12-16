@@ -22,8 +22,8 @@ export function Nav() {
     const onScroll = () => {
       const y = window.scrollY;
       setScrolled(y > 24);
-      setHidden(y > 400 && y > lastY.current + 4);
-      if (y < lastY.current - 4) setHidden(false);
+      if (y > 400 && y > lastY.current + 4) setHidden(true);
+      if (y <= 400 || y < lastY.current - 4) setHidden(false);
       lastY.current = y;
     };
     onScroll();
@@ -91,7 +91,7 @@ export function Nav() {
         }`}
       >
         <div className={`border-b bg-ink transition-[border-color] duration-500 ${scrolled || open ? "border-line-2" : "border-line"}`}>
-          <div className="container-x grid h-16 grid-cols-[1fr_auto] items-center gap-6 lg:h-[66px] lg:grid-cols-[1fr_auto_1fr]">
+          <div className="container-x grid h-16 grid-cols-[1fr_auto] items-center gap-6 lg:h-[66px] xl:grid-cols-[1fr_auto_1fr]">
             <div className="flex items-center gap-8">
               <Link href="/" aria-label="VandLabs home" className="relative z-10">
                 <Logo />
@@ -101,7 +101,7 @@ export function Nav() {
               </span>
             </div>
 
-            <nav aria-label="Primary" className="hidden lg:block" aria-hidden={open || undefined}>
+            <nav aria-label="Primary" className="hidden xl:block" aria-hidden={open || undefined}>
               <ul className="flex items-center gap-1">
                 {primary.map((item) => {
                   const active = isActive(item.href);
@@ -144,7 +144,7 @@ export function Nav() {
                 aria-expanded={open}
                 aria-controls="site-menu"
                 aria-label={open ? "Close menu" : "Open menu"}
-                className="group flex size-[42px] items-center justify-center lg:hidden"
+                className="group flex size-[42px] items-center justify-center xl:hidden"
               >
                 <span className="relative block h-[7px] w-7" aria-hidden>
                   <span

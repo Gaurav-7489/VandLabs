@@ -1,27 +1,23 @@
 @import "tailwindcss";
 
-/*
- * VandLabs design system — industrial editorial.
- * Warm paper surface, ink type, one signal orange, graphite dark sections.
- * Square geometry throughout: no gradients, no glass, no rounded cards.
- */
+/* Midnight base. Each chapter fades back to this colour at both edges. */
 @theme {
-  /* "ink" is the surface and "fg" the text; scoped themes below swap them. */
-  --color-ink: #f4f2ed;
-  --color-ink-2: #ebe8e1;
-  --color-ink-3: #e1ddd4;
-  --color-fg: #141414;
-  --color-mute: #686864;
-  --color-soft: #8c8b85;
-  --color-dim: #686864;
-  --color-line: rgba(20, 20, 20, 0.12);
-  --color-line-2: rgba(20, 20, 20, 0.28);
-  --color-accent: #ff650f;
-  --color-accent-ink: #141414;
-  --color-graphite: #111111;
-  /* legacy accent names map to the single accent */
-  --color-blue: #ff650f;
-  --color-cyan: #ff650f;
+  /* "ink" is the surface and "fg" the text. */
+  --color-ink: #070d1c;
+  --color-ink-2: #121e36;
+  --color-ink-3: #1c2c49;
+  --color-fg: #f4f7ff;
+  --color-mute: #b5c3dc;
+  --color-soft: #99aaca;
+  --color-dim: #b5c3dc;
+  --color-line: rgba(181, 207, 255, 0.12);
+  --color-line-2: rgba(181, 207, 255, 0.28);
+  --color-accent: #80c5ff;
+  --color-accent-ink: #061020;
+  --color-graphite: #070d1c;
+
+  --color-blue: #80c5ff;
+  --color-cyan: #66ebf6;
   --color-silver: #c9c6bf;
 
   --font-sans: var(--font-display), ui-sans-serif, system-ui, sans-serif;
@@ -38,7 +34,7 @@
     -webkit-font-smoothing: antialiased;
     -moz-osx-font-smoothing: grayscale;
     text-rendering: optimizeLegibility;
-    scrollbar-color: #b9b5ac var(--color-ink);
+    scrollbar-color: #465877 var(--color-ink);
   }
   html.lenis,
   html.lenis body {
@@ -53,7 +49,7 @@
   }
   ::selection {
     background: var(--color-accent);
-    color: #141414;
+    color: var(--color-accent-ink);
   }
   :focus-visible {
     outline: 1.5px solid var(--color-accent);
@@ -67,33 +63,6 @@
 }
 
 @layer components {
-  /* Scoped themes: every utility reads these variables, so a section can flip its palette. */
-  .theme-dark {
-    --color-ink: #111111;
-    --color-ink-2: #1a1a1a;
-    --color-ink-3: #232323;
-    --color-fg: #f4f2ed;
-    --color-mute: #a3a19b;
-    --color-soft: #7d7b76;
-    --color-dim: #a3a19b;
-    --color-line: rgba(244, 242, 237, 0.13);
-    --color-line-2: rgba(244, 242, 237, 0.3);
-    background-color: var(--color-ink);
-    color: var(--color-fg);
-  }
-  .theme-accent {
-    --color-ink: #ff650f;
-    --color-ink-2: #ff7426;
-    --color-ink-3: #ff843d;
-    --color-fg: #141414;
-    --color-mute: rgba(20, 20, 20, 0.74);
-    --color-soft: rgba(20, 20, 20, 0.6);
-    --color-dim: rgba(20, 20, 20, 0.66);
-    --color-line: rgba(20, 20, 20, 0.22);
-    --color-line-2: rgba(20, 20, 20, 0.4);
-    background-color: var(--color-ink);
-    color: var(--color-fg);
-  }
   .container-x {
     width: 100%;
     max-width: 1560px;
@@ -141,9 +110,6 @@
     width: 8px;
     height: 8px;
     background: var(--color-accent);
-  }
-  .theme-accent .dot-label::before {
-    background: var(--color-fg);
   }
   /* "+" marker used before mono descriptions */
   .plus-copy {
@@ -252,13 +218,13 @@
   }
   .btn-primary:hover,
   .btn-primary:focus-visible {
-    color: #141414;
+    color: var(--color-accent-ink);
     border-color: var(--color-accent);
   }
   .btn-accent {
     background: var(--color-accent);
     border-color: var(--color-accent);
-    color: #141414;
+    color: var(--color-accent-ink);
     --btn-hover: var(--color-fg);
   }
   .btn-accent:hover,
@@ -284,7 +250,7 @@
   .stage {
     position: relative;
     overflow: hidden;
-    background: #111111;
+    background: #070d1c;
   }
   .tick {
     background-image: linear-gradient(var(--color-line-2), var(--color-line-2));
@@ -461,7 +427,7 @@
   width: 0;
   height: 0;
   margin: 0;
-  background: #ff650f;
+  background: #80c5ff;
   pointer-events: none;
   display: grid;
   place-items: center;
@@ -477,7 +443,7 @@
   font-size: 11px;
   letter-spacing: 0.08em;
   text-transform: uppercase;
-  color: #141414;
+  color: var(--color-accent-ink);
   opacity: 0;
   transition: opacity 0.3s;
 }
@@ -616,4 +582,77 @@
   color: var(--color-fg);
   text-decoration: underline;
   text-underline-offset: 4px;
+}
+
+/* The same coloured light falls on the typography, illustration and controls. */
+[aria-labelledby="about-title"], [aria-labelledby="field-title"],
+[data-tone="studio"], .surface-studio {
+  --color-accent: #c1a5ff;
+  --light: #562999;
+}
+[aria-labelledby="work-title"], [data-tone="work"], [aria-labelledby="clients-title"] {
+  --color-accent: #ffb18d;
+  --light: #913c32;
+}
+[aria-labelledby="capabilities-title"], [data-tone="intelligence"],
+.surface-intelligence, [aria-labelledby="why-title"] {
+  --color-accent: #6ef3db;
+  --light: #00685f;
+}
+[aria-labelledby="method-title"], [aria-labelledby="divisions-title"] {
+  --color-accent: #a2aeff;
+  --light: #3d36a1;
+}
+main > section[aria-labelledby$="-title"], .page-hero {
+  background-image: radial-gradient(ellipse 88% 50% at var(--edge, 96%) 50%,
+    color-mix(in srgb, var(--light, #154acc) 48%, transparent), transparent);
+}
+[aria-labelledby="about-title"], [aria-labelledby="field-title"],
+[aria-labelledby="method-title"], [aria-labelledby="why-title"] { --edge: 0%; }
+main > section[aria-labelledby="cta-title"] {
+  background: radial-gradient(ellipse 88% 50% at 90% 50%, #143da3, transparent);
+}
+.surface-studio, .surface-intelligence, .stage {
+  background: radial-gradient(ellipse at 55% 46%, color-mix(in srgb, var(--light, #22418c) 44%, #070d1c), #080f21 85%);
+}
+.frame-print {
+  position: absolute;
+  inset: 0;
+  margin: auto;
+  height: 115%;
+  max-width: 100%;
+  color: var(--color-accent);
+}
+.hero-layout {
+  min-height: min(850px, calc(100svh - 150px));
+  padding-block: clamp(2.5rem, 6vh, 5.5rem);
+}
+.hero-type {
+  font-size: clamp(4rem, 7.9vw, 8rem);
+  line-height: .93;
+  letter-spacing: -.065em;
+  max-width: 9ch;
+}
+.sculpture {
+  width: min(100%, 78svh);
+  margin-inline: auto;
+  background: radial-gradient(ellipse, #335ec850, transparent 68%);
+}
+@media (max-width: 1023px) {
+  .hero-layout { min-height: auto; padding-bottom: 1rem; }
+  .hero-type { font-size: clamp(3.15rem, 14.7vw, 6rem); }
+  .sculpture { width: min(93%, 28rem); }
+}
+@media (max-width: 420px) {
+  .hero-layout .btn { padding-inline: .8rem; font-size: .83rem; }
+}
+@media (max-width: 370px) {
+  .hero-layout .btn { gap: .5rem; padding-inline: .6rem; }
+  .display { overflow-wrap: anywhere; }
+  .sw { max-width: 100%; }
+  .sw > span { max-width: 100%; }
+  [aria-labelledby="capabilities-title"] h3 button {
+    grid-template-columns: 1.5rem 1fr auto;
+    column-gap: .5rem;
+  }
 }

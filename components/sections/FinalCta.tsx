@@ -6,7 +6,7 @@ import { Split } from "@/components/ui/Split";
 /** Closing call to action: a high-contrast graphite slab. */
 export function FinalCta() {
   return (
-    <section aria-labelledby="cta-title" className="theme-dark relative overflow-hidden">
+    <section aria-labelledby="cta-title" className="relative overflow-hidden">
       <div className="grid-bg pointer-events-none absolute inset-0 opacity-50" aria-hidden />
       <div className="container-x relative py-20 md:py-28">
         <div className="flex items-center justify-between border-b border-line pb-4">
