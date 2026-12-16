@@ -406,6 +406,9 @@ function Flight({ progress, pointer, places, reduced, low }: { progress: Progres
       <SkyDome space={space} />
       <Stars space={space} />
 
+      {/* fallback for any pixel the sky dome does not cover: the horizon haze, never black */}
+      <color attach="background" args={["#6b4d4d"]} />
+
       {/* sunset light for the cloud layer, from behind the viewer so the faces we see are lit */}
       <ambientLight intensity={1.1} color="#c9c3d9" />
       <directionalLight position={[5, 4, 8]} intensity={2.4} color="#ffcfa6" />

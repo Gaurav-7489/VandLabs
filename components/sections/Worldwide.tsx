@@ -51,7 +51,7 @@ export function Worldwide() {
   return (
     <section data-theme="night" aria-labelledby="world-title" className="relative">
       <div ref={trackRef} className="relative h-[320svh] motion-reduce:h-[100svh]">
-        <div ref={gateRef} className="sticky top-0 h-[100svh] overflow-hidden bg-[#000]">
+        <div ref={gateRef} className="sticky top-0 h-[100svh] overflow-hidden bg-[#6b4d4d]">
           {gate.mount ? (
             <GlobeScene progress={progress} pointer={pointer} places={reach} active={gate.active} reduced={gate.reduced} low={gate.low} />
           ) : (
