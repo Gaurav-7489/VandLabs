@@ -37,12 +37,14 @@ export function Worldwide() {
     return () => {
       window.removeEventListener("scroll", check);
       delete root.dataset.flight;
+      delete root.dataset.phase;
     };
   }, []);
 
   // Captions cross-fade with the flight. Written straight to the DOM, only while on screen.
   useEffect(() => {
     if (gate.reduced) {
+      document.documentElement.dataset.phase = "globe";
       if (skyText.current) skyText.current.style.opacity = "0";
       if (globeText.current) globeText.current.style.opacity = "1";
       return;
@@ -61,6 +63,8 @@ export function Worldwide() {
         globeText.current.style.transform = `translate3d(0, ${(1 - b) * 40}px, 0)`;
       }
       if (bar.current) bar.current.style.transform = `scaleX(${p})`;
+      // the nav stays hidden through the sky and comes back once the globe appears
+      document.documentElement.dataset.phase = p < 0.6 ? "sky" : "globe";
       raf = requestAnimationFrame(loop);
     };
     if (gate.active) raf = requestAnimationFrame(loop);
@@ -89,7 +93,7 @@ export function Worldwide() {
 
             <div className="relative flex-1">
               <div ref={skyText} className="absolute inset-x-0 top-[18%] will-change-transform">
-                <h1 className="display text-center text-[clamp(3.5rem,11vw,11rem)] leading-[0.85] tracking-[-0.065em] drop-shadow-[0_4px_40px_rgba(0,0,0,0.25)]">
+                <h1 className="display text-center text-[clamp(3.5rem,11vw,11rem)] leading-[0.85] tracking-[-0.065em] text-[#0a0a0a]">
                   VandLabs<span className="text-[#ff650f]">.</span>
                 </h1>
                 <p className="mt-4 text-center font-mono text-[12px] uppercase tracking-[0.08em] text-[#f2f0ea] drop-shadow-[0_1px_8px_rgba(0,0,0,0.6)]">

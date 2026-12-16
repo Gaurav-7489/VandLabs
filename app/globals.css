@@ -28,8 +28,16 @@
   --ease-in-out-quart: cubic-bezier(0.76, 0, 0.24, 1);
 }
 
-/* While the homepage flight fills the screen, the nav becomes a soft scrim instead of a bar. */
-html[data-flight] header > div {
+/* Homepage flight: the nav is hidden through the sky, then appears as a soft scrim once the globe shows. */
+html[data-flight="on"][data-phase="sky"] header {
+  translate: 0 -100%;
+  transition: translate 0.7s var(--ease-out-expo);
+}
+html[data-flight="on"][data-phase="globe"] header {
+  translate: 0 0 !important;
+  transition: translate 0.7s var(--ease-out-expo);
+}
+html[data-flight="on"][data-phase="globe"] header > div {
   background: linear-gradient(to bottom, rgba(10, 10, 10, 0.6), rgba(10, 10, 10, 0)) !important;
   border-color: transparent !important;
 }
