@@ -82,10 +82,13 @@ export function Worldwide() {
             <div className="absolute inset-0 bg-[linear-gradient(to_top,#ff8f47_0%,#c77d7a_18%,#47538f_42%,#0b1230_70%,#000_100%)]" aria-hidden />
           )}
 
+          {/* the flight dissolves into the black section below, so there is no hard edge between them */}
+          <div className="pointer-events-none absolute inset-x-0 bottom-0 z-[1] h-[38%] bg-[linear-gradient(to_bottom,rgba(10,10,10,0),#0a0a0a_92%)]" aria-hidden />
+
           {/* soft vignette so captions stay readable over the sky */}
           <div className="pointer-events-none absolute inset-0 bg-[radial-gradient(ellipse_at_center,transparent_45%,rgba(0,0,0,0.55)_100%)]" aria-hidden />
 
-          <div className="container-x pointer-events-none relative flex h-full flex-col justify-between pb-10 pt-24 text-[#f2f0ea] md:pb-14">
+          <div className="container-x pointer-events-none relative z-[2] flex h-full flex-col justify-between pb-10 pt-24 text-[#f2f0ea] md:pb-14">
             <div className="relative flex-1">
               <div ref={skyText} className="absolute inset-x-0 top-[18%] will-change-transform">
                 <h1 className="display text-center text-[clamp(3.5rem,11vw,11rem)] leading-[0.85] tracking-[-0.065em] text-[#0a0a0a]">
