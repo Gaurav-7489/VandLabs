@@ -86,18 +86,13 @@ export function Worldwide() {
           <div className="pointer-events-none absolute inset-0 bg-[radial-gradient(ellipse_at_center,transparent_45%,rgba(0,0,0,0.55)_100%)]" aria-hidden />
 
           <div className="container-x pointer-events-none relative flex h-full flex-col justify-between pb-10 pt-24 text-[#f2f0ea] md:pb-14">
-            <div className="flex items-center justify-between">
-              <span className="dot-label !text-[#f2f0ea]">Worldwide</span>
-              <span className="label !text-[#f2f0ea]/70">[ 04 ]</span>
-            </div>
-
             <div className="relative flex-1">
               <div ref={skyText} className="absolute inset-x-0 top-[18%] will-change-transform">
                 <h1 className="display text-center text-[clamp(3.5rem,11vw,11rem)] leading-[0.85] tracking-[-0.065em] text-[#0a0a0a]">
                   VandLabs<span className="text-[#ff650f]">.</span>
                 </h1>
-                <p className="mt-4 text-center font-mono text-[12px] uppercase tracking-[0.08em] text-[#f2f0ea] drop-shadow-[0_1px_8px_rgba(0,0,0,0.6)]">
-                  Studio &amp; Intelligence — work that travels
+                <p className="mt-5 text-center text-[clamp(1.4rem,2.6vw,2.4rem)] font-semibold tracking-[-0.03em] text-[#ff650f] drop-shadow-[0_1px_10px_rgba(0,0,0,0.35)]">
+                  Innovate. Create. Solve.
                 </p>
               </div>
 
