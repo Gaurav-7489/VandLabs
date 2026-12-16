@@ -89,9 +89,9 @@ export function Worldwide() {
 
             <div className="relative flex-1">
               <div ref={skyText} className="absolute inset-x-0 top-[18%] will-change-transform">
-                <p className="display text-center text-[clamp(3.5rem,11vw,11rem)] leading-[0.85] tracking-[-0.065em] drop-shadow-[0_4px_40px_rgba(0,0,0,0.25)]">
+                <h1 className="display text-center text-[clamp(3.5rem,11vw,11rem)] leading-[0.85] tracking-[-0.065em] drop-shadow-[0_4px_40px_rgba(0,0,0,0.25)]">
                   VandLabs<span className="text-[#ff650f]">.</span>
-                </p>
+                </h1>
                 <p className="mt-4 text-center font-mono text-[12px] uppercase tracking-[0.08em] text-[#f2f0ea] drop-shadow-[0_1px_8px_rgba(0,0,0,0.6)]">
                   Studio &amp; Intelligence — work that travels
                 </p>

@@ -1,4 +1,3 @@
-import { HomeHero } from "@/components/sections/HomeHero";
 import { Worldwide } from "@/components/sections/Worldwide";
 import { Statement } from "@/components/sections/Statement";
 import { SelectedWork } from "@/components/sections/SelectedWork";
@@ -12,7 +11,6 @@ export default function HomePage() {
   return (
     <>
       <Worldwide />
-      <HomeHero />
       <Statement />
       <SelectedWork />
       <Capabilities />
