@@ -6,14 +6,14 @@ import { ProcessSchematic } from "@/components/ui/Schematics";
 /** How an engagement runs: four stages, each a drawing that grows from scattered points to a repeated system. */
 export function Process() {
   return (
-    <section data-theme="bone" aria-labelledby="process-title" className="py-24 md:py-36">
+    <section data-theme="bone" aria-labelledby="process-title" className="py-14 md:py-24">
       <div className="container-x">
         <Eyebrow index="03" label="How we work" />
         <h2 id="process-title" className="display mt-10 text-[clamp(2.75rem,7vw,7rem)] leading-[0.9] tracking-[-0.06em] md:mt-14" data-reveal="split">
           <Split>Four steps.</Split>
         </h2>
 
-        <ol className="mt-14 grid gap-5 sm:grid-cols-2 md:mt-20 lg:grid-cols-4">
+        <ol className="mt-10 grid gap-5 sm:grid-cols-2 md:mt-12 lg:grid-cols-4">
           {steps.map((s, i) => (
             <li key={s.index} className="group" data-reveal style={{ ["--reveal-delay" as string]: `${i * 110}ms` }}>
               <div className="stage aspect-square">

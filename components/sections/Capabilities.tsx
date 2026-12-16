@@ -12,14 +12,14 @@ const groups = [
 /** What VandLabs does: four services, each shown as a drawing, grouped under the two divisions. */
 export function Capabilities() {
   return (
-    <section data-theme="signal" aria-labelledby="capabilities-title" className="py-24 md:py-36">
+    <section data-theme="signal" aria-labelledby="capabilities-title" className="py-14 md:py-24">
       <div className="container-x">
         <Eyebrow index="02" label="What we do" />
         <h2 id="capabilities-title" className="display mt-10 text-[clamp(2.75rem,7vw,7rem)] leading-[0.9] tracking-[-0.06em] md:mt-14" data-reveal="split">
           <Split>Two teams. Four services.</Split>
         </h2>
 
-        <div className="mt-14 grid gap-14 md:mt-20 lg:grid-cols-2 lg:gap-5">
+        <div className="mt-10 grid gap-10 md:mt-14 lg:grid-cols-2 lg:gap-5">
           {groups.map((g) => (
             <div key={g.key}>
               <Link href={g.href} className="group flex items-baseline justify-between border-b border-fg pb-3">

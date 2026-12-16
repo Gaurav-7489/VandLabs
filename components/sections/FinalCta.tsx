@@ -8,7 +8,7 @@ export function FinalCta() {
   return (
     <section data-theme="night" aria-labelledby="cta-title" className="relative overflow-hidden">
       <div className="grid-bg pointer-events-none absolute inset-0 opacity-40" aria-hidden />
-      <div className="container-x relative flex min-h-[80svh] flex-col justify-center py-24">
+      <div className="container-x relative flex min-h-[60svh] flex-col justify-center py-16 md:py-20">
         <div className="flex items-start justify-between gap-10">
           <h2 id="cta-title" className="display text-[clamp(3.25rem,10vw,10rem)] leading-[0.86] tracking-[-0.065em]" data-reveal="split">
             <span className="block">

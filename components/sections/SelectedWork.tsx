@@ -24,7 +24,7 @@ export function SelectedWork() {
   const strip = frames();
 
   return (
-    <section data-theme="night" aria-labelledby="work-title" className="overflow-hidden pb-24 md:pb-36">
+    <section data-theme="night" aria-labelledby="work-title" className="overflow-hidden pb-14 md:pb-24">
       <div className="container-x">
         <Eyebrow index="01" label="Selected work" />
         <div className="mt-10 flex flex-wrap items-end justify-between gap-6 md:mt-14">
@@ -73,7 +73,7 @@ export function SelectedWork() {
       </div>
 
       {/* imagery strip: drifts sideways with scroll, swipeable on touch */}
-      <div className="mt-20 overflow-x-auto [scrollbar-width:none] md:mt-32 md:overflow-visible" aria-label="More from these projects">
+      <div className="mt-12 overflow-x-auto [scrollbar-width:none] md:mt-16 md:overflow-visible" aria-label="More from these projects">
         <div className="flex w-max gap-4 md:ml-[6vw] md:gap-5" data-drift="-14">
           {strip.map((f) => (
             <Link key={f.src} href={`/works/${f.slug}`} className="group block w-[70vw] shrink-0 overflow-hidden bg-ink-2 sm:w-[42vw] lg:w-[26vw]" data-cursor="view">
@@ -91,7 +91,7 @@ export function SelectedWork() {
       </div>
 
       {upcoming.length > 0 && (
-        <div className="container-x mt-14 md:mt-20">
+        <div className="container-x mt-10 md:mt-12">
           <p className="label flex flex-wrap items-center gap-x-6 gap-y-2">
             <span className="flex items-center gap-2 text-fg">
               <span className="size-1.5 bg-accent" aria-hidden /> In progress

@@ -3,7 +3,7 @@ import { WordReveal } from "@/components/ui/WordReveal";
 /** One sentence that says what VandLabs is. Words light up as it scrolls through. */
 export function Statement() {
   return (
-    <section data-theme="night" aria-label="About VandLabs" className="py-28 md:py-44">
+    <section data-theme="night" aria-label="About VandLabs" className="py-14 md:py-24">
       <div className="container-x">
         <WordReveal
           lead={3}
