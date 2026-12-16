@@ -13,7 +13,7 @@ export const metadata = pageMetadata({
 export default function AboutPage() {
   return (
     <>
-      <PageHero
+      <PageHero tone="studio"
         label="About VandLabs"
         title="We understand businesses before we design for them."
         intro="We are not simply a website development agency. We understand businesses, identify operational opportunities and engineer digital systems that enable growth."

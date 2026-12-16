@@ -64,7 +64,7 @@ export function SectionHead({
             <Split>{title}</Split>
           </span>
           {sub ? (
-            <span className="block text-soft">
+            <span className="block text-accent">
               <Split offset={wordCount(title)}>{sub}</Split>
             </span>
           ) : null}

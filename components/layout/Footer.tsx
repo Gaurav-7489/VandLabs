@@ -7,7 +7,7 @@ import { LiveClock } from "@/components/ui/LiveClock";
 export function Footer() {
   const menu = nav.filter((n) => n.href !== "/");
   return (
-    <footer className="theme-dark relative overflow-hidden border-t border-line" aria-labelledby="footer-heading">
+    <footer className="relative overflow-hidden border-t border-line" aria-labelledby="footer-heading">
       <h2 id="footer-heading" className="sr-only">
         Footer
       </h2>

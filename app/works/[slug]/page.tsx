@@ -30,7 +30,7 @@ export default async function WorkPage({ params }: { params: Promise<{ slug: str
 
   return (
     <>
-      <section className="relative border-b border-line pb-16 pt-40 md:pt-52">
+      <section data-tone="work" className="page-hero relative border-b border-line pb-16 pt-40 md:pt-52">
         <div className="container-x">
           <Link href="/works" className="label mb-10 inline-flex items-center gap-2 transition-colors hover:text-fg">
             <ArrowLeft className="size-3.5" aria-hidden /> All work

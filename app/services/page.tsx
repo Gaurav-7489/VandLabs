@@ -16,7 +16,7 @@ export const metadata = pageMetadata({
 export default function ServicesPage() {
   return (
     <>
-      <PageHero
+      <PageHero tone="intelligence"
         label="Services"
         title="Capabilities engineered around how your business works."
         intro="We don't start with deliverables. We start with the operational problem, then combine the disciplines needed to solve it."

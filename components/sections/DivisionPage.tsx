@@ -13,7 +13,7 @@ export function DivisionPage({ division }: { division: Division }) {
 
   return (
     <>
-      <PageHero label={d.name} title={d.line} intro={d.body} />
+      <PageHero tone={division} label={d.name} title={d.line} intro={d.body} />
 
       <section aria-labelledby="disciplines" className="container-x grid gap-12 border-b border-line py-20 md:grid-cols-12 md:py-28">
         <h2 id="disciplines" className="label md:col-span-3">

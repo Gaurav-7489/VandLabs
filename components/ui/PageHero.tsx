@@ -1,15 +1,18 @@
+import { FramePrint } from "@/components/ui/FramePrint";
 import type { ReactNode } from "react";
 import { Split } from "@/components/ui/Split";
 import { Scramble } from "@/components/ui/Scramble";
 
 /** Inner-page header: ruled technical label row, large headline, optional intro and aside. */
 export function PageHero({
+  tone = "blue",
   label,
   title,
   intro,
   children,
   aside,
 }: {
+  tone?: "blue" | "studio" | "intelligence" | "work";
   label: string;
   title: ReactNode;
   intro?: ReactNode;
@@ -17,7 +20,7 @@ export function PageHero({
   aside?: ReactNode;
 }) {
   return (
-    <section className="relative overflow-hidden border-b border-line pb-14 pt-24 md:pb-20 md:pt-28">
+    <section data-tone={tone} className="page-hero relative overflow-hidden border-b border-line pb-14 pt-24 md:pb-20 md:pt-28">
       <div className="container-x relative">
         <div className="flex items-center justify-between border-b border-line pb-4">
           <p className="dot-label hero-rise">
@@ -28,7 +31,7 @@ export function PageHero({
           </span>
         </div>
         <div className="grid gap-12 pt-12 md:pt-16 lg:grid-cols-12 lg:gap-6">
-          <div className={aside ? "lg:col-span-7" : "lg:col-span-11"}>
+          <div className={aside ? "lg:col-span-7" : "lg:col-span-8"}>
             <h1
               className="display max-w-[16ch] text-[clamp(2.8rem,6.6vw,6.5rem)] leading-[0.92] tracking-[-0.058em]"
               data-reveal="split"
@@ -47,7 +50,7 @@ export function PageHero({
             <div className="hero-rise lg:col-span-5" style={{ ["--d" as string]: "240ms" }}>
               {aside}
             </div>
-          ) : null}
+          ) : <div className="hidden lg:col-span-4 lg:block relative"><FramePrint /></div>}
         </div>
       </div>
     </section>
