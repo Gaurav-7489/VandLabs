@@ -15,15 +15,15 @@ export default function OpengraphImage() {
           flexDirection: "column",
           justifyContent: "space-between",
           padding: 72,
-          background: "#f4f2ed",
-          color: "#141414",
+          background: "#060b18",
+          color: "#f2f0ea",
           fontFamily: "sans-serif",
         }}
       >
         <div style={{ display: "flex", alignItems: "center", gap: 18 }}>
           <svg width="58" height="42" viewBox="300 320 660 470">
-            <path fill="#141414" d="M325 340H442L612 620L556 722Z" />
-            <path fill="#141414" d="M762 450H822L652 697H937L898 765H548Z" />
+            <path fill="#f2f0ea" d="M325 340H442L612 620L556 722Z" />
+            <path fill="#f2f0ea" d="M762 450H822L652 697H937L898 765H548Z" />
           </svg>
           <div style={{ fontSize: 28, letterSpacing: 10 }}>VANDLABS</div>
         </div>

@@ -1,126 +1,100 @@
 "use client";
 
 import Link from "next/link";
-import { useState } from "react";
-import { services } from "@/lib/content";
-import { SectionHead } from "@/components/ui/SectionHead";
+import { useRef, useState, type KeyboardEvent } from "react";
+import { divisions, services } from "@/lib/content";
+import { Eyebrow } from "@/components/ui/Eyebrow";
+import { Split } from "@/components/ui/Split";
 import { ServiceSchematic } from "@/components/ui/Schematics";
 
-function Visual({ index, label, className = "" }: { index: number; label: string; className?: string }) {
-  return (
-    <div className={`stage ${className}`}>
-      {services.map((s, i) => (
-        <div
-          key={s.slug}
-          className={`absolute inset-0 transition-[opacity,transform] duration-700 ease-[var(--ease-out-expo)] ${
-            i === index ? "scale-100 opacity-100" : "scale-[0.96] opacity-0"
-          }`}
-          aria-hidden
-        >
-          <ServiceSchematic index={i} className="absolute inset-0 m-auto w-[82%]" />
-        </div>
-      ))}
-      <span className="fig absolute left-4 top-4 text-[#a3a19b]">Fig. {services[index].index}</span>
-      <span className="fig absolute bottom-4 left-4 text-[#a3a19b]">{label}</span>
-      <span className="absolute right-4 top-4 size-2 bg-accent" aria-hidden />
-    </div>
-  );
-}
+const divisionName = { studio: divisions.studio.name, intelligence: divisions.intelligence.name } as const;
 
-/** Chapter 04: the four capabilities as a numbered, expandable index with a visual per capability. */
+/**
+ * What VandLabs does: an editorial index of the four disciplines. Selecting one (click, tap or
+ * arrow keys) changes the drawing beside it. Hover alone never changes the selection.
+ */
 export function Capabilities() {
-  const [open, setOpen] = useState(0);
-  const current = services[open] ?? services[0];
+  const [active, setActive] = useState(0);
+  const tabs = useRef<(HTMLButtonElement | null)[]>([]);
+  const current = services[active];
+
+  const onKey = (e: KeyboardEvent<HTMLButtonElement>, i: number) => {
+    const n = services.length;
+    const next = e.key === "ArrowDown" || e.key === "ArrowRight" ? (i + 1) % n : e.key === "ArrowUp" || e.key === "ArrowLeft" ? (i - 1 + n) % n : e.key === "Home" ? 0 : e.key === "End" ? n - 1 : -1;
+    if (next < 0) return;
+    e.preventDefault();
+    setActive(next);
+    tabs.current[next]?.focus();
+  };
 
   return (
-    <section aria-labelledby="capabilities-title" className="py-20 md:py-32">
+    <section data-theme="teal" aria-labelledby="capabilities-title" className="py-14 md:py-24">
       <div className="container-x">
-        <SectionHead
-          index="04"
-          label="Capabilities"
-          id="capabilities-title"
-          title="Four disciplines."
-          sub="One connected system."
-          action={{ href: "/services", label: "Discover our services", variant: "primary" }}
-        >
-          Each capability is engineered to solve an operational problem, not to decorate one.
-        </SectionHead>
+        <Eyebrow label="What we do" />
+        <h2 id="capabilities-title" className="display mt-10 max-w-[14ch] text-[clamp(2.6rem,6.4vw,6.25rem)] leading-[0.92] tracking-[-0.058em] md:mt-12" data-reveal="split">
+          <Split>Four disciplines, one system.</Split>
+        </h2>
 
-        <div className="mt-14 grid gap-10 md:mt-20 lg:grid-cols-12 lg:gap-6">
-          <ol className="border-t border-line lg:col-span-7">
+        <div className="mt-10 grid gap-8 md:mt-14 lg:grid-cols-12 lg:gap-6">
+          {/* the index */}
+          <div role="tablist" aria-orientation="vertical" aria-label="Services" className="border-t border-line lg:col-span-6">
             {services.map((s, i) => {
-              const isOpen = open === i;
+              const on = i === active;
               return (
-                <li
+                <button
                   key={s.slug}
-                  className={`group relative border-b border-line ${isOpen ? "is-active" : ""}`}
-                  data-reveal
-                  style={{ ["--reveal-delay" as string]: `${i * 70}ms` }}
+                  ref={(el) => {
+                    tabs.current[i] = el;
+                  }}
+                  role="tab"
+                  id={`cap-tab-${s.slug}`}
+                  aria-selected={on}
+                  aria-controls="cap-panel"
+                  tabIndex={on ? 0 : -1}
+                  onClick={() => setActive(i)}
+                  onKeyDown={(e) => onKey(e, i)}
+                  className="group relative grid w-full grid-cols-[2.75rem_1fr] items-baseline gap-x-3 border-b border-line py-5 text-left md:grid-cols-[3.5rem_1fr] md:py-6"
                 >
-                  <h3>
-                    <button
-                      type="button"
-                      id={`cap-btn-${s.slug}`}
-                      aria-expanded={isOpen}
-                      aria-controls={`cap-panel-${s.slug}`}
-                      onClick={() => setOpen(isOpen ? -1 : i)}
-                      onMouseEnter={() => window.matchMedia("(hover: hover)").matches && setOpen(i)}
-                      className="row-fill grid w-full grid-cols-[3rem_1fr_auto] items-baseline gap-x-4 py-6 text-left md:grid-cols-[4.5rem_1fr_auto] md:py-8"
+                  <span className={`font-mono text-[13px] transition-colors duration-300 ${on ? "text-accent" : "text-soft"}`}>{s.index}</span>
+                  <span>
+                    <span
+                      className={`block text-[clamp(1.6rem,3vw,2.75rem)] font-semibold leading-[1.02] tracking-[-0.045em] transition-[color,transform] duration-500 ease-[var(--ease-out-expo)] ${
+                        on ? "translate-x-1 text-fg" : "text-soft group-hover:text-mute"
+                      }`}
                     >
-                      <span className={`font-mono text-[13px] transition-colors duration-300 ${isOpen ? "text-accent" : "text-mute"}`}>{s.index}</span>
-                      <span
-                        className={`text-[clamp(1.75rem,3.4vw,3.25rem)] font-semibold leading-[1] tracking-[-0.05em] transition-[transform,color] duration-700 ease-[var(--ease-out-expo)] ${
-                          isOpen ? "translate-x-2 text-fg" : "text-soft group-hover:text-fg"
-                        }`}
-                      >
-                        {s.title}
-                      </span>
-                      <span className="relative size-4 shrink-0 self-center" aria-hidden>
-                        <span className="absolute inset-x-0 top-1/2 h-[1.5px] -translate-y-1/2 bg-fg" />
-                        <span
-                          className={`absolute inset-y-0 left-1/2 w-[1.5px] -translate-x-1/2 bg-fg transition-transform duration-500 ${isOpen ? "scale-y-0" : ""}`}
-                        />
-                      </span>
-                    </button>
-                  </h3>
-                  <div
-                    id={`cap-panel-${s.slug}`}
-                    role="region"
-                    aria-labelledby={`cap-btn-${s.slug}`}
-                    className={`grid transition-[grid-template-rows] duration-700 ease-[var(--ease-out-expo)] ${isOpen ? "grid-rows-[1fr]" : "grid-rows-[0fr]"}`}
-                  >
-                    <div className="overflow-hidden" inert={!isOpen || undefined}>
-                      <div className="grid gap-6 pb-8 md:grid-cols-[4.5rem_1fr] md:gap-x-4">
-                        <div className="md:col-start-2">
-                          <p className="max-w-[56ch] text-[16px] leading-[1.6] text-fg">
-                            {s.short} {s.problem}
-                          </p>
-                          <Visual index={i} label={s.environment.label} className="mt-6 aspect-[4/3] lg:hidden" />
-                          <ul className="mt-6 flex flex-wrap gap-2">
-                            {s.deliverables.map((d) => (
-                              <li key={d} className="pill">
-                                {d}
-                              </li>
-                            ))}
-                          </ul>
-                          <p className="mt-6 max-w-[56ch] text-[15px] leading-[1.6] text-mute">{s.intro}</p>
-                          <Link href={`/services/${s.slug}`} className="btn btn-ghost mt-6">
-                            Explore {s.title}
-                          </Link>
-                        </div>
-                      </div>
-                    </div>
-                  </div>
-                  <span className="gline" aria-hidden />
-                </li>
+                      {s.title}
+                    </span>
+                    <span className="label mt-1.5 block">{divisionName[s.division]}</span>
+                  </span>
+                  {/* selection rule */}
+                  <span
+                    className={`absolute -bottom-px left-0 h-[2px] origin-left bg-accent transition-transform duration-700 ease-[var(--ease-out-expo)] ${on ? "scale-x-100" : "scale-x-0"}`}
+                    aria-hidden
+                  />
+                </button>
               );
             })}
-          </ol>
+          </div>
 
-          <div className="hidden lg:col-span-5 lg:block">
-            <div className="sticky top-24">
-              <Visual index={Math.max(0, open)} label={current.environment.label} className="aspect-[4/4.6]" />
-              <p className="mono-copy plus-copy mt-4 max-w-[46ch] text-mute">{current.environment.meaning}</p>
+          {/* the selected discipline */}
+          <div id="cap-panel" role="tabpanel" aria-labelledby={`cap-tab-${current.slug}`} className="lg:col-span-6">
+            <div className="lg:sticky lg:top-24">
+              <div className="stage aspect-[4/3]">
+                {services.map((s, i) => (
+                  <div
+                    key={s.slug}
+                    className={`absolute inset-0 transition-[opacity,transform] duration-700 ease-[var(--ease-out-expo)] ${i === active ? "scale-100 opacity-100" : "scale-[0.94] opacity-0"}`}
+                    aria-hidden
+                  >
+                    <ServiceSchematic index={i} className="absolute inset-0 m-auto w-[84%]" />
+                  </div>
+                ))}
+              </div>
+              <p className="mt-5 max-w-[46ch] text-[clamp(1.05rem,1.3vw,1.2rem)] leading-[1.5]">{current.short}</p>
+              <p className="mt-2 max-w-[52ch] text-[15px] leading-[1.6] text-mute">{current.problem}</p>
+              <Link href={`/services/${current.slug}`} className="btn btn-ghost mt-6">
+                Explore {current.title}
+              </Link>
             </div>
           </div>
         </div>

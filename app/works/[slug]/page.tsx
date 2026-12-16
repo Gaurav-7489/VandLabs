@@ -30,7 +30,7 @@ export default async function WorkPage({ params }: { params: Promise<{ slug: str
 
   return (
     <>
-      <section className="relative border-b border-line pb-16 pt-40 md:pt-52">
+      <section data-theme="work" className="relative border-b border-line pb-16 pt-40 md:pt-52">
         <div className="container-x">
           <Link href="/works" className="label mb-10 inline-flex items-center gap-2 transition-colors hover:text-fg">
             <ArrowLeft className="size-3.5" aria-hidden /> All work
@@ -77,7 +77,7 @@ export default async function WorkPage({ params }: { params: Promise<{ slug: str
 
       {!w.published ? (
         <section className="container-x border-t border-line py-20">
-          <div className="grid-bg flex flex-col items-start gap-6 border border-line p-10 md:p-14">
+          <div className="flex flex-col items-start gap-6 border border-line bg-ink-2 p-10 md:p-14">
             <span className="label flex items-center gap-2 text-cyan">
               <span className="size-1.5 bg-cyan" aria-hidden /> Case study in preparation
             </span>

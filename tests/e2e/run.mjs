@@ -268,7 +268,7 @@ async function main() {
       await page.waitForTimeout(1500);
       const canvases = await page.locator("canvas").count();
       const text = await page.getByRole("heading", { level: 1 }).textContent();
-      if (canvases === 0 && text?.includes("Building systems") && !errs.length) pass("home renders fully with vector fallback");
+      if (canvases === 0 && text?.includes("VandLabs") && !errs.length) pass("home renders fully with vector fallback");
       else fail(`no-WebGL: canvases=${canvases} errors=${errs.join("; ")}`);
       await page.screenshot({ path: path.join(SHOTS, "desktop-home-nowebgl.png") });
       await b2.close();

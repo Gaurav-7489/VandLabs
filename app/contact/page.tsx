@@ -10,8 +10,7 @@ export const metadata = pageMetadata({
 
 export default function ContactPage() {
   return (
-    <section className="relative border-b border-line pb-24 pt-40 md:pt-52">
-      <div className="pointer-events-none absolute inset-0 grid-bg opacity-50" aria-hidden />
+    <section data-theme="contact" className="relative border-b border-line pb-24 pt-40 md:pt-52">
       <div className="container-x relative grid gap-16 lg:grid-cols-12">
         <div className="lg:col-span-5">
           <p className="label hero-rise mb-8 flex items-center gap-3">

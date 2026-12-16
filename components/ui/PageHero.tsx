@@ -9,23 +9,23 @@ export function PageHero({
   intro,
   children,
   aside,
+  theme,
 }: {
   label: string;
+  /** colour chapter for the whole page (see app/globals.css) */
+  theme?: string;
   title: ReactNode;
   intro?: ReactNode;
   children?: ReactNode;
   aside?: ReactNode;
 }) {
   return (
-    <section className="relative overflow-hidden border-b border-line pb-14 pt-24 md:pb-20 md:pt-28">
+    <section data-theme={theme} className="relative overflow-hidden border-b border-line pb-14 pt-24 md:pb-20 md:pt-28">
       <div className="container-x relative">
-        <div className="flex items-center justify-between border-b border-line pb-4">
+        <div className="border-b border-line pb-4">
           <p className="dot-label hero-rise">
             <Scramble text={label} />
           </p>
-          <span className="label hero-rise" aria-hidden>
-            VandLabs — Studio &amp; Intelligence
-          </span>
         </div>
         <div className="grid gap-12 pt-12 md:pt-16 lg:grid-cols-12 lg:gap-6">
           <div className={aside ? "lg:col-span-7" : "lg:col-span-11"}>

@@ -5,7 +5,6 @@ import { usePathname } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
 import { AnimatePresence, motion } from "motion/react";
 import { Plus } from "lucide-react";
-import { LiveClock } from "@/components/ui/LiveClock";
 import { Logo } from "@/components/ui/Logo";
 import { nav, site } from "@/lib/content";
 
@@ -90,15 +89,12 @@ export function Nav() {
           hidden && !open ? "-translate-y-full" : "translate-y-0"
         }`}
       >
-        <div className={`border-b bg-ink transition-[border-color] duration-500 ${scrolled || open ? "border-line-2" : "border-line"}`}>
+        <div className={`theme-dark border-b bg-ink transition-[border-color] duration-500 ${scrolled || open ? "border-line-2" : "border-line"}`}>
           <div className="container-x grid h-16 grid-cols-[1fr_auto] items-center gap-6 lg:h-[66px] lg:grid-cols-[1fr_auto_1fr]">
             <div className="flex items-center gap-8">
               <Link href="/" aria-label="VandLabs home" className="relative z-10">
                 <Logo />
               </Link>
-              <span className="hidden md:inline-flex">
-                <LiveClock className="text-soft" />
-              </span>
             </div>
 
             <nav aria-label="Primary" className="hidden lg:block" aria-hidden={open || undefined}>
@@ -172,7 +168,7 @@ export function Nav() {
             role="dialog"
             aria-modal="true"
             aria-label="Site menu"
-            className="fixed inset-0 z-40 overflow-y-auto bg-ink"
+            className="theme-dark fixed inset-0 z-40 overflow-y-auto bg-ink"
             initial={{ clipPath: "inset(0 0 100% 0)" }}
             animate={{ clipPath: "inset(0 0 0% 0)" }}
             exit={{ clipPath: "inset(0 0 100% 0)" }}
@@ -226,7 +222,6 @@ export function Nav() {
                   </a>
                 </div>
                 <div className="flex flex-col gap-4 sm:items-end">
-                  <LiveClock />
                   <Link href="/contact" onClick={() => setOpen(false)} className="btn btn-accent w-full sm:w-auto">
                     Start a project
                   </Link>

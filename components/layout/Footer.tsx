@@ -1,24 +1,38 @@
 import Link from "next/link";
-import { nav, services, site } from "@/lib/content";
+import { divisions, nav, services, site } from "@/lib/content";
+import { BackToTop } from "@/components/layout/BackToTop";
 import { LiveWordmark } from "@/components/ui/LiveWordmark";
-import { LiveClock } from "@/components/ui/LiveClock";
 
-/** Architectural footer: a ruled graphite plan with the wordmark set as its foundation. */
+/** Closing frame: navigation, services, contact, and the wordmark set as the foundation. */
 export function Footer() {
   const menu = nav.filter((n) => n.href !== "/");
   return (
-    <footer className="theme-dark relative overflow-hidden border-t border-line" aria-labelledby="footer-heading">
+    <footer data-theme="night" className="relative overflow-hidden" aria-labelledby="footer-heading">
       <h2 id="footer-heading" className="sr-only">
         Footer
       </h2>
 
       <div className="container-x">
         <div className="grid border-b border-line md:grid-cols-12">
-          <div className="border-b border-line py-10 md:col-span-5 md:border-b-0 md:border-r md:py-14 md:pr-8">
-            <p className="dot-label">VandLabs — Studio &amp; Intelligence</p>
-            <p className="mt-8 max-w-[22ch] text-[clamp(1.75rem,2.8vw,2.6rem)] font-semibold leading-[1.02] tracking-[-0.045em]">
-              Building systems that think, adapt and move businesses forward.
-            </p>
+          <div className="grid gap-8 border-b border-line py-10 sm:grid-cols-2 md:col-span-5 md:border-b-0 md:border-r md:py-14 md:pr-8">
+            {(["studio", "intelligence"] as const).map((d) => (
+              <div key={d}>
+                <Link href={`/${d}`} className="label hover:text-fg">
+                  {divisions[d].name}
+                </Link>
+                <ul className="mt-4 space-y-2">
+                  {services
+                    .filter((s) => s.division === d)
+                    .map((s) => (
+                      <li key={s.slug}>
+                        <Link href={`/services/${s.slug}`} className="link-underline text-[16px] leading-snug">
+                          {s.title}
+                        </Link>
+                      </li>
+                    ))}
+                </ul>
+              </div>
+            ))}
           </div>
 
           <nav aria-label="Footer" className="py-10 md:col-span-4 md:border-r md:border-line md:px-8 md:py-14">
@@ -39,7 +53,7 @@ export function Footer() {
             </ul>
           </nav>
 
-          <div className="flex flex-col gap-8 py-10 md:col-span-3 md:pl-8 md:py-14">
+          <div className="flex flex-col gap-8 py-10 md:col-span-3 md:py-14 md:pl-8">
             <div>
               <p className="label">Email</p>
               <a href={`mailto:${site.email}`} className="link-underline mt-1.5 inline-block break-all text-[16px]">
@@ -50,35 +64,9 @@ export function Footer() {
               <p className="label">Location</p>
               <p className="mt-1.5 text-[16px]">{site.location}</p>
             </div>
-            <div>
-              <p className="label">Divisions</p>
-              <p className="mt-1.5 text-[16px]">
-                <Link href="/studio" className="link-underline">
-                  Studio
-                </Link>{" "}
-                &amp;{" "}
-                <Link href="/intelligence" className="link-underline">
-                  Intelligence
-                </Link>
-              </p>
-            </div>
-            <LiveClock className="text-mute" />
           </div>
         </div>
 
-        <ul className="grid grid-cols-2 border-b border-line md:grid-cols-4" aria-label="Capabilities">
-          {services.map((s, i) => (
-            <li key={s.slug} className="border-line [&:not(:last-child)]:border-r max-md:[&:nth-child(2)]:border-r-0 max-md:[&:nth-child(-n+2)]:border-b">
-              <Link
-                href={`/services/${s.slug}`}
-                className="group row-fill flex h-full items-center gap-3 px-3 py-4 font-mono text-[12px] uppercase tracking-[0.04em] md:px-4"
-              >
-                <span className="text-accent">{i + 1}.0</span>
-                {s.title}
-              </Link>
-            </li>
-          ))}
-        </ul>
       </div>
 
       <div className="container-x pt-8 md:pt-10">
@@ -95,7 +83,10 @@ export function Footer() {
               Terms
             </Link>
           </div>
-          <p className="label">© {new Date().getFullYear()} VandLabs Studio. All rights reserved.</p>
+          <div className="flex items-center gap-6">
+            <p className="label">© {new Date().getFullYear()} VandLabs Studio. All rights reserved.</p>
+            <BackToTop className="label hover:text-fg" />
+          </div>
         </div>
       </div>
     </footer>
