@@ -3,6 +3,7 @@ import { site } from "@/lib/content";
 import { handsSilhouette } from "@/lib/hands";
 import { HandsStage } from "@/components/sections/HandsStage";
 import { CopyEmail } from "@/components/ui/Toaster";
+import { SplitHeading, Reveal } from "@/components/motion";
 
 /** The same hands as the 3D scene, drawn as dots: shown before WebGL loads and where it is unavailable. */
 function HandsDrawing() {
@@ -21,12 +22,10 @@ export function Contact() {
   return (
     <section data-theme="contact" aria-labelledby="cta-title" className="relative overflow-hidden">
       <div className="container-x relative z-[1] pt-20 md:pt-28">
-        <h2 id="cta-title" className="t-display max-w-[12ch]">
-          Let’s build <span className="text-accent">something together.</span>
-        </h2>
-        <p className="t-lead mt-7 max-w-[44ch] text-mute">
+        <SplitHeading as="h2" id="cta-title" className="t-display max-w-[12ch]" text="Let’s build" accent="something together." />
+        <Reveal as="p" delay={0.12} className="t-lead mt-7 max-w-[44ch] text-mute">
           Tell us what you’re trying to achieve. We’ll help you figure out the right way forward.
-        </p>
+        </Reveal>
         <div className="mt-9 flex flex-wrap items-center gap-x-8 gap-y-5">
           <Link href="/contact" className="btn btn-primary">
             Start a project

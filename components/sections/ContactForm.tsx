@@ -5,6 +5,7 @@ import { useEffect, useState, type FormEvent } from "react";
 import { Loader2 } from "lucide-react";
 import { BUDGET_OPTIONS, SERVICE_BY_SLUG, SERVICE_OPTIONS, type FieldErrors } from "@/lib/contact-schema";
 import { site } from "@/lib/content";
+import { SplitHeading } from "@/components/motion";
 
 type Status = { kind: "idle" } | { kind: "sending" } | { kind: "sent"; reference: string | null } | { kind: "error"; message: string };
 
@@ -75,7 +76,7 @@ export function ContactForm() {
     return (
       <div role="status" className="border border-line bg-ink-2 p-8 md:p-12">
         <CheckDraw />
-        <h2 className="t-h2 mt-8">Thank you. Your message was delivered.</h2>
+        <SplitHeading className="t-h2 mt-8" text="Thank you. Your message was delivered." />
         <p className="mt-4 max-w-md text-[16px] leading-relaxed text-mute">
           We&apos;ve received your enquiry and will be in touch soon.
           {status.reference ? <span className="label mt-6 block">Reference {status.reference}</span> : null}

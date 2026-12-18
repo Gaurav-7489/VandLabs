@@ -3,6 +3,7 @@ import { pageMetadata } from "@/lib/seo";
 import { ContactForm } from "@/components/sections/ContactForm";
 import { CopyEmail } from "@/components/ui/Toaster";
 import { Breadcrumbs } from "@/components/ui/Breadcrumbs";
+import { Item, Stagger } from "@/components/motion";
 
 export const metadata = pageMetadata({
   title: "Contact",
@@ -47,17 +48,17 @@ export default function ContactPage() {
                 <dd className="mt-2 text-[17px]">{site.location}</dd>
               </div>
             </dl>
-            <ol className="mt-12 border-t border-line" aria-label="What happens next">
+            <Stagger as="ol" gap={0.1} delay={0.3} className="mt-12 border-t border-line" aria-label="What happens next">
               {NEXT.map((n, i) => (
-                <li key={n.t} className="grid grid-cols-[2.5rem_1fr] border-b border-line py-4">
+                <Item as="li" y={14} key={n.t} className="grid grid-cols-[2.5rem_1fr] border-b border-line py-4">
                   <span className="font-mono text-[13px] leading-[1.8] text-accent">{String(i + 1).padStart(2, "0")}</span>
                   <span>
                     <span className="block text-[17px] font-medium">{n.t}</span>
                     <span className="mt-1 block text-[15px] leading-snug text-mute">{n.b}</span>
                   </span>
-                </li>
+                </Item>
               ))}
-            </ol>
+            </Stagger>
           </div>
           <div className="lg:col-span-6 lg:col-start-7">
             <div className="border border-line bg-ink-2 p-6 md:p-10">

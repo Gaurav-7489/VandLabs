@@ -4,6 +4,8 @@ import Link from "next/link";
 import { useEffect, useId, useRef, useState } from "react";
 import { automotive } from "@/lib/content";
 import { useReducedMotion } from "@/lib/hooks";
+import { AnimatePresence, motion } from "motion/react";
+import { EASE, SplitHeading, Reveal } from "@/components/motion";
 
 /* One illustrative journey through the product, with the same demonstration record at every step. */
 const STEPS = [
@@ -36,7 +38,7 @@ function Screen({ step }: { step: number }) {
       )}
       {step === 1 && (
         <div className="grid gap-3">
-          <p className="t-eyebrow">Enquiry queue</p>
+          <Reveal as="p" y={12} className="t-eyebrow">Enquiry queue</Reveal>
           <div className="border border-accent/60 bg-ink p-4">
             <p className="flex justify-between text-[13px] text-mute">
               <span>Website form · 09:42</span>
@@ -91,7 +93,7 @@ function Screen({ step }: { step: number }) {
       )}
       {step === 4 && (
         <div className="grid gap-3">
-          <p className="t-eyebrow">Dealership overview</p>
+          <Reveal as="p" y={12} className="t-eyebrow">Dealership overview</Reveal>
           <div className="grid grid-cols-2 gap-px bg-line md:grid-cols-4">
             {[
               ["Vehicles in stock", "48"],
@@ -154,9 +156,7 @@ export function ProductWalkthrough() {
                 {automotive.status}
               </span>
             </p>
-            <h2 id="product-title" className="t-section mt-4">
-              Intelligence built for real operations.
-            </h2>
+            <SplitHeading as="h2" id="product-title" className="t-section mt-4" text="Intelligence built for real operations." />
           </div>
           <p className="t-lead text-mute lg:col-span-4 lg:col-start-9 lg:self-end">{automotive.line} One enquiry, followed from the first message to the manager’s dashboard.</p>
         </div>
@@ -173,14 +173,30 @@ export function ProductWalkthrough() {
                     setAuto(false);
                     setStep(i);
                   }}
-                  className={`relative grid w-full grid-cols-[2.25rem_1fr] py-4 text-left transition-colors duration-200 ${i === step ? "text-fg" : "text-mute hover:text-fg"}`}
+                  className={`relative grid w-full grid-cols-[2.75rem_1fr] py-4 text-left transition-colors duration-200 ${i === step ? "text-fg" : "text-mute hover:text-fg"}`}
                 >
-                  <span className={`font-mono text-[13px] ${i === step ? "text-accent" : ""}`}>{String(i + 1).padStart(2, "0")}</span>
+                  {i === step ? (
+                    <motion.span layoutId={`${base}-step-marker`} className="absolute -left-px top-0 h-full w-[2px] bg-accent" transition={{ type: "spring", stiffness: 380, damping: 34 }} aria-hidden />
+                  ) : null}
+                  <span className={`pl-3 font-mono text-[13px] ${i === step ? "text-accent" : ""}`}>{String(i + 1).padStart(2, "0")}</span>
                   <span>
                     <span className="block text-[17px] font-medium tracking-[-0.015em]">
                       {s.k}: {s.title}
                     </span>
-                    {i === step ? <span className="mt-1.5 block text-[15px] leading-snug text-mute">{s.body}</span> : null}
+                    <AnimatePresence initial={false}>
+                      {i === step ? (
+                        <motion.span
+                          key="body"
+                          className="block overflow-hidden"
+                          initial={{ height: 0, opacity: 0 }}
+                          animate={{ height: "auto", opacity: 1 }}
+                          exit={{ height: 0, opacity: 0 }}
+                          transition={{ duration: 0.35, ease: EASE }}
+                        >
+                          <span className="block pt-1.5 text-[15px] leading-snug text-mute">{s.body}</span>
+                        </motion.span>
+                      ) : null}
+                    </AnimatePresence>
                   </span>
                   {i === step && auto && visible && !reduced ? <span key={step} className="walk-timer absolute bottom-0 left-0 h-px bg-accent" aria-hidden /> : null}
                 </button>
@@ -198,7 +214,18 @@ export function ProductWalkthrough() {
                 <span className="demo-label">Illustrative interface · demo data</span>
               </div>
               <div className="min-h-[340px] p-4 md:p-6">
-                <Screen step={step} />
+                <AnimatePresence mode="wait" initial={false}>
+                  <motion.div
+                    key={step}
+                    className="h-full"
+                    initial={{ opacity: 0, x: 24 }}
+                    animate={{ opacity: 1, x: 0 }}
+                    exit={{ opacity: 0, x: -24 }}
+                    transition={{ duration: 0.32, ease: EASE }}
+                  >
+                    <Screen step={step} />
+                  </motion.div>
+                </AnimatePresence>
               </div>
             </div>
             <div className="mt-5 flex flex-wrap items-center justify-between gap-4">

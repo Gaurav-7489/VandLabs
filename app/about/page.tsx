@@ -4,6 +4,7 @@ import { pageMetadata } from "@/lib/seo";
 import { PageHero } from "@/components/ui/PageHero";
 import { ZeroGravity } from "@/components/ui/ZeroGravity";
 import { Contact as FinalCta } from "@/components/home/Contact";
+import { Item, Reveal, SplitHeading, Stagger } from "@/components/motion";
 
 export const metadata = pageMetadata({
   title: "About",
@@ -54,10 +55,8 @@ export default function AboutPage() {
         <div className="container-x">
           <div className="flex flex-wrap items-end justify-between gap-4">
             <div>
-              <p className="t-eyebrow">One team</p>
-              <h2 id="disciplines-title" className="t-section mt-4 max-w-[18ch]">
-                Seven disciplines, one fabric.
-              </h2>
+              <Reveal as="p" y={12} className="t-eyebrow">One team</Reveal>
+              <SplitHeading as="h2" id="disciplines-title" className="t-section mt-4 max-w-[18ch]" text="Seven disciplines, one fabric." />
             </div>
             <p className="max-w-[40ch] text-[15px] text-mute">Drag a card and throw it. Every discipline is connected to the others.</p>
           </div>
@@ -88,14 +87,14 @@ export default function AboutPage() {
           <h2 id="pillars" className="t-eyebrow">
             Principles in practice
           </h2>
-          <div className="mt-8 grid gap-px border border-line bg-line md:grid-cols-3">
+          <Stagger as="div" gap={0.1} className="mt-8 grid gap-px border border-line bg-line md:grid-cols-3">
             {pillars.map((p) => (
-              <div key={p.title} className="bg-ink p-6 md:p-10">
+              <Item as="div" key={p.title} className="bg-ink p-6 md:p-10">
                 <h3 className="t-card">{p.title}</h3>
                 <p className="mt-4 text-[16px] leading-[1.6] text-mute">{p.body}</p>
-              </div>
+              </Item>
             ))}
-          </div>
+          </Stagger>
           <dl className="mt-16 grid gap-8 border-t border-line pt-8 sm:grid-cols-3">
             <div>
               <dt className="t-eyebrow">Divisions</dt>

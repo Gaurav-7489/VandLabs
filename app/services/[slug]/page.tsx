@@ -5,6 +5,7 @@ import { divisions, getService, methodology, services, site, works } from "@/lib
 import { JsonLd, pageMetadata } from "@/lib/seo";
 import { PageHero } from "@/components/ui/PageHero";
 import { Contact as FinalCta } from "@/components/home/Contact";
+import { Item, Reveal, SplitHeading, Stagger } from "@/components/motion";
 
 export const dynamicParams = false;
 
@@ -86,41 +87,41 @@ export default async function ServicePage({ params }: { params: Promise<{ slug: 
       <section data-theme={chapter} aria-labelledby="audience" className="py-16 md:py-24">
         <div className="container-x grid gap-10 lg:grid-cols-12">
           <SectionHead id="audience" eyebrow="Who it is for" title="Typical clients for this work." />
-          <ul className="grid gap-px border border-line bg-line sm:grid-cols-3 lg:col-span-7 lg:col-start-6">
+          <Stagger as="ul" gap={0.08} className="grid gap-px border border-line bg-line sm:grid-cols-3 lg:col-span-7 lg:col-start-6">
             {s.audience.map((a) => (
-              <li key={a} className="bg-ink p-6 text-[17px] leading-snug">
+              <Item as="li" key={a} className="bg-ink p-6 text-[17px] leading-snug">
                 {a}
-              </li>
+              </Item>
             ))}
-          </ul>
+          </Stagger>
         </div>
       </section>
 
       <section id="capabilities" data-theme={chapter} aria-labelledby="caps" className="scroll-mt-20 py-16 md:py-24">
         <div className="container-x grid gap-10 lg:grid-cols-12">
           <SectionHead id="caps" eyebrow="Capabilities" title="What the service covers." />
-          <div className="grid gap-px border border-line bg-line sm:grid-cols-2 lg:col-span-7 lg:col-start-6">
+          <Stagger as="div" gap={0.08} className="grid gap-px border border-line bg-line sm:grid-cols-2 lg:col-span-7 lg:col-start-6">
             {s.capabilities.map((c) => (
-              <article key={c.id} id={c.id} className="scroll-mt-24 bg-ink p-6 target:bg-ink-3 md:p-8">
+              <Item as="article" key={c.id} id={c.id} className="scroll-mt-24 bg-ink p-6 target:bg-ink-3 md:p-8">
                 <h3 className="text-[20px] font-medium tracking-[-0.015em]">{c.title}</h3>
                 <p className="mt-2 text-[16px] leading-[1.55] text-mute">{c.body}</p>
-              </article>
+              </Item>
             ))}
-          </div>
+          </Stagger>
         </div>
       </section>
 
       <section data-theme={chapter} aria-labelledby="deliverables" className="py-16 md:py-24">
         <div className="container-x grid gap-10 lg:grid-cols-12">
           <SectionHead id="deliverables" eyebrow="Deliverables" title="What you receive." />
-          <ul className="grid border-l border-t border-line sm:grid-cols-2 lg:col-span-7 lg:col-start-6">
+          <Stagger as="ul" gap={0.06} className="grid border-l border-t border-line sm:grid-cols-2 lg:col-span-7 lg:col-start-6">
             {s.deliverables.map((d, i) => (
-              <li key={d} className="flex items-baseline gap-4 border-b border-r border-line px-5 py-5 text-[17px]">
+              <Item as="li" key={d} className="flex items-baseline gap-4 border-b border-r border-line px-5 py-5 text-[17px]">
                 <span className="font-mono text-[13px] text-accent">{String(i + 1).padStart(2, "0")}</span>
                 {d}
-              </li>
+              </Item>
             ))}
-          </ul>
+          </Stagger>
         </div>
       </section>
 
@@ -144,11 +145,9 @@ export default async function ServicePage({ params }: { params: Promise<{ slug: 
       {projects.length > 0 ? (
         <section data-theme="paper" aria-labelledby="projects" className="py-16 md:py-24">
           <div className="container-x">
-            <p className="t-eyebrow">Projects</p>
-            <h2 id="projects" className="t-h2 mt-4">
-              Where we have done this.
-            </h2>
-            <div className="mt-10 grid gap-8 md:grid-cols-2">
+            <Reveal as="p" y={12} className="t-eyebrow">Projects</Reveal>
+            <SplitHeading as="h2" id="projects" className="t-h2 mt-4" text="Where we have done this." />
+            <Stagger as="div" gap={0.12} className="mt-10 grid gap-8 md:grid-cols-2">
               {projects.map((w) => (
                 <Link key={w.slug} href={`/works/${w.slug}`} className="group block">
                   {w.cover ? (
@@ -169,7 +168,7 @@ export default async function ServicePage({ params }: { params: Promise<{ slug: 
                   </span>
                 </Link>
               ))}
-            </div>
+            </Stagger>
           </div>
         </section>
       ) : null}
@@ -177,13 +176,13 @@ export default async function ServicePage({ params }: { params: Promise<{ slug: 
       <section data-theme={chapter} aria-labelledby="tech" className="py-16 md:py-24">
         <div className="container-x grid gap-10 lg:grid-cols-12">
           <SectionHead id="tech" eyebrow="Technologies" title="Tools we use for this." />
-          <ul className="flex flex-wrap content-start gap-2 lg:col-span-7 lg:col-start-6">
+          <Stagger as="ul" gap={0.04} className="flex flex-wrap content-start gap-2 lg:col-span-7 lg:col-start-6">
             {s.technologies.map((t) => (
-              <li key={t} className="inline-flex h-10 items-center border border-line-2 px-4 text-[15px]">
+              <Item as="li" key={t} className="inline-flex h-10 items-center border border-line-2 px-4 text-[15px]">
                 {t}
-              </li>
+              </Item>
             ))}
-          </ul>
+          </Stagger>
         </div>
       </section>
 
@@ -208,13 +207,13 @@ export default async function ServicePage({ params }: { params: Promise<{ slug: 
 
       <section data-theme={chapter} aria-labelledby="related" className="py-16 md:py-24">
         <div className="container-x">
-          <p className="t-eyebrow">Related services</p>
+          <Reveal as="p" y={12} className="t-eyebrow">Related services</Reveal>
           <h2 id="related" className="sr-only">
             Related services
           </h2>
-          <ul className="mt-6 grid gap-6 md:grid-cols-2">
+          <Stagger as="ul" gap={0.1} className="mt-6 grid gap-6 md:grid-cols-2">
             {related.map((r) => (
-              <li key={r.slug} data-tone={r.division === "studio" ? "studio" : r.slug === "data-intelligence" ? "data" : "intelligence"}>
+              <Item as="li" key={r.slug} data-tone={r.division === "studio" ? "studio" : r.slug === "data-intelligence" ? "data" : "intelligence"}>
                 <Link href={`/services/${r.slug}`} className="group flex h-full flex-col border border-line bg-ink-2 p-6 transition-colors hover:border-line-2 md:p-8">
                   <span className="font-mono text-[13px] text-accent">{r.index}</span>
                   <span className="t-card mt-3">{r.title}</span>
@@ -223,9 +222,9 @@ export default async function ServicePage({ params }: { params: Promise<{ slug: 
                     Explore <span className="arrow" aria-hidden>↗</span>
                   </span>
                 </Link>
-              </li>
+              </Item>
             ))}
-          </ul>
+          </Stagger>
         </div>
       </section>
 

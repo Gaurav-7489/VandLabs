@@ -2,6 +2,7 @@ import Image from "next/image";
 import Link from "next/link";
 import { automotive, works, type Work } from "@/lib/content";
 import { ProductPreview } from "@/components/home/ProductPreview";
+import { Item, Reveal, SplitHeading, Stagger } from "@/components/motion";
 
 function Facts({ w }: { w: Work }) {
   const b = w.brief;
@@ -52,19 +53,17 @@ export function SelectedWork() {
       <div className="container-x">
         <div className="flex flex-wrap items-end justify-between gap-6">
           <div>
-            <p className="t-eyebrow">Selected work</p>
-            <h2 id="work-title" className="t-section mt-4 max-w-[14ch]">
-              Work for businesses that needed more than a website.
-            </h2>
+            <Reveal as="p" y={12} className="t-eyebrow">Selected work</Reveal>
+            <SplitHeading as="h2" id="work-title" className="t-section mt-4 max-w-[14ch]" text="Work for businesses that needed more than a website." />
           </div>
           <Link href="/works" className="text-link">
             All work <span className="arrow" aria-hidden>↗</span>
           </Link>
         </div>
 
-        <div className="mt-14 grid gap-x-[clamp(1.5rem,3vw,3.5rem)] gap-y-16 lg:mt-20 lg:grid-cols-12">
+        <Stagger gap={0.16} className="mt-14 grid gap-x-[clamp(1.5rem,3vw,3.5rem)] gap-y-16 lg:mt-20 lg:grid-cols-12">
           {lead ? (
-            <article className="lg:col-span-7">
+            <Item as="article" y={48} className="lg:col-span-7">
               <Link href={`/works/${lead.slug}`} className="group block" aria-label={`${lead.title} case study`}>
                 <Cover w={lead} sizes="(min-width: 1024px) 58vw, 100vw" ratio="aspect-[4/3]" />
               </Link>
@@ -82,11 +81,11 @@ export function SelectedWork() {
               <Link href={`/works/${lead.slug}`} className="text-link mt-4">
                 Read the case study <span className="arrow" aria-hidden>↗</span>
               </Link>
-            </article>
+            </Item>
           ) : null}
 
           {second ? (
-            <article className="lg:col-span-5 lg:pt-[18%]">
+            <Item as="article" y={48} className="lg:col-span-5 lg:pt-[18%]">
               <Link href={`/works/${second.slug}`} className="group block" aria-label={`${second.title} case study`}>
                 <Cover w={second} sizes="(min-width: 1024px) 40vw, 100vw" ratio="aspect-[4/5]" />
               </Link>
@@ -104,10 +103,10 @@ export function SelectedWork() {
               <Link href={`/works/${second.slug}`} className="text-link mt-4">
                 Read the case study <span className="arrow" aria-hidden>↗</span>
               </Link>
-            </article>
+            </Item>
           ) : null}
 
-          <article className="theme-dark grid overflow-hidden border border-line lg:col-span-12 lg:grid-cols-12">
+          <Item as="article" y={48} className="theme-dark grid overflow-hidden border border-line lg:col-span-12 lg:grid-cols-12">
             <div className="flex flex-col justify-between gap-8 p-6 md:p-10 lg:col-span-5">
               <div>
                 <p className="flex flex-wrap items-center gap-3">
@@ -127,8 +126,8 @@ export function SelectedWork() {
             <div className="relative border-t border-line bg-ink-2 p-4 md:p-6 lg:col-span-7 lg:border-l lg:border-t-0">
               <ProductPreview />
             </div>
-          </article>
-        </div>
+          </Item>
+        </Stagger>
       </div>
     </section>
   );

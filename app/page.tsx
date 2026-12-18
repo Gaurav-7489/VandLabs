@@ -4,15 +4,12 @@ import { Divisions } from "@/components/home/Divisions";
 import { Expertise } from "@/components/home/Expertise";
 import { ProductWalkthrough } from "@/components/home/ProductWalkthrough";
 import { Process } from "@/components/home/Process";
+import { GlobeFlight } from "@/components/home/GlobeFlight";
 import { GlobalPresence } from "@/components/home/GlobalPresence";
 import { Testimonials } from "@/components/home/Testimonials";
 import { Contact } from "@/components/home/Contact";
 
-/*
- * Homepage, about ten screens. Each section names a chapter (data-theme) and the page eases into it:
- * night (hero) → paper (work) → night (divisions, services, process) → graphite (product)
- * → warm (presence) → paper (clients) → contact.
- */
+/* Homepage: hero, work, divisions, services, product, process, the globe flight, presence, clients, contact. */
 export default function HomePage() {
   return (
     <>
@@ -22,6 +19,7 @@ export default function HomePage() {
       <Expertise />
       <ProductWalkthrough />
       <Process />
+      <GlobeFlight />
       <GlobalPresence />
       <Testimonials />
       <Contact />

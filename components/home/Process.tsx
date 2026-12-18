@@ -1,5 +1,6 @@
 import { methodology } from "@/lib/content";
 import { rng } from "@/lib/mark";
+import { Item, Reveal, SplitHeading, Stagger } from "@/components/motion";
 
 /* The same twelve points in four states: scattered, set on a blueprint, connected, expanding. */
 const r = rng(4);
@@ -49,18 +50,16 @@ export function Process() {
       <div className="container-x">
         <div className="grid gap-6 lg:grid-cols-12">
           <div className="lg:col-span-6">
-            <p className="t-eyebrow">How we work</p>
-            <h2 id="process-title" className="t-section mt-4">
-              From problem to product.
-            </h2>
+            <Reveal as="p" y={12} className="t-eyebrow">How we work</Reveal>
+            <SplitHeading as="h2" id="process-title" className="t-section mt-4" text="From problem to product." />
           </div>
-          <p className="t-lead text-mute lg:col-span-5 lg:col-start-8 lg:self-end">
+          <Reveal as="p" delay={0.12} className="t-lead text-mute lg:col-span-5 lg:col-start-8 lg:self-end">
             Four stages, with you involved in each. Nothing is built before the problem is understood.
-          </p>
+          </Reveal>
         </div>
-        <ol className="mt-12 grid gap-px border border-line bg-line sm:grid-cols-2 lg:mt-16 lg:grid-cols-4">
+        <Stagger as="ol" gap={0.1} className="mt-12 grid gap-px border border-line bg-line sm:grid-cols-2 lg:mt-16 lg:grid-cols-4">
           {methodology.map((m, i) => (
-            <li key={m.title} className="flex flex-col gap-6 bg-ink p-6 md:p-8" data-reveal style={{ ["--reveal-delay" as string]: `${i * 90}ms` }}>
+            <Item as="li" key={m.title} className="flex flex-col gap-6 bg-ink p-6 md:p-8">
               <div className="flex items-baseline justify-between">
                 <span className="font-mono text-[13px] text-accent">{m.index}</span>
                 <span className="t-eyebrow">{m.state}</span>
@@ -71,9 +70,9 @@ export function Process() {
                 <p className="t-body mt-3">{m.body}</p>
                 <p className="mt-3 text-[15px] leading-[1.55] text-mute">{m.detail}</p>
               </div>
-            </li>
+            </Item>
           ))}
-        </ol>
+        </Stagger>
       </div>
     </section>
   );

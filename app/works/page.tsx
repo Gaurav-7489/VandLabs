@@ -5,6 +5,7 @@ import { pageMetadata } from "@/lib/seo";
 import { PageHero } from "@/components/ui/PageHero";
 import { ProductPreview } from "@/components/home/ProductPreview";
 import { Contact as FinalCta } from "@/components/home/Contact";
+import { Item, Stagger } from "@/components/motion";
 
 export const metadata = pageMetadata({
   title: "Work",
@@ -26,9 +27,9 @@ export default function WorksPage() {
       />
       <section data-theme="paper" aria-label="Case studies" className="pb-20 md:pb-28">
         <div className="container-x">
-          <ul className="grid gap-x-[clamp(1.5rem,3vw,3.5rem)] gap-y-20 md:grid-cols-2">
+          <Stagger as="ul" gap={0.15} className="grid gap-x-[clamp(1.5rem,3vw,3.5rem)] gap-y-20 md:grid-cols-2">
             {published.map((w, i) => (
-              <li key={w.slug} className={i % 2 ? "md:pt-28" : ""}>
+              <Item as="li" y={48} key={w.slug} className={i % 2 ? "md:pt-28" : ""}>
                 <Link href={`/works/${w.slug}`} className="group block" aria-label={`${w.title} case study`}>
                   {w.cover ? (
                     <span className="block aspect-[4/5] overflow-hidden bg-ink-3">
@@ -59,9 +60,9 @@ export default function WorksPage() {
                     ))}
                   </span>
                 </Link>
-              </li>
+              </Item>
             ))}
-          </ul>
+          </Stagger>
         </div>
       </section>
 

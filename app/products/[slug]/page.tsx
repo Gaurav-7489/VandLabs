@@ -6,6 +6,7 @@ import { PageHero } from "@/components/ui/PageHero";
 import { ProductPreview } from "@/components/home/ProductPreview";
 import { ProductWalkthrough } from "@/components/home/ProductWalkthrough";
 import { Contact as FinalCta } from "@/components/home/Contact";
+import { Item, Reveal, SplitHeading, Stagger } from "@/components/motion";
 
 export const dynamicParams = false;
 
@@ -56,19 +57,17 @@ export default async function ProductPage({ params }: { params: Promise<{ slug: 
       <section data-theme="graphite" aria-labelledby="problems" className="py-16 md:py-24">
         <div className="container-x grid gap-10 lg:grid-cols-12">
           <div className="lg:col-span-4">
-            <p className="t-eyebrow">The problem</p>
-            <h2 id="problems" className="t-h2 mt-4 max-w-[16ch]">
-              What slows an automotive business down.
-            </h2>
+            <Reveal as="p" y={12} className="t-eyebrow">The problem</Reveal>
+            <SplitHeading as="h2" id="problems" className="t-h2 mt-4 max-w-[16ch]" text="What slows an automotive business down." />
           </div>
-          <ul className="grid gap-px border border-line bg-line sm:grid-cols-2 lg:col-span-8 lg:grid-cols-3">
+          <Stagger as="ul" gap={0.08} className="grid gap-px border border-line bg-line sm:grid-cols-2 lg:col-span-8 lg:grid-cols-3">
             {p.problems.map((x) => (
-              <li key={x.title} className="bg-ink p-6">
+              <Item as="li" key={x.title} className="bg-ink p-6">
                 <h3 className="text-[18px] font-medium">{x.title}</h3>
                 <p className="mt-2 text-[15px] leading-[1.55] text-mute">{x.body}</p>
-              </li>
+              </Item>
             ))}
-          </ul>
+          </Stagger>
         </div>
       </section>
 
@@ -79,19 +78,17 @@ export default async function ProductPage({ params }: { params: Promise<{ slug: 
       <section data-theme="graphite" aria-labelledby="capabilities" className="py-16 md:py-24">
         <div className="container-x grid gap-10 lg:grid-cols-12">
           <div className="lg:col-span-4">
-            <p className="t-eyebrow">Capabilities</p>
-            <h2 id="capabilities" className="t-h2 mt-4 max-w-[16ch]">
-              What the platform is being built to do.
-            </h2>
+            <Reveal as="p" y={12} className="t-eyebrow">Capabilities</Reveal>
+            <SplitHeading as="h2" id="capabilities" className="t-h2 mt-4 max-w-[16ch]" text="What the platform is being built to do." />
           </div>
-          <ul className="grid gap-px border border-line bg-line sm:grid-cols-2 lg:col-span-8 lg:grid-cols-3">
+          <Stagger as="ul" gap={0.08} className="grid gap-px border border-line bg-line sm:grid-cols-2 lg:col-span-8 lg:grid-cols-3">
             {p.capabilities.map((c) => (
-              <li key={c.title} className="bg-ink p-6">
+              <Item as="li" key={c.title} className="bg-ink p-6">
                 <h3 className="text-[18px] font-medium">{c.title}</h3>
                 <p className="mt-2 text-[15px] leading-[1.55] text-mute">{c.body}</p>
-              </li>
+              </Item>
             ))}
-          </ul>
+          </Stagger>
         </div>
       </section>
 

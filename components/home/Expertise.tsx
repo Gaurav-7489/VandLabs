@@ -4,6 +4,8 @@ import Link from "next/link";
 import { useId, useRef, useState, type KeyboardEvent, type ReactNode } from "react";
 import { services } from "@/lib/content";
 import { LogoMark } from "@/components/ui/Logo";
+import { AnimatePresence, motion } from "motion/react";
+import { EASE, SplitHeading, Reveal } from "@/components/motion";
 
 /* ---------------------------------------------------------------- demos (all illustrative) */
 
@@ -208,10 +210,8 @@ export function Expertise() {
       <div className="container-x">
         <div className="grid gap-6 lg:grid-cols-12">
           <div className="lg:col-span-6">
-            <p className="t-eyebrow">What we build</p>
-            <h2 id="expertise-title" className="t-section mt-4">
-              Five ways we help a business grow.
-            </h2>
+            <Reveal as="p" y={12} className="t-eyebrow">What we build</Reveal>
+            <SplitHeading as="h2" id="expertise-title" className="t-section mt-4" text="Five ways we help a business grow." />
           </div>
           <div className="lg:col-span-5 lg:col-start-8 lg:self-end">
             <Link href="/services" className="text-link">
@@ -236,10 +236,14 @@ export function Expertise() {
                 tabIndex={i === active ? 0 : -1}
                 onClick={() => setActive(i)}
                 data-tone={x.division === "studio" ? "studio" : x.slug === "data-intelligence" ? "data" : "intelligence"}
-                className={`expertise-tab group grid w-full grid-cols-[2.5rem_1fr] items-baseline border-b border-line py-5 text-left transition-colors duration-200 ${
+                className={`expertise-tab group relative grid w-full grid-cols-[2.5rem_1fr] items-baseline border-b border-line py-5 text-left transition-colors duration-200 ${
                   i === active ? "text-fg" : "text-mute hover:text-fg"
                 }`}
               >
+                {/* the active marker slides between tabs */}
+                {i === active ? (
+                  <motion.span layoutId={`${base}-tab-marker`} className="absolute -bottom-px left-0 h-[2px] w-full bg-accent" transition={{ type: "spring", stiffness: 380, damping: 34 }} aria-hidden />
+                ) : null}
                 <span className={`font-mono text-[13px] ${i === active ? "text-accent" : ""}`}>{x.index}</span>
                 <span>
                   <span className="block text-[clamp(1.125rem,1rem+0.5vw,1.5rem)] font-extrabold uppercase leading-none [font-stretch:88%]">{x.title}</span>
@@ -261,9 +265,18 @@ export function Expertise() {
             data-tone={s.division === "studio" ? "studio" : s.slug === "data-intelligence" ? "data" : "intelligence"}
           >
             <Viewfinder index={active} total={services.length}>
-              <div key={s.slug} className="demo-stage h-[min(52svh,460px)]">
-                {DEMOS[s.slug]?.node}
-              </div>
+              <AnimatePresence mode="wait" initial={false}>
+                <motion.div
+                  key={s.slug}
+                  className="demo-stage h-[min(52svh,460px)]"
+                  initial={{ opacity: 0, y: 18, filter: "blur(6px)" }}
+                  animate={{ opacity: 1, y: 0, filter: "blur(0px)" }}
+                  exit={{ opacity: 0, y: -12, filter: "blur(4px)" }}
+                  transition={{ duration: 0.35, ease: EASE }}
+                >
+                  {DEMOS[s.slug]?.node}
+                </motion.div>
+              </AnimatePresence>
             </Viewfinder>
             <div className="mt-5 flex flex-wrap items-center justify-between gap-4">
               <p className="max-w-[56ch] text-[15px] text-mute">
@@ -302,8 +315,18 @@ export function Expertise() {
                     </span>
                   </button>
                 </h3>
+                <AnimatePresence initial={false}>
                 {open ? (
-                  <div id={`${base}-acc-${i}`} className="pb-6">
+                  <motion.div
+                    key="body"
+                    id={`${base}-acc-${i}`}
+                    className="overflow-hidden"
+                    initial={{ height: 0, opacity: 0 }}
+                    animate={{ height: "auto", opacity: 1 }}
+                    exit={{ height: 0, opacity: 0 }}
+                    transition={{ duration: 0.4, ease: EASE }}
+                  >
+                  <div className="pb-6">
                     <p className="t-body text-mute">{x.proposition}</p>
                     <div className="mt-5">
                       <Viewfinder index={i} total={services.length}>
@@ -318,7 +341,9 @@ export function Expertise() {
                       Explore {x.short.toLowerCase()} <span className="arrow" aria-hidden>↗</span>
                     </Link>
                   </div>
+                  </motion.div>
                 ) : null}
+                </AnimatePresence>
               </div>
             );
           })}

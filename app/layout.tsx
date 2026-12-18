@@ -1,4 +1,3 @@
-import { ViewTransition } from "react";
 import type { Metadata, Viewport } from "next";
 import { Archivo } from "next/font/google";
 import localFont from "next/font/local";
@@ -12,6 +11,7 @@ import { ScrollProgress } from "@/components/layout/ScrollProgress";
 import { SectionScene } from "@/components/layout/SectionScene";
 import { InkRipple } from "@/components/layout/InkRipple";
 import { themeInitScript } from "@/components/layout/ThemeToggle";
+import { MotionProvider } from "@/components/motion/MotionProvider";
 import { Toaster } from "@/components/ui/Toaster";
 import { site } from "@/lib/content";
 import { JsonLd, organizationLd } from "@/lib/seo";
@@ -79,6 +79,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
         <script dangerouslySetInnerHTML={{ __html: themeInitScript }} />
       </head>
       <body className="bg-ink text-fg">
+        <MotionProvider>
         <SectionScene />
         <SmoothScroll />
         <RevealObserver />
@@ -88,11 +89,12 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
         <Toaster />
         <Nav />
         <main id="main" tabIndex={-1} className="outline-none">
-          {/* route changes run as a View Transition: a short cross-fade, and work images morph into their case study */}
-          <ViewTransition>{children}</ViewTransition>
+          {/* route changes: each new page rises in (app/template.tsx, Framer Motion) */}
+          {children}
         </main>
         <Footer />
         <JsonLd data={organizationLd} />
+        </MotionProvider>
       </body>
     </html>
   );

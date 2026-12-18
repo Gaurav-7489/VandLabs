@@ -3,6 +3,7 @@ import { divisions, products, services, site } from "@/lib/content";
 import { BackToTop } from "@/components/layout/BackToTop";
 import { LiveWordmark } from "@/components/ui/LiveWordmark";
 import { CopyEmail } from "@/components/ui/Toaster";
+import { Item, Reveal, Stagger } from "@/components/motion";
 
 const COMPANY = [
   { label: "Work", href: "/works" },
@@ -20,7 +21,7 @@ export function Footer() {
       </h2>
 
       <div className="container-x">
-        <div className="grid gap-10 border-b border-line py-14 sm:grid-cols-2 lg:grid-cols-12 lg:gap-6 lg:py-20">
+        <Stagger as="div" gap={0.08} className="grid gap-10 border-b border-line py-14 sm:grid-cols-2 lg:grid-cols-12 lg:gap-6 lg:py-20">
           {(["studio", "intelligence"] as const).map((d) => (
             <nav key={d} aria-label={divisions[d].name} className="lg:col-span-3" data-tone={d}>
               <Link href={`/${d}`} className="t-eyebrow hover:text-fg">
@@ -30,18 +31,18 @@ export function Footer() {
                 {services
                   .filter((s) => s.division === d)
                   .map((s) => (
-                    <li key={s.slug}>
+                    <Item as="li" key={s.slug}>
                       <Link href={`/services/${s.slug}`} className="flex min-h-10 items-center text-[16px] hover:text-accent">
                         {s.title}
                       </Link>
-                    </li>
+                    </Item>
                   ))}
               </ul>
             </nav>
           ))}
 
           <nav aria-label="Company" className="lg:col-span-2">
-            <p className="t-eyebrow">Company</p>
+            <Reveal as="p" y={12} className="t-eyebrow">Company</Reveal>
             <ul className="mt-4">
               {COMPANY.map((n) => (
                 <li key={n.href}>
@@ -62,7 +63,7 @@ export function Footer() {
 
           <div className="flex flex-col gap-6 lg:col-span-4">
             <div>
-              <p className="t-eyebrow">Start a conversation</p>
+              <Reveal as="p" y={12} className="t-eyebrow">Start a conversation</Reveal>
               <span className="mt-2 flex items-center gap-2">
                 <a href={`mailto:${site.email}`} className="text-link text-[clamp(1.25rem,1rem+1vw,1.75rem)] tracking-[-0.02em]">
                   {site.email}
@@ -71,14 +72,14 @@ export function Footer() {
               </span>
             </div>
             <div>
-              <p className="t-eyebrow">Studio</p>
+              <Reveal as="p" y={12} className="t-eyebrow">Studio</Reveal>
               <p className="mt-2 text-[16px]">{site.location}</p>
             </div>
             <Link href="/contact" className="btn btn-primary self-start">
               Start a project
             </Link>
           </div>
-        </div>
+        </Stagger>
       </div>
 
       <div className="container-x pt-8 md:pt-10">

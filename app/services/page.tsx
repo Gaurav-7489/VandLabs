@@ -4,6 +4,7 @@ import { divisions, services } from "@/lib/content";
 import { pageMetadata } from "@/lib/seo";
 import { PageHero } from "@/components/ui/PageHero";
 import { Contact as FinalCta } from "@/components/home/Contact";
+import { Item, Stagger } from "@/components/motion";
 
 export const metadata = pageMetadata({
   title: "Services",
@@ -36,11 +37,11 @@ export default function ServicesPage() {
                 About {d === "studio" ? "Studio" : "Intelligence"} <span className="arrow" aria-hidden>↗</span>
               </Link>
             </div>
-            <ol className="mt-8 grid gap-6">
+            <Stagger as="ol" gap={0.12} className="mt-8 grid gap-6">
               {services
                 .filter((s) => s.division === d)
                 .map((s) => (
-                  <li key={s.slug}>
+                  <Item as="li" y={40} whileHover={{ y: -6 }} key={s.slug}>
                     <Link
                       href={`/services/${s.slug}`}
                       className="group grid overflow-hidden border border-line bg-ink-2 transition-colors duration-200 hover:border-line-2 md:grid-cols-12"
@@ -70,9 +71,9 @@ export default function ServicesPage() {
                         </span>
                       </span>
                     </Link>
-                  </li>
+                  </Item>
                 ))}
-            </ol>
+            </Stagger>
           </div>
         </section>
       ))}

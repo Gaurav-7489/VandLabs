@@ -3,6 +3,7 @@ import Link from "next/link";
 import { automotive, divisions, services, works, type Division } from "@/lib/content";
 import { PageHero } from "@/components/ui/PageHero";
 import { Contact as FinalCta } from "@/components/home/Contact";
+import { Item, Reveal, SplitHeading, Stagger } from "@/components/motion";
 
 const HERO_IMAGE = {
   studio: { src: "/images/disciplines/branding-b.webp", alt: "Studio render: identity pieces and interface frames arranged on a desk under warm light" },
@@ -59,31 +60,30 @@ export function DivisionPage({ division }: { division: Division }) {
       <section data-theme={division} aria-labelledby="solves" className="py-20 md:py-28">
         <div className="container-x grid gap-10 lg:grid-cols-12">
           <div className="lg:col-span-4">
-            <p className="t-eyebrow">What it solves</p>
-            <h2 id="solves" className="t-h2 mt-4 max-w-[16ch]">
-              The problems we are usually asked to fix.
-            </h2>
+            <Reveal as="p" y={12} className="t-eyebrow">What it solves</Reveal>
+            <SplitHeading as="h2" id="solves" className="t-h2 mt-4 max-w-[16ch]" text="The problems we are usually asked to fix." />
           </div>
-          <ul className="grid gap-px border border-line bg-line sm:grid-cols-2 lg:col-span-8">
+          <Stagger as="ul" gap={0.08} className="grid gap-px border border-line bg-line sm:grid-cols-2 lg:col-span-8">
             {SOLVES[division].map((x) => (
-              <li key={x.t} className="bg-ink p-6 md:p-8">
+              <Item as="li" key={x.t} className="bg-ink p-6 md:p-8">
                 <h3 className="text-[19px] font-medium tracking-[-0.015em]">{x.t}</h3>
                 <p className="mt-2 text-[16px] leading-[1.55] text-mute">{x.b}</p>
-              </li>
+              </Item>
             ))}
-          </ul>
+          </Stagger>
         </div>
       </section>
 
       <section id="services" data-theme={division} aria-labelledby="caps" className="scroll-mt-20 pb-20 md:pb-28">
         <div className="container-x">
-          <p className="t-eyebrow">Services</p>
+          <Reveal as="p" y={12} className="t-eyebrow">Services</Reveal>
           <h2 id="caps" className="t-section mt-4">
             What {division === "studio" ? "Studio" : "Intelligence"} delivers.
           </h2>
-          <div className="mt-12 grid gap-6 md:grid-cols-2 lg:grid-cols-3">
+          <Stagger as="div" gap={0.1} className="mt-12 grid gap-6 md:grid-cols-2 lg:grid-cols-3">
             {caps.map((s) => (
-              <Link key={s.slug} href={`/services/${s.slug}`} className="group flex flex-col border border-line bg-ink-2 transition-colors duration-200 hover:border-line-2">
+              <Item key={s.slug} y={40} whileHover={{ y: -8 }} className="flex">
+              <Link href={`/services/${s.slug}`} className="group flex w-full flex-col border border-line bg-ink-2 transition-colors duration-200 hover:border-line-2">
                 <span className="relative block aspect-[16/10] overflow-hidden">
                   <Image src={s.image.src} alt={s.image.alt} fill sizes="(min-width: 1024px) 33vw, (min-width: 768px) 50vw, 100vw" className="object-cover transition-transform duration-[900ms] ease-[var(--ease-out)] group-hover:scale-[1.03]" />
                 </span>
@@ -103,8 +103,9 @@ export function DivisionPage({ division }: { division: Division }) {
                   </span>
                 </span>
               </Link>
+              </Item>
             ))}
-          </div>
+          </Stagger>
         </div>
       </section>
 
@@ -145,7 +146,7 @@ export function DivisionPage({ division }: { division: Division }) {
 
       <section data-theme={otherKey} aria-labelledby="other" className="py-20 md:py-24">
         <div className="container-x">
-          <p className="t-eyebrow">The other half of the practice</p>
+          <Reveal as="p" y={12} className="t-eyebrow">The other half of the practice</Reveal>
           <Link href={`/${otherKey}`} className="group mt-5 flex flex-wrap items-end justify-between gap-6">
             <span>
               <span id="other" className="t-section block">

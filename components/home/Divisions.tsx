@@ -1,6 +1,7 @@
 import Image from "next/image";
 import Link from "next/link";
 import { divisions } from "@/lib/content";
+import { Item, Reveal, SplitHeading, Stagger } from "@/components/motion";
 
 const PANELS = [
   {
@@ -25,21 +26,21 @@ export function Divisions() {
       <div className="container-x">
         <div className="grid gap-6 lg:grid-cols-12">
           <div className="lg:col-span-6">
-            <p className="t-eyebrow">Two divisions, one team</p>
-            <h2 id="divisions-title" className="t-section mt-4">
-              Design meets intelligence.
-            </h2>
+            <Reveal as="p" y={12} className="t-eyebrow">Two divisions, one team</Reveal>
+            <SplitHeading as="h2" id="divisions-title" className="t-section mt-4" text="Design meets intelligence." />
           </div>
-          <p className="t-lead text-mute lg:col-span-5 lg:col-start-8 lg:self-end">
+          <Reveal as="p" delay={0.12} className="t-lead text-mute lg:col-span-5 lg:col-start-8 lg:self-end">
             Studio shapes how a business is seen and used. Intelligence improves how it runs. Most projects need both, so both sit in the same team.
-          </p>
+          </Reveal>
         </div>
 
-        <div className="relative mt-12 grid gap-4 md:mt-16 lg:grid-cols-2 lg:gap-0">
+        <Stagger gap={0.14} className="relative mt-12 grid gap-4 md:mt-16 lg:grid-cols-2 lg:gap-0">
           {PANELS.map((p, i) => {
             const d = divisions[p.key];
             return (
-              <article
+              <Item
+                as="article"
+                y={40}
                 key={p.key}
                 data-tone={p.key}
                 className={`division-panel group relative flex flex-col overflow-hidden border border-line bg-ink-2 ${i ? "lg:border-l-0" : ""}`}
@@ -70,7 +71,7 @@ export function Divisions() {
                     {p.cta}
                   </Link>
                 </div>
-              </article>
+              </Item>
             );
           })}
           {/* the bridge: points flowing between the two environments */}
@@ -79,7 +80,7 @@ export function Divisions() {
             <span />
             <span />
           </div>
-        </div>
+        </Stagger>
       </div>
     </section>
   );
