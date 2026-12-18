@@ -1,23 +1,10 @@
 import Link from "next/link";
+import Image from "next/image";
 import { site } from "@/lib/content";
-import { handsSilhouette } from "@/lib/hands";
-import { HandsStage } from "@/components/sections/HandsStage";
 import { CopyEmail } from "@/components/ui/Toaster";
 import { SplitHeading, Reveal } from "@/components/motion";
 
-/** The same hands as the 3D scene, drawn as dots: shown before WebGL loads and where it is unavailable. */
-function HandsDrawing() {
-  const pts = handsSilhouette(1100, 0.12);
-  return (
-    <svg viewBox="0 0 1000 420" className="absolute inset-0 m-auto h-full w-full max-w-[1400px]" aria-hidden preserveAspectRatio="xMidYMid meet">
-      {pts.map(([x, y, o], i) => (
-        <circle key={i} cx={x.toFixed(1)} cy={y.toFixed(1)} r="1.3" fill="#ffffff" fillOpacity={(0.2 + 0.55 * o).toFixed(2)} />
-      ))}
-    </svg>
-  );
-}
-
-/** Screen 9. The invitation, and two hands of light reaching toward each other. */
+/** A cinematic, realistic handshake that blends into the contact section. */
 export function Contact() {
   return (
     <section data-theme="contact" aria-labelledby="cta-title" className="relative overflow-hidden">
@@ -38,7 +25,17 @@ export function Contact() {
           </span>
         </div>
       </div>
-      <HandsStage className="-mt-4 h-[42svh] min-h-[260px] md:h-[50svh]" fallback={<HandsDrawing />} />
+      <div className="relative mt-8 h-[52svh] min-h-[300px] overflow-hidden md:-mt-4 md:h-[66svh]">
+        <Image
+          src="/images/handshake.webp"
+          alt="Two people clasping hands in a dramatic, red-lit handshake"
+          fill
+          sizes="100vw"
+          className="object-cover object-center"
+          data-zoom
+        />
+        <div className="pointer-events-none absolute inset-0 bg-[linear-gradient(to_bottom,#000_0%,transparent_18%,transparent_80%,#000_100%)]" aria-hidden />
+      </div>
     </section>
   );
 }
