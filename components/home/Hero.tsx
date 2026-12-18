@@ -2,13 +2,13 @@
 
 import dynamic from "next/dynamic";
 import Link from "next/link";
-import { useEffect, useMemo, useState } from "react";
+import { Component, useEffect, useMemo, useState, type ReactNode } from "react";
 import { usePointer, useSceneGate } from "@/components/three/gate";
 import { useIsLight } from "@/lib/hooks";
 import { MARK_BOX, sampleMark } from "@/lib/mark";
 import { site } from "@/lib/content";
 
-const HeroScene = dynamic(() => import("@/components/three/HeroScene"), { ssr: false });
+const HeroScene = dynamic(() => import("@/components/three/HeroScene"), { ssr: false, loading: MarkFallback });
 
 /** The assembled mark drawn as dots: shown before WebGL loads and wherever it is unavailable. */
 function MarkFallback() {
@@ -26,6 +26,12 @@ function MarkFallback() {
       ))}
     </svg>
   );
+}
+
+class HeroSceneBoundary extends Component<{ children: ReactNode }, { failed: boolean }> {
+  state = { failed: false };
+  static getDerivedStateFromError() { return { failed: true }; }
+  render() { return this.state.failed ? <MarkFallback /> : this.props.children; }
 }
 
 /**
@@ -76,7 +82,11 @@ export function Hero() {
             ref={gateRef}
             className="relative z-[1] -mx-[clamp(1.25rem,4.5vw,5rem)] h-[44svh] min-h-[300px] lg:absolute lg:inset-y-0 lg:right-[-4vw] lg:mx-0 lg:h-auto lg:w-[56%]"
           >
-            {gate.mount && idle ? <HeroScene pointer={pointer} active={gate.active} reduced={gate.reduced} low={gate.low} light={light} /> : <MarkFallback />}
+            {gate.mount && idle ? (
+              <HeroSceneBoundary>
+                <HeroScene pointer={pointer} active={gate.active} reduced={gate.reduced} low={gate.low} light={light} />
+              </HeroSceneBoundary>
+            ) : <MarkFallback />}
           </div>
         </div>
 

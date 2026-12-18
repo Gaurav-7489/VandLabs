@@ -12,6 +12,10 @@ export function BrandFilm({ film }: { film: keyof typeof FILMS }) {
   const { file, title, description } = FILMS[film];
   const ref = useRef<HTMLVideoElement>(null);
   const [ready, setReady] = useState(false);
+  const [visible, setVisible] = useState(false);
+  const [tabVisible, setTabVisible] = useState(true);
+  const userPaused = useRef(false);
+  const automaticPause = useRef(false);
   const reduced = useReducedMotion();
 
   useEffect(() => {
@@ -24,19 +28,36 @@ export function BrandFilm({ film }: { film: keyof typeof FILMS }) {
       }
     }, { rootMargin: "300px" });
     near.observe(video);
-    // Do not leave a film running offscreen or in a background tab.
-    const visible = new IntersectionObserver(([entry]) => {
-      if (!entry.isIntersecting) video.pause();
-    }, { threshold: 0.1 });
-    visible.observe(video);
-    const onVisibility = () => { if (document.hidden) video.pause(); };
+    // Start only when enough of the film is actually visible; the source is
+    // attached earlier so scrolling into the panel does not block the first frame.
+    const viewport = new IntersectionObserver(([entry]) => {
+      setVisible(entry.isIntersecting && entry.intersectionRatio >= 0.25);
+    }, { threshold: [0, 0.25] });
+    viewport.observe(video);
+    const onVisibility = () => setTabVisible(!document.hidden);
     document.addEventListener("visibilitychange", onVisibility);
     return () => {
       near.disconnect();
-      visible.disconnect();
+      viewport.disconnect();
       document.removeEventListener("visibilitychange", onVisibility);
     };
   }, []);
+
+  useEffect(() => {
+    const video = ref.current;
+    if (!video || !ready) return;
+    if (!visible || !tabVisible) {
+      if (!video.paused) {
+        automaticPause.current = true;
+        video.pause();
+      }
+      return;
+    }
+    if (!reduced && !userPaused.current) {
+      // Muted inline playback is supported by mobile and desktop autoplay policies.
+      void video.play().catch(() => { /* Native controls remain usable if autoplay is blocked. */ });
+    }
+  }, [ready, visible, tabVisible, reduced]);
 
   return (
     <section data-theme="graphite" aria-label={title} className="py-12 md:py-20">
@@ -53,7 +74,16 @@ export function BrandFilm({ film }: { film: keyof typeof FILMS }) {
             preload="none"
             controls
             playsInline
-            muted={reduced}
+            muted
+            loop
+            onPlay={() => {
+              userPaused.current = false;
+              automaticPause.current = false;
+            }}
+            onPause={() => {
+              if (automaticPause.current) automaticPause.current = false;
+              else userPaused.current = true;
+            }}
             aria-label={title}
             className="aspect-video w-full bg-black object-contain"
             width={1280}
