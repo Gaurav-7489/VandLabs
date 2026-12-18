@@ -1,50 +1,59 @@
+"use client";
+
+import Image from "next/image";
+import { ArrowLeft, ArrowRight } from "lucide-react";
+import { useCallback, useEffect, useRef, useState, type KeyboardEvent } from "react";
 import { methodology } from "@/lib/content";
-import { rng } from "@/lib/mark";
-import { Item, Reveal, SplitHeading, Stagger } from "@/components/motion";
+import { Reveal, SplitHeading } from "@/components/motion";
 
-/* The same twelve points in four states: scattered, set on a blueprint, connected, expanding. */
-const r = rng(4);
-const SCATTER = Array.from({ length: 12 }, () => [10 + r() * 180, 10 + r() * 100] as [number, number]);
-const GRID = Array.from({ length: 12 }, (_, i) => [30 + (i % 4) * 46, 25 + Math.floor(i / 4) * 35] as [number, number]);
-const LINKS: [number, number][] = [
-  [0, 1], [1, 2], [2, 3], [4, 5], [5, 6], [6, 7], [8, 9], [9, 10], [10, 11], [0, 4], [4, 8], [1, 5], [2, 6], [6, 10], [3, 7], [7, 11],
+const photographs = [
+  { src: "/images/process/understand.webp", alt: "Workshop participants mapping ideas with sticky notes" },
+  { src: "/images/process/design.webp", alt: "Designer sketching a mobile interface prototype on paper" },
+  { src: "/images/process/build.webp", alt: "Developer reviewing software code on a laptop" },
+  { src: "/images/process/scale.webp", alt: "Analytics dashboard displaying website performance" },
 ];
-const EXTRA = [
-  [8, 10], [192, 14], [196, 112], [6, 114], [100, 4], [100, 118],
-] as [number, number][];
 
-function StateArt({ k }: { k: number }) {
-  const pts = k === 0 ? SCATTER : GRID;
-  return (
-    <svg viewBox="0 0 200 125" className="h-auto w-full" aria-hidden>
-      {k === 1 &&
-        [0, 1, 2, 3].map((i) => <line key={`v${i}`} x1={30 + i * 46} y1="8" x2={30 + i * 46} y2="117" stroke="var(--color-accent)" strokeOpacity="0.35" strokeDasharray="2 4" />)}
-      {k === 1 &&
-        [0, 1, 2].map((i) => <line key={`h${i}`} x1="8" y1={25 + i * 35} x2="192" y2={25 + i * 35} stroke="var(--color-accent)" strokeOpacity="0.35" strokeDasharray="2 4" />)}
-      {k >= 2 &&
-        LINKS.map(([a, b], i) => (
-          <line key={i} x1={GRID[a][0]} y1={GRID[a][1]} x2={GRID[b][0]} y2={GRID[b][1]} stroke="var(--color-accent)" strokeOpacity="0.7" className="proc-link" style={{ ["--d" as string]: i }} />
-        ))}
-      {k === 3 &&
-        EXTRA.map(([x, y], i) => {
-          const near = GRID.reduce((best, p) => (Math.hypot(p[0] - x, p[1] - y) < Math.hypot(best[0] - x, best[1] - y) ? p : best), GRID[0]);
-          return (
-            <g key={i}>
-              <line x1={near[0]} y1={near[1]} x2={x} y2={y} stroke="var(--color-accent)" strokeOpacity="0.4" strokeDasharray="3 3" />
-              <circle cx={x} cy={y} r="3" fill="none" stroke="var(--color-accent)" />
-            </g>
-          );
-        })}
-      {pts.map(([x, y], i) => (
-        <rect key={i} x={x - 3} y={y - 3} width="6" height="6" fill={k === 0 ? "var(--color-mute)" : "var(--color-fg)"} fillOpacity={k === 0 ? 0.6 : 1} />
-      ))}
-      {k === 3 ? <rect x={GRID[5][0] - 4} y={GRID[5][1] - 4} width="8" height="8" fill="var(--color-signal)" /> : null}
-    </svg>
-  );
-}
-
-/** Screen 6. Four stages; each picture is the same set of points one step further along. */
 export function Process() {
+  const rail = useRef<HTMLOListElement>(null);
+  const [position, setPosition] = useState({ start: true, end: false, progress: 0 });
+
+  const sync = useCallback(() => {
+    const el = rail.current;
+    if (!el) return;
+    const max = Math.max(0, el.scrollWidth - el.clientWidth);
+    const left = Math.max(0, el.scrollLeft);
+    setPosition({ start: left <= 3, end: max - left <= 3, progress: max ? Math.min(left / max, 1) : 1 });
+  }, []);
+
+  useEffect(() => {
+    const el = rail.current;
+    if (!el) return;
+    sync();
+    const observer = new ResizeObserver(sync);
+    observer.observe(el);
+    return () => observer.disconnect();
+  }, [sync]);
+
+  function scroll(direction: -1 | 1 | "start" | "end") {
+    const el = rail.current;
+    if (!el) return;
+    const max = el.scrollWidth - el.clientWidth;
+    const first = el.firstElementChild;
+    const targets = Array.from(el.children, (child) =>
+      Math.min(max, Math.max(0, (child as HTMLElement).offsetLeft - (first as HTMLElement).offsetLeft))
+    );
+    const next = direction === "start" ? 0 : direction === "end" ? max :
+      direction === 1 ? targets.find((target) => target > el.scrollLeft + 4) ?? max :
+      targets.findLast((target) => target < el.scrollLeft - 4) ?? 0;
+    el.scrollTo({ left: next, behavior: window.matchMedia("(prefers-reduced-motion: reduce)").matches ? "instant" : "smooth" });
+  }
+
+  function onKeyDown(event: KeyboardEvent<HTMLOListElement>) {
+    if (!["ArrowLeft", "ArrowRight", "Home", "End"].includes(event.key)) return;
+    event.preventDefault();
+    scroll(event.key === "ArrowLeft" ? -1 : event.key === "ArrowRight" ? 1 : event.key === "Home" ? "start" : "end");
+  }
+
   return (
     <section data-theme="night" aria-labelledby="process-title" className="py-20 md:py-28">
       <div className="container-x">
@@ -57,22 +66,41 @@ export function Process() {
             Four stages, with you involved in each. Nothing is built before the problem is understood.
           </Reveal>
         </div>
-        <Stagger as="ol" gap={0.1} className="mt-12 grid gap-px border border-line bg-line sm:grid-cols-2 lg:mt-16 lg:grid-cols-4">
+
+        <div className="mt-10 flex items-center justify-between gap-4 border-b border-line pb-4 lg:mt-14">
+          <p id="process-scroll-hint" className="t-eyebrow">Scroll to explore <span aria-hidden className="ml-1 text-accent">→</span></p>
+          <div className="flex gap-2">
+            <button type="button" aria-label="Previous process stage" aria-controls="process-rail" disabled={position.start} onClick={() => scroll(-1)} className="grid size-11 place-items-center border border-line text-fg transition-colors hover:border-accent hover:bg-accent hover:text-white disabled:cursor-default disabled:opacity-30 disabled:hover:border-line disabled:hover:bg-transparent disabled:hover:text-fg focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent">
+              <ArrowLeft size={19} aria-hidden />
+            </button>
+            <button type="button" aria-label="Next process stage" aria-controls="process-rail" disabled={position.end} onClick={() => scroll(1)} className="grid size-11 place-items-center border border-line text-fg transition-colors hover:border-accent hover:bg-accent hover:text-white disabled:cursor-default disabled:opacity-30 disabled:hover:border-line disabled:hover:bg-transparent disabled:hover:text-fg focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent">
+              <ArrowRight size={19} aria-hidden />
+            </button>
+          </div>
+        </div>
+
+        <ol id="process-rail" ref={rail} aria-label="Four stages of our process" aria-describedby="process-scroll-hint" tabIndex={0} onScroll={sync} onKeyDown={onKeyDown} data-lenis-prevent-horizontal className="relative mt-5 flex snap-x snap-mandatory gap-4 overflow-x-auto overscroll-x-contain pb-5 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-accent md:gap-5">
           {methodology.map((m, i) => (
-            <Item as="li" key={m.title} className="flex flex-col gap-6 bg-ink p-6 md:p-8">
-              <div className="flex items-baseline justify-between">
-                <span className="font-mono text-[13px] text-accent">{m.index}</span>
-                <span className="t-eyebrow">{m.state}</span>
+            <li key={m.title} className="group flex min-w-0 shrink-0 basis-[86%] snap-start flex-col border border-line bg-ink sm:basis-[48%] xl:basis-[42%]">
+              <div className="relative aspect-[16/10] overflow-hidden bg-[#181818]">
+                <Image src={photographs[i].src} alt={photographs[i].alt} fill loading="lazy" sizes="(min-width: 1280px) 600px, (min-width: 640px) 48vw, 86vw" className="object-cover brightness-[.85] saturate-[.75] transition-[filter,transform] duration-700 group-hover:brightness-100 group-hover:saturate-100 motion-safe:group-hover:scale-[1.035]" />
+                <div className="pointer-events-none absolute inset-0 bg-gradient-to-t from-black/65 to-transparent" />
+                <div className="absolute bottom-4 left-5 flex items-center gap-3 text-white md:bottom-6 md:left-7">
+                  <span className="h-px w-6 bg-[#ff3030]" aria-hidden />
+                  <span className="font-mono text-sm">{m.index} / 04</span>
+                </div>
               </div>
-              <StateArt k={i} />
-              <div>
+              <div className="flex flex-1 flex-col p-6 md:p-8">
                 <h3 className="t-card">{m.title}</h3>
                 <p className="t-body mt-3">{m.body}</p>
                 <p className="mt-3 text-[15px] leading-[1.55] text-mute">{m.detail}</p>
               </div>
-            </Item>
+            </li>
           ))}
-        </Stagger>
+        </ol>
+        <div aria-hidden="true" className="relative h-px w-full bg-line">
+          <div className="absolute top-0 h-[2px] w-1/4 bg-accent" style={{ left: `${position.progress * 75}%` }} />
+        </div>
       </div>
     </section>
   );
