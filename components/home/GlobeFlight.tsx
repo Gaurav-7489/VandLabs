@@ -14,8 +14,12 @@ const smooth = (a: number, b: number, v: number) => {
 
 function FlightBackdrop() {
   return <div className="absolute inset-0 bg-black" aria-hidden>
+    <div className="absolute inset-0 bg-[linear-gradient(to_top,#f18e50,#9f7779_28%,#344366_60%,#10192f)]" style={{ opacity: "var(--flight-sky, 0)" }} />
     <div className="absolute inset-0 bg-[radial-gradient(ellipse_at_70%_45%,#22272e,transparent_65%)]" />
-    <div className="absolute inset-0 bg-[url(/textures/earth-poster.webp)] bg-contain bg-center bg-no-repeat opacity-90" />
+    <div className="absolute inset-0 bg-[url(/textures/earth-poster.webp)] bg-contain bg-center bg-no-repeat" style={{
+      opacity: "var(--flight-earth, 1)",
+      transform: "translate3d(0,var(--flight-y,0%),0) scale(var(--flight-scale,1))",
+    }} />
   </div>;
 }
 
@@ -42,17 +46,35 @@ export function GlobeFlight() {
   const bar = useRef<HTMLSpanElement>(null);
 
   useEffect(() => {
-    if (gate.reduced || gate.fallback) {
+    if (gate.reduced) {
+      const backdrop = gateRef.current;
+      if (backdrop) {
+        backdrop.style.setProperty("--flight-sky", "0");
+        backdrop.style.setProperty("--flight-earth", "1");
+        backdrop.style.setProperty("--flight-y", "0%");
+        backdrop.style.setProperty("--flight-scale", "1");
+      }
       if (skyText.current) skyText.current.style.opacity = "0";
       if (globeText.current) globeText.current.style.opacity = "1";
       return;
     }
     if (!gate.active) return;
     let raf = 0;
+    let last = -1;
     const loop = () => {
       const p = progress.current ?? 0;
+      if (p === last) { raf = requestAnimationFrame(loop); return; }
+      last = p;
       const a = 1 - smooth(0.16, 0.32, p);
       const b = smooth(0.76, 0.9, p);
+      const backdrop = gateRef.current;
+      const rise = smooth(0.36, 0.85, p);
+      if (backdrop) {
+        backdrop.style.setProperty("--flight-sky", String(1 - smooth(0.15, 0.65, p)));
+        backdrop.style.setProperty("--flight-earth", String(rise));
+        backdrop.style.setProperty("--flight-y", `${(1 - rise) * 95}%`);
+        backdrop.style.setProperty("--flight-scale", String(0.75 + rise * 0.25));
+      }
       if (skyText.current) {
         skyText.current.style.opacity = String(a);
         skyText.current.style.transform = `translate3d(0, ${(1 - a) * -40}px, 0)`;
@@ -66,11 +88,11 @@ export function GlobeFlight() {
     };
     raf = requestAnimationFrame(loop);
     return () => cancelAnimationFrame(raf);
-  }, [gate.active, gate.reduced, gate.fallback, progress]);
+  }, [gate.active, gate.reduced, gateRef, progress]);
 
   return (
     <section aria-labelledby="flight-title" className="theme-dark relative">
-      <div ref={trackRef} className={`relative ${gate.fallback || gate.reduced ? "h-[100svh]" : "h-[280svh] motion-reduce:h-[100svh]"}`}>
+      <div ref={trackRef} className={`relative ${gate.reduced ? "h-[100svh]" : "h-[280svh] motion-reduce:h-[100svh]"}`}>
         <div ref={gateRef} className="sticky top-0 h-[100svh] overflow-hidden bg-black">
           {gate.mount && !gate.reduced ? (
             <FlightBoundary>
