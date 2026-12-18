@@ -11,10 +11,11 @@ import { GlobalPresence } from "@/components/home/GlobalPresence";
 import { Testimonials } from "@/components/home/Testimonials";
 import { Contact } from "@/components/home/Contact";
 
-/* Homepage: hero, work, divisions, services, product, process, the globe flight, presence, clients, contact. */
+/* Homepage: globe flight opening, brand hero, films, work, products, process, presence, contact. */
 export default function HomePage() {
   return (
     <>
+      <GlobeFlight />
       <Hero />
       <BrandFilm film="brand" />
       <SelectedWork />
@@ -24,7 +25,6 @@ export default function HomePage() {
       <ProductWalkthrough />
       <IntelligenceShowcase />
       <Process />
-      <GlobeFlight />
       <GlobalPresence />
       <Testimonials />
       <Contact />
