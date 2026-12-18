@@ -5,7 +5,7 @@ import { LogoMark } from "@/components/ui/Logo";
 /**
  * Opening animation, pure CSS so it also runs without JavaScript. A black panel shows the mark
  * and the name rising into place, then the tagline, then the panel lifts away to reveal the page.
- * Plays once per browser session (see the script in app/layout.tsx), can be skipped with a click,
+ * Plays only on the first ever visit (see the script in app/layout.tsx), can be skipped with a click,
  * and is skipped entirely for visitors who ask for reduced motion.
  */
 export function Intro() {

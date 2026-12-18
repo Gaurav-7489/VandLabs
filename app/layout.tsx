@@ -74,12 +74,13 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
   return (
     <html lang="en" className={`${display.variable} ${mono.variable}`} suppressHydrationWarning>
       <head>
-        {/* The opening animation plays once per browser session; this runs before paint so it never flashes. */}
+        {/* The opening animation plays only on a visitor's first ever visit (remembered in localStorage);
+            this runs before paint so returning visitors never see it flash. */}
         {/* applies a saved day theme before first paint, so it never flashes */}
         <script dangerouslySetInnerHTML={{ __html: themeInitScript }} />
         <script
           dangerouslySetInnerHTML={{
-            __html: `try{if(sessionStorage.getItem("vl-intro"))document.documentElement.classList.add("intro-seen");else sessionStorage.setItem("vl-intro","1")}catch(e){}`,
+            __html: `try{if(localStorage.getItem("vl-intro"))document.documentElement.classList.add("intro-seen");else localStorage.setItem("vl-intro","1")}catch(e){}`,
           }}
         />
       </head>

@@ -97,7 +97,7 @@ These layers sit on top of the navy chapter system and the globe flight; none of
   stored as `vl-theme`. The contact chapter, the clients chapter and the process stage stay dark in day mode
   so the particle hands keep their additive glow.
 - **Zero-gravity fabric** (`components/ui/ZeroGravity.tsx`, statement chapter): the seven disciplines float
-  on one spring cloth. Drag a chip (it lifts), throw it, click the cloth for a ripple. The simulation is
+  on one spring cloth as image cards. Drag a card (it lifts), throw it, click the cloth for a ripple. The simulation is
   dt-based and pauses off-screen; chips are a real list, so the content is readable without the canvas.
 - **Section scenes** (`components/layout/SectionScene.tsx`): one persistent particle field behind every
   page, mounted in the root layout so it survives navigation. Each section gives the particles its own
@@ -107,6 +107,15 @@ These layers sit on top of the navy chapter system and the globe flight; none of
   springs, staggered, from the old formation into the new one. Hidden on the homepage (the globe owns it),
   dimmed on case-study and service detail pages, faded out as you scroll past the hero, still with reduced
   motion. Add a section by adding a formation to `F` and a case to `sceneFor`.
+- **Camera reel** (`components/sections/Capabilities.tsx`): on wide screens the "What we do" chapter pins
+  and scrolling rolls a film strip (sprocket rails, viewfinder gate, timecode) frame by frame, two frames per
+  discipline, each holding in the gate before the film advances. Selecting a discipline rolls to it.
+- **Discipline imagery** (`public/images/disciplines/`): rendered by `node scripts/render-images.mjs` from
+  the three.js studio in `scripts/render/studio.html`. To swap in AI-generated images, use the prompts in
+  `scripts/render/PROMPTS.md` and keep the file names.
+- **Globe pacing:** the globe flight is 3.2 screens tall and, inside it only, each wheel step travels half as
+  far with a longer ease, so the flight takes its time. The opening "VandLabs" intro plays on a visitor's
+  first ever visit only (`localStorage` key `vl-intro`).
 - **Ink ripple** (`components/layout/InkRipple.tsx`): `.btn` fills with ink from the pointer position.
 - **Story scroll** (`components/sections/Process.tsx`): the step in view is lit, the rest recede, and the
   stage counts with the **odometer** (`components/ui/Odometer.tsx`).

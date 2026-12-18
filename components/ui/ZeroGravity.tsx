@@ -1,5 +1,7 @@
 "use client";
 
+import Image from "next/image";
+
 import { useEffect, useRef, useState } from "react";
 
 type Body = {
@@ -30,7 +32,9 @@ const DT_MAX = 1 / 30; // physics never takes a step longer than one 30 fps fram
  * Progressive enhancement: without JS or with reduced motion the disciplines are a plain list.
  * The simulation is frame-rate independent and pauses off-screen.
  */
-export function ZeroGravity({ items, className = "" }: { items: string[]; className?: string }) {
+export type GravityItem = { label: string; image?: string };
+
+export function ZeroGravity({ items, className = "" }: { items: GravityItem[]; className?: string }) {
   const field = useRef<HTMLDivElement>(null);
   const canvas = useRef<HTMLCanvasElement>(null);
   const chips = useRef<(HTMLLIElement | null)[]>([]);
@@ -414,14 +418,21 @@ export function ZeroGravity({ items, className = "" }: { items: string[]; classN
       <ul className="orbit-list" aria-label="Disciplines">
         {items.map((t, i) => (
           <li
-            key={t}
+            key={t.label}
             ref={(n) => {
               chips.current[i] = n;
             }}
-            className="chip"
+            className={t.image ? "chip chip-card" : "chip"}
           >
-            <span className="label">{String(i + 1).padStart(2, "0")}</span>
-            {t}
+            {t.image ? (
+              <span className="chip-media">
+                <Image src={t.image} alt="" fill sizes="(min-width: 768px) 192px, 132px" draggable={false} className="object-cover" />
+              </span>
+            ) : null}
+            <span className="chip-row">
+              <span className="label">{String(i + 1).padStart(2, "0")}</span>
+              {t.label}
+            </span>
           </li>
         ))}
       </ul>

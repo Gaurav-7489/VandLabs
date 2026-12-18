@@ -8,6 +8,18 @@ import { useScrollProgress } from "@/lib/hooks";
 import { smooth } from "@/components/three/shared";
 import { usePointer, useSceneGate } from "@/components/three/gate";
 
+type LenisLike = { options: { wheelMultiplier: number; duration?: number }; virtualScroll?: { options: { wheelMultiplier: number } } };
+
+/** Halves wheel travel and lengthens the ease while the globe flight is on screen. */
+function slowScroll(on: boolean) {
+  const lenis = (window as unknown as { __lenis?: LenisLike }).__lenis;
+  if (!lenis) return;
+  const mult = on ? 0.5 : 1;
+  lenis.options.wheelMultiplier = mult;
+  if (lenis.virtualScroll) lenis.virtualScroll.options.wheelMultiplier = mult;
+  lenis.options.duration = on ? 1.6 : 1.15;
+}
+
 const GlobeScene = dynamic(() => import("@/components/three/GlobeScene"), { ssr: false });
 
 /**
@@ -30,13 +42,18 @@ export function Worldwide() {
       const el = sticky.current;
       if (!el) return;
       const r = el.getBoundingClientRect();
-      if (r.top <= 0 && r.bottom > 160) root.dataset.flight = "on";
+      const flying = r.top <= 0 && r.bottom > 160;
+      if (flying) root.dataset.flight = "on";
       else delete root.dataset.flight;
+      // The flight is meant to be savoured: inside the globe section each wheel step travels about
+      // half as far and eases out more slowly. Everywhere else scrolling is unchanged.
+      slowScroll(flying);
     };
     check();
     window.addEventListener("scroll", check, { passive: true });
     return () => {
       window.removeEventListener("scroll", check);
+      slowScroll(false);
       delete root.dataset.flight;
       delete root.dataset.phase;
     };
@@ -76,7 +93,7 @@ export function Worldwide() {
 
   return (
     <section data-theme="night" aria-labelledby="world-title" className="relative">
-      <div ref={trackRef} className="relative h-[200svh] motion-reduce:h-[100svh]">
+      <div ref={trackRef} className="relative h-[320svh] motion-reduce:h-[100svh]">
         <div ref={(el) => { gateRef.current = el; sticky.current = el; }} className="sticky top-0 h-[100svh] overflow-hidden bg-[#6b4d4d]">
           {gate.mount ? (
             <GlobeScene progress={progress} pointer={pointer} places={reach} active={gate.active} reduced={gate.reduced} low={gate.low} />

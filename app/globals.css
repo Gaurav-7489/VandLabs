@@ -1247,6 +1247,51 @@ html.intro-seen .intro {
 .chip .label {
   color: var(--color-accent);
 }
+/* Image cards: a rendered still above the label. The image is decorative (the label names it). */
+.chip-card {
+  flex-direction: column;
+  align-items: stretch;
+  gap: 0;
+  width: 8.25rem;
+  height: auto;
+  padding: 0;
+  overflow: hidden;
+  white-space: normal;
+}
+.chip-media {
+  position: relative;
+  display: block;
+  aspect-ratio: 4 / 3;
+  border-bottom: 1px solid var(--color-line-2);
+  background: var(--color-ink-2);
+}
+.chip-media img {
+  pointer-events: none;
+  transition: transform 0.6s var(--ease-out-expo);
+}
+.chip-row {
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+  min-height: 2.5rem;
+  padding: 0.45rem 0.7rem;
+  font-size: 0.8125rem;
+  line-height: 1.2;
+}
+.chip-card:hover .chip-media img,
+.chip-card.is-lifted .chip-media img {
+  transform: scale(1.06);
+}
+@media (min-width: 768px) {
+  .chip-card {
+    width: 12rem;
+  }
+  .chip-row {
+    min-height: 2.75rem;
+    padding: 0.5rem 0.85rem;
+    font-size: 0.9375rem;
+  }
+}
 .orbit-live .chip {
   position: absolute;
   left: 0;
@@ -1409,4 +1454,129 @@ html.light {
   .js [data-lit] > .hl-word {
     background-size: 100% 72%;
   }
+}
+
+/* ------------------------------------------------------------------ */
+/* Camera reel (components/sections/Capabilities.tsx): a film strip with sprocket rails rolls frames
+   over a drum through a viewfinder gate. Always shot "at night", whatever the page theme. */
+.reel {
+  position: relative;
+  aspect-ratio: 4 / 3.3;
+  overflow: hidden;
+  border: 1px solid oklch(0.32 0.04 266);
+  background: oklch(0.13 0.025 266);
+  perspective: 1400px;
+  color: oklch(0.96 0.01 266);
+  box-shadow: var(--shadow-float);
+}
+@media (min-width: 1024px) {
+  .reel {
+    aspect-ratio: auto;
+    height: min(76svh, 680px);
+  }
+}
+.reel-strip {
+  position: absolute;
+  inset: 0;
+  transform-style: preserve-3d;
+  --roll: 0px;
+}
+/* sprocket rails, scrolling with the film */
+.reel-strip::before,
+.reel-strip::after {
+  content: "";
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  width: 26px;
+  z-index: 200;
+  background-color: oklch(0.1 0.02 266);
+  background-image: repeating-linear-gradient(
+    to bottom,
+    transparent 0 9px,
+    oklch(0.42 0.03 266 / 0.75) 9px 21px,
+    transparent 21px 30px
+  );
+  background-size: 12px 30px;
+  background-repeat: repeat-y;
+  background-position: center var(--roll);
+}
+.reel-strip::before {
+  left: 0;
+  border-right: 1px solid oklch(0.3 0.04 266);
+}
+.reel-strip::after {
+  right: 0;
+  border-left: 1px solid oklch(0.3 0.04 266);
+}
+.reel-frame {
+  position: absolute;
+  inset: 7% 38px;
+  overflow: hidden;
+  border: 1px solid oklch(0.36 0.04 266);
+  background: oklch(0.16 0.03 266);
+  backface-visibility: hidden;
+  will-change: transform, opacity;
+}
+.reel-tag {
+  position: absolute;
+  left: 0.75rem;
+  bottom: 0.65rem;
+  font-family: var(--font-mono);
+  font-size: 0.75rem;
+  font-weight: 500;
+  letter-spacing: 0.08em;
+  padding: 0.15rem 0.4rem;
+  background: oklch(0.12 0.02 266 / 0.7);
+  color: oklch(0.96 0.01 266);
+}
+.reel-gate {
+  position: absolute;
+  inset: 0;
+  z-index: 300;
+  pointer-events: none;
+  font-family: var(--font-mono);
+  font-size: 0.75rem;
+  font-weight: 500;
+  letter-spacing: 0.08em;
+}
+.reel-corner {
+  position: absolute;
+  width: 22px;
+  height: 22px;
+  border-color: oklch(0.96 0.01 266 / 0.85);
+  border-style: solid;
+  border-width: 0;
+}
+.reel-corner.tl { top: calc(7% + 12px); left: 50px; border-top-width: 2px; border-left-width: 2px; }
+.reel-corner.tr { top: calc(7% + 12px); right: 50px; border-top-width: 2px; border-right-width: 2px; }
+.reel-corner.bl { bottom: calc(7% + 12px); left: 50px; border-bottom-width: 2px; border-left-width: 2px; }
+.reel-corner.br { bottom: calc(7% + 12px); right: 50px; border-bottom-width: 2px; border-right-width: 2px; }
+.reel-rec,
+.reel-count {
+  position: absolute;
+  top: calc(7% + 16px);
+  padding: 0.15rem 0.45rem;
+  background: oklch(0.12 0.02 266 / 0.6);
+}
+.reel-rec { left: 80px; display: flex; align-items: center; gap: 0.45rem; }
+.reel-count { right: 80px; }
+.reel-rec i {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: var(--color-accent);
+  animation: reel-rec 1.2s steps(2, jump-none) infinite;
+}
+@keyframes reel-rec {
+  50% { opacity: 0.2; }
+}
+@media (max-width: 479px) {
+  .reel-rec { left: 44px; }
+  .reel-count { right: 44px; }
+  .reel-corner.tl, .reel-corner.bl { left: 40px; }
+  .reel-corner.tr, .reel-corner.br { right: 40px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .reel-rec i { animation: none; }
 }
