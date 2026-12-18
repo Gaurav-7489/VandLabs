@@ -30,6 +30,7 @@ export function Contact() {
           src="/images/handshake.webp"
           alt="Two people clasping hands in a dramatic, red-lit handshake"
           fill
+          unoptimized
           sizes="100vw"
           className="object-cover object-center"
           data-zoom

@@ -2,6 +2,8 @@ import type { Metadata, Viewport } from "next";
 import { Archivo } from "next/font/google";
 import localFont from "next/font/local";
 import "./globals.css";
+import { Welcome } from "@/components/layout/Welcome";
+import { welcomeInitScript } from "@/lib/welcome";
 import { Nav } from "@/components/layout/Nav";
 import { Footer } from "@/components/layout/Footer";
 import { SmoothScroll } from "@/components/layout/SmoothScroll";
@@ -77,8 +79,10 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
       <head>
         {/* applies a saved day theme before first paint, so it never flashes */}
         <script dangerouslySetInnerHTML={{ __html: themeInitScript }} />
+        <script dangerouslySetInnerHTML={{ __html: welcomeInitScript }} />
       </head>
       <body className="bg-ink text-fg">
+        <Welcome />
         <MotionProvider>
         <SectionScene />
         <SmoothScroll />

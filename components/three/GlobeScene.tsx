@@ -326,9 +326,16 @@ function Earth({ places, show, draw, reduced, low }: { places: Place[]; show: { 
     [],
   );
 
+  const ready = useRef(false);
   const spin = useRef<THREE.Group>(null);
   const cloudShell = useRef<THREE.Mesh>(null);
   useFrame((_, dt) => {
+    // The Earth textures have resolved and the scene is rendering. The splash can reveal.
+    if (!ready.current) {
+      ready.current = true;
+      document.documentElement.dataset.globeReady = "true";
+      window.dispatchEvent(new Event("vl:globe-ready"));
+    }
     if (reduced) return;
     if (spin.current) spin.current.rotation.y += dt * 0.1;
     if (cloudShell.current) cloudShell.current.rotation.y += dt * 0.012;

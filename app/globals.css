@@ -1572,3 +1572,35 @@ html.light {
     animation: none !important;
   }
 }
+
+/* First-visit brand sting. The head bootstrap shows it before hydration. */
+.vl-welcome { display: none; }
+html[data-welcome="loading"], html[data-welcome="leaving"] { overflow: hidden !important; }
+html[data-welcome="loading"] .vl-welcome,
+html[data-welcome="leaving"] .vl-welcome {
+  position: fixed; inset: 0; z-index: 10000; display: grid; place-items: center;
+  overflow: hidden; isolation: isolate; color: #fff; outline: none;
+  background: radial-gradient(ellipse at 50% 44%, #15161b 0%, #07080b 40%, #000 78%);
+}
+.vl-welcome-center { display: grid; justify-items: center; width: min(86vw, 420px); transform: translateY(-3vh); }
+.vl-welcome-art { width: 100%; height: auto; overflow: visible; }
+.vl-welcome-orbit { stroke-dasharray: 1; stroke-dashoffset: 1; animation: vl-welcome-orbit 1.4s cubic-bezier(.2,.75,.2,1) both; }
+.vl-welcome-particles { animation: vl-welcome-particles-out .45s 1.25s both; }
+.vl-welcome-particles circle { animation: vl-welcome-particle 1.05s var(--delay) cubic-bezier(.2,.75,.15,1) both; }
+.vl-welcome-mark { opacity: 0; animation: vl-welcome-mark .6s .85s ease-out both; }
+.vl-welcome-glint { opacity: 0; animation: vl-welcome-glint .95s 1.03s ease-out both; }
+.vl-welcome-wordmark { margin-top: -12%; padding-left: .55em; font-size: clamp(1rem, 4vw, 1.35rem); letter-spacing: .55em; font-weight: 400; animation: vl-welcome-wordmark .6s 1.03s ease-out both; }
+.vl-welcome-track { --welcome-progress: 0; width: 76px; height: 1px; margin-top: 38px; background: #33343b; overflow: hidden; animation: vl-welcome-wordmark .45s .5s both; }
+.vl-welcome-track span { display: block; width: 100%; height: 100%; background: #f63131; transform-origin: left; transform: scaleX(var(--welcome-progress)); transition: transform .22s ease-out; }
+html[data-welcome="leaving"] .vl-welcome { animation: vl-welcome-exit .55s cubic-bezier(.6,0,.2,1) both; pointer-events: none; }
+@keyframes vl-welcome-particle { 0% { transform: translate(var(--dx),var(--dy)); opacity: 0; } 20% { opacity: .85; } 100% { transform: translate(0,0); opacity: 1; } }
+@keyframes vl-welcome-particles-out { to { opacity: 0; } }
+@keyframes vl-welcome-orbit { 0% { stroke-dashoffset: 1; opacity: 0; } 30% { opacity: .45; } 80% { stroke-dashoffset: 0; opacity: .25; } 100% { stroke-dashoffset: 0; opacity: 0; } }
+@keyframes vl-welcome-mark { from { opacity: 0; } to { opacity: 1; } }
+@keyframes vl-welcome-glint { 0% { transform: translateX(0) skewX(-15deg); opacity: 0; } 15% { opacity: .8; } 100% { transform: translateX(1150px) skewX(-15deg); opacity: 0; } }
+@keyframes vl-welcome-wordmark { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: translateY(0); } }
+@keyframes vl-welcome-exit { to { opacity: 0; transform: scale(1.045); } }
+@media (prefers-reduced-motion: reduce) {
+  html[data-welcome="loading"] .vl-welcome, html[data-welcome="leaving"] .vl-welcome { display: none; }
+  html[data-welcome="loading"], html[data-welcome="leaving"] { overflow: auto !important; }
+}
