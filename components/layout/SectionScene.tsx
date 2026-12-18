@@ -276,11 +276,13 @@ export function SectionScene() {
   const canvasRef = useRef<HTMLCanvasElement | null>(null);
   const target = useRef(sceneFor(pathname));
   const changed = useRef(0);
+  const wakeRef = useRef<() => void>(() => {});
 
   useEffect(() => {
     target.current = sceneFor(pathname);
     changed.current++;
     if (canvasRef.current) canvasRef.current.dataset.scene = target.current.key;
+    wakeRef.current();
   }, [pathname]);
 
   useEffect(() => {
@@ -356,11 +358,32 @@ export function SectionScene() {
     };
     const rg = { ...region(current) };
 
+    // The loop sleeps whenever nothing would be drawn (phones, the homepage, below the hero),
+    // so a hidden field costs no frames; a route change, scroll or resize wakes it again.
     let raf = 0;
+    let running = false;
+    let cleared = false;
     let last = performance.now();
     const t0 = last;
+    const sleep = () => {
+      running = false;
+      cancelAnimationFrame(raf);
+      if (!cleared) {
+        ctx.setTransform(1, 0, 0, 1, 0, 0);
+        ctx.clearRect(0, 0, canvas.width, canvas.height);
+        cleared = true;
+      }
+      for (let i = 0; i < n; i++) follow[i] = current;
+    };
+    const wake = () => {
+      if (running || document.hidden) return;
+      running = true;
+      last = performance.now();
+      raf = requestAnimationFrame(frame);
+    };
 
     const frame = (now: number) => {
+      if (!running) return;
       raf = requestAnimationFrame(frame);
       const dt = Math.min(0.05, (now - last) / 1000);
       last = now;
@@ -390,14 +413,20 @@ export function SectionScene() {
       rg.base += (goal.base - rg.base) * re;
       const { cx, cy, rx, ry, base } = rg;
       const alpha = vis * scrollFade * base;
-      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-      ctx.clearRect(0, 0, W, H);
-      if (alpha < 0.01 && target.current.vis === 0) {
-        // nothing visible (homepage): keep particles following so the next page still morphs in
-        for (let i = 0; i < n; i++) follow[i] = current;
+      if (alpha < 0.01) {
+        // nothing visible, and settled there: stop until something can change that
+        const settled = Math.abs(goal.base - rg.base) < 0.01 && (target.current.vis === 0 || goal.base === 0 || scrollFade === 0) && Math.abs(target.current.vis - vis) < 0.01;
+        if (settled) sleep();
+        else if (!cleared) {
+          ctx.setTransform(1, 0, 0, 1, 0, 0);
+          ctx.clearRect(0, 0, canvas.width, canvas.height);
+          cleared = true;
+        }
         return;
       }
-      if (alpha < 0.01) return;
+      cleared = false;
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      ctx.clearRect(0, 0, W, H);
 
       if (now - lastColour > 150) {
         const cs = getComputedStyle(document.documentElement);
@@ -459,13 +488,37 @@ export function SectionScene() {
       }
       ctx.globalAlpha = 1;
     };
-    raf = requestAnimationFrame(frame);
+    wakeRef.current = wake;
+    // the first frames wait for an idle moment, so the field never competes with page start-up
+    const ric = window.requestIdleCallback ?? ((cb: () => void) => window.setTimeout(cb, 1));
+    const cic = window.cancelIdleCallback ?? window.clearTimeout;
+    const idle = ric(wake, { timeout: 2000 });
 
-    const onResize = () => setup();
-    window.addEventListener("resize", onResize);
-    return () => {
+    const onResize = () => {
+      setup();
+      cleared = false;
+      wake();
+    };
+    // scrolling back toward the top of a page can bring the field back into view
+    const onScroll = () => {
+      if (!running && desktop && window.scrollY < H * 0.85 && target.current.vis > 0) wake();
+    };
+    const onVis = () => {
+      if (!document.hidden) return wake();
+      running = false;
       cancelAnimationFrame(raf);
+    };
+    window.addEventListener("resize", onResize);
+    window.addEventListener("scroll", onScroll, { passive: true });
+    document.addEventListener("visibilitychange", onVis);
+    return () => {
+      cic(idle);
+      running = false;
+      cancelAnimationFrame(raf);
+      wakeRef.current = () => {};
       window.removeEventListener("resize", onResize);
+      window.removeEventListener("scroll", onScroll);
+      document.removeEventListener("visibilitychange", onVis);
     };
   }, []);
 

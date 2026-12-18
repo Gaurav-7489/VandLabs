@@ -8,7 +8,7 @@ import { LogoMark } from "@/components/ui/Logo";
 /* ---------------------------------------------------------------- demos (all illustrative) */
 
 function BrandDemo() {
-  const swatches = ["#050914", "#2864ff", "#8dbdff", "#f5f8ff", "#ff641f"];
+  const swatches = ["#000000", "#1f1f1f", "#8c8c8c", "#ffffff", "#f63131"];
   return (
     <div className="demo-grid grid h-full grid-cols-6 grid-rows-4 gap-2">
       <div className="demo-piece col-span-3 row-span-2 flex items-center justify-center bg-ink" style={{ ["--d" as string]: 0 }}>
@@ -112,7 +112,7 @@ function SoftwareDemo() {
         </ul>
         <div className="mt-auto flex h-14 items-end gap-1.5">
           {[38, 52, 44, 70, 58, 82, 64].map((h, i) => (
-            <span key={i} className="demo-bar flex-1 bg-accent/70" style={{ height: `${h}%`, ["--d" as string]: i }} />
+            <span key={i} className="demo-bar flex-1 bg-fg/60" style={{ height: `${h}%`, ["--d" as string]: i }} />
           ))}
         </div>
       </div>
@@ -242,7 +242,7 @@ export function Expertise() {
               >
                 <span className={`font-mono text-[13px] ${i === active ? "text-accent" : ""}`}>{x.index}</span>
                 <span>
-                  <span className="block text-[clamp(1.125rem,1rem+0.5vw,1.5rem)] font-medium tracking-[-0.02em]">{x.title}</span>
+                  <span className="block text-[clamp(1.125rem,1rem+0.5vw,1.5rem)] font-extrabold uppercase leading-none [font-stretch:88%]">{x.title}</span>
                   <span className={`expertise-tab-body block text-[15px] leading-snug text-mute ${i === active ? "is-open" : ""}`}>
                     <span className="block overflow-hidden">
                       <span className="block pt-2">{x.proposition}</span>

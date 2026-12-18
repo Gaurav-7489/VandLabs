@@ -218,7 +218,7 @@ function Marker({ place, show }: { place: Place; show: { current: number } }) {
   const world = useMemo(() => new THREE.Vector3(), []);
   const normal = useMemo(() => new THREE.Vector3(), []);
   const toCam = useMemo(() => new THREE.Vector3(), []);
-  const ringMat = useMemo(() => new THREE.MeshBasicMaterial({ color: "#ff650f", transparent: true, side: THREE.DoubleSide, depthWrite: false }), []);
+  const ringMat = useMemo(() => new THREE.MeshBasicMaterial({ color: "#f63131", transparent: true, side: THREE.DoubleSide, depthWrite: false }), []);
 
   useFrame((state) => {
     const s = show.current;
@@ -242,7 +242,7 @@ function Marker({ place, show }: { place: Place; show: { current: number } }) {
     <group ref={group} position={pos} quaternion={quat}>
       <mesh>
         <sphereGeometry args={[place.hq ? 0.045 : 0.035, 16, 16]} />
-        <meshBasicMaterial color={place.hq ? "#ffffff" : "#ff650f"} />
+        <meshBasicMaterial color={place.hq ? "#ffffff" : "#f63131"} />
       </mesh>
       <mesh ref={ring} material={ringMat}>
         <ringGeometry args={[0.05, 0.062, 48]} />
@@ -250,7 +250,7 @@ function Marker({ place, show }: { place: Place; show: { current: number } }) {
       <Html position={[0, 0, 0.02]} zIndexRange={[20, 0]} style={{ pointerEvents: "none" }}>
         <div ref={label} className="ml-4 -mt-3 whitespace-nowrap" style={{ opacity: 0, transition: "opacity .2s" }}>
           <p className="text-[15px] font-semibold leading-none tracking-[-0.02em] text-[#f2f0ea]">{place.name}</p>
-          <p className="mt-1 font-mono text-[10px] uppercase tracking-[0.08em] text-[#ff8a47]">{place.detail}</p>
+          <p className="mt-1 font-mono text-[10px] uppercase tracking-[0.08em] text-[#ff6b5e]">{place.detail}</p>
         </div>
       </Html>
     </group>

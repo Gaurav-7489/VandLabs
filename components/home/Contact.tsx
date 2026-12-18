@@ -10,7 +10,7 @@ function HandsDrawing() {
   return (
     <svg viewBox="0 0 1000 420" className="absolute inset-0 m-auto h-full w-full max-w-[1400px]" aria-hidden preserveAspectRatio="xMidYMid meet">
       {pts.map(([x, y, o], i) => (
-        <circle key={i} cx={x.toFixed(1)} cy={y.toFixed(1)} r="1.3" fill="#6aa4ff" fillOpacity={(0.2 + 0.55 * o).toFixed(2)} />
+        <circle key={i} cx={x.toFixed(1)} cy={y.toFixed(1)} r="1.3" fill="#ffffff" fillOpacity={(0.2 + 0.55 * o).toFixed(2)} />
       ))}
     </svg>
   );

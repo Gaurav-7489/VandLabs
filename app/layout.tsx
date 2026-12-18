@@ -1,6 +1,6 @@
 import { ViewTransition } from "react";
 import type { Metadata, Viewport } from "next";
-import { Geist } from "next/font/google";
+import { Archivo } from "next/font/google";
 import localFont from "next/font/local";
 import "./globals.css";
 import { Nav } from "@/components/layout/Nav";
@@ -9,7 +9,6 @@ import { SmoothScroll } from "@/components/layout/SmoothScroll";
 import { RevealObserver } from "@/components/layout/RevealObserver";
 import { ScrollFx } from "@/components/layout/ScrollFx";
 import { ScrollProgress } from "@/components/layout/ScrollProgress";
-import { ThemeCanvas } from "@/components/layout/ThemeCanvas";
 import { SectionScene } from "@/components/layout/SectionScene";
 import { InkRipple } from "@/components/layout/InkRipple";
 import { themeInitScript } from "@/components/layout/ThemeToggle";
@@ -17,7 +16,9 @@ import { Toaster } from "@/components/ui/Toaster";
 import { site } from "@/lib/content";
 import { JsonLd, organizationLd } from "@/lib/seo";
 
-const display = Geist({ subsets: ["latin"], variable: "--font-display", display: "swap" });
+// Archivo (OFL): a variable grotesque with weight and width axes, so one file gives the plain
+// body face and the heavy, slightly condensed uppercase headings.
+const display = Archivo({ subsets: ["latin"], axes: ["wdth"], variable: "--font-display", display: "swap" });
 // IBM Plex Mono is self-hosted from the official package: Google's subset drops the "zero"
 // feature, and every mono figure uses slashed zeros. (OFL, see app/fonts/IBMPlexMono-LICENSE.txt)
 const mono = localFont({
@@ -64,7 +65,7 @@ export const metadata: Metadata = {
 };
 
 export const viewport: Viewport = {
-  themeColor: "#050914",
+  themeColor: "#000000",
   colorScheme: "dark light",
   width: "device-width",
   initialScale: 1,
@@ -78,12 +79,10 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
         <script dangerouslySetInnerHTML={{ __html: themeInitScript }} />
       </head>
       <body className="bg-ink text-fg">
-        <div className="spatial-light" aria-hidden />
         <SectionScene />
         <SmoothScroll />
         <RevealObserver />
         <ScrollFx />
-        <ThemeCanvas />
         <ScrollProgress />
         <InkRipple />
         <Toaster />

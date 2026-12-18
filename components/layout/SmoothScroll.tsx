@@ -17,7 +17,9 @@ export function SmoothScroll() {
     document.documentElement.classList.add("js");
     const reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
     gsap.registerPlugin(ScrollTrigger);
-    if (reduce) return;
+    // Lenis only smooths wheel input; touch-only devices scroll natively and skip its per-frame work
+    const touchOnly = window.matchMedia("(hover: none) and (pointer: coarse)").matches;
+    if (reduce || touchOnly) return;
 
     const lenis = new Lenis({ duration: 1.15, smoothWheel: true, syncTouch: false });
     (window as unknown as { __lenis?: Lenis }).__lenis = lenis;

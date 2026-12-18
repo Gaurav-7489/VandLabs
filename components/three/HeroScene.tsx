@@ -56,9 +56,9 @@ void main() {
   #include <colorspace_fragment>
 }`;
 
-const NIGHT = { mark: ["#8dbdff", "#438bff", "#f5f8ff"], lattice: "#2864ff", orbit: "#8dbdff" };
-const DAY = { mark: ["#2864ff", "#0b1b38", "#1f4fd6"], lattice: "#8494ae", orbit: "#2864ff" };
-const SIGNAL = "#ff641f";
+const NIGHT = { mark: ["#d9d9d9", "#8c8c8c", "#ffffff"], lattice: "#595959", orbit: "#bfbfbf" };
+const DAY = { mark: ["#1a1a1a", "#000000", "#4d4d4d"], lattice: "#a6a6a6", orbit: "#333333" };
+const SIGNAL = "#f63131";
 
 function build(count: number, light: boolean) {
   const r = rng(11);

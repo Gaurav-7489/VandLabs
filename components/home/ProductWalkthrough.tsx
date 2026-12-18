@@ -107,7 +107,7 @@ function Screen({ step }: { step: number }) {
           </div>
           <div className="flex h-24 items-end gap-2 border border-line bg-ink p-3" aria-hidden>
             {[30, 45, 38, 60, 52, 74, 66, 80].map((h, i) => (
-              <span key={i} className="demo-bar flex-1 bg-accent/70" style={{ height: `${h}%`, ["--d" as string]: i }} />
+              <span key={i} className="demo-bar flex-1 bg-fg/60" style={{ height: `${h}%`, ["--d" as string]: i }} />
             ))}
           </div>
         </div>

@@ -27,7 +27,7 @@ export default function ServicesPage() {
           <div className="container-x">
             <div className="flex flex-wrap items-end justify-between gap-4 border-t border-line pt-8">
               <div>
-                <h2 id={`div-${d}`} className="t-h2 text-accent">
+                <h2 id={`div-${d}`} className="t-h2">
                   {divisions[d].name}
                 </h2>
                 <p className="mt-2 max-w-[52ch] text-[16px] text-mute">{divisions[d].line}</p>

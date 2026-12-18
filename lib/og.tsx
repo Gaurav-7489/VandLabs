@@ -1,12 +1,12 @@
 import { ImageResponse } from "next/og";
-/* the site's night palette (one navy hue) and the signal orange */
-const palette = { paper: "#050914", ink: "#f7f9ff", mute: "#b7c4db", accent: "#ff641f" };
+/* the site's palette: true black, white type, grey, one signal red */
+const palette = { paper: "#000000", ink: "#ffffff", mute: "#b3b3b3", accent: "#f63131" };
 
 export const ogSize = { width: 1200, height: 630 };
 export const ogContentType = "image/png";
 
 /**
- * Link-preview image in the site's style: midnight navy ground, light type, one orange mark. Every page
+ * Link-preview image in the site's style: black ground, white type, one red mark. Every page
  * gets its own (title and section), generated at build time.
  */
 export function renderOg({ eyebrow, title, sub, index }: { eyebrow: string; title: string; sub?: string; index?: string }) {
@@ -40,13 +40,13 @@ export function renderOg({ eyebrow, title, sub, index }: { eyebrow: string; titl
           </div>
         </div>
         <div style={{ display: "flex", flexDirection: "column", borderTop: `2px solid ${palette.accent}`, paddingTop: 28 }}>
-          {index ? <div style={{ fontSize: 26, color: palette.accent, letterSpacing: 2, marginBottom: 18 }}>{index}</div> : null}
-          <div style={{ fontSize: long ? 70 : 88, lineHeight: 1, letterSpacing: -3, maxWidth: 1000, fontWeight: 600 }}>{title}</div>
+          {index ? <div style={{ fontSize: 26, color: palette.mute, letterSpacing: 2, marginBottom: 18 }}>{index}</div> : null}
+          <div style={{ fontSize: long ? 66 : 84, lineHeight: 0.98, letterSpacing: -1, maxWidth: 1040, fontWeight: 800, textTransform: "uppercase" }}>{title}</div>
           {sub ? <div style={{ fontSize: 30, lineHeight: 1.3, color: palette.mute, marginTop: 24, maxWidth: 940 }}>{sub}</div> : null}
         </div>
         <div style={{ display: "flex", justifyContent: "space-between", fontSize: 22, color: palette.mute, letterSpacing: 4 }}>
           <div>STUDIO · INTELLIGENCE</div>
-          <div style={{ color: palette.accent }}>vandlabs.com</div>
+          <div style={{ color: palette.ink }}>vandlabs.com</div>
         </div>
       </div>
     ),

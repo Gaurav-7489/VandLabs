@@ -131,7 +131,7 @@ export function ZeroGravity({ items, className = "" }: { items: GravityItem[]; c
     const readColors = () => {
       const cs = getComputedStyle(root);
       stroke = cs.getPropertyValue("--color-line-2").trim() || "rgba(0,0,0,.25)";
-      accent = cs.getPropertyValue("--color-accent").trim() || "#ff650f";
+      accent = cs.getPropertyValue("--color-accent").trim() || "#f63131";
     };
     readColors();
     const mo = new MutationObserver(readColors);

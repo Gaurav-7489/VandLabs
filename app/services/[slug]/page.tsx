@@ -55,7 +55,7 @@ export default async function ServicePage({ params }: { params: Promise<{ slug: 
           </div>
         }
       >
-        <p className="mt-6 max-w-[44ch] text-[clamp(1.25rem,1.1rem+0.6vw,1.625rem)] font-medium leading-snug tracking-[-0.02em] text-accent">{s.proposition}</p>
+        <p className="mt-6 max-w-[44ch] text-[clamp(1.25rem,1.1rem+0.6vw,1.625rem)] font-medium leading-snug tracking-[-0.02em] text-fg">{s.proposition}</p>
         <div className="btn-row mt-9">
           <Link href={`/contact?service=${s.slug}`} className="btn btn-primary">
             Start a project

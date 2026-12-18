@@ -148,7 +148,7 @@ export function DivisionPage({ division }: { division: Division }) {
           <p className="t-eyebrow">The other half of the practice</p>
           <Link href={`/${otherKey}`} className="group mt-5 flex flex-wrap items-end justify-between gap-6">
             <span>
-              <span id="other" className="t-section block text-accent">
+              <span id="other" className="t-section block">
                 {other.name}
               </span>
               <span className="t-lead mt-5 block max-w-[48ch] text-mute">{other.line}</span>

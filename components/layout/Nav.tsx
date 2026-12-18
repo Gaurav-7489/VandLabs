@@ -136,14 +136,15 @@ export function Nav() {
           hidden && !open ? "-translate-y-full" : "translate-y-0"
         }`}
       >
-        <div
-          className={`border-b text-fg transition-[background-color,border-color] duration-300 ${
-            scrolled || open || expertise ? "border-line bg-ink/92 backdrop-blur-md" : "border-transparent bg-ink/80 backdrop-blur-md"
-          }`}
-        >
+        {/* the bar is the inverse of the page: white on the dark site, black in day mode */}
+        <div className={`invert-palette border-b bg-ink text-fg ${scrolled || open || expertise ? "border-line-2" : "border-line"}`}>
           <div className="container-x grid h-16 grid-cols-[1fr_auto] items-center gap-6 lg:h-[72px] lg:grid-cols-[1fr_auto_1fr]">
-            <Link href="/" aria-label="VandLabs home" className="relative z-10 justify-self-start">
-              <Logo />
+            <Link
+              href="/"
+              aria-label="VandLabs home"
+              className="relative z-10 flex h-11 items-center justify-self-start bg-fg px-3.5 text-ink lg:h-12 lg:px-4"
+            >
+              <Logo className="!text-ink" />
             </Link>
 
             <nav aria-label="Primary" className="hidden lg:block" aria-hidden={open || undefined}>
@@ -184,10 +185,10 @@ export function Nav() {
                                 className="group flex items-baseline justify-between gap-3 border-b border-line pb-4"
                               >
                                 <span>
-                                  <span className="block text-[15px] font-medium text-accent">{divisions[group.division].name}</span>
+                                  <span className="block text-[13px] font-semibold uppercase tracking-[0.08em] text-fg">{divisions[group.division].name}</span>
                                   <span className="mt-1 block text-[13px] leading-snug text-mute">{divisions[group.division].line}</span>
                                 </span>
-                                <span className="text-accent transition-transform duration-200 group-hover:-translate-y-0.5 group-hover:translate-x-0.5" aria-hidden>
+                                <span className="text-signal transition-transform duration-200 group-hover:-translate-y-0.5 group-hover:translate-x-0.5" aria-hidden>
                                   ↗
                                 </span>
                               </Link>
@@ -297,7 +298,7 @@ export function Nav() {
                       transition={{ delay: 0.06 + gi * 0.05, duration: 0.5, ease: EASE }}
                     >
                       <Link href={group.href} onClick={() => setOpen(false)} className="flex items-center justify-between border-b border-line pb-3">
-                        <span className="text-[13px] font-medium uppercase tracking-[0.08em] text-accent">{divisions[group.division].name}</span>
+                        <span className="text-[13px] font-semibold uppercase tracking-[0.08em] text-fg">{divisions[group.division].name}</span>
                         <span className="text-accent" aria-hidden>
                           ↗
                         </span>
@@ -329,7 +330,7 @@ export function Nav() {
                           href={item.href}
                           onClick={() => setOpen(false)}
                           aria-current={active ? "page" : undefined}
-                          className={`flex min-h-14 items-center justify-between text-[clamp(1.5rem,6vw,2.25rem)] font-medium tracking-[-0.03em] ${
+                          className={`flex min-h-14 items-center justify-between text-[clamp(1.5rem,6vw,2.25rem)] font-extrabold uppercase [font-stretch:88%] ${
                             active ? "text-fg" : "text-mute"
                           }`}
                         >

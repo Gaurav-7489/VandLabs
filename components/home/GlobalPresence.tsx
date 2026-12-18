@@ -73,23 +73,23 @@ export function GlobalPresence() {
         </div>
 
         <div className="lg:col-span-7">
-          <div ref={gateRef} className="theme-dark relative aspect-[4/3] overflow-hidden border border-line bg-[#02040a]">
+          <div ref={gateRef} className="theme-dark relative aspect-[4/3] overflow-hidden border border-line bg-black">
             {gate.mount ? (
               <GlobeScene progress={progress} pointer={pointer} places={reach} active={gate.active} reduced={gate.reduced} low={gate.low} compact />
             ) : (
               <svg viewBox="0 0 400 300" className="absolute inset-0 h-full w-full" aria-hidden>
-                <circle cx="200" cy="150" r="110" fill="#0b1b38" stroke="#438bff" strokeOpacity="0.5" />
-                <ellipse cx="200" cy="150" rx="110" ry="40" fill="none" stroke="#438bff" strokeOpacity="0.25" />
-                <ellipse cx="200" cy="150" rx="45" ry="110" fill="none" stroke="#438bff" strokeOpacity="0.25" />
-                <path d="M150 105 Q 210 60 262 150" fill="none" stroke="#ffb25e" strokeWidth="1.5" />
-                <circle cx="150" cy="105" r="4" fill="#f5f8ff" />
-                <circle cx="262" cy="150" r="4" fill="#ffb25e" />
+                <circle cx="200" cy="150" r="110" fill="#111111" stroke="#8c8c8c" strokeOpacity="0.5" />
+                <ellipse cx="200" cy="150" rx="110" ry="40" fill="none" stroke="#8c8c8c" strokeOpacity="0.25" />
+                <ellipse cx="200" cy="150" rx="45" ry="110" fill="none" stroke="#8c8c8c" strokeOpacity="0.25" />
+                <path d="M150 105 Q 210 60 262 150" fill="none" stroke="#f63131" strokeWidth="1.5" />
+                <circle cx="150" cy="105" r="4" fill="#ffffff" />
+                <circle cx="262" cy="150" r="4" fill="#f63131" />
               </svg>
             )}
             <ul className="pointer-events-none absolute bottom-0 left-0 flex flex-wrap gap-2 p-4">
               {reach.map((r) => (
                 <li key={r.name} className="flex h-8 items-center gap-2 border border-white/25 bg-black/40 px-3 font-mono text-[12px] font-medium uppercase tracking-[0.06em] text-white backdrop-blur-sm">
-                  <span className={`size-1.5 ${r.hq ? "bg-white" : "bg-[#ffb25e]"}`} aria-hidden />
+                  <span className={`size-1.5 ${r.hq ? "bg-white" : "bg-signal"}`} aria-hidden />
                   {r.name} · {r.detail.split(" · ")[1] ?? r.detail}
                 </li>
               ))}

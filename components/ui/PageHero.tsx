@@ -27,7 +27,11 @@ export function PageHero({
         <div className={`grid gap-10 lg:grid-cols-12 lg:gap-6 ${crumbs ? "pt-10 md:pt-14" : "pt-6"}`}>
           <div className={aside ? "lg:col-span-7" : "lg:col-span-10"}>
             <p className="t-eyebrow hero-in">{label}</p>
-            <h1 className="t-display mt-5 max-w-[16ch] hero-in" style={{ ["--i" as string]: 1 }}>
+            {/* long uppercase titles step down a size so they stay within four or five lines */}
+            <h1
+              className={`${typeof title === "string" && title.length > 44 ? "t-section max-w-[22ch]" : "t-display max-w-[16ch]"} mt-5 hero-in`}
+              style={{ ["--i" as string]: 1 }}
+            >
               {title}
             </h1>
             {intro ? (

@@ -56,7 +56,7 @@ export function Divisions() {
                 </div>
                 <div className="flex flex-1 flex-col gap-6 p-6 md:p-10">
                   <div>
-                    <h3 className="t-h2 text-accent">{d.name}</h3>
+                    <h3 className="t-h2">{d.name}</h3>
                     <p className="t-body mt-3 max-w-[46ch] text-mute">{d.line}</p>
                   </div>
                   <ul className="flex flex-wrap gap-2" aria-label={`${d.name} disciplines`}>

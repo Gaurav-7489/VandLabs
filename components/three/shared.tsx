@@ -9,9 +9,9 @@ export type ProgressRef = RefObject<number>;
 export type PointerRef = RefObject<{ x: number; y: number }>;
 
 export const COLORS = {
-  ink: new THREE.Color("#050608"),
-  blue: new THREE.Color("#ff650f"),
-  cyan: new THREE.Color("#ff9a5c"),
+  ink: new THREE.Color("#000000"),
+  blue: new THREE.Color("#f63131"),
+  cyan: new THREE.Color("#ff7a6e"),
   silver: new THREE.Color("#c9ced6"),
 };
 
@@ -19,10 +19,10 @@ export const COLORS = {
 export function StudioEnvironment() {
   return (
     <Environment resolution={256} frames={1}>
-      <color attach="background" args={["#030405"]} />
+      <color attach="background" args={["#000000"]} />
       <Lightformer form="rect" intensity={2.2} color="#e8eef8" position={[0, 5, -4]} scale={[10, 1.2, 1]} />
-      <Lightformer form="rect" intensity={1.2} color="#ff650f" position={[-6, 1, 2]} rotation-y={Math.PI / 2} scale={[6, 2, 1]} />
-      <Lightformer form="rect" intensity={1.0} color="#ff9a5c" position={[6, -1, 1]} rotation-y={-Math.PI / 2} scale={[5, 1.5, 1]} />
+      <Lightformer form="rect" intensity={1.2} color="#f63131" position={[-6, 1, 2]} rotation-y={Math.PI / 2} scale={[6, 2, 1]} />
+      <Lightformer form="rect" intensity={1.0} color="#ff7a6e" position={[6, -1, 1]} rotation-y={-Math.PI / 2} scale={[5, 1.5, 1]} />
       <Lightformer form="ring" intensity={0.8} color="#ffffff" position={[0, -4, 3]} scale={3} />
     </Environment>
   );

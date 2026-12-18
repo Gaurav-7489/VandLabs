@@ -75,7 +75,7 @@ export function ContactForm() {
     return (
       <div role="status" className="border border-line bg-ink-2 p-8 md:p-12">
         <CheckDraw />
-        <h2 className="mt-8 text-[clamp(1.8rem,3vw,2.6rem)] font-medium tracking-tight">Thank you. Your message was delivered.</h2>
+        <h2 className="t-h2 mt-8">Thank you. Your message was delivered.</h2>
         <p className="mt-4 max-w-md text-[16px] leading-relaxed text-mute">
           We&apos;ve received your enquiry and will be in touch soon.
           {status.reference ? <span className="label mt-6 block">Reference {status.reference}</span> : null}
