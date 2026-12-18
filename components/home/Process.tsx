@@ -15,6 +15,11 @@ const photographs = [
 
 export function Process() {
   const rail = useRef<HTMLOListElement>(null);
+  const track = useRef<HTMLDivElement>(null);
+  const deck = useRef<HTMLDivElement>(null);
+  const linked = useRef(false);
+  const pinTop = 84;
+  const [scrollLinked, setScrollLinked] = useState(false);
   const [position, setPosition] = useState({ start: true, end: false, progress: 0 });
 
   const sync = useCallback(() => {
@@ -27,12 +32,47 @@ export function Process() {
 
   useEffect(() => {
     const el = rail.current;
-    if (!el) return;
-    sync();
-    const observer = new ResizeObserver(sync);
+    const runway = track.current;
+    const panel = deck.current;
+    if (!el || !runway || !panel) return;
+    const media = window.matchMedia("(prefers-reduced-motion: reduce)");
+    let frame = 0;
+    const update = () => {
+      frame = 0;
+      if (!linked.current) return;
+      const distance = Math.max(0, el.scrollWidth - el.clientWidth);
+      const travelled = Math.max(0, Math.min(distance, pinTop - runway.getBoundingClientRect().top));
+      // Native vertical movement drives the horizontal track without intercepting wheel or touch.
+      if (Math.abs(el.scrollLeft - travelled) > 0.5) el.scrollLeft = travelled;
+    };
+    const schedule = () => { if (!frame) frame = requestAnimationFrame(update); };
+    const measure = () => {
+      const distance = Math.max(0, el.scrollWidth - el.clientWidth);
+      const height = panel.offsetHeight;
+      const enable = !media.matches && distance > 0 && height + pinTop + 12 <= window.innerHeight;
+      linked.current = enable;
+      setScrollLinked(enable);
+      runway.dataset.linked = enable ? "true" : "false";
+      runway.style.height = enable ? `${height + distance}px` : "";
+      el.style.scrollSnapType = enable ? "none" : "";
+      sync();
+      schedule();
+    };
+    const observer = new ResizeObserver(measure);
     observer.observe(el);
-    return () => observer.disconnect();
-  }, [sync]);
+    observer.observe(panel);
+    window.addEventListener("scroll", schedule, { passive: true });
+    window.addEventListener("resize", measure);
+    media.addEventListener("change", measure);
+    measure();
+    return () => {
+      observer.disconnect();
+      window.removeEventListener("scroll", schedule);
+      window.removeEventListener("resize", measure);
+      media.removeEventListener("change", measure);
+      cancelAnimationFrame(frame);
+    };
+  }, [sync, pinTop]);
 
   function scroll(direction: -1 | 1 | "start" | "end") {
     const el = rail.current;
@@ -45,7 +85,14 @@ export function Process() {
     const next = direction === "start" ? 0 : direction === "end" ? max :
       direction === 1 ? targets.find((target) => target > el.scrollLeft + 4) ?? max :
       targets.findLast((target) => target < el.scrollLeft - 4) ?? 0;
-    el.scrollTo({ left: next, behavior: window.matchMedia("(prefers-reduced-motion: reduce)").matches ? "instant" : "smooth" });
+    if (linked.current && track.current) {
+      const y = window.scrollY + track.current.getBoundingClientRect().top - pinTop + next;
+      const lenis = (window as unknown as { __lenis?: { scrollTo: (y: number, options: { duration: number }) => void } }).__lenis;
+      if (lenis) lenis.scrollTo(y, { duration: 0.65 });
+      else window.scrollTo({ top: y, behavior: "smooth" });
+    } else {
+      el.scrollTo({ left: next, behavior: window.matchMedia("(prefers-reduced-motion: reduce)").matches ? "instant" : "smooth" });
+    }
   }
 
   function onKeyDown(event: KeyboardEvent<HTMLOListElement>) {
@@ -67,8 +114,10 @@ export function Process() {
           </Reveal>
         </div>
 
-        <div className="mt-10 flex items-center justify-between gap-4 border-b border-line pb-4 lg:mt-14">
-          <p id="process-scroll-hint" className="t-eyebrow">Scroll to explore <span aria-hidden className="ml-1 text-accent">→</span></p>
+        <div ref={track} className="mt-10 lg:mt-14">
+        <div ref={deck} className="process-scroll-deck">
+        <div className="flex items-center justify-between gap-4 border-b border-line pb-4">
+          <p id="process-scroll-hint" className="t-eyebrow">{scrollLinked ? "Scroll down to explore" : "Swipe or scroll to explore"} <span aria-hidden className="ml-1 text-accent">{scrollLinked ? "↓" : "→"}</span></p>
           <div className="flex gap-2">
             <button type="button" aria-label="Previous process stage" aria-controls="process-rail" disabled={position.start} onClick={() => scroll(-1)} className="grid size-11 place-items-center border border-line text-fg transition-colors hover:border-accent hover:bg-accent hover:text-white disabled:cursor-default disabled:opacity-30 disabled:hover:border-line disabled:hover:bg-transparent disabled:hover:text-fg focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent">
               <ArrowLeft size={19} aria-hidden />
@@ -100,6 +149,8 @@ export function Process() {
         </ol>
         <div aria-hidden="true" className="relative h-px w-full bg-line">
           <div className="absolute top-0 h-[2px] w-1/4 bg-accent" style={{ left: `${position.progress * 75}%` }} />
+        </div>
+        </div>
         </div>
       </div>
     </section>

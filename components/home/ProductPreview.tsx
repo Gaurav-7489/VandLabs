@@ -1,57 +1,27 @@
-/**
- * An illustrative Automotive Intelligence dashboard built in HTML. Every figure is demonstration
- * data and is labelled as such; it is not a screenshot of a deployed system.
- */
-const KPIS = [
-  { k: "Vehicles in stock", v: "48" },
-  { k: "Open enquiries", v: "17" },
-  { k: "Follow-ups due today", v: "6" },
-  { k: "Average days in stock", v: "31" },
-];
+import Image from "next/image";
+import { LogoMark } from "@/components/ui/Logo";
 
-const PIPE = [
-  { stage: "New", n: 7, items: ["2021 Hatchback · Website", "2019 SUV · Phone"] },
-  { stage: "Contacted", n: 5, items: ["2022 Sedan · Manual enquiry"] },
-  { stage: "Test drive", n: 3, items: ["2020 SUV · Walk-in"] },
-  { stage: "Negotiation", n: 2, items: ["2023 Compact · Website"] },
-];
-
+/** Real product artwork and test-environment screenshots from the Automobile Engine repository. */
 export function ProductPreview({ compact = false }: { compact?: boolean }) {
   return (
-    <div className="font-sans text-fg" aria-label="Illustrative dashboard with demonstration data" role="img">
-      <div className="flex items-center justify-between gap-4 border-b border-line pb-3">
-        <div className="flex items-center gap-2">
-          <span className="size-2.5 bg-accent" aria-hidden />
-          <span className="text-[14px] font-medium">Dealership overview</span>
-        </div>
-        <span className="demo-label">Demo data</span>
+    <figure className={`group relative isolate overflow-hidden rounded-sm bg-[#121217] text-white ${compact ? "aspect-[5/4] sm:aspect-[16/11]" : "aspect-[5/4] sm:aspect-[16/10]"}`}>
+      <Image src="/images/automotive/cinema.webp" alt="" fill loading="lazy" sizes="(min-width: 1024px) 55vw, 100vw" className="object-cover object-[50%_69%] opacity-95 transition-transform duration-1000 motion-safe:group-hover:scale-[1.035]" />
+      <div className="absolute inset-0 bg-gradient-to-b from-[#17112f]/60 via-transparent to-black/55" aria-hidden />
+      <div className="absolute inset-x-[6%] top-[7%] flex items-center gap-3">
+        <LogoMark className="h-5 w-auto text-[#f1dc9c] sm:h-6" />
+        <span className="text-[10px] font-semibold tracking-[.23em] text-[#f6e7bb] sm:text-[11px]">VANDLABS AUTOMOTIVE</span>
       </div>
-      <div className="mt-4 grid grid-cols-2 gap-px bg-line md:grid-cols-4">
-        {KPIS.map((m) => (
-          <div key={m.k} className="bg-ink-2 p-3">
-            <p className="text-[13px] leading-tight text-mute">{m.k}</p>
-            <p className="mt-2 font-mono text-[22px] font-medium tabular-nums">{m.v}</p>
-          </div>
-        ))}
+      <div className="absolute right-[5%] top-[19%] w-[80%] rounded-[6px] border border-white/50 bg-[#f3f4ef] p-1 shadow-[0_20px_65px_#0009] transition-transform duration-700 motion-safe:group-hover:-translate-y-1 sm:w-[75%] sm:p-1.5">
+        <Image src="/images/automotive/command-centre.webp" alt="Actual VandLabs Dealer Command Centre software showing synthetic dealership stock metrics and inventory movement" width={1440} height={900} loading="lazy" sizes="(min-width: 1024px) 42vw, 78vw" className="h-auto w-full rounded-[3px]" />
       </div>
-      {!compact ? (
-        <div className="mt-4 grid grid-cols-2 gap-3 md:grid-cols-4">
-          {PIPE.map((col) => (
-            <div key={col.stage} className="border border-line bg-ink p-2.5">
-              <p className="flex items-center justify-between text-[13px] font-medium">
-                {col.stage} <span className="font-mono text-mute">{col.n}</span>
-              </p>
-              <ul className="mt-2 space-y-1.5">
-                {col.items.map((it) => (
-                  <li key={it} className="border-l-2 border-accent bg-ink-3 px-2 py-1.5 text-[12.5px] leading-snug text-mute">
-                    {it}
-                  </li>
-                ))}
-              </ul>
-            </div>
-          ))}
+      {!compact && (
+        <div className="absolute bottom-[13%] left-[8%] w-[55%] -rotate-2 rounded-[5px] border border-white/60 bg-[#eff1ec] p-1 shadow-[0_14px_42px_#000b] transition-transform duration-700 motion-safe:group-hover:rotate-0 motion-safe:group-hover:-translate-y-1">
+          <Image src="/images/automotive/inventory.webp" alt="Actual product inventory management screen with synthetic stock records" width={1440} height={900} sizes="(min-width: 1024px) 30vw, 55vw" loading="lazy" className="h-auto w-full rounded-[2px]" />
         </div>
-      ) : null}
-    </div>
+      )}
+      <figcaption className="absolute inset-x-[6%] bottom-[5%] flex items-center justify-between gap-2 text-[10px] font-medium uppercase tracking-[.12em] text-white/90 sm:text-[11px]">
+        <span>Actual product screenshots</span><span className="text-[#f4dc9c]">Demo data</span>
+      </figcaption>
+    </figure>
   );
 }

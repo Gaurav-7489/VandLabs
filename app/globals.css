@@ -1604,3 +1604,7 @@ html[data-welcome="leaving"] .vl-welcome { animation: vl-welcome-exit .55s cubic
   html[data-welcome="loading"] .vl-welcome, html[data-welcome="leaving"] .vl-welcome { display: none; }
   html[data-welcome="loading"], html[data-welcome="leaving"] { overflow: auto !important; }
 }
+
+/* Native page scroll moves the horizontal process rail while its deck is pinned.
+   Short viewports and reduced-motion users retain the accessible manual carousel. */
+[data-linked="true"] > .process-scroll-deck { position: sticky; top: 84px; }

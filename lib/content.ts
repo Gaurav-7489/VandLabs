@@ -532,8 +532,8 @@ export const automotive = {
   name: "VandLabs Automotive Intelligence",
   short: "Automotive Intelligence",
   status: "Web platform deployed",
-  statusNote: "The dealership web app and sample showroom are deployed. Desktop installers and additional integrations are evolving; AI commentary is planned, not deployed. The interface below is a simplified demonstration, not live customer data.",
-  url: "https://vandlabs-automobile-intelligence.vercel.app/",
+  statusNote: "The dealership web app and sample showroom are deployed. Desktop installers and additional integrations are evolving; AI commentary is planned, not deployed. The product visuals use actual repository screenshots captured with synthetic test data, not live dealership records.",
+  url: "https://vandlabs-automobile-intelligence.vercel.app/login",
   problemHeading: "What slows an automotive business down.",
   line: "An operating platform for automotive businesses.",
   summary:
