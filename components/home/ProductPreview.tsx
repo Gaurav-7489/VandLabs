@@ -11,7 +11,7 @@ const KPIS = [
 
 const PIPE = [
   { stage: "New", n: 7, items: ["2021 Hatchback · Website", "2019 SUV · Phone"] },
-  { stage: "Contacted", n: 5, items: ["2022 Sedan · Marketplace"] },
+  { stage: "Contacted", n: 5, items: ["2022 Sedan · Manual enquiry"] },
   { stage: "Test drive", n: 3, items: ["2020 SUV · Walk-in"] },
   { stage: "Negotiation", n: 2, items: ["2023 Compact · Website"] },
 ];

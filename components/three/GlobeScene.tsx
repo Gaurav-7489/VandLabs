@@ -52,7 +52,7 @@ void main() {
   col = mix(col, mid, smoothstep(0.08, 0.35, h));
   col = mix(col, zenith, smoothstep(0.35, 0.95, h));
   // haze below the horizon
-  col = mix(col, vec3(0.42, 0.3, 0.3), smoothstep(0.0, -0.4, h));
+  col = mix(col, vec3(0.42, 0.3, 0.3), (1.0 - smoothstep(-0.4, 0.0, h)));
   float s = max(dot(d, normalize(uSun)), 0.0);
   col += vec3(1.0, 0.72, 0.45) * pow(s, 220.0) * 2.5;
   col += vec3(1.0, 0.5, 0.2) * pow(s, 8.0) * 0.35;
@@ -186,7 +186,7 @@ void main() {
 const glowFrag = /* glsl */ `
 varying vec3 vN;
 void main() {
-  float i = pow(0.62 - dot(vN, vec3(0.0, 0.0, 1.0)), 5.0);
+  float i = pow(max(0.0, 0.62 - dot(vN, vec3(0.0, 0.0, 1.0))), 5.0);
   gl_FragColor = vec4(vec3(0.3, 0.58, 1.0) * i * 2.2, 1.0);
 }`;
 
@@ -204,7 +204,7 @@ varying float vT;
 void main() {
   if (vT > uDraw) discard;
   float head = fract(uTime * 0.28);
-  float pulse = smoothstep(0.12, 0.0, abs(vT - head));
+  float pulse = (1.0 - smoothstep(0.0, 0.12, abs(vT - head)));
   vec3 col = vec3(1.0, 0.4, 0.06) * (0.55 + pulse * 2.5);
   gl_FragColor = vec4(col, 0.5 + pulse * 0.5);
 }`;
@@ -302,7 +302,7 @@ function Routes({ places, draw }: { places: Place[]; draw: { current: number } }
   );
 }
 
-function Earth({ places, show, draw, reduced }: { places: Place[]; show: { current: number }; draw: { current: number }; reduced: boolean }) {
+function Earth({ places, show, draw, reduced, low }: { places: Place[]; show: { current: number }; draw: { current: number }; reduced: boolean; low: boolean }) {
   const [day, night, spec, clouds] = useTexture([
     "/textures/earth-day.webp",
     "/textures/earth-night.webp",
@@ -339,10 +339,10 @@ function Earth({ places, show, draw, reduced }: { places: Place[]; show: { curre
       {/* start with the Americas facing the camera, so the route sweeps over as it turns */}
       <group ref={spin} rotation-y={-1.2}>
         <mesh material={earthMat}>
-          <sphereGeometry args={[R, 128, 128]} />
+          <sphereGeometry args={[R, low ? 48 : 96, low ? 32 : 64]} />
         </mesh>
         <mesh ref={cloudShell} material={cloudMat} scale={1.012}>
-          <sphereGeometry args={[R, 96, 96]} />
+          <sphereGeometry args={[R, low ? 32 : 64, low ? 24 : 48]} />
         </mesh>
         <Routes places={places} draw={draw} />
         {places.map((p) => (
@@ -418,6 +418,7 @@ function Flight({ progress, pointer, places, reduced, low, compact }: { progress
       {/* a sea of cloud below the horizon, puffs in the distance and a ceiling above that the camera climbs through */}
       {!compact && (
       <group ref={cloudLayer}>
+        <Suspense fallback={null}>
         <Clouds material={THREE.MeshLambertMaterial} texture="/textures/cloud.png" limit={low ? 160 : 300}>
           {/* the sea of cloud, horizon to foreground */}
           <Cloud seed={1} segments={low ? 26 : 50} bounds={[40, 1.2, 12]} volume={10} position={[0, -4.2, -10]} color="#ffeadc" fade={80} speed={0.05} />
@@ -429,12 +430,13 @@ function Flight({ progress, pointer, places, reduced, low, compact }: { progress
           <Cloud seed={5} segments={low ? 10 : 18} bounds={[24, 0.5, 10]} volume={6} position={[0, 5.4, -2]} color="#efe4ec" fade={40} speed={0.06} opacity={0.7} />
           <Cloud seed={6} segments={low ? 5 : 8} bounds={[4, 0.6, 1.5]} volume={3} position={[-5.5, 2.4, 2]} color="#f6e7e6" fade={20} speed={0.1} opacity={0.6} />
         </Clouds>
+        </Suspense>
       </group>
       )}
 
       <group ref={globe} position-y={9.5}>
         <Suspense fallback={null}>
-          <Earth places={places} show={show} draw={draw} reduced={reduced} />
+          <Earth places={places} show={show} draw={draw} reduced={reduced} low={low} />
         </Suspense>
       </group>
     </>

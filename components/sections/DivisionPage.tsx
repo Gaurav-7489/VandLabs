@@ -1,6 +1,6 @@
 import Image from "next/image";
 import Link from "next/link";
-import { automotive, divisions, services, works, type Division } from "@/lib/content";
+import { products, divisions, services, works, type Division } from "@/lib/content";
 import { PageHero } from "@/components/ui/PageHero";
 import { Contact as FinalCta } from "@/components/home/Contact";
 import { Item, Reveal, SplitHeading, Stagger } from "@/components/motion";
@@ -128,17 +128,17 @@ export function DivisionPage({ division }: { division: Division }) {
                   </Link>
                 </li>
               ))}
-              {division === "intelligence" ? (
-                <li className="border-b border-line">
-                  <Link href={`/products/${automotive.slug}`} className="group grid items-center gap-4 py-6 sm:grid-cols-[1fr_auto_auto]">
-                    <span className="t-card group-hover:text-accent">{automotive.name}</span>
-                    <span className="text-[15px] text-mute">Product · {automotive.status}</span>
+              {division === "intelligence" ? products.map((product) => (
+                <li key={product.slug} className="border-b border-line">
+                  <Link href={`/products/${product.slug}`} className="group grid items-center gap-4 py-6 sm:grid-cols-[1fr_auto_auto]">
+                    <span className="t-card group-hover:text-accent">{product.name}</span>
+                    <span className="text-[15px] text-mute">Product · {product.status}</span>
                     <span className="text-[20px]" aria-hidden>
                       ↗
                     </span>
                   </Link>
                 </li>
-              ) : null}
+              )) : null}
             </ul>
           </div>
         </section>

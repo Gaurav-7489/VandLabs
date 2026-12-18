@@ -523,8 +523,7 @@ export const getService = (slug: string) => services.find((s) => s.slug === slug
 export const getWork = (slug: string) => works.find((w) => w.slug === slug);
 
 /* ------------------------------------------------------------------ */
-/* Products. VandLabs Automotive Intelligence is in development: every capability below describes what the
-   platform is being designed to do. Nothing here claims live customers, usage or results. */
+/* Product information follows the source repositories; no customer usage or results are claimed. */
 
 export type ProductCapability = { title: string; body: string };
 
@@ -532,8 +531,10 @@ export const automotive = {
   slug: "automotive-intelligence",
   name: "VandLabs Automotive Intelligence",
   short: "Automotive Intelligence",
-  status: "In development",
-  statusNote: "Automotive Intelligence is an in-house VandLabs product in active development. The interfaces shown are illustrative and use demonstration data.",
+  status: "Web platform deployed",
+  statusNote: "The dealership web app and sample showroom are deployed. Desktop installers and additional integrations are evolving; AI commentary is planned, not deployed. The interface below is a simplified demonstration, not live customer data.",
+  url: "https://vandlabs-automobile-intelligence.vercel.app/",
+  problemHeading: "What slows an automotive business down.",
   line: "An operating platform for automotive businesses.",
   summary:
     "Automotive Intelligence brings a dealership's inventory, enquiries, sales pipeline and follow-ups into one system, so nothing falls between the cracks and managers can see how the business is doing without assembling a report.",
@@ -547,12 +548,37 @@ export const automotive = {
   ],
   capabilities: [
     { title: "Vehicle inventory", body: "Every vehicle, its status, age in stock and listing in one record." },
-    { title: "Lead management", body: "Enquiries from every channel captured into one queue and matched to vehicles." },
+    { title: "Lead management", body: "Manage leads and conversations alongside the vehicles they relate to." },
     { title: "Sales pipeline", body: "Each opportunity tracked from first contact to handover." },
     { title: "Follow-up management", body: "The next step for every lead scheduled and assigned, with reminders." },
-    { title: "Dealership analytics", body: "Stock, pipeline and team activity on one current dashboard." },
-    { title: "AI-assisted operations", body: "Planned: enquiry classification and suggested replies, reviewed by a person." },
+    { title: "Dealership analytics", body: "Overview, stock intelligence, revenue and reporting views for dealership teams." },
+    { title: "AI-assisted operations", body: "Planned: AI commentary. The standalone worker is not deployed." },
   ] as ProductCapability[],
 };
 
-export const products = [automotive];
+export const organizationalIntelligence = {
+  slug: "organizational-intelligence",
+  name: "VandLabs Intelligence",
+  short: "Organizational Intelligence",
+  status: "In development",
+  statusNote: "Frontend deployed on Vercel. The evidence-to-outcome workflow is implemented and tested locally; the backend is not hosted and this is not production-ready.",
+  url: "https://vandlabs-intelligence.vercel.app/",
+  line: "Organizational intelligence above existing business systems.",
+  problemHeading: "From scattered records to accountable decisions.",
+  summary: "An organizational intelligence platform that turns existing business records into evidence-backed insights, decisions, approved actions and verified outcomes.",
+  problems: [
+    { title: "Scattered records", body: "Commitments and tasks are buried in different spreadsheets and systems." },
+    { title: "Unseen risks", body: "Overdue work and operational risks are difficult to spot before they escalate." },
+    { title: "Untracked decisions", body: "It is hard to connect a decision to its evidence, approval and eventual outcome." },
+  ],
+  capabilities: [
+    { title: "Spreadsheet ingestion", body: "Upload commitments and task data for background processing." },
+    { title: "Evidence-backed insights", body: "Deterministic rules flag risks and retain the evidence behind each insight." },
+    { title: "Decision workflow", body: "Review a proposed decision and require approval by a different authorized person." },
+    { title: "Approved actions", body: "Create tasks idempotently after approval and verify the result." },
+    { title: "Outcome journal", body: "Record outcomes and maintain an auditable history of decisions and actions." },
+    { title: "Tenant controls", body: "Locally implemented tenant isolation, role-based permissions and privileged-role MFA gating." },
+  ] as ProductCapability[],
+};
+
+export const products = [automotive, organizationalIntelligence];

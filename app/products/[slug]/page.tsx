@@ -1,3 +1,4 @@
+import { IntelligencePreview } from "@/components/home/IntelligenceShowcase";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { products, site } from "@/lib/content";
@@ -39,7 +40,7 @@ export default async function ProductPage({ params }: { params: Promise<{ slug: 
         ]}
         aside={
           <div className="border border-line bg-ink-2 p-4 md:p-5">
-            <ProductPreview compact />
+            {p.slug === "automotive-intelligence" ? <ProductPreview compact /> : <IntelligencePreview />}
           </div>
         }
       >
@@ -51,6 +52,7 @@ export default async function ProductPage({ params }: { params: Promise<{ slug: 
           <a href="#walkthrough" className="btn btn-ghost btn-down">
             See how it works
           </a>
+          <a href={p.url} target="_blank" rel="noopener noreferrer" className="btn btn-ghost">Open deployed web app</a>
         </div>
       </PageHero>
 
@@ -58,7 +60,7 @@ export default async function ProductPage({ params }: { params: Promise<{ slug: 
         <div className="container-x grid gap-10 lg:grid-cols-12">
           <div className="lg:col-span-4">
             <Reveal as="p" y={12} className="t-eyebrow">The problem</Reveal>
-            <SplitHeading as="h2" id="problems" className="t-h2 mt-4 max-w-[16ch]" text="What slows an automotive business down." />
+            <SplitHeading as="h2" id="problems" className="t-h2 mt-4 max-w-[16ch]" text={p.problemHeading} />
           </div>
           <Stagger as="ul" gap={0.08} className="grid gap-px border border-line bg-line sm:grid-cols-2 lg:col-span-8 lg:grid-cols-3">
             {p.problems.map((x) => (
@@ -72,14 +74,14 @@ export default async function ProductPage({ params }: { params: Promise<{ slug: 
       </section>
 
       <div id="walkthrough" className="scroll-mt-16">
-        <ProductWalkthrough />
+        {p.slug === "automotive-intelligence" ? <ProductWalkthrough /> : <section data-theme="graphite" className="container-x py-16"><IntelligencePreview /></section>}
       </div>
 
       <section data-theme="graphite" aria-labelledby="capabilities" className="py-16 md:py-24">
         <div className="container-x grid gap-10 lg:grid-cols-12">
           <div className="lg:col-span-4">
             <Reveal as="p" y={12} className="t-eyebrow">Capabilities</Reveal>
-            <SplitHeading as="h2" id="capabilities" className="t-h2 mt-4 max-w-[16ch]" text="What the platform is being built to do." />
+            <SplitHeading as="h2" id="capabilities" className="t-h2 mt-4 max-w-[16ch]" text="What the platform supports." />
           </div>
           <Stagger as="ul" gap={0.08} className="grid gap-px border border-line bg-line sm:grid-cols-2 lg:col-span-8 lg:grid-cols-3">
             {p.capabilities.map((c) => (

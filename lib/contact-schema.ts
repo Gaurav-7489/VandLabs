@@ -7,6 +7,7 @@ export const SERVICE_OPTIONS = [
   "AI Engineering and Automation",
   "Data and Business Intelligence",
   "Automotive Intelligence",
+  "VandLabs Intelligence",
   "Not sure yet",
 ] as const;
 
@@ -18,6 +19,7 @@ export const SERVICE_BY_SLUG: Record<string, (typeof SERVICE_OPTIONS)[number]> =
   "ai-automation": "AI Engineering and Automation",
   "data-intelligence": "Data and Business Intelligence",
   "automotive-intelligence": "Automotive Intelligence",
+  "organizational-intelligence": "VandLabs Intelligence",
 };
 
 export const BUDGET_OPTIONS = [

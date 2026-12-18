@@ -10,7 +10,7 @@ import { EASE, SplitHeading, Reveal } from "@/components/motion";
 /* One illustrative journey through the product, with the same demonstration record at every step. */
 const STEPS = [
   { k: "Inventory", title: "The vehicle is in stock", body: "Every vehicle has one record: status, days in stock and where it is listed." },
-  { k: "Enquiry", title: "A buyer asks about it", body: "Enquiries from the website, phone, marketplaces and messaging arrive in one queue, matched to the vehicle." },
+  { k: "Enquiry", title: "A buyer asks about it", body: "A showroom or website enquiry becomes a lead in the dealership workspace." },
   { k: "Pipeline", title: "It becomes a tracked lead", body: "The enquiry becomes an opportunity with an owner and a stage, from first contact to handover." },
   { k: "Follow-up", title: "Nobody forgets the next step", body: "The next action is scheduled and assigned, with a reminder if it slips." },
   { k: "Dashboard", title: "Managers see the whole picture", body: "Stock age, pipeline and team activity on one current view, without assembling a report." },
@@ -46,7 +46,7 @@ function Screen({ step }: { step: number }) {
             </p>
             <p className="mt-2 text-[16px] leading-snug">“Is the 2021 hatchback still available? Could I see it on Saturday?”</p>
           </div>
-          {["Marketplace · 09:15 · 2022 Sedan", "Phone · 08:50 · 2019 SUV"].map((x) => (
+          {["Manual enquiry · 09:15 · 2022 Sedan", "Phone · 08:50 · 2019 SUV"].map((x) => (
             <p key={x} className="border border-line bg-ink p-3 text-[14px] text-mute">
               {x}
             </p>
@@ -158,7 +158,7 @@ export function ProductWalkthrough() {
             </p>
             <SplitHeading as="h2" id="product-title" className="t-section mt-4" text="Intelligence built for real operations." />
           </div>
-          <p className="t-lead text-mute lg:col-span-4 lg:col-start-9 lg:self-end">{automotive.line} One enquiry, followed from the first message to the manager’s dashboard.</p>
+          <p className="t-lead text-mute lg:col-span-4 lg:col-start-9 lg:self-end">{automotive.line} Explore a simplified enquiry journey from inventory to the dealership dashboard.</p>
         </div>
 
         <div className="mt-12 grid gap-8 lg:grid-cols-12 lg:gap-10">

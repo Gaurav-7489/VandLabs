@@ -1,7 +1,7 @@
 "use client";
 
 import dynamic from "next/dynamic";
-import { useEffect, useRef } from "react";
+import { Component, useEffect, useRef, type ReactNode } from "react";
 import { reach } from "@/lib/content";
 import { useScrollProgress } from "@/lib/hooks";
 import { usePointer, useSceneGate } from "@/components/three/gate";
@@ -12,7 +12,20 @@ const smooth = (a: number, b: number, v: number) => {
   return t * t * (3 - 2 * t);
 };
 
-const GlobeScene = dynamic(() => import("@/components/three/GlobeScene"), { ssr: false });
+function FlightBackdrop() {
+  return <div className="absolute inset-0 bg-black" aria-hidden>
+    <div className="absolute inset-0 bg-[radial-gradient(ellipse_at_70%_45%,#22272e,transparent_65%)]" />
+    <div className="absolute inset-0 bg-[url(/textures/earth-poster.webp)] bg-contain bg-center bg-no-repeat opacity-90" />
+  </div>;
+}
+
+const GlobeScene = dynamic(() => import("@/components/three/GlobeScene"), { ssr: false, loading: FlightBackdrop });
+
+class FlightBoundary extends Component<{ children: ReactNode }, { failed: boolean }> {
+  state = { failed: false };
+  static getDerivedStateFromError() { return { failed: true }; }
+  render() { return this.state.failed ? <FlightBackdrop /> : this.props.children; }
+}
 
 /**
  * The globe flight. A tall section with a pinned full-screen canvas: scrolling through it climbs
@@ -22,14 +35,14 @@ const GlobeScene = dynamic(() => import("@/components/three/GlobeScene"), { ssr:
  */
 export function GlobeFlight() {
   const [trackRef, progress] = useScrollProgress<HTMLDivElement>("pinned");
-  const [gateRef, gate] = useSceneGate<HTMLDivElement>("0px");
+  const [gateRef, gate] = useSceneGate<HTMLDivElement>("450px");
   const pointer = usePointer();
   const skyText = useRef<HTMLDivElement>(null);
   const globeText = useRef<HTMLDivElement>(null);
   const bar = useRef<HTMLSpanElement>(null);
 
   useEffect(() => {
-    if (gate.reduced) {
+    if (gate.reduced || gate.fallback) {
       if (skyText.current) skyText.current.style.opacity = "0";
       if (globeText.current) globeText.current.style.opacity = "1";
       return;
@@ -53,18 +66,17 @@ export function GlobeFlight() {
     };
     raf = requestAnimationFrame(loop);
     return () => cancelAnimationFrame(raf);
-  }, [gate.active, gate.reduced, progress]);
+  }, [gate.active, gate.reduced, gate.fallback, progress]);
 
   return (
     <section aria-labelledby="flight-title" className="theme-dark relative">
-      <div ref={trackRef} className="relative h-[280svh] motion-reduce:h-[100svh]">
-        <div ref={gateRef} className="sticky top-0 h-[100svh] overflow-hidden bg-[#6b4d4d]">
-          {gate.mount ? (
-            <GlobeScene progress={progress} pointer={pointer} places={reach} active={gate.active} reduced={gate.reduced} low={gate.low} />
-          ) : (
-            // without WebGL: a still dusk-to-space gradient behind the captions
-            <div className="absolute inset-0 bg-[linear-gradient(to_top,#ff8f47_0%,#c77d7a_18%,#47538f_42%,#0b1230_70%,#000_100%)]" aria-hidden />
-          )}
+      <div ref={trackRef} className={`relative ${gate.fallback || gate.reduced ? "h-[100svh]" : "h-[280svh] motion-reduce:h-[100svh]"}`}>
+        <div ref={gateRef} className="sticky top-0 h-[100svh] overflow-hidden bg-black">
+          {gate.mount && !gate.reduced ? (
+            <FlightBoundary>
+              <GlobeScene progress={progress} pointer={pointer} places={reach} active={gate.active} reduced={gate.reduced} low={gate.low} />
+            </FlightBoundary>
+          ) : <FlightBackdrop />}
 
           {/* the flight dissolves into the black page below, and a soft vignette keeps captions readable */}
           <div className="fade-down pointer-events-none absolute inset-x-0 bottom-0 z-[1] h-[34%]" aria-hidden />
@@ -75,7 +87,7 @@ export function GlobeFlight() {
               <div ref={skyText} className="absolute inset-x-0 top-[12%] text-center will-change-transform">
                 <p className="t-eyebrow !text-white/80">Studio and clients</p>
                 <p className="t-hero mx-auto mt-5 max-w-[14ch] drop-shadow-[0_2px_24px_rgba(0,0,0,0.35)]">
-                  Built in Wyoming<span className="text-signal">.</span>
+                  Based in Wyoming<span className="text-signal">.</span>
                 </p>
                 <p className="t-lead mx-auto mt-6 max-w-[34ch] text-white [text-shadow:0_1px_14px_rgba(0,0,0,0.6)]">Scroll to fly up through the clouds to where our clients are.</p>
               </div>

@@ -1,3 +1,4 @@
+import { IntelligencePreview } from "@/components/home/IntelligenceShowcase";
 import Link from "next/link";
 import { products } from "@/lib/content";
 import { pageMetadata } from "@/lib/seo";
@@ -7,7 +8,7 @@ import { Contact as FinalCta } from "@/components/home/Contact";
 
 export const metadata = pageMetadata({
   title: "Products",
-  description: "Software VandLabs designs, builds and runs itself, starting with Automotive Intelligence, an operating platform for automotive businesses.",
+  description: "Software VandLabs designs, builds and runs itself, including Automotive Intelligence and an organizational intelligence platform.",
   path: "/products",
   ownImage: true,
 });
@@ -18,14 +19,14 @@ export default function ProductsPage() {
       <PageHero
         theme="graphite"
         label="Products"
-        title="Software we build for ourselves, and for an industry."
+        title="Software we build for real operations."
         intro="Alongside client work, VandLabs builds its own products. They are where our Studio and Intelligence work meets in one system."
         crumbs={[{ label: "Products", href: "/products" }]}
       />
       <section data-theme="graphite" aria-label="Products" className="pb-20 md:pb-28">
         <div className="container-x">
           {products.map((p) => (
-            <article key={p.slug} className="grid overflow-hidden border border-line lg:grid-cols-12">
+            <article key={p.slug} className="mb-6 grid overflow-hidden border border-line lg:grid-cols-12">
               <div className="flex flex-col gap-6 p-6 md:p-10 lg:col-span-5">
                 <p className="flex flex-wrap items-center gap-3">
                   <span className="inline-flex h-7 items-center gap-2 border border-line-2 px-2.5 font-mono text-[12px] font-medium uppercase tracking-[0.06em]">
@@ -40,7 +41,7 @@ export default function ProductsPage() {
                 </Link>
               </div>
               <div className="border-t border-line bg-ink-2 p-4 md:p-6 lg:col-span-7 lg:border-l lg:border-t-0">
-                <ProductPreview />
+                {p.slug === "automotive-intelligence" ? <ProductPreview /> : <IntelligencePreview />}
               </div>
             </article>
           ))}
