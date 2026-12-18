@@ -32,7 +32,7 @@ const ROUTES = [
   "/works",
   "/works/bhoomi-builders",
   "/works/simplyes",
-  "/works/automotive-intelligence",
+  "/products", "/products/automotive-intelligence", "/services/custom-software",
   "/contact",
   "/privacy",
   "/terms",
@@ -178,7 +178,7 @@ async function main() {
       else fail(`redirect ${from} expected → ${to}, got ${r.status} ${loc}`);
     }
     const nf = await fetch(url + "/does-not-exist");
-    if (nf.status === 404 && (await nf.text()).includes("isn&#x27;t part of the system")) pass("custom 404");
+    if (nf.status === 404 && (await nf.text()).includes("part of the system")) pass("custom 404");
     else fail(`custom 404 status ${nf.status}`);
     for (const p of ["/sitemap.xml", "/robots.txt", "/opengraph-image"]) {
       const r = await fetch(url + p);
@@ -267,7 +267,7 @@ async function main() {
       await page.waitForTimeout(1500);
       const canvases = await page.locator("canvas:not(.orbit-field canvas):not(.section-scene)").count();
       const text = await page.getByRole("heading", { level: 1 }).textContent();
-      if (canvases === 0 && text?.includes("VandLabs") && !errs.length) pass("home renders fully with vector fallback");
+      if (canvases === 0 && text?.includes("Building systems") && !errs.length) pass("home renders fully with vector fallback");
       else fail(`no-WebGL: canvases=${canvases} errors=${errs.join("; ")}`);
       await page.screenshot({ path: path.join(SHOTS, "desktop-home-nowebgl.png") });
       await b2.close();

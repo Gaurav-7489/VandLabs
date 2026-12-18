@@ -358,18 +358,19 @@ function Earth({ places, show, draw, reduced }: { places: Place[]; show: { curre
 
 /* ---------------------------------------------------------------- choreography */
 
-function Flight({ progress, pointer, places, reduced, low }: { progress: ProgressRef; pointer: PointerRef; places: Place[]; reduced: boolean; low: boolean }) {
-  const space = useRef(0);
+function Flight({ progress, pointer, places, reduced, low, compact }: { progress: ProgressRef; pointer: PointerRef; places: Place[]; reduced: boolean; low: boolean; compact: boolean }) {
+  const space = useRef(compact ? 1 : 0);
   const show = useRef(0);
   const draw = useRef(0);
-  const p = useRef(0);
+  // the compact globe starts where the flight ends: already in space, with the Earth in frame
+  const p = useRef(compact ? 1 : 0);
   const cloudLayer = useRef<THREE.Group>(null);
   const globe = useRef<THREE.Group>(null);
 
   useFrame((state, dt) => {
     // ease toward the scroll position so the flight glides rather than steps
-    const target = reduced ? 1 : (progress.current ?? 0);
-    p.current = reduced ? 1 : damp(p.current, target, 4, dt);
+    const target = reduced || compact ? 1 : (progress.current ?? 0);
+    p.current = reduced || compact ? 1 : damp(p.current, target, 4, dt);
     const k = p.current;
 
     space.current = smooth(0.32, 0.66, k);
@@ -387,7 +388,7 @@ function Flight({ progress, pointer, places, reduced, low }: { progress: Progres
       globe.current.position.y = THREE.MathUtils.lerp(9.5, state.size.width < state.size.height ? 1.4 : 0, e);
       // wide screens: sit the globe right of centre so the caption has room on the left
       const wide = state.size.width / state.size.height > 1.25;
-      globe.current.position.x = wide ? 1.9 : 0;
+      globe.current.position.x = wide && !compact ? 1.9 : 0;
       globe.current.visible = arrive > 0;
       globe.current.rotation.x = damp(globe.current.rotation.x, -(pointer.current?.y ?? 0) * 0.12, 2, dt);
       globe.current.rotation.y = damp(globe.current.rotation.y, (pointer.current?.x ?? 0) * 0.2, 2, dt);
@@ -415,6 +416,7 @@ function Flight({ progress, pointer, places, reduced, low }: { progress: Progres
       <directionalLight position={[-6, 2, 4]} intensity={0.7} color="#bcc8ff" />
 
       {/* a sea of cloud below the horizon, puffs in the distance and a ceiling above that the camera climbs through */}
+      {!compact && (
       <group ref={cloudLayer}>
         <Clouds material={THREE.MeshLambertMaterial} texture="/textures/cloud.png" limit={low ? 160 : 300}>
           {/* the sea of cloud, horizon to foreground */}
@@ -428,6 +430,7 @@ function Flight({ progress, pointer, places, reduced, low }: { progress: Progres
           <Cloud seed={6} segments={low ? 5 : 8} bounds={[4, 0.6, 1.5]} volume={3} position={[-5.5, 2.4, 2]} color="#f6e7e6" fade={20} speed={0.1} opacity={0.6} />
         </Clouds>
       </group>
+      )}
 
       <group ref={globe} position-y={9.5}>
         <Suspense fallback={null}>
@@ -445,9 +448,11 @@ type Props = {
   active: boolean;
   reduced: boolean;
   low: boolean;
+  /** a framed globe already in space (no sky, no clouds, no flight) */
+  compact?: boolean;
 };
 
-export default function GlobeScene({ progress, pointer, places, active, reduced, low }: Props) {
+export default function GlobeScene({ progress, pointer, places, active, reduced, low, compact = false }: Props) {
   return (
     <SceneCanvas
       active={active}
@@ -455,10 +460,10 @@ export default function GlobeScene({ progress, pointer, places, active, reduced,
       low={low}
       className="absolute inset-0"
       camera={{ position: [0, 0, 7.6], fov: 40 }}
-      label="A flight from a dusk sky up through the clouds into space, where the Earth turns with a route from the VandLabs studio in Wyoming to each client location."
+      label={compact ? "The Earth turning, with a route from the VandLabs studio in Wyoming to each client location." : "A flight from a dusk sky up through the clouds into space, where the Earth turns with a route from the VandLabs studio in Wyoming to each client location."}
     >
       <Suspense fallback={null}>
-        <Flight progress={progress} pointer={pointer} places={places} reduced={reduced} low={low} />
+        <Flight progress={progress} pointer={pointer} places={places} reduced={reduced} low={low} compact={compact} />
       </Suspense>
     </SceneCanvas>
   );

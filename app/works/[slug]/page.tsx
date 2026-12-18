@@ -1,10 +1,10 @@
 import Image from "next/image";
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { ArrowLeft, ArrowUpRight } from "lucide-react";
-import { getService, getWork, site, works } from "@/lib/content";
+import { getService, getWork, site, testimonials, works } from "@/lib/content";
+import { Breadcrumbs } from "@/components/ui/Breadcrumbs";
 import { JsonLd, pageMetadata } from "@/lib/seo";
-import { FinalCta } from "@/components/sections/FinalCta";
+import { Contact as FinalCta } from "@/components/home/Contact";
 
 export const dynamicParams = false;
 
@@ -27,166 +27,206 @@ export default async function WorkPage({ params }: { params: Promise<{ slug: str
   const next = published[(published.indexOf(w) + 1) % published.length] ?? published[0];
   const caps = w.serviceSlugs.map(getService).filter((s) => !!s);
 
+  const quote = testimonials.find((t) => t.company === w.client);
+  const facts: [string, string][] = [
+    ["Client", w.client],
+    ["Industry", w.industry],
+    ["Services", w.services.join(", ")],
+    ["Year", w.year ?? "In progress"],
+  ];
+
   return (
     <>
-      <section data-theme="work" className="relative border-b border-line pb-16 pt-40 md:pt-52">
+      <section data-theme="paper" className="relative pb-12 pt-24 md:pt-28">
         <div className="container-x">
-          <Link href="/works" className="label mb-10 inline-flex items-center gap-2 transition-colors hover:text-fg">
-            <ArrowLeft className="size-3.5" aria-hidden /> All work
-          </Link>
-          <p className="label hero-rise mb-6">{w.industry}</p>
-          <h1 className="display hero-rise text-[clamp(3rem,9vw,9rem)]" style={{ ["--d" as string]: "80ms" }}>
+          <Breadcrumbs
+            items={[
+              { label: "Work", href: "/works" },
+              { label: w.title, href: `/works/${w.slug}` },
+            ]}
+          />
+          <p className="t-eyebrow mt-10 hero-in md:mt-14">Case study · {w.industry}</p>
+          <h1 className="t-hero mt-5 hero-in" style={{ ["--i" as string]: 1 }}>
             {w.title}
           </h1>
-          <dl className="hero-rise mt-14 grid gap-8 border-t border-line pt-8 sm:grid-cols-2 lg:grid-cols-4" style={{ ["--d" as string]: "180ms" }}>
-            <div>
-              <dt className="label">Client</dt>
-              <dd className="mt-2 text-[15px]">{w.client}</dd>
-            </div>
-            <div>
-              <dt className="label">Industry</dt>
-              <dd className="mt-2 text-[15px]">{w.industry}</dd>
-            </div>
-            <div>
-              <dt className="label">Services</dt>
-              <dd className="mt-2 text-[15px]">{w.services.join(", ")}</dd>
-            </div>
-            <div>
-              <dt className="label">{w.year ? "Year" : "Status"}</dt>
-              <dd className="mt-2 text-[15px]">{w.year ?? "Case study in preparation"}</dd>
-            </div>
+          <dl className="mt-12 grid gap-6 border-t border-line pt-6 sm:grid-cols-2 lg:grid-cols-4 hero-in" style={{ ["--i" as string]: 2 }}>
+            {facts.map(([k, v]) => (
+              <div key={k}>
+                <dt className="t-eyebrow">{k}</dt>
+                <dd className="mt-2 text-[16px]">{v}</dd>
+              </div>
+            ))}
           </dl>
         </div>
       </section>
 
       {w.cover && (
-        <div className="container-x pt-12">
-          <Image src={w.cover.src} alt={w.cover.alt} width={w.cover.width} height={w.cover.height} priority sizes="(min-width: 1440px) 1330px, 100vw" className="h-auto w-full border border-line" />
+        <div data-theme="paper" className="container-x">
+          <Image
+            src={w.cover.src}
+            alt={w.cover.alt}
+            width={w.cover.width}
+            height={w.cover.height}
+            priority
+            sizes="(min-width: 1600px) 1440px, 100vw"
+            style={{ viewTransitionName: `work-${w.slug}` }}
+            className="h-auto w-full"
+          />
         </div>
       )}
 
-      <section aria-labelledby="overview" className="container-x grid gap-12 py-20 md:grid-cols-12 md:py-28">
-        <h2 id="overview" className="label md:col-span-3">
-          Overview
-        </h2>
-        <p className="max-w-[40ch] text-[clamp(1.3rem,2.2vw,2rem)] font-medium leading-[1.3] tracking-tight md:col-span-9" data-reveal>
-          {w.summary}
-        </p>
+      <section data-theme="paper" aria-labelledby="overview" className="py-20 md:py-28">
+        <div className="container-x grid gap-10 lg:grid-cols-12">
+          <h2 id="overview" className="t-eyebrow lg:col-span-3">
+            Overview
+          </h2>
+          <div className="lg:col-span-9">
+            <p className="t-h2 max-w-[34ch] font-medium">{w.summary}</p>
+            {w.brief ? (
+              <dl className="mt-12 grid gap-x-8 border-t border-line md:grid-cols-3">
+                {(
+                  [
+                    ["Problem", w.brief.problem],
+                    ["What we did", w.brief.delivered],
+                    ["Approach", w.brief.approach],
+                  ] as const
+                ).map(([k, v]) => (
+                  <div key={k} className="border-b border-line py-5">
+                    <dt className="t-eyebrow">{k}</dt>
+                    <dd className="mt-2 text-[16px] leading-[1.55]">{v}</dd>
+                  </div>
+                ))}
+              </dl>
+            ) : null}
+          </div>
+        </div>
       </section>
 
-      {!w.published ? (
-        <section className="container-x border-t border-line py-20">
-          <div className="flex flex-col items-start gap-6 border border-line bg-ink-2 p-10 md:p-14">
-            <span className="label flex items-center gap-2 text-accent">
-              <span className="size-1.5 bg-accent" aria-hidden /> Case study in preparation
-            </span>
-            <p className="max-w-xl text-[17px] leading-relaxed text-mute">
-              We publish case studies only once the details have been approved. If you would like to hear about this
-              engagement in the meantime, get in touch.
-            </p>
-            <Link href="/contact" className="btn btn-ghost">
-              Ask about this project <ArrowUpRight className="size-4" aria-hidden />
-            </Link>
+      <section data-theme="night" aria-labelledby="challenge" className="py-20 md:py-28">
+        <div className="container-x grid gap-10 lg:grid-cols-12">
+          <h2 id="challenge" className="t-eyebrow lg:col-span-3">
+            The challenge
+          </h2>
+          <div className="space-y-6 lg:col-span-6">
+            {w.challenge.map((p) => (
+              <p key={p} className="t-body text-mute" data-reveal>
+                {p}
+              </p>
+            ))}
           </div>
-        </section>
-      ) : (
-        <>
-          <section aria-labelledby="challenge" className="container-x grid gap-12 border-t border-line py-20 md:grid-cols-12 md:py-28">
-            <h2 id="challenge" className="label md:col-span-3">
-              The challenge
-            </h2>
-            <div className="space-y-6 md:col-span-6">
-              {w.challenge.map((p) => (
-                <p key={p} className="text-[17px] leading-relaxed text-mute" data-reveal>
-                  {p}
-                </p>
-              ))}
+        </div>
+        {w.gallery[0] && (
+          <div className="container-x mt-16">
+            <Image src={w.gallery[0].src} alt={w.gallery[0].alt} width={w.gallery[0].width} height={w.gallery[0].height} sizes="(min-width: 1600px) 1440px, 100vw" className="h-auto w-full" />
+          </div>
+        )}
+      </section>
+
+      <section data-theme="night" aria-labelledby="solution" className="pb-20 md:pb-28">
+        <div className="container-x grid gap-10 lg:grid-cols-12">
+          <h2 id="solution" className="t-eyebrow lg:col-span-3">
+            The solution
+          </h2>
+          <div className="space-y-6 lg:col-span-6">
+            {w.solution.map((p) => (
+              <p key={p} className="t-body text-mute" data-reveal>
+                {p}
+              </p>
+            ))}
+          </div>
+          <dl className="space-y-8 lg:col-span-3">
+            <div>
+              <dt className="t-eyebrow mb-3">Technologies</dt>
+              <dd>
+                <ul className="space-y-2 text-[16px]">
+                  {w.technologies.map((t) => (
+                    <li key={t}>{t}</li>
+                  ))}
+                </ul>
+              </dd>
             </div>
-          </section>
-          {w.gallery[0] && (
-            <div className="container-x">
-              <Image loading="eager" src={w.gallery[0].src} alt={w.gallery[0].alt} width={w.gallery[0].width} height={w.gallery[0].height} sizes="(min-width: 1440px) 1330px, 100vw" className="h-auto w-full border border-line" />
-            </div>
-          )}
-          <section aria-labelledby="solution" className="container-x grid gap-12 py-20 md:grid-cols-12 md:py-28">
-            <h2 id="solution" className="label md:col-span-3">
-              The solution
-            </h2>
-            <div className="space-y-6 md:col-span-6">
-              {w.solution.map((p) => (
-                <p key={p} className="text-[17px] leading-relaxed text-mute" data-reveal>
-                  {p}
-                </p>
-              ))}
-            </div>
-            <dl className="space-y-8 md:col-span-3">
+            {caps.length > 0 && (
               <div>
-                <dt className="label mb-3">Technologies</dt>
+                <dt className="t-eyebrow mb-3">Services</dt>
                 <dd>
-                  <ul className="space-y-2 text-[15px]">
-                    {w.technologies.map((t) => (
-                      <li key={t}>{t}</li>
+                  <ul className="space-y-1 text-[16px]">
+                    {caps.map((c) => (
+                      <li key={c.slug}>
+                        <Link href={`/services/${c.slug}`} className="text-link">
+                          {c.title} <span className="arrow" aria-hidden>↗</span>
+                        </Link>
+                      </li>
                     ))}
                   </ul>
                 </dd>
               </div>
-              {caps.length > 0 && (
-                <div>
-                  <dt className="label mb-3">Capabilities</dt>
-                  <dd>
-                    <ul className="space-y-2 text-[15px]">
-                      {caps.map((c) => (
-                        <li key={c.slug}>
-                          <Link href={`/services/${c.slug}`} className="link-underline">
-                            {c.title}
-                          </Link>
-                        </li>
-                      ))}
-                    </ul>
-                  </dd>
-                </div>
-              )}
-              {w.outcomes.length > 0 && (
-                <div>
-                  <dt className="label mb-3">Outcomes</dt>
-                  <dd>
-                    <ul className="space-y-2 text-[15px]">
-                      {w.outcomes.map((o) => (
-                        <li key={o}>{o}</li>
-                      ))}
-                    </ul>
-                  </dd>
-                </div>
-              )}
-            </dl>
-          </section>
-          {w.gallery.length > 1 && (
-            <section aria-label={`${w.title} gallery`} className="container-x grid gap-4 pb-20 sm:grid-cols-2 md:pb-28">
-              {w.gallery.slice(1).map((g, i) => (
-                <Image
-                  loading="eager"
-                  key={g.src}
-                  src={g.src}
-                  alt={g.alt}
-                  width={g.width}
-                  height={g.height}
-                  sizes="(min-width: 640px) 50vw, 100vw"
-                  className={`h-full w-full border border-line object-cover ${i % 3 === 0 ? "sm:col-span-2" : "aspect-[5/4]"}`}
-                />
-              ))}
-            </section>
-          )}
-        </>
+            )}
+            <div>
+              <dt className="t-eyebrow mb-3">Outcome</dt>
+              <dd className="text-[16px] text-mute">
+                {w.outcomes.length ? (
+                  <ul className="space-y-2 text-fg">
+                    {w.outcomes.map((o) => (
+                      <li key={o}>{o}</li>
+                    ))}
+                  </ul>
+                ) : (
+                  "Measured results will be added once they are confirmed with the client."
+                )}
+              </dd>
+            </div>
+          </dl>
+        </div>
+      </section>
+
+      {w.gallery.length > 1 && (
+        <section data-theme="night" aria-label={`${w.title} gallery`} className="container-x grid gap-4 pb-20 sm:grid-cols-2 md:pb-28">
+          {w.gallery.slice(1).map((g, i) => (
+            <Image
+              key={g.src}
+              src={g.src}
+              alt={g.alt}
+              width={g.width}
+              height={g.height}
+              sizes={i % 3 === 0 ? "(min-width: 1600px) 1440px, 100vw" : "(min-width: 640px) 50vw, 100vw"}
+              className={`h-full w-full object-cover ${i % 3 === 0 ? "sm:col-span-2" : "aspect-[5/4]"}`}
+            />
+          ))}
+        </section>
       )}
 
+      {quote ? (
+        <section data-theme="paper" aria-label="Client testimonial" className="py-20 md:py-28">
+          <figure className="container-x grid gap-8 lg:grid-cols-12">
+            <blockquote className="hang text-[clamp(1.5rem,1.1rem+1.6vw,2.75rem)] font-medium leading-[1.2] tracking-[-0.03em] lg:col-span-9 lg:col-start-3">
+              <span className="text-accent">“</span>
+              {quote.quote}
+              <span className="text-accent">”</span>
+            </blockquote>
+            <figcaption className="text-[16px] lg:col-span-9 lg:col-start-3">
+              <span className="font-semibold">{quote.name}</span>
+              <span className="text-mute">
+                {" "}
+                · {quote.role}, {quote.company}
+              </span>
+            </figcaption>
+          </figure>
+        </section>
+      ) : null}
+
       {next && next.slug !== w.slug && (
-        <section className="container-x border-t border-line py-14">
-          <Link href={`/works/${next.slug}`} className="group flex items-center justify-between gap-6">
-            <span>
-              <span className="label block">Next project</span>
-              <span className="mt-3 block text-[clamp(1.8rem,4vw,3.5rem)] font-medium tracking-tight transition-colors group-hover:text-accent">{next.title}</span>
+        <section data-theme="night" aria-label="Next project" className="py-16 md:py-20">
+          <Link href={`/works/${next.slug}`} className="container-x group grid items-center gap-8 md:grid-cols-12">
+            <span className="md:col-span-7">
+              <span className="t-eyebrow block">Next project</span>
+              <span className="t-display mt-4 block transition-colors group-hover:text-accent">{next.title}</span>
+              <span className="mt-3 block text-[16px] text-mute">{next.industry}</span>
             </span>
-            <ArrowUpRight className="size-7 shrink-0 text-mute group-hover:text-fg" aria-hidden />
+            {next.cover ? (
+              <span className="relative block aspect-[16/10] overflow-hidden md:col-span-5">
+                <Image src={next.cover.src} alt="" fill sizes="(min-width: 768px) 40vw, 100vw" style={{ objectPosition: next.focus }} className="object-cover transition-transform duration-[900ms] ease-[var(--ease-out)] group-hover:scale-[1.03]" />
+              </span>
+            ) : null}
           </Link>
         </section>
       )}

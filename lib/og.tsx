@@ -1,6 +1,6 @@
 import { ImageResponse } from "next/og";
 /* the site's night palette (one navy hue) and the signal orange */
-const palette = { paper: "#060b18", ink: "#f7f9ff", mute: "#b7c4db", accent: "#ff650f" };
+const palette = { paper: "#050914", ink: "#f7f9ff", mute: "#b7c4db", accent: "#ff641f" };
 
 export const ogSize = { width: 1200, height: 630 };
 export const ogContentType = "image/png";

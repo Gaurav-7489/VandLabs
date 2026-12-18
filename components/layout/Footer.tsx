@@ -1,11 +1,18 @@
 import Link from "next/link";
-import { divisions, nav, services, site } from "@/lib/content";
+import { divisions, products, services, site } from "@/lib/content";
 import { BackToTop } from "@/components/layout/BackToTop";
 import { LiveWordmark } from "@/components/ui/LiveWordmark";
+import { CopyEmail } from "@/components/ui/Toaster";
 
-/** Closing frame: navigation, services, contact, and the wordmark set as the foundation. */
+const COMPANY = [
+  { label: "Work", href: "/works" },
+  { label: "Services", href: "/services" },
+  { label: "About", href: "/about" },
+  { label: "Contact", href: "/contact" },
+];
+
+/** Closing frame: every route in one place, the contact line, and the wordmark as the foundation. */
 export function Footer() {
-  const menu = nav.filter((n) => n.href !== "/");
   return (
     <footer data-theme="night" className="relative overflow-hidden" aria-labelledby="footer-heading">
       <h2 id="footer-heading" className="sr-only">
@@ -13,60 +20,65 @@ export function Footer() {
       </h2>
 
       <div className="container-x">
-        <div className="grid border-b border-line md:grid-cols-12">
-          <div className="grid gap-8 border-b border-line py-10 sm:grid-cols-2 md:col-span-5 md:border-b-0 md:border-r md:py-14 md:pr-8">
-            {(["studio", "intelligence"] as const).map((d) => (
-              <div key={d}>
-                <Link href={`/${d}`} className="label hover:text-fg">
-                  {divisions[d].name}
-                </Link>
-                <ul className="mt-4 space-y-2">
-                  {services
-                    .filter((s) => s.division === d)
-                    .map((s) => (
-                      <li key={s.slug}>
-                        <Link href={`/services/${s.slug}`} className="link-underline text-[16px] leading-snug">
-                          {s.title}
-                        </Link>
-                      </li>
-                    ))}
-                </ul>
-              </div>
-            ))}
-          </div>
+        <div className="grid gap-10 border-b border-line py-14 sm:grid-cols-2 lg:grid-cols-12 lg:gap-6 lg:py-20">
+          {(["studio", "intelligence"] as const).map((d) => (
+            <nav key={d} aria-label={divisions[d].name} className="lg:col-span-3" data-tone={d}>
+              <Link href={`/${d}`} className="t-eyebrow hover:text-fg">
+                {divisions[d].name}
+              </Link>
+              <ul className="mt-4">
+                {services
+                  .filter((s) => s.division === d)
+                  .map((s) => (
+                    <li key={s.slug}>
+                      <Link href={`/services/${s.slug}`} className="flex min-h-10 items-center text-[16px] hover:text-accent">
+                        {s.title}
+                      </Link>
+                    </li>
+                  ))}
+              </ul>
+            </nav>
+          ))}
 
-          <nav aria-label="Footer" className="py-10 md:col-span-4 md:border-r md:border-line md:px-8 md:py-14">
-            <p className="label">Menu</p>
-            <ul className="mt-6">
-              {menu.map((n, i) => (
-                <li key={n.href} className="border-b border-line first:border-t">
-                  <Link href={n.href} className="group flex items-center gap-4 py-2.5 text-[17px] font-medium tracking-[-0.02em]">
-                    <span className="label w-6 text-accent">{String(i + 1).padStart(2, "0")}</span>
-                    <span className="flex-1 transition-transform duration-500 ease-[var(--ease-out-expo)] group-hover:translate-x-1.5">{n.label}</span>
-                    <span className="relative size-3" aria-hidden>
-                      <span className="absolute inset-x-0 top-1/2 h-[1.5px] bg-fg" />
-                      <span className="absolute inset-y-0 left-1/2 w-[1.5px] bg-fg transition-transform duration-500 group-hover:rotate-90" />
-                    </span>
+          <nav aria-label="Company" className="lg:col-span-2">
+            <p className="t-eyebrow">Company</p>
+            <ul className="mt-4">
+              {COMPANY.map((n) => (
+                <li key={n.href}>
+                  <Link href={n.href} className="flex min-h-10 items-center text-[16px] hover:text-accent">
+                    {n.label}
+                  </Link>
+                </li>
+              ))}
+              {products.map((p) => (
+                <li key={p.slug}>
+                  <Link href={`/products/${p.slug}`} className="flex min-h-10 items-center text-[16px] hover:text-accent">
+                    {p.short}
                   </Link>
                 </li>
               ))}
             </ul>
           </nav>
 
-          <div className="flex flex-col gap-8 py-10 md:col-span-3 md:py-14 md:pl-8">
+          <div className="flex flex-col gap-6 lg:col-span-4">
             <div>
-              <p className="label">Email</p>
-              <a href={`mailto:${site.email}`} className="link-underline mt-1.5 inline-block break-all text-[16px]">
-                {site.email}
-              </a>
+              <p className="t-eyebrow">Start a conversation</p>
+              <span className="mt-2 flex items-center gap-2">
+                <a href={`mailto:${site.email}`} className="text-link text-[clamp(1.25rem,1rem+1vw,1.75rem)] tracking-[-0.02em]">
+                  {site.email}
+                </a>
+                <CopyEmail email={site.email} />
+              </span>
             </div>
             <div>
-              <p className="label">Location</p>
-              <p className="mt-1.5 text-[16px]">{site.location}</p>
+              <p className="t-eyebrow">Studio</p>
+              <p className="mt-2 text-[16px]">{site.location}</p>
             </div>
+            <Link href="/contact" className="btn btn-primary self-start">
+              Start a project
+            </Link>
           </div>
         </div>
-
       </div>
 
       <div className="container-x pt-8 md:pt-10">
@@ -75,17 +87,19 @@ export function Footer() {
 
       <div className="container-x">
         <div className="flex flex-col gap-4 border-t border-line py-5 md:flex-row md:items-center md:justify-between">
-          <div className="flex gap-6">
-            <Link href="/privacy" className="label hover:text-fg">
+          <p className="text-[14px] text-mute">
+            {site.tagline.replace(/\.$/, "")}
+            <span className="signal">.</span>
+          </p>
+          <div className="flex flex-wrap items-center gap-x-6 gap-y-2">
+            <Link href="/privacy" className="flex min-h-10 items-center text-[14px] text-mute hover:text-fg">
               Privacy policy
             </Link>
-            <Link href="/terms" className="label hover:text-fg">
+            <Link href="/terms" className="flex min-h-10 items-center text-[14px] text-mute hover:text-fg">
               Terms
             </Link>
-          </div>
-          <div className="flex items-center gap-6">
-            <p className="label">© {new Date().getFullYear()} VandLabs Studio. All rights reserved.</p>
-            <BackToTop className="label hover:text-fg" />
+            <p className="text-[14px] text-mute">© {new Date().getFullYear()} VandLabs</p>
+            <BackToTop className="flex min-h-10 items-center text-[14px] text-mute hover:text-fg" />
           </div>
         </div>
       </div>

@@ -4,7 +4,7 @@ import { useEffect } from "react";
 import { usePathname } from "next/navigation";
 
 /**
- * The page is one canvas. Any element with data-theme="signal" | "bone" | "cobalt" | "night"
+ * The page is one canvas. Any section with data-theme (night, studio, intelligence, data, warm, contact, graphite, paper)
  * sets the palette of the whole page while it crosses the middle of the viewport. The colours
  * are registered CSS properties on <html>, so the change is a single eased transition.
  */

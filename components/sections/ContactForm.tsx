@@ -1,15 +1,15 @@
 "use client";
 
 import Link from "next/link";
-import { useState, type FormEvent } from "react";
-import { ArrowUpRight, Loader2 } from "lucide-react";
-import { BUDGET_OPTIONS, SERVICE_OPTIONS, type FieldErrors } from "@/lib/contact-schema";
+import { useEffect, useState, type FormEvent } from "react";
+import { Loader2 } from "lucide-react";
+import { BUDGET_OPTIONS, SERVICE_BY_SLUG, SERVICE_OPTIONS, type FieldErrors } from "@/lib/contact-schema";
 import { site } from "@/lib/content";
 
 type Status = { kind: "idle" } | { kind: "sending" } | { kind: "sent"; reference: string | null } | { kind: "error"; message: string };
 
 const fieldBase =
-  "mt-2 w-full border-0 border-b border-line-2 bg-transparent px-0 py-3 text-[17px] text-fg transition-colors placeholder:text-dim focus:border-accent aria-[invalid=true]:border-danger";
+  "mt-2 w-full border-0 border-b border-line-2 bg-transparent px-0 py-3 text-[17px] text-fg transition-colors placeholder:text-soft focus:border-accent aria-[invalid=true]:border-danger";
 
 /** A checkmark that draws itself inside a square when the message is delivered. */
 function CheckDraw() {
@@ -32,6 +32,14 @@ export function ContactForm() {
   const [startedAt] = useState(() => Date.now());
   const [status, setStatus] = useState<Status>({ kind: "idle" });
   const [errors, setErrors] = useState<FieldErrors>({});
+  const [service, setService] = useState("");
+
+  // Arriving from a service or product page preselects it (?service=<slug>).
+  useEffect(() => {
+    const slug = new URLSearchParams(window.location.search).get("service");
+    // eslint-disable-next-line react-hooks/set-state-in-effect -- reads the URL once on the client
+    if (slug && SERVICE_BY_SLUG[slug]) setService(SERVICE_BY_SLUG[slug]);
+  }, []);
 
   async function onSubmit(e: FormEvent<HTMLFormElement>) {
     e.preventDefault();
@@ -49,6 +57,7 @@ export function ContactForm() {
       if (res.ok && json.ok) {
         setStatus({ kind: "sent", reference: json.reference ?? null });
         form.reset();
+        setService("");
         return;
       }
       if (json.fields) {
@@ -93,25 +102,25 @@ export function ContactForm() {
     <form onSubmit={onSubmit} noValidate className="space-y-10" aria-describedby="form-status">
       <div className="grid gap-10 sm:grid-cols-2">
         <label className="block">
-          <span className="label">Full name *</span>
+          <span className="text-[15px] font-medium text-fg">Full name *</span>
           <input name="name" autoComplete="name" required minLength={2} maxLength={120} className={fieldBase} placeholder="Your name" {...aria("name")} />
           {err("name")}
         </label>
         <label className="block">
-          <span className="label">Email *</span>
+          <span className="text-[15px] font-medium text-fg">Email *</span>
           <input name="email" type="email" autoComplete="email" required maxLength={200} className={fieldBase} placeholder="you@company.com" {...aria("email")} />
           {err("email")}
         </label>
       </div>
       <label className="block">
-        <span className="label">Company</span>
+        <span className="text-[15px] font-medium text-fg">Company</span>
         <input name="company" autoComplete="organization" maxLength={160} className={fieldBase} placeholder="Company or organization" {...aria("company")} />
         {err("company")}
       </label>
       <div className="grid gap-10 sm:grid-cols-2">
         <label className="block">
-          <span className="label">Service *</span>
-          <select name="service" required defaultValue="" className={`${fieldBase} appearance-none`} {...aria("service")}>
+          <span className="text-[15px] font-medium text-fg">Service *</span>
+          <select name="service" required value={service} onChange={(e) => setService(e.target.value)} className={`${fieldBase} appearance-none`} {...aria("service")}>
             <option value="" disabled className="bg-ink">
               Choose a service
             </option>
@@ -124,7 +133,7 @@ export function ContactForm() {
           {err("service")}
         </label>
         <label className="block">
-          <span className="label">Budget *</span>
+          <span className="text-[15px] font-medium text-fg">Budget *</span>
           <select name="budget" required defaultValue="" className={`${fieldBase} appearance-none`} {...aria("budget")}>
             <option value="" disabled className="bg-ink">
               Choose a range
@@ -139,7 +148,7 @@ export function ContactForm() {
         </label>
       </div>
       <label className="block">
-        <span className="label">Project details *</span>
+        <span className="text-[15px] font-medium text-fg">Project details *</span>
         <textarea
           name="message"
           required
@@ -162,7 +171,7 @@ export function ContactForm() {
       </div>
 
       <div className="flex flex-col gap-6 border-t border-line pt-8 sm:flex-row sm:items-center sm:justify-between">
-        <p className="max-w-sm text-[13px] leading-relaxed text-dim">
+        <p className="max-w-sm text-[14px] leading-relaxed text-mute">
           We use your details only to reply to this enquiry. See our{" "}
           <Link href="/privacy" className="text-mute underline underline-offset-4 hover:text-fg">
             privacy policy
@@ -176,7 +185,7 @@ export function ContactForm() {
             </>
           ) : (
             <>
-              Send your enquiry now <ArrowUpRight className="size-4" aria-hidden />
+              Send your enquiry
             </>
           )}
         </button>

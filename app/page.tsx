@@ -1,24 +1,30 @@
-import { Intro } from "@/components/layout/Intro";
-import { Worldwide } from "@/components/sections/Worldwide";
-import { Statement } from "@/components/sections/Statement";
-import { SelectedWork } from "@/components/sections/SelectedWork";
-import { Capabilities } from "@/components/sections/Capabilities";
-import { Process } from "@/components/sections/Process";
-import { Clients } from "@/components/sections/Clients";
-import { FinalCta } from "@/components/sections/FinalCta";
+import { Hero } from "@/components/home/Hero";
+import { SelectedWork } from "@/components/home/SelectedWork";
+import { Divisions } from "@/components/home/Divisions";
+import { Expertise } from "@/components/home/Expertise";
+import { ProductWalkthrough } from "@/components/home/ProductWalkthrough";
+import { Process } from "@/components/home/Process";
+import { GlobalPresence } from "@/components/home/GlobalPresence";
+import { Testimonials } from "@/components/home/Testimonials";
+import { Contact } from "@/components/home/Contact";
 
-/* Each section sets the page palette as it scrolls in: flight (night) → statement → signal → bone → cobalt → night. */
+/*
+ * Homepage, about ten screens. Each section names a chapter (data-theme) and the page eases into it:
+ * night (hero) → paper (work) → night (divisions, services, process) → graphite (product)
+ * → warm (presence) → paper (clients) → contact.
+ */
 export default function HomePage() {
   return (
     <>
-      <Intro />
-      <Worldwide />
-      <Statement />
+      <Hero />
       <SelectedWork />
-      <Capabilities />
+      <Divisions />
+      <Expertise />
+      <ProductWalkthrough />
       <Process />
-      <Clients />
-      <FinalCta />
+      <GlobalPresence />
+      <Testimonials />
+      <Contact />
     </>
   );
 }

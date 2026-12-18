@@ -20,6 +20,7 @@ const nextConfig: NextConfig = {
       { source: "/works/bhoomi.builders", destination: "/works/bhoomi-builders", permanent: true },
       { source: "/works/simplyes.de", destination: "/works/simplyes", permanent: true },
       { source: "/thank-you", destination: "/contact", permanent: true },
+      { source: "/works/automotive-intelligence", destination: "/products/automotive-intelligence", permanent: true },
       { source: "/work", destination: "/works", permanent: true },
       { source: "/work/:slug", destination: "/works/:slug", permanent: true },
       { source: "/privacy-policy", destination: "/privacy", permanent: true },

@@ -38,9 +38,11 @@ export function sceneFor(pathname: string): { key: Key; vis: number } {
     case "intelligence":
       return { key: "intelligence", vis: 1 };
     case "services":
-      return { key: "services", vis: detail ? 0.35 : 1 };
+      return { key: "services", vis: detail ? 0 : 1 };
     case "works":
-      return { key: "work", vis: detail ? 0.35 : 1 };
+      return { key: "work", vis: detail ? 0 : 1 };
+    case "products":
+      return { key: "intelligence", vis: detail ? 0 : 1 };
     case "about":
       return { key: "about", vis: 1 };
     case "contact":
@@ -340,16 +342,17 @@ export function SectionScene() {
     };
     setup();
 
-    // Where the field sits. Contact has its form on the right, so its signal runs across the empty
-    // band above the content instead. The region eases between placements, so nothing jumps.
+    // Where the field sits. Below the desktop breakpoint there is no free column beside the copy, so the
+    // field rests (base 0) rather than drawing behind text. Contact has its form on the right, so its signal runs along the bottom
+    // edge of the screen instead. The region eases between placements, so nothing jumps.
     const region = (key: Key) => {
       if (key === "contact")
         return desktop
-          ? { cx: W * 0.5, cy: H * 0.155, rx: W * 0.43, ry: Math.min(130, H * 0.14), base: 1 }
-          : { cx: W * 0.5, cy: H * 0.13, rx: W * 0.42, ry: 50, base: 0.55 };
+          ? { cx: W * 0.5, cy: H * 0.93, rx: W * 0.46, ry: Math.min(70, H * 0.07), base: 0.8 }
+          : { cx: W * 0.5, cy: H * 0.95, rx: W * 0.44, ry: 30, base: 0 };
       return desktop
         ? { cx: W * 0.74, cy: H * 0.47, rx: Math.min(W * 0.2, H * 0.33), ry: Math.min(W * 0.2, H * 0.33), base: 1 }
-        : { cx: W * 0.5, cy: H * 0.46, rx: W * 0.4, ry: W * 0.4, base: 0.4 };
+        : { cx: W * 0.5, cy: H * 0.46, rx: W * 0.4, ry: W * 0.4, base: 0 };
     };
     const rg = { ...region(current) };
 

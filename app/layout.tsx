@@ -1,3 +1,4 @@
+import { ViewTransition } from "react";
 import type { Metadata, Viewport } from "next";
 import { Geist } from "next/font/google";
 import localFont from "next/font/local";
@@ -8,7 +9,6 @@ import { SmoothScroll } from "@/components/layout/SmoothScroll";
 import { RevealObserver } from "@/components/layout/RevealObserver";
 import { ScrollFx } from "@/components/layout/ScrollFx";
 import { ScrollProgress } from "@/components/layout/ScrollProgress";
-import { Cursor } from "@/components/layout/Cursor";
 import { ThemeCanvas } from "@/components/layout/ThemeCanvas";
 import { SectionScene } from "@/components/layout/SectionScene";
 import { InkRipple } from "@/components/layout/InkRipple";
@@ -64,7 +64,7 @@ export const metadata: Metadata = {
 };
 
 export const viewport: Viewport = {
-  themeColor: "#060b18",
+  themeColor: "#050914",
   colorScheme: "dark light",
   width: "device-width",
   initialScale: 1,
@@ -74,15 +74,8 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
   return (
     <html lang="en" className={`${display.variable} ${mono.variable}`} suppressHydrationWarning>
       <head>
-        {/* The opening animation plays only on a visitor's first ever visit (remembered in localStorage);
-            this runs before paint so returning visitors never see it flash. */}
         {/* applies a saved day theme before first paint, so it never flashes */}
         <script dangerouslySetInnerHTML={{ __html: themeInitScript }} />
-        <script
-          dangerouslySetInnerHTML={{
-            __html: `try{if(localStorage.getItem("vl-intro"))document.documentElement.classList.add("intro-seen");else localStorage.setItem("vl-intro","1")}catch(e){}`,
-          }}
-        />
       </head>
       <body className="bg-ink text-fg">
         <div className="spatial-light" aria-hidden />
@@ -92,12 +85,12 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
         <ScrollFx />
         <ThemeCanvas />
         <ScrollProgress />
-        <Cursor />
         <InkRipple />
         <Toaster />
         <Nav />
         <main id="main" tabIndex={-1} className="outline-none">
-          {children}
+          {/* route changes run as a View Transition: a short cross-fade, and work images morph into their case study */}
+          <ViewTransition>{children}</ViewTransition>
         </main>
         <Footer />
         <JsonLd data={organizationLd} />

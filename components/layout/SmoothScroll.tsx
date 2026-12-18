@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect } from "react";
+import { useEffect, useRef } from "react";
 import { usePathname } from "next/navigation";
 import Lenis from "lenis";
 import { gsap } from "gsap";
@@ -32,12 +32,56 @@ export function SmoothScroll() {
     };
   }, []);
 
-  // Reset scroll on route change.
+  // Scroll memory: a new page starts at the top (or at its #anchor); Back and Forward return to where
+  // the reader was. Positions are saved when a link is followed or history moves, before the page changes.
+  const current = useRef(pathname);
+  const popped = useRef(false);
   useEffect(() => {
+    const key = (p: string) => `vl-scroll:${p}`;
+    const save = () => {
+      try {
+        sessionStorage.setItem(key(current.current), String(Math.round(window.scrollY)));
+      } catch {}
+    };
+    const onClick = (e: MouseEvent) => {
+      const a = (e.target as Element | null)?.closest?.("a[href]");
+      if (a && (a as HTMLAnchorElement).origin === window.location.origin) save();
+    };
+    const onPop = () => {
+      save();
+      popped.current = true;
+    };
+    document.addEventListener("click", onClick, true);
+    window.addEventListener("popstate", onPop);
+    if ("scrollRestoration" in history) history.scrollRestoration = "manual";
+    return () => {
+      document.removeEventListener("click", onClick, true);
+      window.removeEventListener("popstate", onPop);
+    };
+  }, []);
+
+  useEffect(() => {
+    if (current.current === pathname) return;
+    current.current = pathname;
     const lenis = (window as unknown as { __lenis?: Lenis }).__lenis;
-    if (lenis) lenis.scrollTo(0, { immediate: true });
-    else window.scrollTo(0, 0);
-    requestAnimationFrame(() => ScrollTrigger.refresh());
+    const go = (y: number) => {
+      if (lenis) lenis.scrollTo(y, { immediate: true, force: true });
+      else window.scrollTo(0, y);
+    };
+    let target = 0;
+    if (popped.current) {
+      popped.current = false;
+      const saved = Number(sessionStorage.getItem(`vl-scroll:${pathname}`));
+      if (Number.isFinite(saved)) target = saved;
+    }
+    const hash = window.location.hash.slice(1);
+    const el = !target && hash ? document.getElementById(decodeURIComponent(hash)) : null;
+    // wait a frame so the new page has its full height before scrolling into it
+    requestAnimationFrame(() => {
+      if (el) go(el.getBoundingClientRect().top + window.scrollY - 80);
+      else go(target);
+      ScrollTrigger.refresh();
+    });
   }, [pathname]);
 
   return null;
