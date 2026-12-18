@@ -10,6 +10,7 @@ export const metadata = pageMetadata({
   title: "Work",
   description: "Selected work from VandLabs: brand systems, digital platforms and intelligent systems built for real businesses.",
   path: "/works",
+  ownImage: true,
 });
 
 export default function WorksPage() {
@@ -23,8 +24,8 @@ export default function WorksPage() {
       />
       <section aria-label="Case studies" className="container-x py-20 md:py-28">
         <ul className="grid gap-x-8 gap-y-20 md:grid-cols-2">
-          {works.map((w, i) => (
-            <li key={w.slug} className={i % 2 ? "md:mt-32" : ""}>
+          {works.map((w) => (
+            <li key={w.slug}>
               <Link href={`/works/${w.slug}`} className="group block" aria-label={`${w.title}${w.published ? " case study" : ", case study in preparation"}`}>
                 <div className="relative overflow-hidden border border-line bg-ink-2">
                   {w.cover ? (
@@ -39,8 +40,8 @@ export default function WorksPage() {
                     />
                   ) : (
                     <div className="flex aspect-[4/3] items-center justify-center bg-ink-2">
-                      <span className="label flex items-center gap-2 text-cyan">
-                        <span className="size-1.5 bg-cyan" aria-hidden /> Case study in preparation
+                      <span className="label flex items-center gap-2 text-accent">
+                        <span className="size-1.5 bg-accent" aria-hidden /> Case study in preparation
                       </span>
                     </div>
                   )}
@@ -51,7 +52,7 @@ export default function WorksPage() {
                       {w.industry}
                       {w.year ? ` — ${w.year}` : ""}
                     </p>
-                    <h2 className="text-[clamp(1.6rem,2.6vw,2.4rem)] font-medium tracking-tight transition-colors group-hover:text-cyan">{w.title}</h2>
+                    <h2 className="text-[clamp(1.6rem,2.6vw,2.4rem)] font-medium tracking-tight transition-colors group-hover:text-accent">{w.title}</h2>
                     <p className="mt-2 text-[14px] text-mute">{w.services.join(" · ")}</p>
                   </div>
                   <ArrowUpRight className="mt-8 size-5 shrink-0 text-mute group-hover:text-fg" aria-hidden />

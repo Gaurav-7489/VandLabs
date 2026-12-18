@@ -6,6 +6,7 @@ export const metadata = pageMetadata({
   description:
     "Artificial intelligence, business intelligence, intelligent automation, data infrastructure and connected enterprise systems: how businesses operate, understand data and automate decisions.",
   path: "/intelligence",
+  ownImage: true,
 });
 
 export default function IntelligencePage() {

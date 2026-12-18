@@ -6,6 +6,8 @@ import { useEffect, useRef, useState } from "react";
 import { AnimatePresence, motion } from "motion/react";
 import { Plus } from "lucide-react";
 import { Logo } from "@/components/ui/Logo";
+import { Scramble } from "@/components/ui/Scramble";
+import { ThemeToggle } from "@/components/layout/ThemeToggle";
 import { nav, site } from "@/lib/content";
 
 export function Nav() {
@@ -114,7 +116,7 @@ export function Nav() {
                           aria-hidden
                         />
                         <span className="relative">
-                          {item.label}
+                          <Scramble text={item.label} hover />
                           <span
                             className={`absolute -bottom-1 left-0 h-px bg-fg transition-[width] duration-500 ease-[var(--ease-out-expo)] ${
                               active ? "w-full" : "w-0 group-hover:w-full"
@@ -130,8 +132,9 @@ export function Nav() {
             </nav>
 
             <div className="flex items-center justify-self-end gap-2">
+              <ThemeToggle />
               <Link href="/contact" tabIndex={open ? -1 : undefined} className="btn btn-accent hidden h-10 sm:inline-flex">
-                Start a project
+                Start your project
               </Link>
               <button
                 ref={toggleRef}
@@ -197,7 +200,7 @@ export function Nav() {
                         >
                           <span className={`label w-8 shrink-0 ${active ? "text-accent" : ""}`}>{String(i + 1).padStart(2, "0")}</span>
                           <span
-                            className={`display flex-1 text-[clamp(2rem,6.4vh,3.5rem)] leading-[1.05] ${active ? "text-fg" : "text-soft group-hover:text-fg"}`}
+                            className={`display flex-1 text-[clamp(2rem,6.4svh,3.5rem)] leading-[1.05] ${active ? "text-fg" : "text-soft group-hover:text-fg"}`}
                           >
                             {item.label}
                           </span>
@@ -223,7 +226,7 @@ export function Nav() {
                 </div>
                 <div className="flex flex-col gap-4 sm:items-end">
                   <Link href="/contact" onClick={() => setOpen(false)} className="btn btn-accent w-full sm:w-auto">
-                    Start a project
+                    Start your project
                   </Link>
                 </div>
               </motion.div>

@@ -16,17 +16,21 @@ export default function NotFound() {
         <p className="mt-8 max-w-md text-[17px] leading-relaxed text-mute">
           The page you&apos;re looking for has moved or never existed. Let&apos;s get you back to something that works.
         </p>
-        <div className="mt-12 flex flex-wrap gap-3">
+        <div className="btn-row mt-12">
           <Link href="/" className="btn btn-primary">
             Back to home <ArrowUpRight className="size-4" aria-hidden />
           </Link>
           <Link href="/works" className="btn btn-ghost">
-            View our work
-          </Link>
-          <Link href="/contact" className="btn btn-ghost">
-            Contact us
+            See our work
           </Link>
         </div>
+        <p className="mt-6 text-[15px] text-mute">
+          Looking for something specific?{" "}
+          <Link href="/contact" className="link-underline text-fg">
+            Ask us directly
+          </Link>
+          .
+        </p>
       </div>
     </section>
   );

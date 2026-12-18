@@ -83,7 +83,10 @@ export function Capabilities() {
                 {services.map((s, i) => (
                   <div
                     key={s.slug}
-                    className={`absolute inset-0 transition-[opacity,transform] duration-700 ease-[var(--ease-out-expo)] ${i === active ? "scale-100 opacity-100" : "scale-[0.94] opacity-0"}`}
+                    // sequential crossfade: the two drawings never overlap mid-fade
+                    className={`absolute inset-0 transition-[opacity,transform] ease-[var(--ease-out-expo)] ${
+                      i === active ? "scale-100 opacity-100 delay-200 duration-700" : "scale-[0.94] opacity-0 delay-0 duration-200"
+                    }`}
                     aria-hidden
                   >
                     <ServiceSchematic index={i} className="absolute inset-0 m-auto w-[84%]" />

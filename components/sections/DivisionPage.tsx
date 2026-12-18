@@ -74,7 +74,7 @@ export function DivisionPage({ division }: { division: Division }) {
         <p className="label mb-6">The other half of the system</p>
         <Link href={division === "studio" ? "/intelligence" : "/studio"} className="group flex items-end justify-between gap-6">
           <span>
-            <span className="block text-[clamp(2rem,5vw,4.5rem)] font-medium leading-none tracking-tight transition-colors group-hover:text-cyan">
+            <span className="block text-[clamp(2rem,5vw,4.5rem)] font-medium leading-none tracking-tight transition-colors group-hover:text-accent">
               {other.name}
             </span>
             <span className="mt-5 block max-w-lg text-[16px] text-mute">{other.line}</span>

@@ -8,6 +8,7 @@ export const metadata = pageMetadata({
   description:
     "VandLabs is not simply a website development agency. We understand businesses, identify operational opportunities and engineer digital systems that enable growth.",
   path: "/about",
+  ownImage: true,
 });
 
 export default function AboutPage() {

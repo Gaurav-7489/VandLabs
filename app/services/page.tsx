@@ -11,6 +11,7 @@ export const metadata = pageMetadata({
   description:
     "Visual branding, website design and development, AI engineering and automation, and data intelligence: four capabilities engineered as one connected system.",
   path: "/services",
+  ownImage: true,
 });
 
 export default function ServicesPage() {

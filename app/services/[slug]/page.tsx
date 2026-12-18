@@ -17,7 +17,7 @@ export async function generateMetadata({ params }: { params: Promise<{ slug: str
   const { slug } = await params;
   const s = getService(slug);
   if (!s) return {};
-  return pageMetadata({ title: s.title, description: `${s.short} ${s.problem}`, path: `/services/${s.slug}` });
+  return pageMetadata({ title: s.title, description: `${s.short} ${s.problem}`, path: `/services/${s.slug}`, ownImage: true });
 }
 
 export default async function ServicePage({ params }: { params: Promise<{ slug: string }> }) {
@@ -48,8 +48,8 @@ export default async function ServicePage({ params }: { params: Promise<{ slug: 
           <h2 id="problem" className="max-w-[28ch] text-[clamp(1.6rem,3vw,2.75rem)] font-medium leading-[1.15] tracking-tight" data-reveal>
             {s.problem}
           </h2>
-          <p className="mt-10 max-w-xl border-l border-cyan/60 pl-5 text-[15px] leading-relaxed text-mute" data-reveal>
-            <span className="label mb-2 block text-cyan">The environment — {s.environment.label}</span>
+          <p className="mt-10 max-w-xl border-l border-accent/60 pl-5 text-[15px] leading-relaxed text-mute" data-reveal>
+            <span className="label mb-2 block text-accent">The environment — {s.environment.label}</span>
             {s.environment.meaning}
           </p>
         </div>
@@ -105,7 +105,7 @@ export default async function ServicePage({ params }: { params: Promise<{ slug: 
         <Link href={`/services/${next.slug}`} className="group flex items-center justify-between gap-6">
           <span>
             <span className="label block">Next capability</span>
-            <span className="mt-3 block text-[clamp(1.6rem,3.4vw,3rem)] font-medium tracking-tight transition-colors group-hover:text-cyan">{next.title}</span>
+            <span className="mt-3 block text-[clamp(1.6rem,3.4vw,3rem)] font-medium tracking-tight transition-colors group-hover:text-accent">{next.title}</span>
           </span>
           <ArrowUpRight className="size-7 shrink-0 text-mute group-hover:text-fg" aria-hidden />
         </Link>

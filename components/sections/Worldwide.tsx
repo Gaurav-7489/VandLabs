@@ -16,7 +16,7 @@ const GlobeScene = dynamic(() => import("@/components/three/GlobeScene"), { ssr:
  */
 export function Worldwide() {
   const [trackRef, progress] = useScrollProgress<HTMLDivElement>("pinned");
-  const [gateRef, gate] = useSceneGate<HTMLDivElement>("400px");
+  const [gateRef, gate] = useSceneGate<HTMLDivElement>("0px");
   const pointer = usePointer();
   const skyText = useRef<HTMLDivElement>(null);
   const globeText = useRef<HTMLDivElement>(null);
@@ -86,10 +86,11 @@ export function Worldwide() {
           )}
 
           {/* the flight dissolves into the black section below, so there is no hard edge between them */}
-          <div className="pointer-events-none absolute inset-x-0 bottom-0 z-[1] h-[38%] bg-[linear-gradient(to_bottom,rgba(6,11,24,0),#060b18_92%)]" aria-hidden />
+          {/* the fade follows an eased curve (no visible start line) and lands on the current page colour */}
+          <div className="fade-down pointer-events-none absolute inset-x-0 bottom-0 z-[1] h-[38%]" aria-hidden />
 
           {/* soft vignette so captions stay readable over the sky */}
-          <div className="pointer-events-none absolute inset-0 bg-[radial-gradient(ellipse_at_center,transparent_45%,rgba(0,0,0,0.55)_100%)]" aria-hidden />
+          <div className="vignette-eased pointer-events-none absolute inset-0" aria-hidden />
 
           <div className="container-x pointer-events-none relative z-[2] flex h-full flex-col justify-between pb-10 pt-24 text-[#f7f9ff] md:pb-14">
             <div className="relative flex-1">
@@ -104,16 +105,16 @@ export function Worldwide() {
                   <span className="font-semibold">Building systems that think.</span>{" "}
                   <span className="text-[#060b18]/75">Brands, websites and AI infrastructure, designed and engineered as one.</span>
                 </p>
-                <div className="pointer-events-auto mt-8 flex flex-wrap justify-center gap-2">
+                <div className="btn-row pointer-events-auto mt-8 justify-center">
                   <Link href="/contact" className="btn btn-accent">
-                    Start a project
+                    Start your project
                   </Link>
                   <Link
                     href="/works"
                     className="btn border-[#060b18]/45 text-[#060b18] hover:border-[#060b18] hover:text-[#f7f9ff]"
                     style={{ ["--btn-hover" as string]: "#060b18" }}
                   >
-                    Explore our work
+                    See our work
                   </Link>
                 </div>
               </div>
@@ -124,7 +125,7 @@ export function Worldwide() {
                 </h2>
                 <ul className="mt-6 flex flex-wrap gap-2">
                   {reach.map((r) => (
-                    <li key={r.name} className="flex h-8 items-center gap-2 border border-[#f7f9ff]/30 bg-black/30 px-3 font-mono text-[11px] uppercase tracking-[0.06em] backdrop-blur-sm">
+                    <li key={r.name} className="flex h-8 items-center gap-2 border border-[#f7f9ff]/30 bg-black/30 px-3 font-mono text-[12px] font-medium uppercase tracking-[0.06em] backdrop-blur-sm">
                       <span className={`size-1.5 ${r.hq ? "bg-[#f7f9ff]" : "bg-[#ff650f]"}`} aria-hidden />
                       {r.name}, {r.detail.split(" · ")[0]}
                     </li>

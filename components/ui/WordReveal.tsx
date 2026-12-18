@@ -40,7 +40,9 @@ export function WordReveal({
       if (n !== last) {
         spans.forEach((s, i) => {
           const on = i < n;
-          s.style.color = on ? (s.dataset.em ? "var(--color-accent)" : "var(--color-fg)") : "var(--color-soft)";
+          s.style.color = on ? "var(--color-fg)" : "var(--color-soft)";
+          // emphasised words get a highlighter mark that runs a little past their letters
+          if (s.dataset.em) s.toggleAttribute("data-lit", on);
           s.style.opacity = on ? "1" : i < n + 3 ? "0.75" : "0.45";
         });
         last = n;
@@ -63,7 +65,7 @@ export function WordReveal({
           data-em={emphasis.includes(w.replace(/[^\p{L}]/gu, "")) ? "1" : undefined}
           className="transition-[color,opacity] duration-500"
         >
-          {w}
+          {emphasis.includes(w.replace(/[^\p{L}]/gu, "")) ? <span className="hl hl-word">{w}</span> : w}
           {i < words.length - 1 ? " " : ""}
         </span>
       ))}

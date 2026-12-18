@@ -5,9 +5,10 @@ import { methodology as steps } from "@/lib/content";
 import { Eyebrow } from "@/components/ui/Eyebrow";
 import { Split } from "@/components/ui/Split";
 import { ProcessSchematic } from "@/components/ui/Schematics";
+import { Odometer } from "@/components/ui/Odometer";
 
 /**
- * How an engagement runs. On desktop one drawing stays beside the steps and changes as each step
+ * How an engagement runs, told as a story scroll. On desktop one drawing stays beside the steps and changes as each step
  * reaches the middle of the screen: scattered points, a grid, an assembled block, a repeated system.
  * Scrolling stays natural (CSS sticky, no pinning or hijacking).
  */
@@ -43,10 +44,11 @@ export function Process() {
                   items.current[i] = el;
                 }}
                 data-step={i}
-                className="border-t border-line py-8 lg:flex lg:min-h-[42svh] lg:flex-col lg:justify-center lg:py-10"
+                // the step being read is lit; the others dim as whole groups
+                className={`story-step border-t border-line py-8 lg:flex lg:min-h-[42svh] lg:flex-col lg:justify-center lg:py-10 ${i === active ? "is-current" : ""}`}
               >
                 <p className="font-mono text-[13px] text-accent">{s.index}</p>
-                <h3 className={`mt-3 text-[clamp(2rem,3.6vw,3.25rem)] font-semibold leading-none tracking-[-0.05em] transition-colors duration-500 ${i === active ? "" : "lg:text-soft"}`}>{s.title}</h3>
+                <h3 className="mt-3 text-[clamp(2rem,3.6vw,3.25rem)] font-semibold leading-none tracking-[-0.05em]">{s.title}</h3>
                 <p className="mt-4 max-w-[42ch] text-[16px] leading-[1.6] text-mute">{s.body}</p>
                 {/* phones: each step carries its own drawing */}
                 <div className="stage mt-6 aspect-[16/10] md:aspect-[21/9] lg:hidden" aria-hidden>
@@ -62,8 +64,11 @@ export function Process() {
                 {steps.map((s, i) => (
                   <div
                     key={s.index}
-                    className={`absolute inset-0 transition-[opacity,transform] duration-[900ms] ease-[var(--ease-out-expo)] ${
-                      i === active ? "scale-100 opacity-100" : i < active ? "scale-[1.06] opacity-0" : "scale-[0.94] opacity-0"
+                    // the outgoing drawing leaves before the next arrives, so two never overlap mid-fade
+                    className={`absolute inset-0 transition-[opacity,transform] ease-[var(--ease-out-expo)] ${
+                      i === active
+                        ? "scale-100 opacity-100 delay-200 duration-[900ms]"
+                        : `${i < active ? "scale-[1.06]" : "scale-[0.94]"} opacity-0 delay-0 duration-200`
                     }`}
                   >
                     <ProcessSchematic step={i} className="absolute inset-0 m-auto h-[72%] w-[72%]" />
@@ -71,12 +76,17 @@ export function Process() {
                 ))}
                 <div className="absolute inset-x-5 bottom-5 grid grid-cols-4 gap-1">
                   {steps.map((s, i) => (
-                    <span key={s.index} className={`h-[3px] transition-colors duration-500 ${i <= active ? "bg-accent" : "bg-white/15"}`} />
+                    <span key={s.index} className={`h-[3px] transition-colors duration-500 ${i <= active ? "bg-accent" : "bg-line-2"}`} />
                   ))}
                 </div>
-                <p className="absolute left-5 top-5 font-mono text-[12px] uppercase tracking-[0.08em] text-[#b7c4db]">
-                  {steps[active].index} · {steps[active].state}
-                </p>
+                {/* the counter rolls like an odometer to the step being read */}
+                <div className="absolute left-5 top-5 flex flex-col gap-3">
+                  <p className="display text-[clamp(3rem,5.4vw,5.25rem)] leading-[0.85] tracking-[-0.06em]">
+                    <Odometer value={steps[active].index} />
+                    <span className="text-soft"> / {steps[steps.length - 1].index}</span>
+                  </p>
+                  <p className="label">{steps[active].state}</p>
+                </div>
               </div>
             </div>
           </div>

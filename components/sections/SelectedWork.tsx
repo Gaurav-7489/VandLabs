@@ -42,7 +42,7 @@ export function SelectedWork() {
               <Link
                 key={w.slug}
                 href={`/works/${w.slug}`}
-                className={`group block ${i === 1 ? "lg:mt-32" : ""}`}
+                className="group block"
                 data-cursor="view"
               >
                 <span className="block overflow-hidden bg-ink-2" data-reveal="clip" style={{ ["--reveal-delay" as string]: `${i * 120}ms` }}>
@@ -75,8 +75,8 @@ export function SelectedWork() {
         </div>
       </div>
 
-      {/* imagery strip: drifts sideways with scroll, swipeable on touch */}
-      <div className="mt-12 overflow-x-auto [scrollbar-width:none] md:mt-16 md:overflow-visible" aria-label="More from these projects">
+      {/* imagery strip: drifts with vertical scroll only (nothing scrolls sideways); the ends fade on an eased curve */}
+      <div className="fade-x mt-12 overflow-hidden md:mt-16" aria-label="More from these projects">
         <div className="flex w-max gap-4 md:ml-[6vw] md:gap-5" data-drift="-14">
           {strip.map((f) => (
             <Link key={f.src} href={`/works/${f.slug}`} className="group block w-[70vw] shrink-0 overflow-hidden bg-ink-2 sm:w-[42vw] lg:w-[26vw]" data-cursor="view">

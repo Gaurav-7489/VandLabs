@@ -27,7 +27,8 @@ export function Clients() {
           <div className="grid gap-12 lg:col-span-7 lg:col-start-6">
             {testimonials.map((t, i) => (
               <figure key={t.name} data-reveal style={{ ["--reveal-delay" as string]: `${i * 100}ms` }}>
-                <blockquote className="text-[clamp(1.35rem,2.1vw,1.95rem)] font-medium leading-[1.3] tracking-[-0.03em]">
+                {/* hung quote marks: the opening mark sits in the margin, the text edge stays straight */}
+                <blockquote className="hang text-[clamp(1.35rem,2.1vw,1.95rem)] font-medium leading-[1.3] tracking-[-0.03em]">
                   <span className="text-accent">“</span>
                   {t.quote}
                   <span className="text-accent">”</span>

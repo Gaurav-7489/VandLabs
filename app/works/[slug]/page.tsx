@@ -16,8 +16,7 @@ export async function generateMetadata({ params }: { params: Promise<{ slug: str
   const { slug } = await params;
   const w = getWork(slug);
   if (!w) return {};
-  const meta = pageMetadata({ title: w.title, description: w.summary.slice(0, 180), path: `/works/${w.slug}`, image: w.cover?.src });
-  return w.published ? meta : { ...meta, robots: { index: false, follow: true } };
+  return pageMetadata({ title: w.title, description: w.summary.slice(0, 180), path: `/works/${w.slug}`, noindex: !w.published, ownImage: true });
 }
 
 export default async function WorkPage({ params }: { params: Promise<{ slug: string }> }) {
@@ -78,8 +77,8 @@ export default async function WorkPage({ params }: { params: Promise<{ slug: str
       {!w.published ? (
         <section className="container-x border-t border-line py-20">
           <div className="flex flex-col items-start gap-6 border border-line bg-ink-2 p-10 md:p-14">
-            <span className="label flex items-center gap-2 text-cyan">
-              <span className="size-1.5 bg-cyan" aria-hidden /> Case study in preparation
+            <span className="label flex items-center gap-2 text-accent">
+              <span className="size-1.5 bg-accent" aria-hidden /> Case study in preparation
             </span>
             <p className="max-w-xl text-[17px] leading-relaxed text-mute">
               We publish case studies only once the details have been approved. If you would like to hear about this
@@ -185,7 +184,7 @@ export default async function WorkPage({ params }: { params: Promise<{ slug: str
           <Link href={`/works/${next.slug}`} className="group flex items-center justify-between gap-6">
             <span>
               <span className="label block">Next project</span>
-              <span className="mt-3 block text-[clamp(1.8rem,4vw,3.5rem)] font-medium tracking-tight transition-colors group-hover:text-cyan">{next.title}</span>
+              <span className="mt-3 block text-[clamp(1.8rem,4vw,3.5rem)] font-medium tracking-tight transition-colors group-hover:text-accent">{next.title}</span>
             </span>
             <ArrowUpRight className="size-7 shrink-0 text-mute group-hover:text-fg" aria-hidden />
           </Link>

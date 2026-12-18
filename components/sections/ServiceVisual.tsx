@@ -19,7 +19,7 @@ export function ServiceVisual({ index, label }: { index: number; label: string }
       ) : (
         <ServiceSchematic index={index} className="absolute inset-0 m-auto w-4/5" />
       )}
-      <p className="label absolute bottom-5 left-5 text-[#a3a19b]">{label}</p>
+      <p className="label absolute bottom-5 left-5 text-mute">{label}</p>
     </div>
   );
 }

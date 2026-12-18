@@ -18,13 +18,17 @@ export function CoreSchematic({ className }: { className?: string }) {
       <defs>
         <radialGradient id="core-g" cx="50%" cy="50%" r="50%">
           <stop offset="0%" stopColor="#cfe9ff" stopOpacity="0.9" />
+          {/* eased stops: the glow falls off along a curve, with no visible edge */}
           <stop offset="35%" stopColor="#ff650f" stopOpacity="0.35" />
+          <stop offset="55%" stopColor="#ff650f" stopOpacity="0.15" />
+          <stop offset="75%" stopColor="#ff650f" stopOpacity="0.04" />
           <stop offset="100%" stopColor="#ff650f" stopOpacity="0" />
         </radialGradient>
       </defs>
-      {nodes.map(([x, y], i) =>
-        i % 3 ? null : <line key={`l${i}`} x1={300} y1={300} x2={x} y2={y} stroke="#ff650f" strokeOpacity="0.35" />,
-      )}
+      {/* faded as one group: where lines cross they don't double up */}
+      <g opacity="0.35">
+        {nodes.map(([x, y], i) => (i % 3 ? null : <line key={`l${i}`} x1={300} y1={300} x2={x} y2={y} stroke="#ff650f" />))}
+      </g>
       <circle cx="300" cy="300" r="120" fill="url(#core-g)" />
       <circle cx="300" cy="300" r="92" fill="none" stroke="#ffb48a" strokeOpacity="0.6" />
       <ellipse cx="300" cy="300" rx="92" ry="30" fill="none" stroke={stroke} />
@@ -48,12 +52,12 @@ export function CoreSchematic({ className }: { className?: string }) {
 export function ServiceSchematic({ index, className }: { index: number; className?: string }) {
   return (
     <svg viewBox="0 0 400 300" className={className} aria-hidden="true">
-      <g fill="none" stroke={stroke}>
+      <g fill="none" stroke={stroke} opacity="0.35">
         {Array.from({ length: 11 }, (_, i) => (
-          <line key={`v${i}`} x1={i * 40} y1="0" x2={i * 40} y2="300" strokeOpacity="0.35" />
+          <line key={`v${i}`} x1={i * 40} y1="0" x2={i * 40} y2="300" />
         ))}
         {Array.from({ length: 8 }, (_, i) => (
-          <line key={`h${i}`} x1="0" y1={i * 40} x2="400" y2={i * 40} strokeOpacity="0.35" />
+          <line key={`h${i}`} x1="0" y1={i * 40} x2="400" y2={i * 40} />
         ))}
       </g>
       {index === 0 && (
@@ -88,13 +92,15 @@ export function ServiceSchematic({ index, className }: { index: number; classNam
             );
             return (
               <>
+                <g opacity="0.35">
                 {pts.slice(0, -1).flatMap((layer, li) =>
                   layer.flatMap(([x1, y1], i) =>
                     pts[li + 1].map(([x2, y2], j) => (
-                      <line key={`${li}-${i}-${j}`} x1={x1} y1={y1} x2={x2} y2={y2} stroke="#ff650f" strokeOpacity="0.35" />
+                      <line key={`${li}-${i}-${j}`} x1={x1} y1={y1} x2={x2} y2={y2} stroke="#ff650f" />
                     )),
                   ),
                 )}
+                </g>
                 {pts.flat().map(([x, y], i) => (
                   <circle key={i} cx={x} cy={y} r="7" fill="#c9ced6" />
                 ))}

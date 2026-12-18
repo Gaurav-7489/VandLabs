@@ -3,6 +3,7 @@ import { site } from "@/lib/content";
 import { handsSilhouette } from "@/lib/hands";
 import { Split } from "@/components/ui/Split";
 import { HandsStage } from "@/components/sections/HandsStage";
+import { CopyEmail } from "@/components/ui/Toaster";
 
 /** The same hands as the 3D scene, drawn as dots: shown before WebGL loads and where it is unavailable. */
 function HandsDrawing() {
@@ -26,16 +27,23 @@ export function FinalCta() {
             <Split>Got a project?</Split>
           </span>
           <span className="block text-accent">
-            <Split offset={3}>Let’s build it together.</Split>
+            <Split offset={3}>Let’s build it now.</Split>
           </span>
         </h2>
-        <div className="mt-10 flex flex-wrap items-center gap-x-8 gap-y-5">
+        <p className="mt-8 max-w-[46ch] text-[17px] leading-[1.6] text-mute">
+          Every month a business runs on manual work is a month of growth left on the table. Tell us what you are building
+          today, and we will tell you where we would start.
+        </p>
+        <div className="mt-8 flex flex-wrap items-center gap-x-8 gap-y-5">
           <Link href="/contact" className="btn btn-accent">
-            Start a project
+            Start your project today
           </Link>
-          <a href={`mailto:${site.email}`} className="link-underline text-[17px]">
-            {site.email}
-          </a>
+          <span className="flex items-center gap-3">
+            <a href={`mailto:${site.email}`} className="link-underline text-[17px]">
+              {site.email}
+            </a>
+            <CopyEmail email={site.email} />
+          </span>
         </div>
       </div>
       <HandsStage className="-mt-4 h-[44svh] min-h-[260px] md:h-[54svh]" fallback={<HandsDrawing />} />

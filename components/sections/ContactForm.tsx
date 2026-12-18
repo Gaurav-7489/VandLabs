@@ -2,14 +2,31 @@
 
 import Link from "next/link";
 import { useState, type FormEvent } from "react";
-import { ArrowUpRight, Check, Loader2 } from "lucide-react";
+import { ArrowUpRight, Loader2 } from "lucide-react";
 import { BUDGET_OPTIONS, SERVICE_OPTIONS, type FieldErrors } from "@/lib/contact-schema";
 import { site } from "@/lib/content";
 
 type Status = { kind: "idle" } | { kind: "sending" } | { kind: "sent"; reference: string | null } | { kind: "error"; message: string };
 
 const fieldBase =
-  "mt-2 w-full border-0 border-b border-line-2 bg-transparent px-0 py-3 text-[17px] text-fg outline-none transition-colors placeholder:text-dim focus:border-cyan focus-visible:outline-none aria-[invalid=true]:border-red-400";
+  "mt-2 w-full border-0 border-b border-line-2 bg-transparent px-0 py-3 text-[17px] text-fg transition-colors placeholder:text-dim focus:border-accent aria-[invalid=true]:border-danger";
+
+/** A checkmark that draws itself inside a square when the message is delivered. */
+function CheckDraw() {
+  return (
+    <svg viewBox="0 0 48 48" className="check-draw size-12 text-accent" aria-hidden>
+      <rect x="1" y="1" width="46" height="46" fill="none" stroke="currentColor" strokeWidth="1.5" style={{ ["--len" as string]: 184 }} />
+      <path
+        d="M14 25 L21 32 L35 17"
+        fill="none"
+        stroke="currentColor"
+        strokeWidth="2.5"
+        strokeLinecap="square"
+        style={{ ["--len" as string]: 32, ["--d" as string]: "350ms" }}
+      />
+    </svg>
+  );
+}
 
 export function ContactForm() {
   const [startedAt] = useState(() => Date.now());
@@ -48,9 +65,7 @@ export function ContactForm() {
   if (status.kind === "sent") {
     return (
       <div role="status" className="border border-line bg-ink-2 p-8 md:p-12">
-        <span className="flex size-12 items-center justify-center border border-cyan text-cyan">
-          <Check className="size-5" aria-hidden />
-        </span>
+        <CheckDraw />
         <h2 className="mt-8 text-[clamp(1.8rem,3vw,2.6rem)] font-medium tracking-tight">Thank you. Your message was delivered.</h2>
         <p className="mt-4 max-w-md text-[16px] leading-relaxed text-mute">
           We&apos;ve received your enquiry and will be in touch soon.
@@ -65,7 +80,7 @@ export function ContactForm() {
 
   const err = (k: keyof FieldErrors) =>
     errors[k] ? (
-      <p id={`${k}-error`} className="mt-2 text-[13px] text-red-300">
+      <p id={`${k}-error`} className="mt-2 text-[14px] font-medium text-danger">
         {errors[k]}
       </p>
     ) : null;
@@ -161,14 +176,14 @@ export function ContactForm() {
             </>
           ) : (
             <>
-              Send enquiry <ArrowUpRight className="size-4" aria-hidden />
+              Send your enquiry now <ArrowUpRight className="size-4" aria-hidden />
             </>
           )}
         </button>
       </div>
       <div id="form-status" role="alert" aria-live="assertive" className="min-h-6">
         {status.kind === "error" ? (
-          <p className="border border-red-400/40 bg-red-400/5 px-4 py-3 text-[14px] text-red-200">
+          <p className="border border-danger/50 bg-danger/5 px-4 py-3 text-[14px] text-fg">
             {status.message}{" "}
             <a className="underline underline-offset-4" href={`mailto:${site.email}`}>
               Email {site.email}
