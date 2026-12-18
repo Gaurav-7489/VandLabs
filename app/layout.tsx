@@ -10,6 +10,7 @@ import { ScrollFx } from "@/components/layout/ScrollFx";
 import { ScrollProgress } from "@/components/layout/ScrollProgress";
 import { Cursor } from "@/components/layout/Cursor";
 import { ThemeCanvas } from "@/components/layout/ThemeCanvas";
+import { SectionScene } from "@/components/layout/SectionScene";
 import { InkRipple } from "@/components/layout/InkRipple";
 import { themeInitScript } from "@/components/layout/ThemeToggle";
 import { Toaster } from "@/components/ui/Toaster";
@@ -84,6 +85,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
       </head>
       <body className="bg-ink text-fg">
         <div className="spatial-light" aria-hidden />
+        <SectionScene />
         <SmoothScroll />
         <RevealObserver />
         <ScrollFx />

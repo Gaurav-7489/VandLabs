@@ -307,22 +307,6 @@ export const works: Work[] = [
     gallery: [],
     published: false,
   },
-  {
-    slug: "aiswarya-food-products",
-    title: "Aiswarya Food Products",
-    client: "Aiswarya Food Products",
-    industry: "Food Products",
-    services: ["Digital Experience"],
-    serviceSlugs: [],
-    summary:
-      "A digital engagement for a food products business. The full case study is being prepared and will be published once details are approved by the client.",
-    challenge: [],
-    solution: [],
-    technologies: [],
-    outcomes: [],
-    gallery: [],
-    published: false,
-  },
 ];
 
 export type Testimonial = { quote: string; name: string; role: string; company: string };
@@ -350,7 +334,7 @@ export const testimonials: Testimonial[] = [
   },
 ];
 
-export const clients = ["Bhoomi Builders", "SimplYes", "Aiswarya Food Products"];
+export const clients = ["Bhoomi Builders", "SimplYes"];
 
 export const methodology = [
   {

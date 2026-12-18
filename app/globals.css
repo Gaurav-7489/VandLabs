@@ -334,6 +334,23 @@ footer {
   z-index: 1;
 }
 
+/* The per-section particle field (components/layout/SectionScene.tsx). On wide screens it lives on the
+   right of the hero; an eased mask keeps it out from under the headline. */
+.section-scene {
+  position: fixed;
+  inset: 0;
+  z-index: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+}
+@media (min-width: 1024px) {
+  .section-scene:not([data-scene="contact"]) {
+    -webkit-mask-image: linear-gradient(90deg, transparent 40%, rgb(0 0 0 / 0.1) 47%, rgb(0 0 0 / 0.45) 54%, rgb(0 0 0 / 0.85) 61%, #000 66%);
+    mask-image: linear-gradient(90deg, transparent 40%, rgb(0 0 0 / 0.1) 47%, rgb(0 0 0 / 0.45) 54%, rgb(0 0 0 / 0.85) 61%, #000 66%);
+  }
+}
+
 /* Homepage flight: the nav is hidden through the sky, then appears as a soft scrim once the globe shows. */
 /* Desktop only: on phones the header keeps its menu button, so the menu stays reachable. */
 @media (min-width: 1024px) {

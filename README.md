@@ -99,6 +99,14 @@ These layers sit on top of the navy chapter system and the globe flight; none of
 - **Zero-gravity fabric** (`components/ui/ZeroGravity.tsx`, statement chapter): the seven disciplines float
   on one spring cloth. Drag a chip (it lifts), throw it, click the cloth for a ripple. The simulation is
   dt-based and pauses off-screen; chips are a real list, so the content is readable without the canvas.
+- **Section scenes** (`components/layout/SectionScene.tsx`): one persistent particle field behind every
+  page, mounted in the root layout so it survives navigation. Each section gives the particles its own
+  formation: Studio a twisting ribbon, Intelligence a neural network with travelling signals, Services nine
+  modules rotating into place, Work a carousel of project frames, About a core held by three orbits, Contact
+  a signal wave above the form, Privacy and Terms lines of a document. On a route change every particle
+  springs, staggered, from the old formation into the new one. Hidden on the homepage (the globe owns it),
+  dimmed on case-study and service detail pages, faded out as you scroll past the hero, still with reduced
+  motion. Add a section by adding a formation to `F` and a case to `sceneFor`.
 - **Ink ripple** (`components/layout/InkRipple.tsx`): `.btn` fills with ink from the pointer position.
 - **Story scroll** (`components/sections/Process.tsx`): the step in view is lit, the rest recede, and the
   stage counts with the **odometer** (`components/ui/Odometer.tsx`).

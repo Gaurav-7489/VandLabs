@@ -33,7 +33,6 @@ const ROUTES = [
   "/works/bhoomi-builders",
   "/works/simplyes",
   "/works/automotive-intelligence",
-  "/works/aiswarya-food-products",
   "/contact",
   "/privacy",
   "/terms",
@@ -266,7 +265,7 @@ async function main() {
       page.on("pageerror", (e) => errs.push(e.message));
       await page.goto(url + "/", { waitUntil: "load" });
       await page.waitForTimeout(1500);
-      const canvases = await page.locator("canvas:not(.orbit-field canvas)").count();
+      const canvases = await page.locator("canvas:not(.orbit-field canvas):not(.section-scene)").count();
       const text = await page.getByRole("heading", { level: 1 }).textContent();
       if (canvases === 0 && text?.includes("VandLabs") && !errs.length) pass("home renders fully with vector fallback");
       else fail(`no-WebGL: canvases=${canvases} errors=${errs.join("; ")}`);
