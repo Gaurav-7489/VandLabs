@@ -2,13 +2,9 @@ import Image from "next/image";
 import Link from "next/link";
 import { products, divisions, services, works, type Division } from "@/lib/content";
 import { PageHero } from "@/components/ui/PageHero";
+import { DivisionHeroVisual } from "@/components/sections/DivisionHeroVisual";
 import { Contact as FinalCta } from "@/components/home/Contact";
 import { Item, Reveal, SplitHeading, Stagger } from "@/components/motion";
-
-const HERO_IMAGE = {
-  studio: { src: "/images/disciplines/branding-b.webp", alt: "Studio render: identity pieces and interface frames arranged on a desk under warm light" },
-  intelligence: { src: "/images/disciplines/ai-b.webp", alt: "Intelligence render: a glowing network of connected nodes in deep blue" },
-};
 
 const SOLVES = {
   studio: [
@@ -41,11 +37,7 @@ export function DivisionPage({ division }: { division: Division }) {
         title={d.line}
         intro={d.body}
         crumbs={[{ label: division === "studio" ? "Studio" : "Intelligence", href: `/${division}` }]}
-        aside={
-          <div className="relative aspect-[4/5] overflow-hidden border border-line bg-ink-2 lg:aspect-[4/5]">
-            <Image src={HERO_IMAGE[division].src} alt={HERO_IMAGE[division].alt} fill priority sizes="(min-width: 1024px) 40vw, 100vw" className="object-cover" />
-          </div>
-        }
+        aside={<DivisionHeroVisual division={division} />}
       >
         <div className="btn-row mt-9">
           <Link href="/contact" className="btn btn-primary">
