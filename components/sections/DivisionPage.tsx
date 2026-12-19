@@ -5,6 +5,8 @@ import { PageHero } from "@/components/ui/PageHero";
 import { ServiceSchematic } from "@/components/ui/Schematics";
 import { FinalCta } from "@/components/sections/FinalCta";
 import { StudioScreen } from "@/components/scenes/StudioScreen";
+import { IntegrationLab } from "@/components/scenes/IntegrationLab";
+import { DesignCompare } from "@/components/scenes/DesignCompare";
 import { WorkflowDiagram } from "@/components/scenes/WorkflowDiagram";
 
 export function DivisionPage({ division }: { division: Division }) {
@@ -31,7 +33,8 @@ export function DivisionPage({ division }: { division: Division }) {
         </ol>
       </section>
 
-      {division === "studio" && <StudioScreen />}
+      {division === "studio" && <><StudioScreen /><DesignCompare /></>}
+      {division === "intelligence" && <IntegrationLab />}
 
       {division === "intelligence" && (
         <section aria-labelledby="flow-title" className="container-x py-20 md:py-28">
@@ -99,3 +102,4 @@ export function DivisionPage({ division }: { division: Division }) {
     </>
   );
 }
+

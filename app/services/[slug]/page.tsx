@@ -5,6 +5,8 @@ import { getService, services, site, works } from "@/lib/content";
 import { JsonLd, pageMetadata } from "@/lib/seo";
 import { PageHero } from "@/components/ui/PageHero";
 import { ServiceVisual } from "@/components/sections/ServiceVisual";
+import { IntegrationLab } from "@/components/scenes/IntegrationLab";
+import { DesignCompare } from "@/components/scenes/DesignCompare";
 import { FinalCta } from "@/components/sections/FinalCta";
 
 export const dynamicParams = false;
@@ -41,6 +43,8 @@ export default async function ServicePage({ params }: { params: Promise<{ slug: 
         </Link>
       </PageHero>
 
+      {s.slug === "ai-automation" && <IntegrationLab />}
+      {s.slug === "web-design-development" && <DesignCompare />}
       <section aria-labelledby="problem" className="container-x grid gap-12 border-b border-line py-20 md:grid-cols-12 md:py-28">
         <p className="label md:col-span-3">The problem</p>
         <div className="md:col-span-9">
@@ -125,3 +129,4 @@ export default async function ServicePage({ params }: { params: Promise<{ slug: 
     </>
   );
 }
+

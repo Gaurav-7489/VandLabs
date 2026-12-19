@@ -9,6 +9,7 @@ import { WhyVandlabs } from "@/components/sections/WhyVandlabs";
 import { Testimonials } from "@/components/sections/Testimonials";
 import { FinalCta } from "@/components/sections/FinalCta";
 import { ScrollStory } from "@/components/sections/ScrollStory";
+import { IndustryNetwork } from "@/components/scenes/IndustryNetwork";
 import { methodology } from "@/lib/content";
 
 // Each block sets the shape of the global particle field while it is in view (see Experience.tsx).
@@ -46,6 +47,7 @@ export default function HomePage() {
       <div data-scene="terrain intel alpha=0.6">
         <Divisions />
       </div>
+      <IndustryNetwork />
       <div data-scene="core brand alpha=0.4">
         <WhyVandlabs />
       </div>
@@ -58,3 +60,4 @@ export default function HomePage() {
     </>
   );
 }
+

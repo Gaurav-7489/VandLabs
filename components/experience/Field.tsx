@@ -278,8 +278,8 @@ function Particles({ count, reduced }: { count: number; reduced: boolean }) {
     if (!reduced) u.uTime.value += Math.min(delta, 0.05);
     const m = mouse.current;
     // ease the tilt
-    tilt.current.x += (m.y * 0.12 * motion.current.tilt - tilt.current.x) * 0.04;
-    tilt.current.y += (m.x * 0.22 * motion.current.tilt - tilt.current.y) * 0.04;
+    tilt.current.x = THREE.MathUtils.damp(tilt.current.x, m.y * 0.12 * motion.current.tilt, 2.5, delta);
+    tilt.current.y = THREE.MathUtils.damp(tilt.current.y, m.x * 0.22 * motion.current.tilt, 2.5, delta);
     const lenis = (window as unknown as { __lenis?: { velocity: number } }).__lenis;
     const v = lenis ? Math.max(-40, Math.min(40, lenis.velocity)) : 0;
     g.rotation.x = tilt.current.x + v * 0.0008;
@@ -304,7 +304,7 @@ function Particles({ count, reduced }: { count: number; reduced: boolean }) {
     const z = Math.max(12, needWidth / (2 * Math.tan(THREE.MathUtils.degToRad(cam.fov / 2)) * aspect));
     cam.position.set(0, 0, z);
     cam.updateProjectionMatrix();
-    const dpr = Math.min(window.devicePixelRatio, 2);
+    const dpr = Math.min(window.devicePixelRatio, 1.5);
     material.uniforms.uSize.value = (size.width < 768 ? 64 : 78) * dpr * (z / 12);
     invalidate();
   }, [camera, size.width, size.height, material, invalidate]);
@@ -317,11 +317,11 @@ function Particles({ count, reduced }: { count: number; reduced: boolean }) {
 }
 
 export default function Field({ low, reduced }: { low: boolean; reduced: boolean }) {
-  const count = low ? 9000 : 22000;
+  const count = low ? 6000 : 16000;
   return (
     <Canvas
       camera={{ fov: 40, near: 0.1, far: 120, position: [0, 0, 12] }}
-      dpr={[1, low ? 1.5 : 2]}
+      dpr={[1, low ? 1.1 : 1.5]}
       gl={{ antialias: false, alpha: true, powerPreference: "high-performance", stencil: false }}
       frameloop={reduced ? "demand" : "always"}
       eventSource={undefined}
@@ -336,3 +336,4 @@ export default function Field({ low, reduced }: { low: boolean; reduced: boolean
     </Canvas>
   );
 }
+

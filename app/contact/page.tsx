@@ -1,5 +1,6 @@
 import { site, services } from "@/lib/content";
 import { pageMetadata } from "@/lib/seo";
+import { Handshake } from "@/components/scenes/Handshake";
 import { ContactForm } from "@/components/sections/ContactForm";
 
 export const metadata = pageMetadata({
@@ -12,19 +13,6 @@ export default function ContactPage() {
   return (
     <section className="relative border-b border-line pb-24 pt-40 md:pt-52">
       <div className="pointer-events-none absolute inset-0 grid-bg opacity-50" aria-hidden />
-      <svg
-        className="pointer-events-none absolute right-0 top-28 hidden h-[420px] w-[min(640px,60vw)] md:block"
-        viewBox="0 0 640 420"
-        fill="none"
-        aria-hidden="true"
-        focusable="false"
-      >
-        <path d="M0 330 H220 L300 250 H520 V120 H640" stroke="#ECEDEE" strokeOpacity="0.1" strokeWidth="1" pathLength={1} className="draw" style={{ ["--len" as string]: 1 }} />
-        <path d="M120 420 V300 L200 220 H360" stroke="#92BCDD" strokeOpacity="0.2" strokeWidth="1" pathLength={1} className="draw" style={{ ["--len" as string]: 1, ["--d" as string]: "300ms" }} />
-        {[[220, 330], [300, 250], [520, 250], [520, 120], [360, 220]].map(([x, y]) => (
-          <rect key={`${x}-${y}`} x={x - 4} y={y - 4} width="8" height="8" fill="#ECEDEE" fillOpacity="0.2" />
-        ))}
-      </svg>
       <div className="container-x relative grid gap-16 lg:grid-cols-12">
         <div className="lg:col-span-5">
           <p className="label hero-rise mb-8 flex items-center gap-3">
@@ -38,6 +26,7 @@ export default function ContactPage() {
             Tell us about the business, the problem and what success should look like. We read every enquiry
             ourselves.
           </p>
+          <div className="mt-8"><Handshake /></div>
           <dl className="mt-14 space-y-8 border-t border-line pt-10">
             <div>
               <dt className="label">Email</dt>
@@ -70,3 +59,4 @@ export default function ContactPage() {
     </section>
   );
 }
+

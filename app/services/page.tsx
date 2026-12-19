@@ -6,6 +6,7 @@ import { PageHero } from "@/components/ui/PageHero";
 import { ServiceSchematic } from "@/components/ui/Schematics";
 import { FinalCta } from "@/components/sections/FinalCta";
 import { ServicesHub } from "@/components/scenes/ServicesHub";
+import { IndustryNetwork } from "@/components/scenes/IndustryNetwork";
 import { CapabilityOrbit } from "@/components/scenes/CapabilityOrbit";
 
 export const metadata = pageMetadata({
@@ -56,7 +57,9 @@ export default function ServicesPage() {
         </h2>
         <CapabilityOrbit />
       </section>
+      <IndustryNetwork />
       <FinalCta />
     </>
   );
 }
+

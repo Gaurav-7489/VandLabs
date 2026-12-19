@@ -25,14 +25,16 @@ export function useSceneGate<T extends HTMLElement>(rootMargin = "300px") {
   useEffect(() => {
     const el = ref.current;
     if (!el) return;
+    let intersecting = false;
     const io = new IntersectionObserver(
       ([e]) => {
-        setVisible(e.isIntersecting);
+        intersecting = e.isIntersecting;
+        setVisible(intersecting && !document.hidden);
       },
       { rootMargin },
     );
     io.observe(el);
-    const onVis = () => setVisible((v) => (document.hidden ? false : v));
+    const onVis = () => setVisible(intersecting && !document.hidden);
     document.addEventListener("visibilitychange", onVis);
     return () => {
       io.disconnect();
@@ -66,3 +68,4 @@ export function usePointer() {
   }, []);
   return ref;
 }
+
