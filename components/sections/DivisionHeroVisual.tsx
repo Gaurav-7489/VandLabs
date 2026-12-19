@@ -1,9 +1,13 @@
 "use client";
 
+import dynamic from "next/dynamic";
 import Image from "next/image";
 import { motion, useMotionValue, useScroll, useSpring, useTransform } from "motion/react";
 import { useRef, type PointerEvent } from "react";
 import { EASE } from "@/components/motion";
+import { usePointer, useSceneGate } from "@/components/three/gate";
+
+const StudioScene = dynamic(() => import("@/components/three/StudioScene"), { ssr: false });
 
 type Division = "studio" | "intelligence";
 
@@ -70,6 +74,10 @@ function StudioLayer() {
  */
 export function DivisionHeroVisual({ division }: { division: Division }) {
   const frame = useRef<HTMLDivElement>(null);
+  // Studio is a live 3D scene; the still render stands in until WebGL is confirmed, or without it.
+  const [gateRef, gate] = useSceneGate<HTMLDivElement>("0px");
+  const pointer = usePointer();
+  const live3d = division === "studio" && gate.mount;
   const { scrollYProgress } = useScroll({ target: frame, offset: ["start start", "end start"] });
   const drift = useTransform(scrollYProgress, [0, 1], [0, 24]);
 
@@ -93,7 +101,15 @@ export function DivisionHeroVisual({ division }: { division: Division }) {
 
   const art = ART[division];
   return (
-    <div ref={frame} className="[perspective:1200px]" onPointerMove={onMove} onPointerLeave={onLeave}>
+    <div
+      ref={(el) => {
+        frame.current = el;
+        gateRef.current = el;
+      }}
+      className="[perspective:1200px]"
+      onPointerMove={onMove}
+      onPointerLeave={onLeave}
+    >
       <motion.div
         style={{ rotateX, rotateY }}
         className={`dv-frame dv-${division} relative aspect-[4/3] overflow-hidden border border-line bg-[#020203]`}
@@ -108,8 +124,14 @@ export function DivisionHeroVisual({ division }: { division: Division }) {
           {/* oversized by 6% a side so drift and tilt never show an edge; the effects share the
               image's box, so their coordinates are the render's own */}
           <div className="absolute inset-0">
-            <Image src={art.src} alt={art.alt} fill priority sizes="(min-width: 1024px) 40vw, 100vw" className="object-cover" />
-            {division === "intelligence" ? <IntelligenceLayer /> : <StudioLayer />}
+            {live3d ? (
+              <StudioScene pointer={pointer} active={gate.active} reduced={gate.reduced} low={gate.low} />
+            ) : (
+              <>
+                <Image src={art.src} alt={art.alt} fill priority sizes="(min-width: 1024px) 40vw, 100vw" className="object-cover" />
+                {division === "intelligence" ? <IntelligenceLayer /> : <StudioLayer />}
+              </>
+            )}
           </div>
         </motion.div>
         <span className="dv-scan" aria-hidden />
