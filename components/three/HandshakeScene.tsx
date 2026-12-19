@@ -41,25 +41,25 @@ function Sculpture({pointer,reduced}: {pointer:PointerRef;reduced:boolean}) {
   const elapsed=useRef(0);
   useFrame((_,dt)=>{
     if (!assembly.current || !left.current || !right.current) return;
-    elapsed.current += Math.min(dt,.05);
+    elapsed.current += dt;
     const t=elapsed.current;
     const p=reduced ? 1 : THREE.MathUtils.smoothstep(t,.25,2.15);
-    const shake=reduced ? 0 : Math.sin(Math.max(0,t-2.1)*5.5)*.075*Math.exp(-Math.max(0,t-2.1)*.65)*p;
-    left.current.position.set(-.44-(1-p)*.9,shake,-.18);
-    right.current.position.set(.44+(1-p)*.9,shake,.18);
+    const shake=reduced ? 0 : Math.sin(Math.max(0,t-2.1)*5.5)*.115*Math.exp(-Math.max(0,t-2.1)*.52)*p;
+    left.current.position.set(-.22-(1-p)*1.14,shake,-.18);
+    right.current.position.set(.22+(1-p)*1.14,shake,.18);
     left.current.rotation.z= -.07+shake*.7;
     right.current.rotation.z= -.07+shake*.7;
     assembly.current.rotation.y = reduced ? -.18 : THREE.MathUtils.damp(assembly.current.rotation.y,-.18+pointer.current.x*.23,5,dt);
     assembly.current.rotation.x = reduced ? .08 : THREE.MathUtils.damp(assembly.current.rotation.x,.08-pointer.current.y*.13,5,dt);
   });
   return <group ref={assembly} rotation={[.08,-.18,-.12]}>
-    <group ref={left} position={[-.44,0,-.18]}><Hand color="#a8cce4" cuff="#25364d"/></group>
-    <group ref={right} position={[.44,0,.18]} rotation-y={Math.PI}><Hand color="#d2d9e2" cuff="#49596e"/></group>
+    <group ref={left} position={[-.22,0,-.18]}><Hand color="#a8cce4" cuff="#25364d"/></group>
+    <group ref={right} position={[.22,0,.18]} rotation-y={Math.PI}><Hand color="#d2d9e2" cuff="#49596e"/></group>
     {[2.25,2.65].map((r,i)=><mesh key={r} position={[0,-.68-i*.02,0]} rotation-x={-Math.PI/2}><torusGeometry args={[r,.006,6,96]}/><meshBasicMaterial color="#789ab9" transparent opacity={.24-i*.07}/></mesh>)}
   </group>;
 }
 export default function HandshakeScene({active,reduced,low,pointer}: {active:boolean;reduced:boolean;low:boolean;pointer:PointerRef}) {
-  return <SceneCanvas className="absolute inset-0" active={active} reduced={reduced} low={low} camera={{position:[0,1.05,6.9],fov:43}} label="Three-dimensional metallic hands joining in a handshake">
+  return <SceneCanvas className="absolute inset-0" active={active} reduced={reduced} low={low} camera={{position:[0,.85,6.2],fov:43}} label="Three-dimensional metallic hands joining in a handshake">
     <ambientLight intensity={.65}/>
     <directionalLight position={[2,4,5]} intensity={2.4} color="#d7ebff"/>
     <directionalLight position={[-2,1,-4]} intensity={2.2} color="#70aeec"/>

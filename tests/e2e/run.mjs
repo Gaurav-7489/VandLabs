@@ -213,6 +213,38 @@ async function main() {
       await ctx.close();
     }
 
+    console.log("\nInteractive motion labs");
+    {
+      const ctx = await browser.newContext({ viewport: { width: 1440, height: 900 } });
+      const page = await ctx.newPage();
+      await page.goto(url + "/services/ai-automation");
+      await page.getByRole("button", { name: "Run sample" }).click();
+      await page.getByRole("button", { name: "Approve" }).click();
+      await page.getByText("Approved. Sample reply and reporting record prepared.").waitFor();
+      await page.getByRole("button", { name: "Reset" }).click();
+      await page.getByRole("button", { name: /Email/ }).click();
+      await page.getByRole("button", { name: "Run sample" }).click();
+      await page.getByRole("button", { name: "Reject" }).click();
+      await page.getByText("Rejected. No output was released.").waitFor();
+      pass("integration simulator handles approval, reset and rejection");
+      await page.goto(url + "/services/web-design-development");
+      await page.getByRole("button", { name: "mobile", exact: true }).click();
+      const slider = page.getByRole("slider", { name: "Compare template and custom design" });
+      await slider.focus();
+      await page.keyboard.press("End");
+      if (await slider.inputValue() === "100") pass("responsive comparison supports keyboard interaction");
+      else fail("comparison slider did not reach its endpoint");
+      await page.goto(url + "/services");
+      await page.getByRole("button", { name: "Healthcare", exact: true }).click();
+      await page.getByText("Accessible digital experiences and administrative workflows.").waitFor();
+      pass("industry selection updates the example");
+      await page.goto(url + "/contact");
+      await page.locator(".vl-handshake").scrollIntoViewIfNeeded();
+      await page.locator(".vl-handshake canvas").waitFor();
+      pass("3D handshake scene mounts");
+      await ctx.close();
+    }
+
     console.log("\nContact form");
     {
       const ctx = await browser.newContext({ viewport: { width: 1440, height: 900 } });
@@ -299,3 +331,4 @@ main().catch((e) => {
   console.error(e);
   process.exit(1);
 });
+
