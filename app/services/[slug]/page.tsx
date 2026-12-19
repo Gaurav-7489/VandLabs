@@ -41,7 +41,7 @@ export default async function ServicePage({ params }: { params: Promise<{ slug: 
         </Link>
       </PageHero>
 
-      <section aria-labelledby="problem" className="container-x grid gap-12 border-b border-line py-20 md:grid-cols-12 md:py-28">
+      <section aria-labelledby="problem" className="container-x grid gap-14 md:gap-x-10 border-b border-line py-20 md:grid-cols-12 md:py-28">
         <p className="label md:col-span-3">The problem</p>
         <div className="md:col-span-9">
           <h2 id="problem" className="max-w-[28ch] text-[clamp(1.6rem,3vw,2.75rem)] font-medium leading-[1.15] tracking-tight" data-reveal>
@@ -54,7 +54,7 @@ export default async function ServicePage({ params }: { params: Promise<{ slug: 
         </div>
       </section>
 
-      <section aria-labelledby="approach" className="container-x grid gap-12 border-b border-line py-20 md:grid-cols-12 md:py-28">
+      <section aria-labelledby="approach" className="container-x grid gap-14 md:gap-x-10 border-b border-line py-20 md:grid-cols-12 md:py-28">
         <h2 id="approach" className="label md:col-span-3">
           Approach
         </h2>
@@ -68,7 +68,7 @@ export default async function ServicePage({ params }: { params: Promise<{ slug: 
         </ol>
       </section>
 
-      <section aria-labelledby="deliverables" className="container-x grid gap-12 py-20 md:grid-cols-12 md:py-28">
+      <section aria-labelledby="deliverables" className="container-x grid gap-14 md:gap-x-10 py-20 md:grid-cols-12 md:py-28">
         <h2 id="deliverables" className="label md:col-span-3">
           Deliverables
         </h2>
@@ -83,7 +83,7 @@ export default async function ServicePage({ params }: { params: Promise<{ slug: 
       </section>
 
       {related.length > 0 && (
-        <section aria-labelledby="related" className="container-x grid gap-12 border-t border-line py-20 md:grid-cols-12">
+        <section aria-labelledby="related" className="container-x grid gap-14 md:gap-x-10 border-t border-line py-20 md:grid-cols-12">
           <h2 id="related" className="label md:col-span-3">
             Related work
           </h2>
@@ -100,7 +100,7 @@ export default async function ServicePage({ params }: { params: Promise<{ slug: 
         </section>
       )}
 
-      <section className="container-x border-t border-line py-14">
+      <section className="container-x border-t border-line py-20 md:py-24">
         <Link href={`/services/${next.slug}`} className="group flex items-center justify-between gap-6">
           <span>
             <span className="label block">Next capability</span>

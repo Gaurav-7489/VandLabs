@@ -54,7 +54,7 @@ export function SectionHead({
           </div>
         ) : null}
       </div>
-      <div className="mt-10 grid gap-8 md:mt-14 lg:grid-cols-12 lg:items-end">
+      <div className="mt-12 grid gap-10 md:mt-20 lg:grid-cols-12 lg:items-end">
         <h2
           id={id}
           className={`display text-[clamp(2.6rem,6.2vw,6.25rem)] leading-[0.92] tracking-[-0.058em] ${aside ? "lg:col-span-8" : "lg:col-span-11"}`}

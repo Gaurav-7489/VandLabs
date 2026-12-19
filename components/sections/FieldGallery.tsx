@@ -25,7 +25,7 @@ export function FieldGallery() {
   const rows = [items.filter((_, i) => i % 2 === 0), items.filter((_, i) => i % 2 === 1)];
 
   return (
-    <section aria-labelledby="field-title" className="relative overflow-hidden border-y border-line bg-ink-2 py-20 md:py-28">
+    <section aria-labelledby="field-title" className="relative overflow-hidden border-y border-line bg-ink-2 py-24 md:py-36 lg:py-44">
       <div className="container-x flex flex-wrap items-end justify-between gap-6">
         <h2 id="field-title" className="display text-[clamp(2.4rem,5vw,4.75rem)] leading-[0.92] tracking-[-0.055em]" data-reveal="split">
           <span className="block">

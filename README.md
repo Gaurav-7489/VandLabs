@@ -54,13 +54,27 @@ components/
   layout/                Nav (floating bar and full-screen menu), Footer, SmoothScroll, RevealObserver
   sections/              homepage chapters 01–09 and shared page sections
   three/                 WebGL scenes, plus gate.ts (when to mount and render)
-  ui/                    Logo, PageHero, SectionHead, Schematics (vector fallbacks)
+  ui/                    Logo, PageHero, SectionHead, Schematics (vector fallbacks), velvet-haze (WebGL2 film backdrop)
 lib/
   content.ts             the single source of truth for copy, services, work and testimonials
   contact-schema.ts      zod schema and spam checks, shared by the client and the server
   rate-limit.ts hooks.ts seo.tsx
 docs/                    CONTENT-AUDIT.md, DEPLOYMENT.md
 ```
+
+## Velvet Haze backdrop
+
+`components/ui/velvet-haze.tsx` is a self-contained WebGL2 light-leak shader (React is its only import). It is
+the backdrop of the home hero, every inner-page header (`PageHero`), the contact page, case-study headers, legal
+pages, the 404, the closing call to action and the footer. Tunings live in `lib/haze.ts`: the component's default
+light sits top left, where headlines go, so `HAZE_TEXT` moves it right and lowers exposure. Keep params as
+module-level constants so the shader never restarts. With `height="auto"` the content sizes the box; content
+inside is `pointer-events-none` by default, so wrap it in `pointer-events-auto` (the haze still follows the
+pointer, and clicks on links and buttons are left alone). Without WebGL2 it falls back to a static gradient, and
+with reduced motion it renders one still frame.
+
+`components/ui` is the shadcn/ui components folder (`components.json`, `cn` in `lib/utils.ts`), so
+`npx shadcn@latest add <component>` drops new primitives next to it.
 
 ## Editing content
 

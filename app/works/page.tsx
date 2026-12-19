@@ -20,7 +20,7 @@ export default function WorksPage() {
         title="Systems built for real businesses."
         intro="Every project begins with how the business operates. These are the engagements we can share publicly, documented without inflated numbers."
       />
-      <section aria-label="Case studies" className="container-x py-20 md:py-28">
+      <section aria-label="Case studies" className="container-x py-24 md:py-36 lg:py-44">
         <ul className="grid gap-x-8 gap-y-20 md:grid-cols-2">
           {works.map((w, i) => (
             <li key={w.slug} className={i % 2 ? "md:mt-32" : ""}>

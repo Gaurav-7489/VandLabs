@@ -15,7 +15,7 @@ export function DivisionPage({ division }: { division: Division }) {
     <>
       <PageHero label={d.name} title={d.line} intro={d.body} />
 
-      <section aria-labelledby="disciplines" className="container-x grid gap-12 border-b border-line py-20 md:grid-cols-12 md:py-28">
+      <section aria-labelledby="disciplines" className="container-x grid gap-14 md:gap-x-10 border-b border-line py-20 md:grid-cols-12 md:py-28">
         <h2 id="disciplines" className="label md:col-span-3">
           Disciplines
         </h2>
@@ -29,7 +29,7 @@ export function DivisionPage({ division }: { division: Division }) {
         </ol>
       </section>
 
-      <section aria-labelledby="caps" className="container-x py-20 md:py-28">
+      <section aria-labelledby="caps" className="container-x py-24 md:py-36 lg:py-44">
         <h2 id="caps" className="label mb-12">
           Core capabilities
         </h2>
@@ -51,7 +51,7 @@ export function DivisionPage({ division }: { division: Division }) {
       </section>
 
       {relatedWork.length > 0 && (
-        <section aria-labelledby="dw" className="container-x grid gap-12 border-t border-line py-20 md:grid-cols-12">
+        <section aria-labelledby="dw" className="container-x grid gap-14 md:gap-x-10 border-t border-line py-20 md:grid-cols-12">
           <h2 id="dw" className="label md:col-span-3">
             Selected work
           </h2>
@@ -70,7 +70,7 @@ export function DivisionPage({ division }: { division: Division }) {
         </section>
       )}
 
-      <section className="container-x border-t border-line py-20">
+      <section className="container-x border-t border-line py-24 md:py-36">
         <p className="label mb-6">The other half of the system</p>
         <Link href={division === "studio" ? "/intelligence" : "/studio"} className="group flex items-end justify-between gap-6">
           <span>

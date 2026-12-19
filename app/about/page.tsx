@@ -19,7 +19,7 @@ export default function AboutPage() {
         intro="We are not simply a website development agency. We understand businesses, identify operational opportunities and engineer digital systems that enable growth."
       />
 
-      <section aria-labelledby="approach-title" className="container-x grid gap-12 border-b border-line py-20 md:grid-cols-12 md:py-32">
+      <section aria-labelledby="approach-title" className="container-x grid gap-14 md:gap-x-10 border-b border-line py-20 md:grid-cols-12 md:py-32">
         <h2 id="approach-title" className="label md:col-span-3">
           How we work
         </h2>
@@ -36,7 +36,7 @@ export default function AboutPage() {
         </div>
       </section>
 
-      <section aria-labelledby="believe" className="container-x grid gap-12 border-b border-line py-20 md:grid-cols-12 md:py-28">
+      <section aria-labelledby="believe" className="container-x grid gap-14 md:gap-x-10 border-b border-line py-20 md:grid-cols-12 md:py-28">
         <h2 id="believe" className="label md:col-span-3">
           What we believe
         </h2>
@@ -50,7 +50,7 @@ export default function AboutPage() {
         </ul>
       </section>
 
-      <section aria-labelledby="pillars" className="container-x py-20 md:py-28">
+      <section aria-labelledby="pillars" className="container-x py-24 md:py-36 lg:py-44">
         <h2 id="pillars" className="label mb-12">
           Principles in practice
         </h2>

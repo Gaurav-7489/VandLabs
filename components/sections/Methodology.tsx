@@ -34,7 +34,7 @@ export function Methodology() {
   }, [progress, stageRef]);
 
   return (
-    <section aria-labelledby="method-title" className="theme-dark pb-20 pt-14 md:pb-32 md:pt-20">
+    <section aria-labelledby="method-title" className="theme-dark pb-24 pt-20 md:pb-40 md:pt-28">
       <div className="overflow-hidden">
         <Marquee
           className="mb-14 text-[clamp(4rem,13vw,12rem)] font-semibold uppercase leading-[0.9] tracking-[-0.055em] md:mb-20"
@@ -55,7 +55,7 @@ export function Methodology() {
           Every engagement starts with how the business works, not with screens.
         </SectionHead>
 
-        <div ref={trackRef} className="mt-14 grid gap-10 md:mt-20 lg:grid-cols-12 lg:gap-6">
+        <div ref={trackRef} className="mt-16 grid gap-12 md:mt-28 lg:grid-cols-12 lg:gap-x-12">
           <ol className="flex flex-col lg:col-span-5">
             {steps.map((s, i) => (
               <li

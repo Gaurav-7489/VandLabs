@@ -8,7 +8,7 @@ import { SectionHead } from "@/components/ui/SectionHead";
 export function Testimonials() {
   const sector = (c: string) => works.find((w) => w.client === c)?.industry ?? "";
   return (
-    <section aria-labelledby="clients-title" className="py-20 md:py-32">
+    <section aria-labelledby="clients-title" className="py-24 md:py-40 lg:py-48">
       <div className="container-x">
         <SectionHead
           index="08"
@@ -21,7 +21,7 @@ export function Testimonials() {
           Long-term collaborations with the teams we build for.
         </SectionHead>
 
-        <ul className="mt-14 grid border-l border-t border-line sm:grid-cols-3 md:mt-20" aria-label="Clients">
+        <ul className="mt-16 grid border-l border-t border-line sm:grid-cols-3 md:mt-28" aria-label="Clients">
           {clients.map((c, i) => (
             <li
               key={c}

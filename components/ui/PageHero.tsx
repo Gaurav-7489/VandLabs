@@ -1,8 +1,13 @@
 import type { ReactNode } from "react";
 import { Split } from "@/components/ui/Split";
 import { Scramble } from "@/components/ui/Scramble";
+import VelvetHaze from "@/components/ui/velvet-haze";
+import { HAZE_TEXT } from "@/lib/haze";
 
-/** Inner-page header: ruled technical label row, large headline, optional intro and aside. */
+/**
+ * Inner-page header on Velvet Haze film: ruled technical label row, large headline, optional intro
+ * and aside. The haze sizes itself to the content, so the header is as tall as it needs to be.
+ */
 export function PageHero({
   label,
   title,
@@ -17,8 +22,13 @@ export function PageHero({
   aside?: ReactNode;
 }) {
   return (
-    <section className="relative overflow-hidden border-b border-line pb-14 pt-24 md:pb-20 md:pt-28">
-      <div className="container-x relative">
+    <VelvetHaze
+      height="auto"
+      params={HAZE_TEXT}
+      aria-label={undefined}
+      className="theme-dark border-b border-line"
+    >
+      <div className="container-x pointer-events-auto on-haze relative pb-20 pt-32 md:pb-28 md:pt-44 lg:pb-36 lg:pt-52">
         <div className="flex items-center justify-between border-b border-line pb-4">
           <p className="dot-label hero-rise">
             <Scramble text={label} />
@@ -27,7 +37,7 @@ export function PageHero({
             VandLabs — Studio &amp; Intelligence
           </span>
         </div>
-        <div className="grid gap-12 pt-12 md:pt-16 lg:grid-cols-12 lg:gap-6">
+        <div className="grid gap-14 pt-14 md:pt-20 lg:grid-cols-12 lg:gap-x-10">
           <div className={aside ? "lg:col-span-7" : "lg:col-span-11"}>
             <h1
               className="display max-w-[16ch] text-[clamp(2.8rem,6.6vw,6.5rem)] leading-[0.92] tracking-[-0.058em]"
@@ -50,6 +60,6 @@ export function PageHero({
           ) : null}
         </div>
       </div>
-    </section>
+    </VelvetHaze>
   );
 }

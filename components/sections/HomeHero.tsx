@@ -8,6 +8,8 @@ import { Scramble } from "@/components/ui/Scramble";
 import { Marquee } from "@/components/ui/Marquee";
 import { services, site } from "@/lib/content";
 import { Split } from "@/components/ui/Split";
+import VelvetHaze from "@/components/ui/velvet-haze";
+import { HAZE_TEXT } from "@/lib/haze";
 
 const StructureScene = dynamic(() => import("@/components/three/StructureScene"), { ssr: false });
 
@@ -29,7 +31,10 @@ function StructureDrawing() {
   );
 }
 
-/** Chapter 01: the headline is the hero; the structure and the studio's disciplines frame it. */
+/**
+ * Chapter 01: the headline is the hero, set on Velvet Haze film; the structure and the studio's
+ * disciplines frame it. The haze reacts to the pointer behind the copy (links keep their clicks).
+ */
 export function HomeHero() {
   const [gateRef, gate] = useSceneGate<HTMLDivElement>("0px");
   const pointer = usePointer();
@@ -46,17 +51,24 @@ export function HomeHero() {
   }, [progress]);
 
   return (
-    <section aria-labelledby="hero-title" className="relative overflow-hidden pt-16 lg:pt-[66px]">
+    <>
+    <VelvetHaze
+      height="auto"
+      params={HAZE_TEXT}
+      aria-label={undefined}
+      aria-labelledby="hero-title"
+      className="theme-dark min-h-svh pt-16 lg:pt-[66px]"
+    >
       {/* architectural column lines */}
-      <div className="pointer-events-none absolute inset-0 hidden md:block" aria-hidden>
+      <div className="pointer-events-none absolute inset-0 hidden opacity-60 md:block" aria-hidden>
         <div className="container-x relative h-full">
-          <div className="arch-cols absolute inset-y-0 left-[clamp(1.25rem,2.4vw,2.25rem)] right-[clamp(1.25rem,2.4vw,2.25rem)] border-r border-line" />
+          <div className="arch-cols absolute inset-y-0 left-[clamp(1.25rem,4vw,4rem)] right-[clamp(1.25rem,4vw,4rem)] border-r border-line" />
         </div>
       </div>
 
-      <div className="container-x relative">
+      <div className="container-x pointer-events-auto on-haze relative flex flex-1 flex-col">
         {/* technical header row */}
-        <div className="grid grid-cols-2 gap-6 border-b border-line py-4 md:grid-cols-12">
+        <div className="grid grid-cols-2 gap-6 border-b border-line py-5 md:grid-cols-12 md:py-6">
           <p className="mono-copy hero-rise flex flex-col md:col-span-4" style={{ ["--d" as string]: "60ms" }}>
             <Scramble text="Studio & Intelligence" delay={300} />
             <span className="text-mute">
@@ -71,7 +83,7 @@ export function HomeHero() {
           </p>
         </div>
 
-        <div className="grid gap-y-8 pb-8 pt-10 md:pt-12 lg:min-h-[calc(100svh-66px-73px-118px)] lg:grid-cols-12 lg:gap-x-6 lg:pb-14">
+        <div className="grid flex-1 gap-y-14 pb-14 pt-14 md:pb-20 md:pt-20 lg:grid-cols-12 lg:gap-x-12 lg:pb-24 lg:pt-24">
           {/* headline: the primary element */}
           <div className="relative z-10 flex flex-col lg:col-span-7">
             <h1
@@ -91,7 +103,7 @@ export function HomeHero() {
               </span>
             </h1>
 
-            <div className="mt-10 grid gap-8 sm:grid-cols-2 lg:mt-auto lg:pt-12">
+            <div className="mt-12 grid gap-10 sm:grid-cols-2 lg:mt-auto lg:pt-20">
               <p className="hero-rise max-w-[44ch] text-[17px] leading-[1.55] text-fg" style={{ ["--d" as string]: "420ms" }}>
                 VandLabs combines strategy, design, engineering and artificial intelligence to create digital ecosystems
                 that move businesses forward.
@@ -111,7 +123,7 @@ export function HomeHero() {
           <div className="relative lg:col-span-5">
             <div
               ref={gateRef}
-              className="wipe-in relative aspect-square w-full border border-line bg-ink-2 lg:absolute lg:inset-0 lg:aspect-auto"
+              className="theme-light wipe-in relative aspect-square w-full border border-line bg-ink-2 lg:absolute lg:inset-0 lg:aspect-auto"
               style={{ ["--d" as string]: "200ms" }}
               aria-hidden={!gate.mount}
             >
@@ -131,7 +143,7 @@ export function HomeHero() {
 
         {/* what VandLabs does, in the first viewport */}
         <div className="grid border-t border-line md:grid-cols-12">
-          <p className="mono-copy plus-copy hero-rise py-5 md:col-span-5 md:border-r md:border-line md:pr-8" style={{ ["--d" as string]: "560ms" }}>
+          <p className="mono-copy plus-copy hero-rise py-7 md:col-span-5 md:border-r md:border-line md:py-8 md:pr-10" style={{ ["--d" as string]: "560ms" }}>
             <Scramble
               delay={900}
               text="Systems that think, adapt and engineer the future — brands, platforms and intelligent automation for ambitious businesses."
@@ -142,7 +154,7 @@ export function HomeHero() {
               <li key={s.slug} className="border-t border-line md:border-l md:border-t-0 first:md:border-l-0">
                 <Link
                   href={`/services/${s.slug}`}
-                  className="group row-fill flex h-full flex-col justify-between gap-6 px-0 py-5 md:px-5"
+                  className="group row-fill flex h-full flex-col justify-between gap-8 px-0 py-7 md:px-6 md:py-8"
                 >
                   <span className="label">0{i + 1}</span>
                   <span className="text-[15px] font-medium leading-tight tracking-[-0.02em]">
@@ -157,6 +169,7 @@ export function HomeHero() {
           </ul>
         </div>
       </div>
+    </VelvetHaze>
 
       <div className="border-y border-line bg-fg text-ink">
         <Marquee
@@ -164,6 +177,6 @@ export function HomeHero() {
           items={["Strategy", "Design", "Engineering", "Intelligence", "Automation"]}
         />
       </div>
-    </section>
+    </>
   );
 }

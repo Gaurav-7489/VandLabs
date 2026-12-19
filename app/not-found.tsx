@@ -1,14 +1,16 @@
 import Link from "next/link";
 import { ArrowUpRight } from "lucide-react";
 import { CoreSchematic } from "@/components/ui/Schematics";
+import VelvetHaze from "@/components/ui/velvet-haze";
+import { HAZE_TEXT } from "@/lib/haze";
 
 export const metadata = { title: "Page not found", robots: { index: false } };
 
 export default function NotFound() {
   return (
-    <section className="relative flex min-h-svh items-center overflow-hidden pb-20 pt-36">
-      <CoreSchematic className="pointer-events-none absolute right-[-15%] top-1/2 w-[min(120vw,900px)] -translate-y-1/2 opacity-25 invert hue-rotate-180" />
-      <div className="container-x relative">
+    <VelvetHaze height="auto" params={HAZE_TEXT} aria-label={undefined} className="theme-dark min-h-svh">
+      <CoreSchematic className="pointer-events-none absolute right-[-15%] top-1/2 w-[min(120vw,900px)] -translate-y-1/2 opacity-15" />
+      <div className="container-x pointer-events-auto on-haze relative my-auto pb-28 pt-40">
         <p className="label mb-8 flex items-center gap-3">
           <span className="inline-block size-1.5 bg-accent" aria-hidden /> Error 404 — Signal lost
         </p>
@@ -28,6 +30,6 @@ export default function NotFound() {
           </Link>
         </div>
       </div>
-    </section>
+    </VelvetHaze>
   );
 }

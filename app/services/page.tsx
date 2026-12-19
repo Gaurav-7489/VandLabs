@@ -21,7 +21,7 @@ export default function ServicesPage() {
         title="Capabilities engineered around how your business works."
         intro="We don't start with deliverables. We start with the operational problem, then combine the disciplines needed to solve it."
       />
-      <section aria-label="All services" className="container-x py-20 md:py-28">
+      <section aria-label="All services" className="container-x py-24 md:py-36 lg:py-44">
         <ol className="border-t border-line">
           {services.map((s) => (
             <li key={s.slug} className="border-b border-line">

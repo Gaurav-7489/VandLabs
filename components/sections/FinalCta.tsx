@@ -2,18 +2,27 @@ import Link from "next/link";
 import { site } from "@/lib/content";
 import { LogoMark } from "@/components/ui/Logo";
 import { Split } from "@/components/ui/Split";
+import VelvetHaze from "@/components/ui/velvet-haze";
+import { HAZE_CTA } from "@/lib/haze";
 
-/** Closing call to action: a high-contrast graphite slab. */
+/** Closing call to action: a graphite slab lit by the ember Velvet Haze, close to the signal orange. */
 export function FinalCta() {
   return (
-    <section aria-labelledby="cta-title" className="theme-dark relative overflow-hidden">
-      <div className="grid-bg pointer-events-none absolute inset-0 opacity-50" aria-hidden />
-      <div className="container-x relative py-20 md:py-28">
+    <VelvetHaze
+      height="auto"
+      preset="ember"
+      params={HAZE_CTA}
+      aria-label={undefined}
+      aria-labelledby="cta-title"
+      className="theme-dark"
+    >
+      <div className="grid-bg pointer-events-none absolute inset-0 opacity-25" aria-hidden />
+      <div className="container-x pointer-events-auto on-haze relative py-28 md:py-40 lg:py-48">
         <div className="flex items-center justify-between border-b border-line pb-4">
           <p className="dot-label">Start a conversation</p>
           <span className="label">[ 09 ]</span>
         </div>
-        <div className="grid gap-12 pt-12 md:pt-16 lg:grid-cols-12 lg:gap-6">
+        <div className="grid gap-14 pt-14 md:pt-24 lg:grid-cols-12 lg:gap-x-10">
           <h2
             id="cta-title"
             className="display text-[clamp(3rem,8.6vw,8.5rem)] leading-[0.88] tracking-[-0.06em] lg:col-span-9"
@@ -27,7 +36,7 @@ export function FinalCta() {
             </div>
           </div>
         </div>
-        <div className="mt-12 grid gap-8 border-t border-line pt-6 md:mt-16 md:grid-cols-12 md:gap-6">
+        <div className="mt-16 grid gap-10 border-t border-line pt-10 md:mt-24 md:grid-cols-12 md:gap-x-10">
           <p className="max-w-[44ch] text-[17px] leading-[1.6] text-mute md:col-span-5">
             Whether you are launching something new or rebuilding how the business runs, we would like to hear what you
             are working on.
@@ -53,6 +62,6 @@ export function FinalCta() {
           </div>
         </div>
       </div>
-    </section>
+    </VelvetHaze>
   );
 }

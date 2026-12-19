@@ -5,6 +5,8 @@ import { ArrowLeft, ArrowUpRight } from "lucide-react";
 import { getService, getWork, site, works } from "@/lib/content";
 import { JsonLd, pageMetadata } from "@/lib/seo";
 import { FinalCta } from "@/components/sections/FinalCta";
+import VelvetHaze from "@/components/ui/velvet-haze";
+import { HAZE_TEXT } from "@/lib/haze";
 
 export const dynamicParams = false;
 
@@ -30,8 +32,8 @@ export default async function WorkPage({ params }: { params: Promise<{ slug: str
 
   return (
     <>
-      <section className="relative border-b border-line pb-16 pt-40 md:pt-52">
-        <div className="container-x">
+      <VelvetHaze height="auto" params={HAZE_TEXT} aria-label={undefined} className="theme-dark border-b border-line">
+        <div className="container-x pointer-events-auto on-haze pb-20 pt-40 md:pb-28 md:pt-56">
           <Link href="/works" className="label mb-10 inline-flex items-center gap-2 transition-colors hover:text-fg">
             <ArrowLeft className="size-3.5" aria-hidden /> All work
           </Link>
@@ -58,15 +60,15 @@ export default async function WorkPage({ params }: { params: Promise<{ slug: str
             </div>
           </dl>
         </div>
-      </section>
+      </VelvetHaze>
 
       {w.cover && (
-        <div className="container-x pt-12">
+        <div className="container-x pt-16 md:pt-24">
           <Image src={w.cover.src} alt={w.cover.alt} width={w.cover.width} height={w.cover.height} priority sizes="(min-width: 1440px) 1330px, 100vw" className="h-auto w-full border border-line" />
         </div>
       )}
 
-      <section aria-labelledby="overview" className="container-x grid gap-12 py-20 md:grid-cols-12 md:py-28">
+      <section aria-labelledby="overview" className="container-x grid gap-14 md:gap-x-10 py-20 md:grid-cols-12 md:py-28">
         <h2 id="overview" className="label md:col-span-3">
           Overview
         </h2>
@@ -76,7 +78,7 @@ export default async function WorkPage({ params }: { params: Promise<{ slug: str
       </section>
 
       {!w.published ? (
-        <section className="container-x border-t border-line py-20">
+        <section className="container-x border-t border-line py-24 md:py-36">
           <div className="grid-bg flex flex-col items-start gap-6 border border-line p-10 md:p-14">
             <span className="label flex items-center gap-2 text-cyan">
               <span className="size-1.5 bg-cyan" aria-hidden /> Case study in preparation
@@ -92,7 +94,7 @@ export default async function WorkPage({ params }: { params: Promise<{ slug: str
         </section>
       ) : (
         <>
-          <section aria-labelledby="challenge" className="container-x grid gap-12 border-t border-line py-20 md:grid-cols-12 md:py-28">
+          <section aria-labelledby="challenge" className="container-x grid gap-14 md:gap-x-10 border-t border-line py-20 md:grid-cols-12 md:py-28">
             <h2 id="challenge" className="label md:col-span-3">
               The challenge
             </h2>
@@ -109,7 +111,7 @@ export default async function WorkPage({ params }: { params: Promise<{ slug: str
               <Image loading="eager" src={w.gallery[0].src} alt={w.gallery[0].alt} width={w.gallery[0].width} height={w.gallery[0].height} sizes="(min-width: 1440px) 1330px, 100vw" className="h-auto w-full border border-line" />
             </div>
           )}
-          <section aria-labelledby="solution" className="container-x grid gap-12 py-20 md:grid-cols-12 md:py-28">
+          <section aria-labelledby="solution" className="container-x grid gap-14 md:gap-x-10 py-20 md:grid-cols-12 md:py-28">
             <h2 id="solution" className="label md:col-span-3">
               The solution
             </h2>
@@ -181,7 +183,7 @@ export default async function WorkPage({ params }: { params: Promise<{ slug: str
       )}
 
       {next && next.slug !== w.slug && (
-        <section className="container-x border-t border-line py-14">
+        <section className="container-x border-t border-line py-20 md:py-24">
           <Link href={`/works/${next.slug}`} className="group flex items-center justify-between gap-6">
             <span>
               <span className="label block">Next project</span>

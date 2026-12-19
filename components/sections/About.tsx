@@ -5,7 +5,7 @@ const tags = ["Strategy", "Visual branding", "Website design", "Engineering", "A
 /** Chapter 02: what VandLabs is, in one sentence, set as an editorial spread. */
 export function About() {
   return (
-    <section aria-labelledby="about-title" className="py-20 md:py-32">
+    <section aria-labelledby="about-title" className="py-24 md:py-40 lg:py-48">
       <div className="container-x">
         <div className="grid gap-10 border-t border-line pt-6 lg:grid-cols-12 lg:gap-6">
           <div className="flex items-start justify-between lg:col-span-3 lg:flex-col lg:justify-start lg:gap-4">
@@ -29,7 +29,7 @@ export function About() {
               key={t}
               data-reveal
               style={{ ["--reveal-delay" as string]: `${i * 60}ms` }}
-              className="row-fill flex min-h-[7.5rem] flex-col justify-between gap-6 border-b border-line py-4 pr-4 sm:border-r sm:pl-4 sm:first:pl-0 lg:border-b-0 lg:last:border-r-0"
+              className="row-fill flex min-h-[9rem] flex-col justify-between gap-8 border-b border-line py-6 pr-5 sm:border-r sm:pl-5 sm:first:pl-0 lg:border-b-0 lg:last:border-r-0"
             >
               <span className="label">{String(i + 1).padStart(2, "0")}</span>
               <span className="text-[15px] font-medium leading-tight tracking-[-0.02em]">{t}</span>

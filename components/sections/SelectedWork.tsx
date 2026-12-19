@@ -66,7 +66,7 @@ export function SelectedWork() {
   const published = works.filter((w) => w.published);
   const upcoming = works.filter((w) => !w.published);
   return (
-    <section aria-labelledby="work-title" className="py-20 md:py-32">
+    <section aria-labelledby="work-title" className="py-24 md:py-40 lg:py-48">
       <div className="container-x">
         <SectionHead
           index="03"
@@ -79,7 +79,7 @@ export function SelectedWork() {
           Engagements where strategy, design and engineering come together around how the business actually works.
         </SectionHead>
 
-        <div className="mt-16 flex flex-col gap-24 md:mt-24 md:gap-36">
+        <div className="mt-20 flex flex-col gap-28 md:mt-28 md:gap-44">
           {published.map((w, i) => {
             const detail = w.gallery[1] ?? w.gallery[0];
             return (

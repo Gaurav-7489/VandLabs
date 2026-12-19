@@ -1,6 +1,8 @@
 import { site, services } from "@/lib/content";
 import { pageMetadata } from "@/lib/seo";
 import { ContactForm } from "@/components/sections/ContactForm";
+import VelvetHaze from "@/components/ui/velvet-haze";
+import { HAZE_QUIET } from "@/lib/haze";
 
 export const metadata = pageMetadata({
   title: "Contact",
@@ -10,9 +12,9 @@ export const metadata = pageMetadata({
 
 export default function ContactPage() {
   return (
-    <section className="relative border-b border-line pb-24 pt-40 md:pt-52">
-      <div className="pointer-events-none absolute inset-0 grid-bg opacity-50" aria-hidden />
-      <div className="container-x relative grid gap-16 lg:grid-cols-12">
+    <VelvetHaze height="auto" params={HAZE_QUIET} aria-label={undefined} interactive={false} className="theme-dark border-b border-line">
+      <div className="pointer-events-none absolute inset-0 grid-bg opacity-20" aria-hidden />
+      <div className="container-x pointer-events-auto on-haze relative grid gap-20 pb-28 pt-40 md:pb-40 md:pt-56 lg:grid-cols-12 lg:gap-x-12">
         <div className="lg:col-span-5">
           <p className="label hero-rise mb-8 flex items-center gap-3">
             <span className="inline-block size-1.5 bg-cyan" aria-hidden />
@@ -54,6 +56,6 @@ export default function ContactPage() {
           <ContactForm />
         </div>
       </div>
-    </section>
+    </VelvetHaze>
   );
 }

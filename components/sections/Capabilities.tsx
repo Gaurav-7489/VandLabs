@@ -33,7 +33,7 @@ export function Capabilities() {
   const current = services[open] ?? services[0];
 
   return (
-    <section aria-labelledby="capabilities-title" className="py-20 md:py-32">
+    <section aria-labelledby="capabilities-title" className="py-24 md:py-40 lg:py-48">
       <div className="container-x">
         <SectionHead
           index="04"
@@ -46,7 +46,7 @@ export function Capabilities() {
           Each capability is engineered to solve an operational problem, not to decorate one.
         </SectionHead>
 
-        <div className="mt-14 grid gap-10 md:mt-20 lg:grid-cols-12 lg:gap-6">
+        <div className="mt-16 grid gap-12 md:mt-28 lg:grid-cols-12 lg:gap-x-12">
           <ol className="border-t border-line lg:col-span-7">
             {services.map((s, i) => {
               const isOpen = open === i;

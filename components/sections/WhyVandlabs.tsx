@@ -5,7 +5,7 @@ import { Split } from "@/components/ui/Split";
 /** Chapter 07: three commitments set as a ruled table, closed by a principle. */
 export function WhyVandlabs() {
   return (
-    <section aria-labelledby="why-title" className="py-20 md:py-32">
+    <section aria-labelledby="why-title" className="py-24 md:py-40 lg:py-48">
       <div className="container-x">
         <SectionHead
           index="07"
@@ -18,11 +18,11 @@ export function WhyVandlabs() {
           Three commitments that shape every engagement.
         </SectionHead>
 
-        <ol className="mt-14 border-t border-fg md:mt-20">
+        <ol className="mt-16 border-t border-fg md:mt-28">
           {pillars.map((p, i) => (
             <li
               key={p.title}
-              className="group row-fill relative grid gap-4 border-b border-line py-7 md:grid-cols-12 md:items-baseline md:gap-6 md:py-10"
+              className="group row-fill relative grid gap-4 border-b border-line py-10 md:grid-cols-12 md:items-baseline md:gap-x-10 md:py-14"
               data-reveal
               style={{ ["--reveal-delay" as string]: `${i * 90}ms` }}
             >

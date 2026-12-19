@@ -92,7 +92,7 @@ export function Divisions() {
     { key: "intelligence", href: "/intelligence", n: "2.0", tag: "Operations layer", data: divisions.intelligence },
   ] as const;
   return (
-    <section aria-labelledby="divisions-title" className="py-20 md:py-32">
+    <section aria-labelledby="divisions-title" className="py-24 md:py-40 lg:py-48">
       <div className="container-x">
         <SectionHead
           index="06"
@@ -105,7 +105,7 @@ export function Divisions() {
           VandLabs Studio and VandLabs Intelligence work as one team, on one system.
         </SectionHead>
 
-        <div className="mt-14 grid md:mt-20 lg:grid-cols-2">
+        <div className="mt-16 grid md:mt-28 lg:grid-cols-2">
           {items.map((d, i) => {
             const dark = i === 1;
             return (
