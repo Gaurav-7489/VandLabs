@@ -14,15 +14,15 @@ export const metadata = pageMetadata({
   ownImage: true,
 });
 
-const img = (n: string) => `/images/disciplines/${n}.webp`;
+const img = (n: string) => `/images/disciplines/fabric/${n}.webp`;
 const disciplines = [
   { label: "Strategy", image: img("strategy") },
-  { label: "Brand identity", image: img("branding-a") },
-  { label: "Website design", image: img("web-a") },
-  { label: "Custom software", image: img("engineering") },
-  { label: "Artificial intelligence", image: img("ai-b") },
+  { label: "Brand identity", image: img("brand-identity") },
+  { label: "Website design", image: img("website-design") },
+  { label: "Custom software", image: img("custom-software") },
+  { label: "Artificial intelligence", image: img("artificial-intelligence") },
   { label: "Automation", image: img("automation") },
-  { label: "Data", image: img("data-b") },
+  { label: "Data", image: img("data") },
 ];
 
 export default function AboutPage() {
