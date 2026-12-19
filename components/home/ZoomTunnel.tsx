@@ -1,164 +1,256 @@
 "use client";
 
-import { useEffect, useMemo, useRef, useState, type RefObject } from "react";
+import { useEffect, useRef, type RefObject } from "react";
 
-/** The ten disciplines from the Expertise menu, each with one or two images. */
+/** The ten disciplines from the Expertise menu, named in turn while the visitor sinks through. */
 export const tunnelTopics = [
-  { label: "Visual Branding", images: ["visual-branding-a", "visual-branding-b"] },
-  { label: "UI/UX Design", images: ["ui-ux-design-a", "ui-ux-design-b"] },
-  { label: "Website Development", images: ["website-development-a", "website-development-b"] },
-  { label: "Digital Products", images: ["digital-products-a", "digital-products-b"] },
-  { label: "Custom Software", images: ["custom-software-a", "custom-software-b"] },
-  { label: "AI Engineering", images: ["ai-engineering-a"] },
-  { label: "AI Agents", images: ["ai-agents-a"] },
-  { label: "Business Automation", images: ["business-automation-a", "business-automation-b"] },
-  { label: "Data and Analytics", images: ["data-analytics-a", "data-analytics-b"] },
-  { label: "Business Intelligence", images: ["business-intelligence-a", "business-intelligence-b"] },
+  "Visual Branding",
+  "UI/UX Design",
+  "Website Development",
+  "Digital Products",
+  "Custom Software",
+  "AI Engineering",
+  "AI Agents",
+  "Business Automation",
+  "Data and Analytics",
+  "Business Intelligence",
 ] as const;
 
-const tiles = tunnelTopics.flatMap((t) => t.images.map((src) => ({ label: t.label, src: `/images/tunnel/${src}.webp` })));
+// public/images/tunnel/atlas.webp: 24 photographs from the studio's work, 6 × 4 cells of 4:3
+const ATLAS = { src: "/images/tunnel/atlas.webp", cols: 6, rows: 4, count: 24 };
 
 const smooth = (a: number, b: number, v: number) => {
   const t = Math.min(1, Math.max(0, (v - a) / (b - a)));
   return t * t * (3 - 2 * t);
 };
 
-type Geometry = { radius: number; perspective: number; sides: number; rings: number; width: number; depth: number; step: number };
+const VERT = `#version 300 es
+in vec2 aPos;
+void main() { gl_Position = vec4(aPos, 0.0, 1.0); }`;
 
-function measure(low: boolean): Geometry {
-  const vw = window.innerWidth;
-  const vh = window.innerHeight;
-  // even the nearest ring a whole step away still covers the screen corners, so rings recycle unseen
-  const radius = Math.max(600, Math.hypot(vw, vh) * 0.85);
-  const sides = 14;
-  const rings = low ? 10 : 12;
-  const width = 2 * radius * Math.tan(Math.PI / sides) + 1;
-  const depth = width * 0.75;
-  return { radius, perspective: radius * 0.78, sides, rings, width, depth, step: depth + radius * 0.025 };
+/*
+ * A perfectly round tunnel, drawn per pixel: every pixel's distance from the vanishing point gives
+ * its depth down the tunnel and its angle gives its place around the wall. The wall is tiled with
+ * photographs in staggered rows, and the tiling twists with depth, so the tunnel reads as a
+ * whirlpool that the camera sinks into.
+ */
+const FRAG = `#version 300 es
+precision highp float;
+uniform vec2 uRes;
+uniform vec2 uCenter;
+uniform float uTravel;
+uniform float uSpin;
+uniform float uTwist;
+uniform float uExit;
+uniform float uReady;
+uniform sampler2D uAtlas;
+out vec4 outColor;
+
+const float SIDES = 14.0;
+const float ROW = 4.2;      // rows per unit of depth: keeps each tile near 4:3
+const float GAP = 0.035;
+const vec2 GRID = vec2(${ATLAS.cols}.0, ${ATLAS.rows}.0);
+const float COUNT = ${ATLAS.count}.0;
+const float TAU = 6.2831853;
+
+float hash(vec2 p) { return fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.5453); }
+
+void main() {
+  vec2 p = (gl_FragCoord.xy - 0.5 * uRes) / min(uRes.x, uRes.y) - uCenter;
+  float r = max(length(p), 1e-4);
+  float z = 0.34 / r;                          // depth down the tunnel
+  float a = atan(p.y, p.x) / TAU;              // -0.5 .. 0.5 around the wall
+  float twist = uSpin + uTwist * z;
+
+  float v = (z + uTravel) * ROW;
+  float row = floor(v);
+  float stagger = mod(row, 2.0) * 0.5;
+  float u = (a + twist) * SIDES + stagger;
+  // the same coordinate with the atan seam moved to the other side, for seam-free gradients
+  float u2 = (fract(a + 1.0) + twist) * SIDES + stagger;
+
+  vec2 cell = vec2(mod(floor(u), SIDES), row);
+  vec2 f = vec2(fract(u), fract(v));
+  vec2 t = (f - GAP) / (1.0 - 2.0 * GAP);
+  float inside = step(0.0, t.x) * step(t.x, 1.0) * step(0.0, t.y) * step(t.y, 1.0);
+  t = clamp(t, 0.004, 0.996);
+
+  float idx = floor(hash(cell) * COUNT);
+  vec2 base = vec2(mod(idx, GRID.x), floor(idx / GRID.x));
+  vec2 uv = (base + vec2(1.0 - t.x, t.y)) / GRID;   // seen from inside the wall, so mirror back
+
+  float dux = abs(dFdx(u)) < abs(dFdx(u2)) ? dFdx(u) : dFdx(u2);
+  float duy = abs(dFdy(u)) < abs(dFdy(u2)) ? dFdy(u) : dFdy(u2);
+  vec2 k = 1.0 / ((1.0 - 2.0 * GAP) * GRID);
+  vec3 photo = textureGrad(uAtlas, uv, vec2(-dux, dFdx(v)) * k, vec2(-duy, dFdy(v)) * k).rgb;
+
+  vec3 empty = vec3(0.06 + 0.05 * hash(cell + 3.1));
+  vec3 col = mix(empty, photo, uReady) * inside;
+  // soft light falling across each tile, and darkness gathering down the well
+  col *= 0.78 + 0.22 * sin(f.y * 3.14159);
+  col *= exp(-z * 0.32) * 1.15;
+  // a quieter core behind the headline
+  col *= mix(0.22, 1.0, smoothstep(0.08, 0.42, r));
+
+  // the far end opens into the warm sky of the flight
+  vec3 sky = vec3(0.96, 0.58, 0.33);
+  float mouth = 1.0 - smoothstep(0.0, 0.06 + uExit * 1.3, r);
+  col += sky * exp(-r * 9.0) * (0.25 + uExit);
+  col = mix(col, sky, mouth * uExit);
+  outColor = vec4(col, 1.0);
+}`;
+
+function compile(gl: WebGL2RenderingContext, type: number, src: string) {
+  const s = gl.createShader(type)!;
+  gl.shaderSource(s, src);
+  gl.compileShader(s);
+  if (!gl.getShaderParameter(s, gl.COMPILE_STATUS)) throw new Error(gl.getShaderInfoLog(s) ?? "shader");
+  return s;
 }
 
 /**
- * The zoom-through intro: a tunnel walled with the studio's discipline images. Scrolling flies the
- * camera down it; the rings recycle to the far end, so the tunnel never runs out, and at the end of
- * the scroll it opens into the dusk sky of the globe flight. Plain CSS 3D, no WebGL.
+ * The zoom-through intro: a round tunnel walled with the studio's photographs. Scrolling sinks the
+ * camera down it in a slow spiral; at the end of the scroll it opens into the dusk sky of the globe
+ * flight. One full-screen WebGL2 shader; without WebGL2 the captions still play over black.
  */
 export function ZoomTunnel({ progress, active, low }: { progress: RefObject<number>; active: boolean; low: boolean }) {
-  const [geo, setGeo] = useState<Geometry | null>(null);
   const root = useRef<HTMLDivElement>(null);
-  const world = useRef<HTMLDivElement>(null);
-  const glow = useRef<HTMLDivElement>(null);
+  const canvas = useRef<HTMLCanvasElement>(null);
   const caption = useRef<HTMLDivElement>(null);
   const word = useRef<HTMLSpanElement>(null);
   const count = useRef<HTMLSpanElement>(null);
-  const rings = useRef<(HTMLDivElement | null)[]>([]);
 
   useEffect(() => {
-    const update = () => setGeo(measure(low));
-    update();
-    window.addEventListener("resize", update);
-    return () => window.removeEventListener("resize", update);
-  }, [low]);
+    if (!active) return;
+    const el = canvas.current;
+    const gl = el?.getContext("webgl2", { antialias: false, alpha: false, powerPreference: "high-performance" }) ?? null;
 
-  // which image sits where: a fixed shuffle, so neighbours rarely share a topic
-  const layout = useMemo(() => {
-    if (!geo) return [];
-    return Array.from({ length: geo.rings }, (_, r) =>
-      Array.from({ length: geo.sides }, (_, s) => tiles[(r * 7 + s * 3 + ((r * s) % 5)) % tiles.length]),
-    );
-  }, [geo]);
+    let program: WebGLProgram | null = null;
+    let texture: WebGLTexture | null = null;
+    let buffer: WebGLBuffer | null = null;
+    let ready = 0;
+    let loaded = false;
+    const uni: Record<string, WebGLUniformLocation | null> = {};
 
-  useEffect(() => {
-    if (!geo || !active) return;
+    if (gl && el) {
+      try {
+        program = gl.createProgram()!;
+        gl.attachShader(program, compile(gl, gl.VERTEX_SHADER, VERT));
+        gl.attachShader(program, compile(gl, gl.FRAGMENT_SHADER, FRAG));
+        gl.linkProgram(program);
+        if (!gl.getProgramParameter(program, gl.LINK_STATUS)) throw new Error(gl.getProgramInfoLog(program) ?? "link");
+        gl.useProgram(program);
+        buffer = gl.createBuffer();
+        gl.bindBuffer(gl.ARRAY_BUFFER, buffer);
+        gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1, -1, 3, -1, -1, 3]), gl.STATIC_DRAW);
+        const loc = gl.getAttribLocation(program, "aPos");
+        gl.enableVertexAttribArray(loc);
+        gl.vertexAttribPointer(loc, 2, gl.FLOAT, false, 0, 0);
+        for (const n of ["uRes", "uCenter", "uTravel", "uSpin", "uTwist", "uExit", "uReady", "uAtlas"]) uni[n] = gl.getUniformLocation(program, n);
+
+        texture = gl.createTexture();
+        gl.bindTexture(gl.TEXTURE_2D, texture);
+        gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, 1, 1, 0, gl.RGBA, gl.UNSIGNED_BYTE, new Uint8Array([16, 16, 16, 255]));
+        const img = new Image();
+        img.decoding = "async";
+        img.onload = () => {
+          if (!texture) return;
+          gl.bindTexture(gl.TEXTURE_2D, texture);
+          gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGB, gl.RGB, gl.UNSIGNED_BYTE, img);
+          gl.generateMipmap(gl.TEXTURE_2D);
+          gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR_MIPMAP_LINEAR);
+          gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.LINEAR);
+          gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE);
+          gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE);
+          const aniso = gl.getExtension("EXT_texture_filter_anisotropic");
+          if (aniso) gl.texParameterf(gl.TEXTURE_2D, aniso.TEXTURE_MAX_ANISOTROPY_EXT, Math.min(8, gl.getParameter(aniso.MAX_TEXTURE_MAX_ANISOTROPY_EXT)));
+          loaded = true;
+        };
+        img.src = ATLAS.src;
+      } catch {
+        program = null;
+      }
+    }
+
+    const resize = () => {
+      if (!el) return;
+      const dpr = Math.min(window.devicePixelRatio || 1, low ? 1.25 : 1.75);
+      el.width = Math.round(el.clientWidth * dpr);
+      el.height = Math.round(el.clientHeight * dpr);
+    };
+    resize();
+    const observer = new ResizeObserver(resize);
+    if (el) observer.observe(el);
+
     let raf = 0;
     let topic = -1;
-    const start = performance.now();
-    const length = geo.rings * geo.step;
+    let eased = progress.current ?? 0;
+    let prev = performance.now();
+    const start = prev;
     const loop = (now: number) => {
-      const p = progress.current ?? 0;
-      // scroll does the flying; a slow drift keeps the tunnel alive while the visitor reads
-      const cam = p * length * 1.6 + ((now - start) / 1000) * geo.step * 0.12;
-      for (let i = 0; i < geo.rings; i++) {
-        const ring = rings.current[i];
-        if (!ring) continue;
-        const d = (((i * geo.step - cam) % length) + length) % length; // 0 = nearest
-        ring.style.transform = `translate3d(0,0,${-(d + geo.depth * 0.5)}px)`;
-      }
+      const dt = Math.min(0.1, (now - prev) / 1000);
+      prev = now;
+      const time = (now - start) / 1000;
+      // the camera follows the scroll with a little weight, so wheel steps glide instead of jump
+      eased += ((progress.current ?? 0) - eased) * (1 - Math.exp(-dt * 5));
+      const p = eased;
       const exit = smooth(0.72, 1, p);
-      if (world.current) world.current.style.transform = `scale(${1 + exit * 0.9}) rotateZ(${p * 40}deg)`;
-      if (root.current) root.current.style.opacity = String(1 - smooth(0.82, 1, p));
-      if (glow.current) {
-        glow.current.style.opacity = String(0.25 + exit * 0.75);
-        glow.current.style.transform = `scale(${0.6 + exit * 3.4})`;
+
+      if (gl && program && el) {
+        ready = loaded ? Math.min(1, ready + dt * 2.5) : 0;
+        gl.viewport(0, 0, el.width, el.height);
+        gl.uniform2f(uni.uRes, el.width, el.height);
+        // the vanishing point wanders a little, as if drifting down a well
+        gl.uniform2f(uni.uCenter, Math.sin(time * 0.35) * 0.035 * (1 - exit), Math.cos(time * 0.27) * 0.03 * (1 - exit));
+        gl.uniform1f(uni.uTravel, p * p * 9 + p * 5 + time * 0.22);
+        gl.uniform1f(uni.uSpin, time * 0.012 + p * 0.45);
+        gl.uniform1f(uni.uTwist, 0.035 + p * 0.06);
+        gl.uniform1f(uni.uExit, exit);
+        gl.uniform1f(uni.uReady, ready);
+        gl.uniform1i(uni.uAtlas, 0);
+        gl.drawArrays(gl.TRIANGLES, 0, 3);
       }
+
+      if (root.current) root.current.style.opacity = String(1 - smooth(0.84, 1, p));
       const next = Math.min(tunnelTopics.length - 1, Math.floor(smooth(0, 0.78, p) * tunnelTopics.length));
       if (next !== topic) {
         topic = next;
-        if (word.current) word.current.textContent = tunnelTopics[next].label;
+        if (word.current) word.current.textContent = tunnelTopics[next];
         if (count.current) count.current.textContent = `${String(next + 1).padStart(2, "0")} / ${tunnelTopics.length}`;
       }
-      if (caption.current) caption.current.style.opacity = String(1 - smooth(0.7, 0.85, p));
+      if (caption.current) {
+        const fade = 1 - smooth(0.68, 0.84, p);
+        caption.current.style.opacity = String(fade);
+        caption.current.style.transform = `scale(${1 - (1 - fade) * 0.25})`;
+      }
       raf = requestAnimationFrame(loop);
     };
     raf = requestAnimationFrame(loop);
-    return () => cancelAnimationFrame(raf);
-  }, [geo, active, progress]);
+
+    return () => {
+      cancelAnimationFrame(raf);
+      observer.disconnect();
+      if (gl) {
+        gl.deleteTexture(texture);
+        gl.deleteBuffer(buffer);
+        gl.deleteProgram(program);
+      }
+      texture = null;
+    };
+  }, [active, low, progress]);
 
   return (
     <div ref={root} className="pointer-events-none absolute inset-0 z-[4] overflow-hidden bg-black" aria-hidden>
-      {geo && (
-        <div className="absolute inset-0" style={{ perspective: `${geo.perspective}px` }}>
-          <div ref={world} className="absolute left-1/2 top-1/2 [transform-style:preserve-3d]">
-            {layout.map((ring, r) => (
-              <div
-                key={r}
-                ref={(el) => { rings.current[r] = el; }}
-                className="absolute [transform-style:preserve-3d]"
-                style={{ transform: `translate3d(0,0,${-(r * geo.step)}px)` }}
-              >
-                {ring.map((tile, s) => {
-                  const angle = (s + (r % 2) * 0.5) * (360 / geo.sides);
-                  return (
-                    <div
-                      key={s}
-                      className="absolute overflow-hidden bg-[#111] [backface-visibility:visible]"
-                      style={{
-                        width: geo.width,
-                        height: geo.depth,
-                        marginLeft: -geo.width / 2,
-                        marginTop: -geo.depth / 2,
-                        transform: `rotateZ(${angle}deg) translateY(${geo.radius}px) rotateX(90deg)`,
-                      }}
-                    >
-                      {/* eslint-disable-next-line @next/next/no-img-element -- tiny pre-sized thumbnails in a 3D transform */}
-                      <img src={tile.src} alt="" width={480} height={360} decoding="async" draggable={false} className="size-full object-cover" />
-                      <span className="absolute bottom-[6%] left-[5%] bg-black/70 px-[0.6em] py-[0.3em] font-mono text-[clamp(12px,1.4vw,22px)] uppercase tracking-[0.08em] text-white">
-                        {tile.label}
-                      </span>
-                    </div>
-                  );
-                })}
-              </div>
-            ))}
-          </div>
-        </div>
-      )}
-
-      {/* the far end: darkness that becomes the warm sky as the flight leaves the tunnel */}
-      <div className="absolute inset-0 bg-[radial-gradient(circle_at_center,#000_0,rgba(0,0,0,0.85)_9%,rgba(0,0,0,0.35)_22%,transparent_42%)]" />
-      <div
-        ref={glow}
-        className="absolute left-1/2 top-1/2 -ml-[30vmax] -mt-[30vmax] size-[60vmax] rounded-full bg-[radial-gradient(circle,#f6c7a1_0,#f18e50_25%,rgba(159,119,121,0.6)_50%,transparent_70%)] opacity-25 will-change-transform"
-      />
-
-      <div ref={caption} className="absolute inset-0 flex flex-col items-center justify-center text-center text-white">
+      <canvas ref={canvas} className="absolute inset-0 size-full" />
+      <div ref={caption} className="absolute inset-0 flex flex-col items-center justify-center text-center text-white will-change-transform">
         <p className="t-eyebrow !text-white/70">What we do</p>
         <p className="t-display mt-4 max-w-[14ch] px-6 [text-shadow:0_2px_30px_rgba(0,0,0,0.9)]">
-          <span ref={word}>{tunnelTopics[0].label}</span><span className="text-signal">.</span>
+          <span ref={word}>{tunnelTopics[0]}</span><span className="text-signal">.</span>
         </p>
         <p className="mt-5 font-mono text-[13px] tracking-[0.12em] text-white/60">
           <span ref={count}>01 / {tunnelTopics.length}</span>
         </p>
-        <p className="mt-10 text-[12px] font-semibold uppercase tracking-[0.18em] text-white/50">Scroll to zoom through</p>
+        <p className="mt-10 text-[12px] font-semibold uppercase tracking-[0.18em] text-white/50">Scroll to sink through</p>
       </div>
     </div>
   );
