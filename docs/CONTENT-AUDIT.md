@@ -36,10 +36,10 @@ in the workspace are unrelated templates (a real-estate template, and a portfoli
 
 1. **Testimonials.** Confirm both quotes and attributions with Bhoomi Builders and SimplYes, and get
    permission to publish them. Note that the SimplYes quote has been shortened.
-2. **Client names and imagery.** Confirm permission to show the Bhoomi Builders, SimplYes and Aiswarya Food
-   Products names and project images.
-3. **VandLabs Automotive Intelligence** and **Aiswarya Food Products.** The old site has no case-study content
-   for these. Both are listed as "Case study in preparation" and excluded from search indexing and the sitemap.
+2. **Client names and imagery.** Confirm permission to show the Bhoomi Builders and SimplYes names and
+   project images.
+3. **VandLabs Automotive Intelligence.** The old site has no case-study content
+   for it. It is listed as "Case study in preparation" and excluded from search indexing and the sitemap.
    Supply the copy, images, services, challenge, solution, technologies and any client-confirmed outcomes,
    then set `published: true` in `lib/content.ts`.
 4. **Outcomes.** No case study shows outcomes yet, because none were verified. Add only figures the client

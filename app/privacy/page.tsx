@@ -6,7 +6,7 @@ export const metadata = pageMetadata({ title: "Privacy Policy", description: "Ho
 
 export default function PrivacyPage() {
   return (
-    <LegalPage title="Privacy Policy" updated="December 2026">
+    <LegalPage path="/privacy" title="Privacy Policy" updated="December 2026">
       <p>
         This policy explains what personal information {site.legalName} (&ldquo;VandLabs&rdquo;, &ldquo;we&rdquo;) collects through
         this website, why we collect it and the choices you have.

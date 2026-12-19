@@ -1,105 +1,156 @@
+import Image from "next/image";
 import Link from "next/link";
-import { ArrowUpRight } from "lucide-react";
-import { divisions, services, works, type Division } from "@/lib/content";
+import { products, divisions, services, works, type Division } from "@/lib/content";
 import { PageHero } from "@/components/ui/PageHero";
-import { ServiceSchematic } from "@/components/ui/Schematics";
-import { FinalCta } from "@/components/sections/FinalCta";
-import { StudioScreen } from "@/components/scenes/StudioScreen";
-import { IntegrationLab } from "@/components/scenes/IntegrationLab";
-import { DesignCompare } from "@/components/scenes/DesignCompare";
-import { WorkflowDiagram } from "@/components/scenes/WorkflowDiagram";
+import { DivisionHeroVisual } from "@/components/sections/DivisionHeroVisual";
+import { Contact as FinalCta } from "@/components/home/Contact";
+import { Item, Reveal, SplitHeading, Stagger } from "@/components/motion";
 
+const SOLVES = {
+  studio: [
+    { t: "People do not understand what you do", b: "A clear identity and a site that explains the business in seconds." },
+    { t: "Every channel looks different", b: "One system of type, color and layout that your team can apply." },
+    { t: "Customers struggle to use your product", b: "Interfaces designed around the tasks people actually come to do." },
+    { t: "Off-the-shelf software does not fit", b: "Custom tools shaped around how your team already works." },
+  ],
+  intelligence: [
+    { t: "Staff time lost to repetitive work", b: "Automations that move data and trigger the next step on their own." },
+    { t: "Enquiries and requests slip through", b: "AI-assisted triage that routes each one, with a person in the loop." },
+    { t: "Data in too many places", b: "Pipelines that bring it into one structure you can trust." },
+    { t: "Decisions made on old numbers", b: "Dashboards that stay current without anyone assembling them." },
+  ],
+};
+
+/** Studio and Intelligence share this layout; the chapter color and content change. */
 export function DivisionPage({ division }: { division: Division }) {
   const d = divisions[division];
-  const other = division === "studio" ? divisions.intelligence : divisions.studio;
+  const otherKey = division === "studio" ? "intelligence" : "studio";
+  const other = divisions[otherKey];
   const caps = services.filter((s) => s.division === division);
-  const relatedWork = works.filter((w) => w.published && division === "studio");
+  const relatedWork = works.filter((w) => w.published && w.serviceSlugs.some((slug) => caps.some((c) => c.slug === slug)));
 
   return (
     <>
-      <PageHero label={d.name} title={d.line} intro={d.body} />
+      <PageHero
+        theme={division}
+        label={d.name}
+        title={d.line}
+        intro={d.body}
+        crumbs={[{ label: division === "studio" ? "Studio" : "Intelligence", href: `/${division}` }]}
+        aside={<DivisionHeroVisual division={division} />}
+      >
+        <div className="btn-row mt-9">
+          <Link href="/contact" className="btn btn-primary">
+            Start a project
+          </Link>
+          <a href="#services" className="btn btn-ghost btn-down">
+            See the services
+          </a>
+        </div>
+      </PageHero>
 
-      <section aria-labelledby="disciplines" className="container-x grid gap-12 border-b border-line py-20 md:grid-cols-12 md:py-28">
-        <h2 id="disciplines" className="label md:col-span-3">
-          Disciplines
-        </h2>
-        <ol className="md:col-span-9">
-          {d.disciplines.map((x, i) => (
-            <li key={x} className="flex items-baseline justify-between border-t border-line py-6 text-[clamp(1.4rem,2.6vw,2.4rem)] font-medium tracking-tight" data-reveal>
-              {x}
-              <span className="font-mono text-[12px] font-normal text-dim">{String(i + 1).padStart(2, "0")}</span>
-            </li>
-          ))}
-        </ol>
-      </section>
-
-      {division === "studio" && <><StudioScreen /><DesignCompare /></>}
-      {division === "intelligence" && <IntegrationLab />}
-
-      {division === "intelligence" && (
-        <section aria-labelledby="flow-title" className="container-x py-20 md:py-28">
-          <h2 id="flow-title" className="label mb-12">
-            How information moves
-          </h2>
-          <WorkflowDiagram />
-        </section>
-      )}
-
-      <section aria-labelledby="caps" className="container-x py-20 md:py-28">
-        <h2 id="caps" className="label mb-12">
-          Core capabilities
-        </h2>
-        <div className="grid gap-px bg-line md:grid-cols-2">
-          {caps.map((s) => (
-            <Link key={s.slug} href={`/services/${s.slug}`} className="group flex flex-col bg-ink p-8 transition-colors hover:bg-ink-2 md:p-10">
-              <div className="stage mb-10 aspect-[4/3]">
-                <ServiceSchematic index={Number(s.index) - 1} className="absolute inset-0 h-full w-full" />
-              </div>
-              <p className="label mb-4">{s.index}</p>
-              <h3 className="text-[clamp(1.6rem,2.6vw,2.4rem)] font-medium tracking-tight">{s.title}</h3>
-              <p className="mt-3 text-[15px] leading-relaxed text-mute">{s.short}</p>
-              <span className="mt-8 inline-flex items-center gap-2 text-[15px] link-underline self-start">
-                Explore <ArrowUpRight className="size-4" aria-hidden />
-              </span>
-            </Link>
-          ))}
+      <section data-theme={division} aria-labelledby="solves" className="py-20 md:py-28">
+        <div className="container-x grid gap-10 lg:grid-cols-12">
+          <div className="lg:col-span-4">
+            <Reveal as="p" y={12} className="t-eyebrow">What it solves</Reveal>
+            <SplitHeading as="h2" id="solves" className="t-h2 mt-4 max-w-[16ch]" text="The problems we are usually asked to fix." />
+          </div>
+          <Stagger as="ul" gap={0.08} className="grid gap-px border border-line bg-line sm:grid-cols-2 lg:col-span-8">
+            {SOLVES[division].map((x) => (
+              <Item as="li" key={x.t} className="bg-ink p-6 md:p-8">
+                <h3 className="text-[19px] font-medium tracking-[-0.015em]">{x.t}</h3>
+                <p className="mt-2 text-[16px] leading-[1.55] text-mute">{x.b}</p>
+              </Item>
+            ))}
+          </Stagger>
         </div>
       </section>
 
-      {relatedWork.length > 0 && (
-        <section aria-labelledby="dw" className="container-x grid gap-12 border-t border-line py-20 md:grid-cols-12">
-          <h2 id="dw" className="label md:col-span-3">
-            Selected work
+      <section id="services" data-theme={division} aria-labelledby="caps" className="scroll-mt-20 pb-20 md:pb-28">
+        <div className="container-x">
+          <Reveal as="p" y={12} className="t-eyebrow">Services</Reveal>
+          <h2 id="caps" className="t-section mt-4">
+            What {division === "studio" ? "Studio" : "Intelligence"} delivers.
           </h2>
-          <ul className="md:col-span-9">
-            {relatedWork.map((w) => (
-              <li key={w.slug}>
-                <Link href={`/works/${w.slug}`} className="group flex items-center justify-between border-t border-line py-6 text-[clamp(1.3rem,2vw,1.8rem)]">
-                  <span>
-                    {w.title} <span className="label ml-3 align-middle">{w.industry}</span>
+          <Stagger as="div" gap={0.1} className="mt-12 grid gap-6 md:grid-cols-2 lg:grid-cols-3">
+            {caps.map((s) => (
+              <Item key={s.slug} y={40} whileHover={{ y: -8 }} className="flex">
+              <Link href={`/services/${s.slug}`} className="group flex w-full flex-col border border-line bg-ink-2 transition-colors duration-200 hover:border-line-2">
+                <span className="relative block aspect-[16/10] overflow-hidden">
+                  <Image src={s.image.src} alt={s.image.alt} fill sizes="(min-width: 1024px) 33vw, (min-width: 768px) 50vw, 100vw" className="object-cover transition-transform duration-[900ms] ease-[var(--ease-out)] group-hover:scale-[1.03]" />
+                </span>
+                <span className="flex flex-1 flex-col p-6 md:p-8">
+                  <span className="font-mono text-[13px] text-accent">{s.index}</span>
+                  <span className="t-card mt-3">{s.title}</span>
+                  <span className="mt-3 text-[16px] leading-[1.55] text-mute">{s.proposition}</span>
+                  <ul className="mt-5 flex flex-wrap gap-2">
+                    {s.capabilities.map((c) => (
+                      <li key={c.id} className="inline-flex h-8 items-center border border-line-2 px-3 text-[14px]">
+                        {c.title}
+                      </li>
+                    ))}
+                  </ul>
+                  <span className="text-link mt-auto pt-6">
+                    Explore the service <span className="arrow" aria-hidden>↗</span>
                   </span>
-                  <ArrowUpRight className="size-5 text-mute group-hover:text-fg" aria-hidden />
-                </Link>
-              </li>
+                </span>
+              </Link>
+              </Item>
             ))}
-          </ul>
-        </section>
-      )}
+          </Stagger>
+        </div>
+      </section>
 
-      <section className="container-x border-t border-line py-20">
-        <p className="label mb-6">The other half of the system</p>
-        <Link href={division === "studio" ? "/intelligence" : "/studio"} className="group flex items-end justify-between gap-6">
-          <span>
-            <span className="block text-[clamp(2rem,5vw,4.5rem)] font-medium leading-none tracking-tight transition-colors group-hover:text-cyan">
-              {other.name}
+      {relatedWork.length > 0 || division === "intelligence" ? (
+        <section data-theme="paper" aria-labelledby="dw" className="py-20 md:py-28">
+          <div className="container-x">
+            <p className="t-eyebrow">{division === "studio" ? "Selected work" : "In development"}</p>
+            <h2 id="dw" className="t-h2 mt-4">
+              {division === "studio" ? "Recent Studio projects." : "Built in-house first."}
+            </h2>
+            <ul className="mt-10 border-t border-line">
+              {relatedWork.map((w) => (
+                <li key={w.slug} className="border-b border-line">
+                  <Link href={`/works/${w.slug}`} className="group grid items-center gap-4 py-6 sm:grid-cols-[1fr_auto_auto]">
+                    <span className="t-card group-hover:text-accent">{w.client}</span>
+                    <span className="text-[15px] text-mute">{w.services.join(" · ")}</span>
+                    <span className="text-[20px]" aria-hidden>
+                      ↗
+                    </span>
+                  </Link>
+                </li>
+              ))}
+              {division === "intelligence" ? products.map((product) => (
+                <li key={product.slug} className="border-b border-line">
+                  <Link href={`/products/${product.slug}`} className="group grid items-center gap-4 py-6 sm:grid-cols-[1fr_auto_auto]">
+                    <span className="t-card group-hover:text-accent">{product.name}</span>
+                    <span className="text-[15px] text-mute">Product · {product.status}</span>
+                    <span className="text-[20px]" aria-hidden>
+                      ↗
+                    </span>
+                  </Link>
+                </li>
+              )) : null}
+            </ul>
+          </div>
+        </section>
+      ) : null}
+
+      <section data-theme={otherKey} aria-labelledby="other" className="py-20 md:py-24">
+        <div className="container-x">
+          <Reveal as="p" y={12} className="t-eyebrow">The other half of the practice</Reveal>
+          <Link href={`/${otherKey}`} className="group mt-5 flex flex-wrap items-end justify-between gap-6">
+            <span>
+              <span id="other" className="t-section block">
+                {other.name}
+              </span>
+              <span className="t-lead mt-5 block max-w-[48ch] text-mute">{other.line}</span>
             </span>
-            <span className="mt-5 block max-w-lg text-[16px] text-mute">{other.line}</span>
-          </span>
-          <ArrowUpRight className="size-8 shrink-0 text-mute group-hover:text-fg" aria-hidden />
-        </Link>
+            <span className="btn btn-ghost">Explore {otherKey === "studio" ? "Studio" : "Intelligence"}</span>
+          </Link>
+        </div>
       </section>
       <FinalCta />
     </>
   );
 }
-

@@ -11,188 +11,297 @@
 export const site = {
   name: "VandLabs",
   legalName: "VandLabs Studio",
-  url: (process.env.NEXT_PUBLIC_SITE_URL || "https://www.vandlabs.com").replace(/\/$/, ""),
+  url: (process.env.NEXT_PUBLIC_SITE_URL || "https://vandlabs.com").replace(/\/$/, ""),
   email: "hello@vandlabs.com",
   location: "Wyoming, United States",
-  tagline: "Building systems that think. Adapt. Engineer the future.",
+  tagline: "Innovate. Create. Solve.",
+  headline: "Building systems that think.",
   description:
-    "VandLabs combines strategy, design, engineering and artificial intelligence to create digital ecosystems that move businesses forward. Studio and Intelligence, one vision.",
+    "VandLabs is an independent digital engineering studio. We design brands, build websites and software, and automate business operations with AI and data.",
   // Only verified profiles go here. The previous site linked to generic platform
   // homepages (instagram.com, linkedin.com, x.com), which are not real profiles,
   // so they are intentionally omitted until the real handles are confirmed.
   socials: [] as { label: string; href: string }[],
 } as const;
 
+/** Primary navigation. "Expertise" opens the menu built from expertiseMenu below. */
 export const nav = [
-  { label: "Home", href: "/" },
-  { label: "Studio", href: "/studio" },
-  { label: "Intelligence", href: "/intelligence" },
-  { label: "Services", href: "/services" },
+  { label: "Expertise", href: "/services" },
   { label: "Work", href: "/works" },
+  { label: "Products", href: "/products" },
   { label: "About", href: "/about" },
-  { label: "Contact", href: "/contact" },
 ] as const;
 
 export type Division = "studio" | "intelligence";
+
+export type Capability = { id: string; title: string; body: string };
+export type Faq = { q: string; a: string };
 
 export type Service = {
   slug: string;
   index: string;
   title: string;
+  /** shorter label for tight UI (tabs, footer) */
   short: string;
   division: Division;
+  /** one-line proposition */
+  proposition: string;
   intro: string;
   /** The operational problem this capability addresses */
   problem: string;
+  problems: string[];
+  audience: string[];
   approach: string[];
   deliverables: string[];
+  /** Named capabilities; each has an anchor (/services/[slug]#id) used by the navigation */
+  capabilities: Capability[];
+  technologies: string[];
+  faqs: Faq[];
+  related: string[];
+  /** studio render in public/images/disciplines */
+  image: { src: string; alt: string };
   /** Short label for the 3D environment and what it represents */
   environment: { label: string; meaning: string };
+};
+
+const FAQ_START: Faq = {
+  q: "How does a project start?",
+  a: "With a conversation about the problem you are trying to solve, not a list of features. We then propose a scope, an approach and a cost in writing, so you can decide before any work begins.",
+};
+const FAQ_SIZE: Faq = {
+  q: "Do you work with smaller businesses?",
+  a: "Yes. Our clients range from growing local businesses to international teams. We size the work to the problem, and we will tell you if something is not worth building yet.",
 };
 
 export const services: Service[] = [
   {
     slug: "visual-branding",
     index: "01",
-    title: "Visual Branding",
-    short: "Identity systems engineered for clarity and trust.",
+    title: "Brand Identity and Design",
+    short: "Brand identity",
     division: "studio",
+    proposition: "Identities that make a business easy to understand and easy to trust.",
     intro:
-      "A brand is the system people use to understand you before they ever speak to you. We build identities as structured systems: geometry, typography, colour and voice that hold together across every touchpoint.",
+      "A brand is how people understand you before they ever speak to you. We build identities as systems: strategy, mark, typography, color and voice that hold together on every screen, document and sign.",
     problem:
       "Businesses grow faster when people understand them instantly. Inconsistent identities create friction, erode trust and make every new channel harder to launch.",
+    problems: [
+      "The business has outgrown a logo made in a hurry",
+      "Every channel looks slightly different, so nothing feels established",
+      "New hires and agencies have no rules to work from",
+    ],
+    audience: ["Founders preparing to launch or raise", "Established businesses repositioning", "Teams adding a new product or division"],
     approach: [
-      "Brand discovery anchored in business objectives and market position",
-      "Identity architecture: mark, typography, colour and grid as one system",
+      "Discovery anchored in business goals and market position",
+      "Identity architecture: mark, typography, color and grid as one system",
       "Voice, tone and art direction aligned with how customers decide",
       "Guidelines built to scale across digital, print and environment",
     ],
-    deliverables: [
-      "Brand strategy & positioning",
-      "Logo & mark system",
-      "Typography & colour systems",
-      "Art direction",
-      "Brand guidelines",
+    deliverables: ["Brand strategy and positioning", "Logo and mark system", "Typography and color systems", "Art direction", "Brand guidelines"],
+    capabilities: [
+      { id: "brand-strategy", title: "Brand strategy", body: "Positioning, audience and message hierarchy, written down before anything is drawn." },
+      { id: "identity-systems", title: "Visual identity", body: "Mark, typography, color and layout rules that work together from a business card to a website." },
+      { id: "art-direction", title: "Art direction", body: "Photography, illustration and motion guidance so every piece of content looks like it belongs." },
+      { id: "guidelines", title: "Brand guidelines", body: "A practical reference your team and partners can apply without asking us every time." },
     ],
-    environment: {
-      label: "Construction geometry",
-      meaning: "Concentric rings and grid lines resolve into a mark: identity as engineered structure, not decoration.",
-    },
+    technologies: ["Identity systems", "Type and color specification", "Design tokens for digital products"],
+    faqs: [
+      FAQ_START,
+      { q: "Can you refresh an existing brand instead of starting over?", a: "Often that is the better choice. We look at what already carries recognition and keep it, then fix what is inconsistent or missing." },
+      FAQ_SIZE,
+    ],
+    related: ["web-design-development", "custom-software"],
+    image: { src: "/images/disciplines/branding-a.webp", alt: "Brand identity stationery: letterhead, business cards and an embossed mark" },
+    environment: { label: "Construction geometry", meaning: "Concentric rings and grid lines resolve into a mark: identity as engineered structure, not decoration." },
   },
   {
     slug: "web-design-development",
     index: "02",
-    title: "Website Design & Development",
-    short: "High-performance digital experiences built to convert.",
+    title: "Website Design and Development",
+    short: "Websites",
     division: "studio",
+    proposition: "Websites that explain the business clearly, load fast and are easy to update.",
     intro:
-      "Your website is your most visible operating system. We design and engineer platforms that communicate credibility, guide decisions and stay maintainable as the business evolves.",
+      "Your website is the place most customers meet you first. We design and build sites that communicate credibility, guide people to a decision and stay easy to maintain as the business changes.",
     problem:
       "Outdated websites fail to communicate credibility, bury important information and become expensive to change. Growth stalls behind a static presence.",
+    problems: ["Visitors cannot tell what the business does within a few seconds", "Every content change needs a developer", "The site is slow, hard to use on a phone or invisible in search"],
+    audience: ["Businesses replacing an outdated or template site", "Companies entering new markets", "Teams that need to publish without developers"],
     approach: [
       "Information architecture and user journeys defined before visuals",
       "Interface design systems with motion and interaction built in",
       "Engineering for performance, accessibility and search visibility",
-      "Scalable CMS so teams publish without developer bottlenecks",
+      "A content management system so your team can publish on its own",
     ],
-    deliverables: [
-      "UX strategy & information architecture",
-      "Interface & interaction design",
-      "Front-end & WebGL engineering",
-      "CMS architecture",
-      "Performance & SEO foundations",
+    deliverables: ["UX strategy and information architecture", "Interface and interaction design", "Front-end and WebGL engineering", "CMS architecture", "Performance and SEO foundations"],
+    capabilities: [
+      { id: "ux-design", title: "UI/UX design", body: "Site structure, user journeys and interface design tested against what visitors actually need to do." },
+      { id: "development", title: "Website development", body: "Fast, accessible, search-friendly front ends built with modern frameworks." },
+      { id: "cms", title: "Content management", body: "A CMS shaped around your content, so publishing a project or a page takes minutes." },
+      { id: "interactive", title: "Interactive and 3D experiences", body: "WebGL and motion where they explain something better than a static page can." },
     ],
-    environment: {
-      label: "Layered interface planes",
-      meaning: "Stacked translucent layers separate into structure, content and interaction: the architecture beneath the surface.",
-    },
+    technologies: ["Next.js and React", "TypeScript", "Three.js and WebGL", "Headless CMS", "Core Web Vitals and technical SEO"],
+    faqs: [
+      FAQ_START,
+      { q: "Will we be able to update the site ourselves?", a: "Yes. We set up a content management system around the content you change most, and hand it over with a short walkthrough." },
+      { q: "Do you redesign existing sites?", a: "Yes, and we keep what already works: your URLs, your search visibility and the content people rely on." },
+    ],
+    related: ["visual-branding", "custom-software"],
+    image: { src: "/images/disciplines/web-a.webp", alt: "Layered website screens floating in a dark studio" },
+    environment: { label: "Layered interface planes", meaning: "Stacked translucent layers separate into structure, content and interaction: the architecture beneath the surface." },
+  },
+  {
+    slug: "custom-software",
+    index: "03",
+    title: "Custom Software and Digital Products",
+    short: "Custom software",
+    division: "studio",
+    proposition: "Software built around how your business actually works.",
+    intro:
+      "When spreadsheets and off-the-shelf tools stop fitting, we design and build the software in between: customer portals, internal tools, mobile apps and digital products, designed as carefully as a website and engineered to last.",
+    problem:
+      "Teams lose hours moving information between tools that were never designed to work together, and products stall when design and engineering are handled by different people.",
+    problems: ["Work runs on spreadsheets, email and copy-paste", "Off-the-shelf software forces the business to work around it", "A product idea needs both design and engineering to become real"],
+    audience: ["Operations-heavy businesses", "Founders building a first product", "Teams replacing a patchwork of tools"],
+    approach: [
+      "Map the workflow and the people in it before designing screens",
+      "Design the product and its data model together",
+      "Build in small, usable releases you can test with real users",
+      "Support, measure and extend after launch",
+    ],
+    deliverables: ["Product discovery", "UX and interface design", "Web and mobile applications", "APIs and integrations", "Ongoing development"],
+    capabilities: [
+      { id: "digital-products", title: "Digital products", body: "From first idea to a product people pay for: discovery, design, build and iteration." },
+      { id: "internal-tools", title: "Custom software", body: "Dashboards, records and workflow tools built for the way your team operates." },
+      { id: "mobile-apps", title: "Mobile applications", body: "Apps for customers or field teams, designed for small screens first." },
+      { id: "integrations", title: "Integrations", body: "Connecting your new software to the tools you already use, so data moves on its own." },
+    ],
+    technologies: ["TypeScript and React", "Node.js APIs", "Relational databases", "Cloud hosting", "Third-party API integrations"],
+    faqs: [
+      FAQ_START,
+      { q: "Should we build custom software or buy a tool?", a: "If a tool already fits your workflow, buy it. We build when the workflow is your advantage, or when connecting several tools costs more than building one." },
+      FAQ_SIZE,
+    ],
+    related: ["ai-automation", "web-design-development"],
+    image: { src: "/images/disciplines/engineering.webp", alt: "A circuit board with modular chips and a central processor lit in orange" },
+    environment: { label: "Modular system", meaning: "Modules click into a grid and connect: separate parts becoming one working system." },
   },
   {
     slug: "ai-automation",
-    index: "03",
-    title: "AI Engineering & Automation",
-    short: "Intelligent workflows that remove operational drag.",
+    index: "04",
+    title: "AI Engineering and Automation",
+    short: "AI and automation",
     division: "intelligence",
+    proposition: "AI and automation that take repetitive work off your team, with people kept in charge.",
     intro:
-      "Every organization has untapped potential hidden within its operations. We identify where intelligence and automation create leverage, then engineer systems that work reliably inside real processes.",
+      "Most businesses have hours of work hidden in repetitive steps: reading enquiries, copying details, chasing follow-ups. We find where AI and automation help, then build systems that work reliably inside your real processes.",
     problem:
       "Manual, repetitive processes consume skilled time, introduce errors and slow decisions. Most AI initiatives fail because they start with tools instead of operations.",
+    problems: ["Enquiries wait hours or days for a first response", "Staff re-type the same information into several systems", "AI experiments never reach day-to-day use"],
+    audience: ["Teams handling high volumes of enquiries or documents", "Businesses with repetitive back-office work", "Companies that tried AI tools without lasting results"],
     approach: [
-      "Operational audit to locate high-value automation opportunities",
-      "Workflow design with humans in the loop where judgement matters",
+      "Operational audit to find the highest-value opportunities",
+      "Workflow design with people in the loop where judgement matters",
       "AI agents, assistants and integrations engineered for reliability",
-      "Monitoring and iteration after launch",
+      "Monitoring and improvement after launch",
     ],
-    deliverables: [
-      "Automation opportunity assessment",
-      "AI assistants & agents",
-      "Workflow automation",
-      "System integrations",
-      "Ongoing optimization",
+    deliverables: ["Automation opportunity assessment", "AI assistants and agents", "Workflow automation", "System integrations", "Ongoing optimization"],
+    capabilities: [
+      { id: "ai-engineering", title: "AI engineering", body: "Language models applied to specific tasks such as classifying, extracting and drafting, with checks on every output." },
+      { id: "ai-agents", title: "AI agents", body: "Assistants that complete multi-step tasks across your tools and hand over to a person when a decision needs judgement." },
+      { id: "business-automation", title: "Business automation", body: "The repetitive steps between your systems, handled automatically: routing, updating records, reminders and reports." },
+      { id: "integrations", title: "System integrations", body: "Your CRM, inbox, spreadsheets and databases connected so information is entered once." },
     ],
-    environment: {
-      label: "Neural signal network",
-      meaning: "Nodes pass signals along weighted paths: decisions moving through a system without manual hand-offs.",
-    },
+    technologies: ["Large language model APIs", "Python and TypeScript", "Workflow orchestration", "CRM and messaging integrations", "Evaluation and monitoring"],
+    faqs: [
+      FAQ_START,
+      { q: "Will AI replace our staff?", a: "That is not how we design. We automate the repetitive steps and leave decisions, relationships and exceptions with your team." },
+      { q: "What about our data?", a: "We design around the data you are comfortable sharing, keep access to the minimum each step needs, and agree on where data is stored before building." },
+    ],
+    related: ["data-intelligence", "custom-software"],
+    image: { src: "/images/disciplines/ai-a.webp", alt: "A glass orb holding a glowing neural network" },
+    environment: { label: "Neural signal network", meaning: "Nodes pass signals along weighted paths: decisions moving through a system without manual hand-offs." },
   },
   {
     slug: "data-intelligence",
-    index: "04",
-    title: "Data & Intelligence",
-    short: "Infrastructure that turns data into decisions.",
+    index: "05",
+    title: "Data and Business Intelligence",
+    short: "Data and BI",
     division: "intelligence",
+    proposition: "One clear, current view of how your business is performing.",
     intro:
-      "Decisions are only as good as the information behind them. We design the data infrastructure, dashboards and connected systems that give organizations a clear, current view of how they operate.",
+      "Decisions are only as good as the information behind them. We connect your data sources, structure them, and build the dashboards and reports that answer the questions you actually ask.",
     problem:
       "Data trapped across disconnected tools leads to slow reporting, conflicting numbers and decisions made on instinct rather than evidence.",
+    problems: ["Reports are assembled by hand at the end of every month", "Different teams quote different numbers", "Nobody can see what is happening this week"],
+    audience: ["Management teams who need regular reporting", "Businesses with data spread across several tools", "Operations teams tracking performance"],
     approach: [
       "Map data sources, flows and the decisions they should inform",
-      "Design a connected data foundation across enterprise systems",
-      "Build business intelligence views around real questions",
-      "Establish governance so data stays trustworthy as you scale",
+      "Build a connected, documented data foundation",
+      "Design dashboards around real questions",
+      "Set up governance so the numbers stay trustworthy",
     ],
-    deliverables: [
-      "Data infrastructure design",
-      "Business intelligence dashboards",
-      "Connected enterprise systems",
-      "Reporting automation",
-      "Data governance",
+    deliverables: ["Data infrastructure design", "Business intelligence dashboards", "Connected enterprise systems", "Reporting automation", "Data governance"],
+    capabilities: [
+      { id: "data-engineering", title: "Data engineering", body: "Pipelines that collect, clean and combine data from your tools into one reliable source." },
+      { id: "analytics", title: "Data and analytics", body: "Analysis that explains what changed and why, in language a manager can act on." },
+      { id: "business-intelligence", title: "Business intelligence", body: "Dashboards built around the decisions they support, updated automatically." },
+      { id: "reporting", title: "Reporting automation", body: "The monthly report that used to take two days, produced on schedule without anyone assembling it." },
     ],
-    environment: {
-      label: "Data terrain",
-      meaning: "A field of columns rises and settles as values change: raw records becoming a readable landscape.",
-    },
+    technologies: ["SQL and data warehouses", "ETL and pipeline tooling", "Dashboarding platforms", "Python for analysis", "Access control and governance"],
+    faqs: [
+      FAQ_START,
+      { q: "Our data is messy. Is that a problem?", a: "It is the normal starting point. Part of the work is deciding which sources to trust and cleaning them so the dashboards are worth reading." },
+      FAQ_SIZE,
+    ],
+    related: ["ai-automation", "custom-software"],
+    image: { src: "/images/disciplines/data-a.webp", alt: "A field of data columns with the highest values lit" },
+    environment: { label: "Data terrain", meaning: "A field of columns rises and settles as values change: raw records becoming a readable landscape." },
   },
 ];
 
 export const divisions = {
   studio: {
     name: "VandLabs Studio",
-    line: "How businesses present themselves and interact with customers.",
+    line: "Identities, websites and digital products that help businesses communicate and grow.",
     body:
-      "Digital experiences, visual branding, website development, product design and software engineering. Studio shapes perception and builds the interfaces people use to understand and choose you.",
-    disciplines: [
-      "Digital experiences",
-      "Visual branding",
-      "Website development",
-      "Product design",
-      "Software engineering",
-    ],
+      "Studio is the design and product side of VandLabs: brand strategy, visual identity, UI/UX design, websites, custom software and mobile applications. It shapes how a business is seen and builds the interfaces people use to choose it.",
+    disciplines: ["Brand strategy", "Visual identity", "UI/UX design", "Website development", "Custom software", "Digital products", "Mobile applications"],
   },
   intelligence: {
     name: "VandLabs Intelligence",
-    line: "How businesses operate, understand data and automate decisions.",
+    line: "AI, automation and data systems that help businesses work efficiently and decide better.",
     body:
-      "Artificial intelligence, business intelligence, intelligent automation, data infrastructure and connected enterprise systems. Intelligence improves how the organization runs behind the interface.",
-    disciplines: [
-      "Artificial intelligence",
-      "Business intelligence",
-      "Intelligent automation",
-      "Data infrastructure",
-      "Connected enterprise systems",
-    ],
+      "Intelligence is the engineering side of VandLabs that improves how a business runs behind the interface: AI engineering and agents, business process automation, data engineering, business intelligence and analytics.",
+    disciplines: ["Artificial intelligence", "AI agents", "Business process automation", "Data engineering", "Business intelligence", "Analytics and dashboards"],
   },
 } as const;
+
+/** The Expertise menu: every item lands on a real page or a named section of one. */
+export const expertiseMenu: { division: Division; href: string; items: { label: string; href: string }[] }[] = [
+  {
+    division: "studio",
+    href: "/studio",
+    items: [
+      { label: "Visual Branding", href: "/services/visual-branding" },
+      { label: "UI/UX Design", href: "/services/web-design-development#ux-design" },
+      { label: "Website Development", href: "/services/web-design-development" },
+      { label: "Digital Products", href: "/services/custom-software#digital-products" },
+      { label: "Custom Software", href: "/services/custom-software" },
+    ],
+  },
+  {
+    division: "intelligence",
+    href: "/intelligence",
+    items: [
+      { label: "AI Engineering", href: "/services/ai-automation" },
+      { label: "AI Agents", href: "/services/ai-automation#ai-agents" },
+      { label: "Business Automation", href: "/services/ai-automation#business-automation" },
+      { label: "Data and Analytics", href: "/services/data-intelligence" },
+      { label: "Business Intelligence", href: "/services/data-intelligence#business-intelligence" },
+    ],
+  },
+];
 
 export type WorkImage = { src: string; alt: string; width: number; height: number };
 
@@ -213,6 +322,10 @@ export type Work = {
   outcomes: string[];
   cover?: WorkImage;
   gallery: WorkImage[];
+  /** short editorial answers for the homepage and archive */
+  brief?: { problem: string; delivered: string; approach: string };
+  /** where the cover's subject sits, so crops never cut the brand (CSS object-position) */
+  focus?: string;
   /** true when the full case study is published */
   published: boolean;
   externalUrl?: string;
@@ -228,6 +341,12 @@ const img = (name: string, alt: string, width: number, height: number): WorkImag
 export const works: Work[] = [
   {
     slug: "bhoomi-builders",
+    brief: {
+      problem: "A construction company whose old website did not reflect the quality of the buildings it delivers.",
+      delivered: "A new website with a structured project portfolio and a CMS the team updates themselves.",
+      approach: "Architectural photography, generous type and a calm grid, so the buildings carry the page.",
+    },
+    focus: "50% 62%",
     title: "Bhoomi Builders",
     client: "Bhoomi Builders",
     industry: "Construction & Real Estate",
@@ -261,6 +380,12 @@ export const works: Work[] = [
   },
   {
     slug: "simplyes",
+    brief: {
+      problem: "Legal and administrative services that customers find confusing and intimidating.",
+      delivered: "A brand identity, a service platform design and a scalable CMS architecture.",
+      approach: "Plain language, clear service categories and a friendly identity that still reads as professional.",
+    },
+    focus: "50% 45%",
     title: "SimplYes",
     client: "SimplYes",
     industry: "Legal & Administrative Services",
@@ -291,38 +416,6 @@ export const works: Work[] = [
     ],
     published: true,
   },
-  {
-    slug: "automotive-intelligence",
-    title: "VandLabs Automotive Intelligence",
-    client: "VandLabs Intelligence",
-    industry: "Automotive",
-    services: ["AI Engineering", "Data & Intelligence"],
-    serviceSlugs: ["ai-automation", "data-intelligence"],
-    summary:
-      "An intelligence initiative applying data infrastructure and automation to automotive operations. The full case study is being prepared and will be published once details are approved.",
-    challenge: [],
-    solution: [],
-    technologies: [],
-    outcomes: [],
-    gallery: [],
-    published: false,
-  },
-  {
-    slug: "aiswarya-food-products",
-    title: "Aiswarya Food Products",
-    client: "Aiswarya Food Products",
-    industry: "Food Products",
-    services: ["Digital Experience"],
-    serviceSlugs: [],
-    summary:
-      "A digital engagement for a food products business. The full case study is being prepared and will be published once details are approved by the client.",
-    challenge: [],
-    solution: [],
-    technologies: [],
-    outcomes: [],
-    gallery: [],
-    published: false,
-  },
 ];
 
 export type Testimonial = { quote: string; name: string; role: string; company: string };
@@ -350,32 +443,36 @@ export const testimonials: Testimonial[] = [
   },
 ];
 
-export const clients = ["Bhoomi Builders", "SimplYes", "Aiswarya Food Products"];
+export const clients = ["Bhoomi Builders", "SimplYes"];
 
 export const methodology = [
   {
     index: "01",
     title: "Understand",
-    body: "We immerse ourselves in your business to uncover objectives, operational constraints, market positioning, customer behavior, and growth opportunities. Before designing anything, we define what success actually means.",
-    state: "Signals gathered",
+    body: "We identify your business challenges and define what success looks like.",
+    detail: "Conversations with the people involved, a look at how work flows today, and a written definition of success before anything is designed.",
+    state: "Scattered information",
   },
   {
     index: "02",
-    title: "Architect",
-    body: "We translate strategy into a complete digital blueprint: information architecture, user journeys, interaction systems, visual language, AI opportunities, and technical foundations, ensuring every decision serves a measurable business objective.",
-    state: "Blueprint defined",
+    title: "Design",
+    body: "We map the experience, technology and strategy around your goals.",
+    detail: "User journeys, information architecture, interface design and the technical plan, reviewed with you at each step.",
+    state: "Blueprint",
   },
   {
     index: "03",
     title: "Build",
-    body: "Our multidisciplinary team transforms the blueprint into a high-performance digital experience using modern engineering, premium design systems, intelligent automation, and rigorous quality assurance.",
-    state: "System assembled",
+    body: "We design, develop and test your solution.",
+    detail: "Small, working releases you can use and react to, tested for accessibility, performance and reliability.",
+    state: "Connected system",
   },
   {
     index: "04",
     title: "Scale",
-    body: "Launch is the beginning, not the finish line. We continuously optimize performance, refine user experience, introduce automation, and evolve the platform as your business grows.",
-    state: "System replicated",
+    body: "We launch, measure and continuously improve it.",
+    detail: "Launch, then measure what people actually do and improve it: new features, automation and refinements as the business grows.",
+    state: "System in use",
   },
 ];
 
@@ -410,5 +507,78 @@ export const principles = [
   "Technology changes quickly. Clear thinking doesn't.",
 ];
 
+/**
+ * Places shown on the homepage globe. Only verified locations: the studio itself and
+ * clients whose location is public (Bhoomi Builders lists Thrissur, Kerala on its site).
+ * Add an entry here for each new client country and the globe draws a route to it.
+ */
+export type Place = { name: string; detail: string; lat: number; lon: number; hq?: boolean };
+
+export const reach: Place[] = [
+  { name: "Wyoming", detail: "United States · Studio", lat: 43.07, lon: -107.29, hq: true },
+  { name: "Kerala", detail: "India · Bhoomi Builders", lat: 10.52, lon: 76.21 },
+];
+
 export const getService = (slug: string) => services.find((s) => s.slug === slug);
 export const getWork = (slug: string) => works.find((w) => w.slug === slug);
+
+/* ------------------------------------------------------------------ */
+/* Product information follows the source repositories; no customer usage or results are claimed. */
+
+export type ProductCapability = { title: string; body: string };
+
+export const automotive = {
+  slug: "automotive-intelligence",
+  name: "VandLabs Automotive Intelligence",
+  short: "Automotive Intelligence",
+  status: "Web platform deployed",
+  statusNote: "The dealership web app and sample showroom are deployed. Desktop installers and additional integrations are evolving; AI commentary is planned, not deployed. The product visuals use actual repository screenshots captured with synthetic test data, not live dealership records.",
+  url: "https://vandlabs-automobile-intelligence.vercel.app/login",
+  problemHeading: "What slows an automotive business down.",
+  line: "An operating platform for automotive businesses.",
+  summary:
+    "Automotive Intelligence brings a dealership's inventory, enquiries, sales pipeline and follow-ups into one system, so nothing falls between the cracks and managers can see how the business is doing without assembling a report.",
+  problems: [
+    { title: "Fragmented inventory", body: "Vehicles tracked across spreadsheets, listing sites and memory." },
+    { title: "Disconnected enquiries", body: "Leads arriving by phone, website, marketplaces and messaging, each in a different place." },
+    { title: "Missed follow-ups", body: "Interested buyers who never hear back because nobody owned the next step." },
+    { title: "Manual reporting", body: "Weekly numbers assembled by hand, already out of date when they are read." },
+    { title: "Limited visibility", body: "Managers who cannot see stock age, pipeline value or team activity in one place." },
+    { title: "Operational complexity", body: "Sales, service and admin processes that only work because a few people remember them." },
+  ],
+  capabilities: [
+    { title: "Vehicle inventory", body: "Every vehicle, its status, age in stock and listing in one record." },
+    { title: "Lead management", body: "Manage leads and conversations alongside the vehicles they relate to." },
+    { title: "Sales pipeline", body: "Each opportunity tracked from first contact to handover." },
+    { title: "Follow-up management", body: "The next step for every lead scheduled and assigned, with reminders." },
+    { title: "Dealership analytics", body: "Overview, stock intelligence, revenue and reporting views for dealership teams." },
+    { title: "AI-assisted operations", body: "Planned: AI commentary. The standalone worker is not deployed." },
+  ] as ProductCapability[],
+};
+
+export const organizationalIntelligence = {
+  slug: "organizational-intelligence",
+  name: "VandLabs Intelligence",
+  short: "Organizational Intelligence",
+  status: "In development",
+  statusNote: "Frontend deployed on Vercel. The evidence-to-outcome workflow is implemented and tested locally; the backend is not hosted and this is not production-ready.",
+  url: "https://vandlabs-intelligence.vercel.app/",
+  line: "Organizational intelligence above existing business systems.",
+  problemHeading: "From scattered records to accountable decisions.",
+  summary: "An organizational intelligence platform that turns existing business records into evidence-backed insights, decisions, approved actions and verified outcomes.",
+  problems: [
+    { title: "Scattered records", body: "Commitments and tasks are buried in different spreadsheets and systems." },
+    { title: "Unseen risks", body: "Overdue work and operational risks are difficult to spot before they escalate." },
+    { title: "Untracked decisions", body: "It is hard to connect a decision to its evidence, approval and eventual outcome." },
+  ],
+  capabilities: [
+    { title: "Spreadsheet ingestion", body: "Upload commitments and task data for background processing." },
+    { title: "Evidence-backed insights", body: "Deterministic rules flag risks and retain the evidence behind each insight." },
+    { title: "Decision workflow", body: "Review a proposed decision and require approval by a different authorized person." },
+    { title: "Approved actions", body: "Create tasks idempotently after approval and verify the result." },
+    { title: "Outcome journal", body: "Record outcomes and maintain an auditable history of decisions and actions." },
+    { title: "Tenant controls", body: "Locally implemented tenant isolation, role-based permissions and privileged-role MFA gating." },
+  ] as ProductCapability[],
+};
+
+export const products = [automotive, organizationalIntelligence];

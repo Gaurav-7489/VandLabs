@@ -6,6 +6,7 @@ export const metadata = pageMetadata({
   description:
     "Digital experiences, visual branding, website development, product design and software engineering: how businesses present themselves and interact with customers.",
   path: "/studio",
+  ownImage: true,
 });
 
 export default function StudioPage() {

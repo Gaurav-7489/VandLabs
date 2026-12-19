@@ -19,9 +19,12 @@ export function LiveWordmark({ className = "", base = 100, peak = 640 }: { class
     const weights = LETTERS.map(() => base);
     let px = -1;
     let raf = 0;
-    let visible = true;
-    const io = new IntersectionObserver(([e]) => (visible = e.isIntersecting));
-    io.observe(el);
+    let visible = false;
+    // the loop only runs while the wordmark is on screen
+    const io = new IntersectionObserver(([e]) => {
+      visible = e.isIntersecting;
+      if (visible && !raf) raf = requestAnimationFrame(loop);
+    });
     const fine = window.matchMedia("(hover: hover) and (pointer: fine)").matches;
     const onMove = (e: PointerEvent) => {
       const r = el.getBoundingClientRect();
@@ -33,7 +36,9 @@ export function LiveWordmark({ className = "", base = 100, peak = 640 }: { class
     document.documentElement.addEventListener("pointerleave", onLeave);
     const start = performance.now();
     const loop = (now: number) => {
-      if (visible) {
+      raf = 0;
+      if (!visible) return;
+      {
         const t = (now - start) / 1000;
         LETTERS.forEach((_, i) => {
           const c = (i + 0.5) / LETTERS.length;
@@ -47,7 +52,7 @@ export function LiveWordmark({ className = "", base = 100, peak = 640 }: { class
       }
       raf = requestAnimationFrame(loop);
     };
-    raf = requestAnimationFrame(loop);
+    io.observe(el);
     return () => {
       cancelAnimationFrame(raf);
       io.disconnect();

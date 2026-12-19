@@ -35,12 +35,12 @@ function enquiryEmail(d: ContactInput) {
     ["Service", d.service],
     ["Budget", d.budget],
   ];
-  const html = `<div style="font-family:system-ui,sans-serif;color:#0D111A">
+  const html = `<div style="font-family:system-ui,sans-serif;color:#111">
   <h2 style="margin:0 0 16px">New enquiry from vandlabs.com</h2>
   <table cellpadding="6" style="border-collapse:collapse">${rows
-    .map(([k, v]) => `<tr><td style="color:#8290A0">${k}</td><td><strong>${escapeHtml(v)}</strong></td></tr>`)
+    .map(([k, v]) => `<tr><td style="color:#666">${k}</td><td><strong>${escapeHtml(v)}</strong></td></tr>`)
     .join("")}</table>
-  <p style="white-space:pre-wrap;border-top:1px solid #B4BDC9;padding-top:16px;margin-top:16px">${escapeHtml(d.message)}</p>
+  <p style="white-space:pre-wrap;border-top:1px solid #ddd;padding-top:16px;margin-top:16px">${escapeHtml(d.message)}</p>
 </div>`;
   const text = rows.map(([k, v]) => `${k}: ${v}`).join("\n") + `\n\n${d.message}`;
   return { html, text };
@@ -101,7 +101,7 @@ export async function POST(req: Request) {
         from: CONTACT_FROM_EMAIL,
         to: [d.email],
         subject: "We received your enquiry — VandLabs",
-        html: `<div style="font-family:system-ui,sans-serif;color:#0D111A"><p>Hi ${first},</p><p>Thank you for reaching out to VandLabs. We have received your enquiry about <strong>${escapeHtml(d.service)}</strong> and will be in touch soon.</p><p>— VandLabs<br/><a href="https://www.vandlabs.com">vandlabs.com</a></p></div>`,
+        html: `<div style="font-family:system-ui,sans-serif;color:#111"><p>Hi ${first},</p><p>Thank you for reaching out to VandLabs. We have received your enquiry about <strong>${escapeHtml(d.service)}</strong> and will be in touch soon.</p><p>— VandLabs<br/><a href="https://www.vandlabs.com">vandlabs.com</a></p></div>`,
         text: `Hi ${d.name.split(" ")[0]},\n\nThank you for reaching out to VandLabs. We have received your enquiry about ${d.service} and will be in touch soon.\n\n— VandLabs`,
       }).then(
         () => undefined,

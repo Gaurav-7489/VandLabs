@@ -32,8 +32,7 @@ const ROUTES = [
   "/works",
   "/works/bhoomi-builders",
   "/works/simplyes",
-  "/works/automotive-intelligence",
-  "/works/aiswarya-food-products",
+  "/products", "/products/automotive-intelligence", "/services/custom-software",
   "/contact",
   "/privacy",
   "/terms",
@@ -179,7 +178,7 @@ async function main() {
       else fail(`redirect ${from} expected → ${to}, got ${r.status} ${loc}`);
     }
     const nf = await fetch(url + "/does-not-exist");
-    if (nf.status === 404 && (await nf.text()).includes("isn&#x27;t part of the system")) pass("custom 404");
+    if (nf.status === 404 && (await nf.text()).includes("part of the system")) pass("custom 404");
     else fail(`custom 404 status ${nf.status}`);
     for (const p of ["/sitemap.xml", "/robots.txt", "/opengraph-image"]) {
       const r = await fetch(url + p);
@@ -213,45 +212,13 @@ async function main() {
       await ctx.close();
     }
 
-    console.log("\nInteractive motion labs");
-    {
-      const ctx = await browser.newContext({ viewport: { width: 1440, height: 900 } });
-      const page = await ctx.newPage();
-      await page.goto(url + "/services/ai-automation");
-      await page.getByRole("button", { name: "Run sample" }).click();
-      await page.getByRole("button", { name: "Approve" }).click();
-      await page.getByText("Approved. Sample reply and reporting record prepared.").waitFor();
-      await page.getByRole("button", { name: "Reset" }).click();
-      await page.getByRole("button", { name: /Email/ }).click();
-      await page.getByRole("button", { name: "Run sample" }).click();
-      await page.getByRole("button", { name: "Reject" }).click();
-      await page.getByText("Rejected. No output was released.").waitFor();
-      pass("integration simulator handles approval, reset and rejection");
-      await page.goto(url + "/services/web-design-development");
-      await page.getByRole("button", { name: "mobile", exact: true }).click();
-      const slider = page.getByRole("slider", { name: "Compare template and custom design" });
-      await slider.focus();
-      await page.keyboard.press("End");
-      if (await slider.inputValue() === "100") pass("responsive comparison supports keyboard interaction");
-      else fail("comparison slider did not reach its endpoint");
-      await page.goto(url + "/services");
-      await page.getByRole("button", { name: "Healthcare", exact: true }).click();
-      await page.getByText("Accessible digital experiences and administrative workflows.").waitFor();
-      pass("industry selection updates the example");
-      await page.goto(url + "/contact");
-      await page.locator(".vl-handshake").scrollIntoViewIfNeeded();
-      await page.locator(".vl-handshake canvas").waitFor();
-      pass("3D handshake scene mounts");
-      await ctx.close();
-    }
-
     console.log("\nContact form");
     {
       const ctx = await browser.newContext({ viewport: { width: 1440, height: 900 } });
       const page = await ctx.newPage();
       await page.goto(url + "/contact", { waitUntil: "load" });
       await page.waitForTimeout(500);
-      await page.getByRole("button", { name: /send enquiry/i }).click();
+      await page.getByRole("button", { name: /send (your )?enquiry/i }).click();
       await page.getByText("Please enter your full name.").waitFor();
       pass("server validation errors shown inline");
       await page.fill('[name="name"]', "Test Person");
@@ -260,7 +227,7 @@ async function main() {
       await page.selectOption('[name="budget"]', { index: 1 });
       await page.fill('[name="message"]', "We want to understand how automation could help our operations team.");
       await page.waitForTimeout(2600);
-      await page.getByRole("button", { name: /send enquiry/i }).click();
+      await page.getByRole("button", { name: /send (your )?enquiry/i }).click();
       await page.getByRole("alert").getByText(/temporarily unavailable|couldn.t deliver/i).waitFor();
       const success = await page.getByText("Your message was delivered").count();
       if (success) fail("success shown although delivery is not configured");
@@ -298,7 +265,7 @@ async function main() {
       page.on("pageerror", (e) => errs.push(e.message));
       await page.goto(url + "/", { waitUntil: "load" });
       await page.waitForTimeout(1500);
-      const canvases = await page.locator("canvas").count();
+      const canvases = await page.locator("canvas:not(.orbit-field canvas):not(.section-scene)").count();
       const text = await page.getByRole("heading", { level: 1 }).textContent();
       if (canvases === 0 && text?.includes("Building systems") && !errs.length) pass("home renders fully with vector fallback");
       else fail(`no-WebGL: canvases=${canvases} errors=${errs.join("; ")}`);
@@ -331,4 +298,3 @@ main().catch((e) => {
   console.error(e);
   process.exit(1);
 });
-

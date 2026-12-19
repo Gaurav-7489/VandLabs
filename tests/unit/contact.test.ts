@@ -8,7 +8,7 @@ const valid = {
   name: "Ada Lovelace",
   email: "ada@example.com",
   company: "Analytical Engines",
-  service: "AI Engineering & Automation",
+  service: "AI Engineering and Automation",
   budget: "$15k – $40k",
   message: "We want to automate our weekly reporting workflow end to end.",
   website: "",
