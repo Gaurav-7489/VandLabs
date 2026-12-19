@@ -56,7 +56,7 @@ export default function AboutPage() {
         </h2>
         <div className="grid gap-px bg-line md:grid-cols-3">
           {pillars.map((p) => (
-            <div key={p.title} className="bg-ink p-8 md:p-10">
+            <div key={p.title} className="bg-ink/80 p-8 md:p-10">
               <h3 className="text-[clamp(1.4rem,2vw,1.9rem)] font-medium tracking-tight">{p.title}</h3>
               <p className="mt-4 text-[15px] leading-relaxed text-mute">{p.body}</p>
             </div>

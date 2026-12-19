@@ -8,6 +8,7 @@ import { RevealObserver } from "@/components/layout/RevealObserver";
 import { ScrollFx } from "@/components/layout/ScrollFx";
 import { ScrollProgress } from "@/components/layout/ScrollProgress";
 import { Cursor } from "@/components/layout/Cursor";
+import { SiteBackground } from "@/components/layout/SiteBackground";
 import { site } from "@/lib/content";
 import { JsonLd, organizationLd } from "@/lib/seo";
 
@@ -29,14 +30,15 @@ export const metadata: Metadata = {
 };
 
 export const viewport: Viewport = {
-  themeColor: "#f4f2ed",
-  colorScheme: "light",
+  themeColor: "#111112",
+  colorScheme: "dark",
 };
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
     <html lang="en" className={`${display.variable} ${mono.variable}`}>
-      <body className="bg-ink text-fg">
+      <body className="text-fg">
+        <SiteBackground />
         <SmoothScroll />
         <RevealObserver />
         <ScrollFx />

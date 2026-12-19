@@ -6,7 +6,7 @@ import { SectionHead } from "@/components/ui/SectionHead";
 function StudioComposition() {
   return (
     <svg viewBox="0 0 600 440" className="h-full w-full" aria-hidden>
-      <g stroke="#141414" strokeOpacity=".12">
+      <g stroke="currentColor" strokeOpacity=".12">
         {Array.from({ length: 13 }, (_, i) => (
           <line key={`v${i}`} x1={i * 50} y1="0" x2={i * 50} y2="440" />
         ))}
@@ -14,7 +14,7 @@ function StudioComposition() {
           <line key={`h${i}`} x1="0" y1={i * 55} x2="600" y2={i * 55} />
         ))}
       </g>
-      <g fill="none" stroke="#141414" strokeWidth="1.2">
+      <g fill="none" stroke="currentColor" strokeWidth="1.2">
         <circle className="draw" style={{ ["--len" as string]: 1100 }} cx="300" cy="220" r="170" />
         <rect className="draw" style={{ ["--len" as string]: 1000, ["--d" as string]: "200ms" }} x="180" y="100" width="240" height="240" />
         <line className="draw" style={{ ["--len" as string]: 500, ["--d" as string]: "350ms" }} x1="130" y1="390" x2="470" y2="50" />
@@ -25,10 +25,10 @@ function StudioComposition() {
         <circle cx="300" cy="220" r="205" fill="none" stroke="#ff650f" strokeWidth="1" strokeDasharray="2 10" />
       </g>
       <rect x="292" y="212" width="16" height="16" fill="#ff650f" />
-      <text x="24" y="412" fontFamily="var(--font-display)" fontWeight="600" fontSize="72" letterSpacing="-4" fill="#141414">
+      <text x="24" y="412" fontFamily="var(--font-display)" fontWeight="600" fontSize="72" letterSpacing="-4" fill="currentColor">
         Aa
       </text>
-      <g fontFamily="var(--font-code)" fontSize="10" letterSpacing="1" fill="#686864">
+      <g fontFamily="var(--font-code)" fontSize="10" letterSpacing="1" fill="currentColor" fillOpacity=".6">
         <text x="24" y="30">GRID 12 × 8</text>
         <text x="476" y="30">R 170 / 60</text>
         <text x="476" y="412">IDENTITY</text>

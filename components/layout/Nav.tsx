@@ -90,7 +90,7 @@ export function Nav() {
           hidden && !open ? "-translate-y-full" : "translate-y-0"
         }`}
       >
-        <div className={`border-b bg-ink transition-[border-color] duration-500 ${scrolled || open ? "border-line-2" : "border-line"}`}>
+        <div className={`border-b bg-ink/55 backdrop-blur-md transition-[border-color] duration-500 ${scrolled || open ? "border-line-2" : "border-line"}`}>
           <div className="container-x grid h-16 grid-cols-[1fr_auto] items-center gap-6 lg:h-[66px] lg:grid-cols-[1fr_auto_1fr]">
             <div className="flex items-center gap-8">
               <Link href="/" aria-label="VandLabs home" className="relative z-10">
@@ -172,7 +172,7 @@ export function Nav() {
             role="dialog"
             aria-modal="true"
             aria-label="Site menu"
-            className="fixed inset-0 z-40 overflow-y-auto bg-ink"
+            className="fixed inset-0 z-40 overflow-y-auto bg-ink/85 backdrop-blur-xl"
             initial={{ clipPath: "inset(0 0 100% 0)" }}
             animate={{ clipPath: "inset(0 0 0% 0)" }}
             exit={{ clipPath: "inset(0 0 100% 0)" }}

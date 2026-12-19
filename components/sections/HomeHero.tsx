@@ -15,14 +15,14 @@ const StructureScene = dynamic(() => import("@/components/three/StructureScene")
 function StructureDrawing() {
   return (
     <svg viewBox="0 0 400 400" className="absolute left-1/2 top-1/2 w-[72%] max-w-[520px] -translate-x-1/2 -translate-y-1/2" aria-hidden>
-      <g fill="none" stroke="#141414" strokeWidth="1.2">
+      <g fill="none" stroke="currentColor" strokeWidth="1.2">
         <rect x="70" y="70" width="260" height="260" transform="rotate(8 200 200)" />
         <rect x="108" y="108" width="184" height="184" transform="rotate(-14 200 200)" />
         <rect x="142" y="142" width="116" height="116" transform="rotate(45 200 200)" />
-        <rect x="186" y="186" width="28" height="28" fill="#141414" />
+        <rect x="186" y="186" width="28" height="28" fill="currentColor" />
       </g>
       <line x1="200" y1="10" x2="200" y2="390" stroke="#ff650f" strokeWidth="3" />
-      <g stroke="#141414" strokeOpacity=".25">
+      <g stroke="currentColor" strokeOpacity=".25">
         <line x1="0" y1="200" x2="400" y2="200" />
       </g>
     </svg>
