@@ -6,11 +6,16 @@ import { reach } from "@/lib/content";
 import { useScrollProgress } from "@/lib/hooks";
 import { usePointer, useSceneGate } from "@/components/three/gate";
 import { ZoomTunnel } from "@/components/home/ZoomTunnel";
+import { LiquidReveal } from "@/components/home/LiquidReveal";
 
-// scroll lengths, in viewport heights: the zoom-through tunnel, then the flight itself
+// scroll lengths, in viewport heights: the zoom-through tunnel, the liquid VandLabs reveal in the
+// sky, then the flight itself
 const TUNNEL_VH = 160;
+const REVEAL_VH = 140;
 const FLIGHT_VH = 180;
-const TUNNEL_SHARE = TUNNEL_VH / (TUNNEL_VH + FLIGHT_VH);
+const INTRO_VH = TUNNEL_VH + REVEAL_VH;
+const TUNNEL_END = TUNNEL_VH / (INTRO_VH + FLIGHT_VH);
+const REVEAL_END = INTRO_VH / (INTRO_VH + FLIGHT_VH);
 
 /** A read-only view of a 0–1 progress ref, remapped to the part between from and to. */
 function slice(source: RefObject<number>, from: number, to: number): RefObject<number> {
@@ -48,7 +53,7 @@ class FlightBoundary extends Component<{ children: ReactNode }, { failed: boolea
 
 /**
  * The globe flight. A tall section with a pinned full-screen canvas. It opens by zooming through a
- * tunnel of the studio's disciplines, which gives way to the sky; scrolling on climbs
+ * tunnel of the studio's disciplines, which melts into the sky where VandLabs fills with liquid; scrolling on climbs
  * from a dusk sky, up through the clouds, to the Earth with routes from the studio to each client.
  * Captions cross-fade with the flight; they are written straight to the DOM, and only while the
  * section is on screen, so the rest of the page pays nothing for it.
@@ -58,8 +63,9 @@ export function GlobeFlight() {
   const [gateRef, gate] = useSceneGate<HTMLDivElement>("450px");
   // with reduced motion there is no tunnel: the flight starts at the top
   const tunnel = !gate.reduced;
-  const tunnelProgress = useMemo(() => slice(scroll, 0, TUNNEL_SHARE), [scroll]);
-  const progress = useMemo(() => (tunnel ? slice(scroll, TUNNEL_SHARE, 1) : scroll), [scroll, tunnel]);
+  const tunnelProgress = useMemo(() => slice(scroll, 0, TUNNEL_END), [scroll]);
+  const revealProgress = useMemo(() => slice(scroll, TUNNEL_END, REVEAL_END), [scroll]);
+  const progress = useMemo(() => (tunnel ? slice(scroll, REVEAL_END, 1) : scroll), [scroll, tunnel]);
   const pointer = usePointer();
   const skyText = useRef<HTMLDivElement>(null);
   const globeText = useRef<HTMLDivElement>(null);
@@ -86,7 +92,8 @@ export function GlobeFlight() {
       if (raw === last) { raf = requestAnimationFrame(loop); return; }
       last = raw;
       const p = progress.current ?? 0;
-      const a = 1 - smooth(0.16, 0.32, p);
+      // the sky caption arrives as the VandLabs reveal flows away
+      const a = (1 - smooth(0.16, 0.32, p)) * (tunnel ? smooth(0.9, 1, revealProgress.current ?? 0) : 1);
       const b = smooth(0.76, 0.9, p);
       const backdrop = gateRef.current;
       const rise = smooth(0.36, 0.85, p);
@@ -109,14 +116,14 @@ export function GlobeFlight() {
     };
     raf = requestAnimationFrame(loop);
     return () => cancelAnimationFrame(raf);
-  }, [gate.active, gate.reduced, gateRef, progress, scroll]);
+  }, [gate.active, gate.reduced, gateRef, progress, revealProgress, scroll, tunnel]);
 
   return (
     <section aria-labelledby="flight-title" className="theme-dark relative">
       <div
         ref={trackRef}
         className={`relative ${gate.reduced ? "h-[100svh]" : "motion-reduce:h-[100svh]"}`}
-        style={gate.reduced ? undefined : { height: `${100 + TUNNEL_VH + FLIGHT_VH}svh` }}
+        style={gate.reduced ? undefined : { height: `${100 + INTRO_VH + FLIGHT_VH}svh` }}
       >
         <div ref={gateRef} className="sticky top-0 h-[100svh] overflow-hidden bg-black">
           {gate.mount && !gate.reduced ? (
@@ -125,6 +132,7 @@ export function GlobeFlight() {
             </FlightBoundary>
           ) : <FlightBackdrop />}
 
+          {tunnel && <LiquidReveal progress={revealProgress} active={gate.active} />}
           {tunnel && <ZoomTunnel progress={tunnelProgress} active={gate.active} low={gate.low} />}
 
           {/* the flight dissolves into the black page below, and a soft vignette keeps captions readable */}

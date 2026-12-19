@@ -57,6 +57,9 @@ float hash(vec2 p) { return fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.5453);
 
 void main() {
   vec2 p = (gl_FragCoord.xy - 0.5 * uRes) / min(uRes.x, uRes.y) - uCenter;
+  // leaving the tunnel, the picture melts: ripples that grow with the exit
+  float melt = uExit * uExit;
+  p += melt * 0.09 * vec2(sin(p.y * 9.0 + uTravel * 2.0), cos(p.x * 8.0 - uTravel * 1.7));
   float r = max(length(p), 1e-4);
   float z = 0.34 / r;                          // depth down the tunnel
   float a = atan(p.y, p.x) / TAU;              // -0.5 .. 0.5 around the wall
