@@ -6,6 +6,12 @@ import { JsonLd, pageMetadata } from "@/lib/seo";
 import { PageHero } from "@/components/ui/PageHero";
 import { Contact as FinalCta } from "@/components/home/Contact";
 import { Item, Reveal, SplitHeading, Stagger } from "@/components/motion";
+import { OrbTilt } from "@/components/services/OrbTilt";
+import { ServiceParticleField } from "@/components/services/ServiceParticleField";
+
+/* The AI Engineering and Automation page opts in to two additions: a pointer tilt on its orb
+   artwork and a particle-wave background. Every other service page is unchanged. */
+const INTERACTIVE = "ai-automation";
 
 export const dynamicParams = false;
 
@@ -41,6 +47,7 @@ export default async function ServicePage({ params }: { params: Promise<{ slug: 
 
   return (
     <>
+      {s.slug === INTERACTIVE ? <ServiceParticleField /> : null}
       <PageHero
         theme={chapter}
         label={`${s.index} · ${divisions[s.division].name}`}
@@ -52,7 +59,13 @@ export default async function ServicePage({ params }: { params: Promise<{ slug: 
         ]}
         aside={
           <div className="relative aspect-[4/3] overflow-hidden border border-line bg-ink-2 lg:aspect-[4/5]">
-            <Image src={s.image.src} alt={s.image.alt} fill priority sizes="(min-width: 1024px) 40vw, 100vw" className="object-cover" />
+            {s.slug === INTERACTIVE ? (
+              <OrbTilt>
+                <Image src={s.image.src} alt={s.image.alt} fill priority sizes="(min-width: 1024px) 40vw, 100vw" className="object-cover" />
+              </OrbTilt>
+            ) : (
+              <Image src={s.image.src} alt={s.image.alt} fill priority sizes="(min-width: 1024px) 40vw, 100vw" className="object-cover" />
+            )}
           </div>
         }
       >
