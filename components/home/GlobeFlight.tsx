@@ -1,10 +1,30 @@
 "use client";
 
 import dynamic from "next/dynamic";
-import { Component, useEffect, useRef, type ReactNode } from "react";
+import { Component, useEffect, useMemo, useRef, type ReactNode, type RefObject } from "react";
 import { reach } from "@/lib/content";
 import { useScrollProgress } from "@/lib/hooks";
 import { usePointer, useSceneGate } from "@/components/three/gate";
+import { ZoomTunnel } from "@/components/home/ZoomTunnel";
+import { LiquidReveal } from "@/components/home/LiquidReveal";
+
+// scroll lengths, in viewport heights: the zoom-through tunnel, the liquid VandLabs reveal in the
+// sky, then the flight itself
+const TUNNEL_VH = 160;
+const REVEAL_VH = 140;
+const FLIGHT_VH = 180;
+const INTRO_VH = TUNNEL_VH + REVEAL_VH;
+const TUNNEL_END = TUNNEL_VH / (INTRO_VH + FLIGHT_VH);
+const REVEAL_END = INTRO_VH / (INTRO_VH + FLIGHT_VH);
+
+/** A read-only view of a 0–1 progress ref, remapped to the part between from and to. */
+function slice(source: RefObject<number>, from: number, to: number): RefObject<number> {
+  return {
+    get current() {
+      return Math.min(1, Math.max(0, ((source.current ?? 0) - from) / (to - from)));
+    },
+  } as RefObject<number>;
+}
 
 // smoothstep, kept here so this section never pulls three.js into the page bundle
 const smooth = (a: number, b: number, v: number) => {
@@ -32,14 +52,20 @@ class FlightBoundary extends Component<{ children: ReactNode }, { failed: boolea
 }
 
 /**
- * The globe flight. A tall section with a pinned full-screen canvas: scrolling through it climbs
+ * The globe flight. A tall section with a pinned full-screen canvas. It opens by zooming through a
+ * tunnel of the studio's disciplines, which melts into the sky where VandLabs fills with liquid; scrolling on climbs
  * from a dusk sky, up through the clouds, to the Earth with routes from the studio to each client.
  * Captions cross-fade with the flight; they are written straight to the DOM, and only while the
  * section is on screen, so the rest of the page pays nothing for it.
  */
 export function GlobeFlight() {
-  const [trackRef, progress] = useScrollProgress<HTMLDivElement>("pinned");
+  const [trackRef, scroll] = useScrollProgress<HTMLDivElement>("pinned");
   const [gateRef, gate] = useSceneGate<HTMLDivElement>("450px");
+  // with reduced motion there is no tunnel: the flight starts at the top
+  const tunnel = !gate.reduced;
+  const tunnelProgress = useMemo(() => slice(scroll, 0, TUNNEL_END), [scroll]);
+  const revealProgress = useMemo(() => slice(scroll, TUNNEL_END, REVEAL_END), [scroll]);
+  const progress = useMemo(() => (tunnel ? slice(scroll, REVEAL_END, 1) : scroll), [scroll, tunnel]);
   const pointer = usePointer();
   const skyText = useRef<HTMLDivElement>(null);
   const globeText = useRef<HTMLDivElement>(null);
@@ -62,10 +88,12 @@ export function GlobeFlight() {
     let raf = 0;
     let last = -1;
     const loop = () => {
+      const raw = scroll.current ?? 0;
+      if (raw === last) { raf = requestAnimationFrame(loop); return; }
+      last = raw;
       const p = progress.current ?? 0;
-      if (p === last) { raf = requestAnimationFrame(loop); return; }
-      last = p;
-      const a = 1 - smooth(0.16, 0.32, p);
+      // the sky caption arrives as the VandLabs reveal flows away
+      const a = (1 - smooth(0.16, 0.32, p)) * (tunnel ? smooth(0.9, 1, revealProgress.current ?? 0) : 1);
       const b = smooth(0.76, 0.9, p);
       const backdrop = gateRef.current;
       const rise = smooth(0.36, 0.85, p);
@@ -83,22 +111,29 @@ export function GlobeFlight() {
         globeText.current.style.opacity = String(b);
         globeText.current.style.transform = `translate3d(0, ${(1 - b) * 40}px, 0)`;
       }
-      if (bar.current) bar.current.style.transform = `scaleX(${p})`;
+      if (bar.current) bar.current.style.transform = `scaleX(${raw})`;
       raf = requestAnimationFrame(loop);
     };
     raf = requestAnimationFrame(loop);
     return () => cancelAnimationFrame(raf);
-  }, [gate.active, gate.reduced, gateRef, progress]);
+  }, [gate.active, gate.reduced, gateRef, progress, revealProgress, scroll, tunnel]);
 
   return (
     <section aria-labelledby="flight-title" className="theme-dark relative">
-      <div ref={trackRef} className={`relative ${gate.reduced ? "h-[100svh]" : "h-[280svh] motion-reduce:h-[100svh]"}`}>
+      <div
+        ref={trackRef}
+        className={`relative ${gate.reduced ? "h-[100svh]" : "motion-reduce:h-[100svh]"}`}
+        style={gate.reduced ? undefined : { height: `${100 + INTRO_VH + FLIGHT_VH}svh` }}
+      >
         <div ref={gateRef} className="sticky top-0 h-[100svh] overflow-hidden bg-black">
           {gate.mount && !gate.reduced ? (
             <FlightBoundary>
               <GlobeScene progress={progress} pointer={pointer} places={reach} active={gate.active} reduced={gate.reduced} low={gate.low} />
             </FlightBoundary>
           ) : <FlightBackdrop />}
+
+          {tunnel && <LiquidReveal progress={revealProgress} active={gate.active} />}
+          {tunnel && <ZoomTunnel progress={tunnelProgress} active={gate.active} low={gate.low} />}
 
           {/* the flight dissolves into the black page below, and a soft vignette keeps captions readable */}
           <div className="fade-down pointer-events-none absolute inset-x-0 bottom-0 z-[1] h-[34%]" aria-hidden />
