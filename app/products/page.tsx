@@ -5,6 +5,8 @@ import { pageMetadata } from "@/lib/seo";
 import { PageHero } from "@/components/ui/PageHero";
 import { ProductPreview } from "@/components/home/ProductPreview";
 import { Contact as FinalCta } from "@/components/home/Contact";
+import { ProductHeroVisual } from "@/components/products/ProductHeroVisual";
+import { DottedWave } from "@/components/products/DottedWave";
 
 export const metadata = pageMetadata({
   title: "Products",
@@ -22,8 +24,15 @@ export default function ProductsPage() {
         title="Software we build for real operations."
         intro="Alongside client work, VandLabs builds its own products. They are where our Studio and Intelligence work meets in one system."
         crumbs={[{ label: "Products", href: "/products" }]}
+        aside={<ProductHeroVisual />}
       />
-      <section data-theme="graphite" aria-label="Products" className="pb-20 md:pb-28">
+      {/* The bottom padding holds the dotted wave's own band, clear of the cards above. */}
+      <section
+        data-theme="graphite"
+        aria-label="Products"
+        className="relative pb-[calc(var(--wave-h)+2.5rem)]"
+        style={{ ["--wave-h" as string]: "clamp(110px, 11vw, 170px)" }}
+      >
         <div className="container-x">
           {products.map((p) => (
             <article key={p.slug} className="mb-6 grid overflow-hidden border border-line lg:grid-cols-12">
@@ -46,6 +55,7 @@ export default function ProductsPage() {
             </article>
           ))}
         </div>
+        <DottedWave />
       </section>
       <FinalCta />
     </>

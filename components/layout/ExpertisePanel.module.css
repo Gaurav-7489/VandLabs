@@ -1,0 +1,72 @@
+/* The opened Expertise panel in the desktop navigation (components/layout/Nav.tsx).
+   Additive only: the panel's motion entrance, contents and behaviour are unchanged. */
+
+/* A restrained glass surface in the panel's own (inverted) palette: mostly opaque, one blur. */
+.panel {
+  background: var(--color-ink-2);
+  box-shadow:
+    0 1px 0 rgb(255 255 255 / 0.04) inset,
+    var(--shadow-float);
+}
+@supports ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
+  .panel {
+    background: color-mix(in srgb, var(--color-ink-2) 86%, transparent);
+    -webkit-backdrop-filter: blur(14px) saturate(140%);
+    backdrop-filter: blur(14px) saturate(140%);
+  }
+}
+
+/* Children settle in once as the panel opens: opacity and 4px, about 250ms in all.
+   They are interactive from the first frame. */
+.reveal {
+  animation: expertise-item 160ms var(--ease-out) both;
+  animation-delay: calc(var(--i, 0) * 6ms);
+}
+@keyframes expertise-item {
+  from {
+    opacity: 0;
+    transform: translate3d(0, 4px, 0);
+  }
+}
+
+/* Item hover/focus: a soft fill inside the existing row, drawn outside the text box so nothing
+   in the row moves or changes size. */
+.item {
+  position: relative;
+  isolation: isolate;
+}
+.item::before {
+  content: "";
+  position: absolute;
+  inset: 2px -10px;
+  z-index: -1;
+  background: color-mix(in srgb, var(--color-fg) 6%, transparent);
+  opacity: 0;
+  transition: opacity 160ms var(--ease-out);
+}
+.item:hover::before,
+.item:focus-visible::before {
+  opacity: 1;
+}
+
+/* The existing arrow also nudges along (transform only, no layout change) and shows on focus. */
+.arrow {
+  transition:
+    opacity 200ms var(--ease-out),
+    transform 200ms var(--ease-out);
+}
+.item:hover .arrow,
+.item:focus-visible .arrow {
+  opacity: 1;
+  transform: translate3d(2px, 0, 0);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .reveal {
+    animation: none;
+  }
+  .item:hover .arrow,
+  .item:focus-visible .arrow {
+    transform: none;
+  }
+}

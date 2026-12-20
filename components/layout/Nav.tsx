@@ -8,6 +8,7 @@ import { ChevronDown } from "lucide-react";
 import { Logo } from "@/components/ui/Logo";
 import { ThemeToggle } from "@/components/layout/ThemeToggle";
 import { divisions, expertiseMenu, nav, site } from "@/lib/content";
+import expStyles from "./ExpertisePanel.module.css";
 
 const EASE = [0.22, 1, 0.36, 1] as const;
 
@@ -170,7 +171,7 @@ export function Nav() {
                     {expertise && (
                       <motion.div
                         id={panelId}
-                        className="absolute left-1/2 top-[calc(100%+14px)] w-[min(640px,80vw)] border border-line-2 bg-ink-2 shadow-[var(--shadow-lift)]"
+                        className={`absolute left-1/2 top-[calc(100%+14px)] w-[min(640px,80vw)] border border-line-2 ${expStyles.panel}`}
                         initial={{ opacity: 0, y: -6, x: "-50%" }}
                         animate={{ opacity: 1, y: 0, x: "-50%" }}
                         exit={{ opacity: 0, y: -4, x: "-50%", transition: { duration: 0.14 } }}
@@ -182,7 +183,8 @@ export function Nav() {
                               <Link
                                 href={group.href}
                                 onClick={() => setExpertise(false)}
-                                className="group flex items-baseline justify-between gap-3 border-b border-line pb-4"
+                                className={`group flex items-baseline justify-between gap-3 border-b border-line pb-4 ${expStyles.reveal}`}
+                                style={{ ["--i" as string]: gi * 8 }}
                               >
                                 <span>
                                   <span className="block text-[13px] font-semibold uppercase tracking-[0.08em] text-fg">{divisions[group.division].name}</span>
@@ -193,15 +195,15 @@ export function Nav() {
                                 </span>
                               </Link>
                               <ul className="mt-3">
-                                {group.items.map((item) => (
-                                  <li key={item.href}>
+                                {group.items.map((item, ii) => (
+                                  <li key={item.href} className={expStyles.reveal} style={{ ["--i" as string]: gi * 8 + ii + 1 }}>
                                     <Link
                                       href={item.href}
                                       onClick={() => setExpertise(false)}
-                                      className="group flex min-h-10 items-center justify-between text-[15px] text-fg"
+                                      className={`group flex min-h-10 items-center justify-between text-[15px] text-fg ${expStyles.item}`}
                                     >
                                       <span className="transition-transform duration-200 group-hover:translate-x-1">{item.label}</span>
-                                      <span className="text-mute opacity-0 transition-opacity duration-200 group-hover:opacity-100" aria-hidden>
+                                      <span className={`text-mute opacity-0 transition-opacity duration-200 group-hover:opacity-100 ${expStyles.arrow}`} aria-hidden>
                                         →
                                       </span>
                                     </Link>
@@ -214,7 +216,8 @@ export function Nav() {
                         <Link
                           href="/services"
                           onClick={() => setExpertise(false)}
-                          className="flex items-center justify-between border-t border-line px-6 py-3.5 text-[14px] text-mute hover:text-fg"
+                          className={`flex items-center justify-between border-t border-line px-6 py-3.5 text-[14px] text-mute hover:text-fg ${expStyles.reveal}`}
+                          style={{ ["--i" as string]: 16 }}
                         >
                           All services <span aria-hidden>→</span>
                         </Link>

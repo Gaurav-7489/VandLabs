@@ -4,6 +4,7 @@ import { automotive, works } from "@/lib/content";
 import { pageMetadata } from "@/lib/seo";
 import { PageHero } from "@/components/ui/PageHero";
 import { ProductPreview } from "@/components/home/ProductPreview";
+import { PointerDepth } from "@/components/ui/PointerDepth";
 import { Contact as FinalCta } from "@/components/home/Contact";
 import { Item, Stagger } from "@/components/motion";
 
@@ -79,7 +80,9 @@ export default function WorksPage() {
             </Link>
           </div>
           <div className="border border-line bg-ink-2 p-4 md:p-6 lg:col-span-7">
-            <ProductPreview />
+            <PointerDepth shift={2}>
+              <ProductPreview depth />
+            </PointerDepth>
           </div>
         </div>
       </section>

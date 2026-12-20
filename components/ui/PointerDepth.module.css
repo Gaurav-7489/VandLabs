@@ -1,0 +1,35 @@
+/* Pointer depth (components/ui/PointerDepth.tsx). Scoped to this module.
+   The root receives --px / --py in -1..1 from the pointer; at rest both are 0, so every
+   transform below resolves to the untouched composition. */
+
+.root {
+  --px: 0;
+  --py: 0;
+}
+
+/* The whole composition shifts a little; layers inside shift further (parallax). Translation
+   only: a 3D rotation would resample the screenshots and soften their interface text. */
+.tilt {
+  transform: translate3d(calc(var(--px) * var(--shift, 2px)), calc(var(--py) * var(--shift, 2px)), 0);
+  transition: transform 700ms var(--ease-out);
+}
+
+/* A layer drifts by up to --depth with the pointer, so stacked screenshots separate slightly. */
+.layer {
+  transform: translate3d(calc(var(--px) * var(--depth, 0px)), calc(var(--py) * var(--depth, 0px)), 0);
+  transition: transform 700ms var(--ease-out);
+}
+
+/* While the pointer is over it, follow quickly; on leave the longer return above applies. */
+.root[data-active] .tilt,
+.root[data-active] .layer {
+  transition-duration: 180ms;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .tilt,
+  .layer {
+    transform: none;
+    transition: none;
+  }
+}

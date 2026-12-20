@@ -3,6 +3,7 @@ import { divisions, manifesto, principles, pillars, site } from "@/lib/content";
 import { pageMetadata } from "@/lib/seo";
 import { PageHero } from "@/components/ui/PageHero";
 import { ZeroGravity } from "@/components/ui/ZeroGravity";
+import { CapsuleText } from "@/components/about/CapsuleText";
 import { Contact as FinalCta } from "@/components/home/Contact";
 import { Item, Reveal, SplitHeading, Stagger } from "@/components/motion";
 
@@ -15,6 +16,13 @@ export const metadata = pageMetadata({
 });
 
 const img = (n: string) => `/images/disciplines/fabric/${n}.webp`;
+/* Decorative capsules for the first "How we think" paragraph, each set before the word it shows. */
+const thinkCapsules = [
+  { before: "interface", src: "/images/about-capsules/interface.webp" },
+  { before: "observation", src: "/images/about-capsules/observation.webp" },
+  { before: "infrastructure", src: "/images/about-capsules/infrastructure.webp" },
+];
+
 const disciplines = [
   { label: "Strategy", image: img("strategy") },
   { label: "Brand identity", image: img("brand-identity") },
@@ -44,7 +52,7 @@ export default function AboutPage() {
           <div className="space-y-8 lg:col-span-9">
             {manifesto.map((p, i) => (
               <p key={i} className={i === 0 ? "t-h2 max-w-[30ch] font-medium" : "t-body max-w-[62ch] text-mute"} data-reveal>
-                {p}
+                {i === 0 ? <CapsuleText text={p} capsules={thinkCapsules} /> : p}
               </p>
             ))}
           </div>
