@@ -4,6 +4,7 @@ import { pageMetadata } from "@/lib/seo";
 import { PageHero } from "@/components/ui/PageHero";
 import { ZeroGravity } from "@/components/ui/ZeroGravity";
 import { CapsuleText } from "@/components/about/CapsuleText";
+import { ParticleTwist } from "@/components/about/ParticleTwist";
 import { Contact as FinalCta } from "@/components/home/Contact";
 import { Item, Reveal, SplitHeading, Stagger } from "@/components/motion";
 
@@ -58,6 +59,9 @@ export default function AboutPage() {
           </div>
         </div>
       </section>
+
+      {/* decorative particle band in the space between the two sections */}
+      <ParticleTwist />
 
       <section data-theme="night" aria-labelledby="disciplines-title" className="py-16 md:py-24">
         <div className="container-x">
