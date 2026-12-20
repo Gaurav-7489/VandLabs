@@ -3,6 +3,7 @@ import { Hero } from "@/components/home/Hero";
 import { SelectedWork } from "@/components/home/SelectedWork";
 import { Divisions } from "@/components/home/Divisions";
 import { Expertise } from "@/components/home/Expertise";
+import { Statement } from "@/components/home/Statement";
 import { ProductWalkthrough } from "@/components/home/ProductWalkthrough";
 import { Process } from "@/components/home/Process";
 import { GlobeFlight } from "@/components/home/GlobeFlight";
@@ -18,6 +19,7 @@ export default function HomePage() {
       <Hero />
       <SelectedWork />
       <Divisions />
+      <Statement />
       <Expertise />
       <ProductWalkthrough />
       <IntelligenceShowcase />

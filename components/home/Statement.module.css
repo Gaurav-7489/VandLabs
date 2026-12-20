@@ -1,0 +1,120 @@
+/* Homepage statement (components/home/Statement.tsx). Every rule is scoped to this module. */
+
+/* The type size lives on the stage so the container query below can measure in the same em. */
+.stage {
+  container-type: inline-size;
+  font-size: clamp(2rem, 0.9rem + 4.1vw, 5rem);
+}
+
+.statement {
+  margin-inline: auto;
+  max-width: 15.5em;
+  font-size: 1em;
+  font-weight: 800;
+  font-stretch: 88%;
+  line-height: 1.04;
+  letter-spacing: -0.01em;
+  text-transform: uppercase;
+  text-align: center;
+  text-wrap: balance;
+  color: var(--color-fg);
+}
+
+/* On wide screens the sentence is set in three deliberate lines, one clause each; narrower
+   screens let it wrap naturally. */
+.wideBreak {
+  display: none;
+}
+@media (min-width: 1200px) {
+  .statement {
+    max-width: none;
+  }
+  .wideBreak {
+    display: inline;
+  }
+}
+
+/* A capsule and the word after it never part; the group itself is short enough for 320px. */
+.group {
+  white-space: nowrap;
+}
+
+/* With very large text on a narrow screen a capsule and its word no longer fit on one line:
+   let them part, and let an over-long word break, rather than push the page sideways. */
+@container (max-width: 8.5em) {
+  .group {
+    white-space: normal;
+  }
+  .statement {
+    overflow-wrap: anywhere;
+    hyphens: auto;
+  }
+}
+
+/* The outer capsule is fixed in size (in em, so it scales with the type) and reserves its space
+   before the image arrives; only the layers inside it move. Height ≈ the cap height of the face. */
+.capsule {
+  position: relative;
+  display: inline-block;
+  width: 1.62em;
+  height: 0.72em;
+  margin-inline: 0.04em;
+  vertical-align: baseline;
+  border-radius: 999px;
+  clip-path: inset(0 round 999px);
+  background: var(--color-ink-3);
+}
+/* A hairline in the site's line colour keeps dark images from dissolving into the page. */
+.capsule::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  box-shadow: inset 0 0 0 1px var(--color-line-2);
+  pointer-events: none;
+}
+
+.layer {
+  position: absolute;
+  inset: 0;
+  transition:
+    opacity 400ms var(--ease-out),
+    transform 400ms var(--ease-out);
+  transition-delay: calc(var(--i, 0) * 90ms);
+}
+
+.image {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  /* Rest on a slightly tighter crop; hover reveals the full frame. */
+  transform: scale(1.12);
+  transition: transform 220ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+/* One-time entrance: only once scripts are running, so the images are never hidden without JS. */
+:global(.js) .stage:not([data-in]) .layer {
+  opacity: 0;
+  transform: translate3d(0, 8px, 0);
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .group:hover .image {
+    transform: scale(1);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .layer,
+  .image {
+    transition: none;
+  }
+  :global(.js) .stage:not([data-in]) .layer {
+    opacity: 1;
+    transform: none;
+  }
+  .group:hover .image {
+    transform: scale(1.12);
+  }
+}
