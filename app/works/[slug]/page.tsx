@@ -117,7 +117,7 @@ export default async function WorkPage({ params }: { params: Promise<{ slug: str
         </div>
         {w.gallery[0] && (
           <div className="container-x mt-16">
-            <Image src={w.gallery[0].src} alt={w.gallery[0].alt} width={w.gallery[0].width} height={w.gallery[0].height} sizes="(min-width: 1600px) 1440px, 100vw" className="h-auto w-full" />
+            <Image loading="eager" src={w.gallery[0].src} alt={w.gallery[0].alt} width={w.gallery[0].width} height={w.gallery[0].height} sizes="(min-width: 1600px) 1440px, 100vw" className="h-auto w-full" />
           </div>
         )}
       </section>
@@ -182,7 +182,7 @@ export default async function WorkPage({ params }: { params: Promise<{ slug: str
       {w.gallery.length > 1 && (
         <section data-theme="night" aria-label={`${w.title} gallery`} className="container-x grid gap-4 pb-20 sm:grid-cols-2 md:pb-28">
           {w.gallery.slice(1).map((g, i) => (
-            <Image
+            <Image loading="eager"
               key={g.src}
               src={g.src}
               alt={g.alt}
@@ -224,7 +224,7 @@ export default async function WorkPage({ params }: { params: Promise<{ slug: str
             </span>
             {next.cover ? (
               <span className="relative block aspect-[16/10] overflow-hidden md:col-span-5">
-                <Image src={next.cover.src} alt="" fill sizes="(min-width: 768px) 40vw, 100vw" style={{ objectPosition: next.focus }} className="object-cover transition-transform duration-[900ms] ease-[var(--ease-out)] group-hover:scale-[1.03]" />
+                <Image loading="eager" src={next.cover.src} alt="" fill sizes="(min-width: 768px) 40vw, 100vw" style={{ objectPosition: next.focus }} className="object-cover transition-transform duration-[900ms] ease-[var(--ease-out)] group-hover:scale-[1.03]" />
               </span>
             ) : null}
           </Link>

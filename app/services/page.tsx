@@ -47,7 +47,7 @@ export default function ServicesPage() {
                       className="group grid overflow-hidden border border-line bg-ink-2 transition-colors duration-200 hover:border-line-2 md:grid-cols-12"
                     >
                       <span className="relative block aspect-[16/9] md:col-span-5 md:aspect-auto md:min-h-[300px]">
-                        <Image
+                        <Image loading="eager"
                           src={s.image.src}
                           alt={s.image.alt}
                           fill

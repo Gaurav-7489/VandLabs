@@ -46,7 +46,7 @@ export function Divisions() {
                 className={`division-panel group relative flex flex-col overflow-hidden border border-line bg-ink-2 ${i ? "lg:border-l-0" : ""}`}
               >
                 <div className="relative aspect-[16/9] overflow-hidden">
-                  <Image
+                  <Image loading="eager"
                     src={p.image.src}
                     alt={p.image.alt}
                     fill

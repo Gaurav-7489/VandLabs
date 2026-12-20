@@ -51,7 +51,7 @@ export function ProductWalkthrough() {
         </div>
 
         <div className="relative mt-12 overflow-hidden border border-[#665b42] bg-[#151318] lg:mt-16">
-          <Image src="/images/automotive/cinema.webp" alt="" fill loading="lazy" sizes="100vw" className="object-cover object-[center_66%] opacity-45" />
+          <Image src="/images/automotive/cinema.webp" alt="" fill loading="eager" sizes="100vw" className="object-cover object-[center_66%] opacity-45" />
           <div className="absolute inset-0 bg-gradient-to-r from-black/90 via-black/45 to-black/15" aria-hidden />
           <div className="relative grid gap-7 p-4 text-white sm:p-7 lg:grid-cols-12 lg:gap-9 lg:p-9">
             <ol className="border-t border-white/20 lg:col-span-4" aria-label="Product screens">
@@ -81,9 +81,15 @@ export function ProductWalkthrough() {
                 <div className="relative aspect-[16/10] overflow-hidden bg-[#e8ebe8]">
                   <AnimatePresence initial={false} mode="wait">
                     <motion.div key={step} className="absolute inset-0" initial={reduced?false:{opacity:0,x:10}} animate={{opacity:1,x:0}} exit={{opacity:0,x:-10}} transition={{duration:reduced?0:.22,ease:EASE}}>
-                      <Image src={`/images/automotive/${STEPS[step].image}.webp`} alt={`Actual VandLabs Automotive Intelligence ${STEPS[step].k} screen with synthetic demo data`} fill loading="lazy" sizes="(min-width: 1024px) 58vw, 94vw" className="object-contain" />
+                      <Image src={`/images/automotive/${STEPS[step].image}.webp`} alt={`Actual VandLabs Automotive Intelligence ${STEPS[step].k} screen with synthetic demo data`} fill loading="eager" sizes="(min-width: 1024px) 58vw, 94vw" className="object-contain" />
                     </motion.div>
                   </AnimatePresence>
+                  {/* every screen is fetched up front, so a step shows its image the moment it is chosen */}
+                  <div className="hidden" aria-hidden>
+                    {STEPS.map((s) => (
+                      <Image key={s.image} loading="eager" src={`/images/automotive/${s.image}.webp`} alt="" width={1440} height={900} sizes="(min-width: 1024px) 58vw, 94vw" />
+                    ))}
+                  </div>
                 </div>
               </div>
               <div className="mt-4 flex flex-wrap items-center justify-between gap-3 text-[13px]">

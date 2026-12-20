@@ -26,7 +26,7 @@ export function Contact() {
         </div>
       </div>
       <div className="relative mt-8 h-[52svh] min-h-[300px] overflow-hidden md:-mt-4 md:h-[66svh]">
-        <Image
+        <Image loading="eager"
           src="/images/handshake.webp"
           alt="Two people clasping hands in a dramatic, red-lit handshake"
           fill

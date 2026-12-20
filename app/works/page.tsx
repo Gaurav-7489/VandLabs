@@ -34,7 +34,7 @@ export default function WorksPage() {
                 <Link href={`/works/${w.slug}`} className="group block" aria-label={`${w.title} case study`}>
                   {w.cover ? (
                     <span className="block aspect-[4/5] overflow-hidden bg-ink-3">
-                      <Image
+                      <Image loading="eager"
                         src={w.cover.src}
                         alt={w.cover.alt}
                         width={w.cover.width}

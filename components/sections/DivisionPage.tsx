@@ -77,7 +77,7 @@ export function DivisionPage({ division }: { division: Division }) {
               <Item key={s.slug} y={40} whileHover={{ y: -8 }} className="flex">
               <Link href={`/services/${s.slug}`} className="group flex w-full flex-col border border-line bg-ink-2 transition-colors duration-200 hover:border-line-2">
                 <span className="relative block aspect-[16/10] overflow-hidden">
-                  <Image src={s.image.src} alt={s.image.alt} fill sizes="(min-width: 1024px) 33vw, (min-width: 768px) 50vw, 100vw" className="object-cover transition-transform duration-[900ms] ease-[var(--ease-out)] group-hover:scale-[1.03]" />
+                  <Image loading="eager" src={s.image.src} alt={s.image.alt} fill sizes="(min-width: 1024px) 33vw, (min-width: 768px) 50vw, 100vw" className="object-cover transition-transform duration-[900ms] ease-[var(--ease-out)] group-hover:scale-[1.03]" />
                 </span>
                 <span className="flex flex-1 flex-col p-6 md:p-8">
                   <span className="font-mono text-[13px] text-accent">{s.index}</span>

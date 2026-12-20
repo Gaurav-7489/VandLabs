@@ -152,7 +152,7 @@ export default async function ServicePage({ params }: { params: Promise<{ slug: 
                 <Link key={w.slug} href={`/works/${w.slug}`} className="group block">
                   {w.cover ? (
                     <span className="relative block aspect-[16/10] overflow-hidden bg-ink-3">
-                      <Image
+                      <Image loading="eager"
                         src={w.cover.src}
                         alt={w.cover.alt}
                         fill

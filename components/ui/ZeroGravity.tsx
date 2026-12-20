@@ -426,7 +426,7 @@ export function ZeroGravity({ items, className = "" }: { items: GravityItem[]; c
           >
             {t.image ? (
               <span className="chip-media">
-                <Image src={t.image} alt="" fill sizes="(min-width: 768px) 192px, 132px" draggable={false} className="object-cover" />
+                <Image loading="eager" src={t.image} alt="" fill sizes="(min-width: 768px) 192px, 132px" draggable={false} className="object-cover" />
               </span>
             ) : null}
             <span className="chip-row">

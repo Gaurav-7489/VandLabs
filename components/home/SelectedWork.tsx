@@ -29,7 +29,7 @@ function Cover({ w, sizes, ratio }: { w: Work; sizes: string; ratio: string }) {
   if (!w.cover) return null;
   return (
     <span className={`block overflow-hidden bg-ink-3 ${ratio}`} data-reveal="clip">
-      <Image
+      <Image loading="eager"
         src={w.cover.src}
         alt={w.cover.alt}
         width={w.cover.width}

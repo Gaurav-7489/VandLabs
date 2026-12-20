@@ -132,7 +132,7 @@ export function Process() {
           {methodology.map((m, i) => (
             <li key={m.title} className="group flex min-w-0 shrink-0 basis-[86%] snap-start flex-col border border-line bg-ink sm:basis-[48%] xl:basis-[42%]">
               <div className="relative aspect-[16/10] overflow-hidden bg-[#181818]">
-                <Image src={photographs[i].src} alt={photographs[i].alt} fill loading="lazy" sizes="(min-width: 1280px) 600px, (min-width: 640px) 48vw, 86vw" className="object-cover brightness-[.85] saturate-[.75] transition-[filter,transform] duration-700 group-hover:brightness-100 group-hover:saturate-100 motion-safe:group-hover:scale-[1.035]" />
+                <Image src={photographs[i].src} alt={photographs[i].alt} fill loading="eager" sizes="(min-width: 1280px) 600px, (min-width: 640px) 48vw, 86vw" className="object-cover brightness-[.85] saturate-[.75] transition-[filter,transform] duration-700 group-hover:brightness-100 group-hover:saturate-100 motion-safe:group-hover:scale-[1.035]" />
                 <div className="pointer-events-none absolute inset-0 bg-gradient-to-t from-black/65 to-transparent" />
                 <div className="absolute bottom-4 left-5 flex items-center gap-3 text-white md:bottom-6 md:left-7">
                   <span className="h-px w-6 bg-[#ff3030]" aria-hidden />

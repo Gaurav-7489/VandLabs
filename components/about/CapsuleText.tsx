@@ -23,7 +23,7 @@ export function CapsuleText({ text, capsules }: { text: string; capsules: Capsul
       <span key={c.before} className={styles.group}>
         <span className={styles.capsule} style={{ ["--i" as string]: i }} aria-hidden>
           <span className={styles.layer}>
-            <Image src={c.src} alt="" width={648} height={300} loading="lazy" sizes="96px" className={styles.image} />
+            <Image src={c.src} alt="" width={648} height={300} loading="eager" sizes="96px" className={styles.image} />
           </span>
         </span>{" "}
         {word}
