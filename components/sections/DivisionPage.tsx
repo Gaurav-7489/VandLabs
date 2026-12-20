@@ -5,6 +5,13 @@ import { PageHero } from "@/components/ui/PageHero";
 import { DivisionHeroVisual } from "@/components/sections/DivisionHeroVisual";
 import { Contact as FinalCta } from "@/components/home/Contact";
 import { Item, Reveal, SplitHeading, Stagger } from "@/components/motion";
+import { PreviewList } from "@/components/ui/PreviewList";
+
+// the picture that floats beside a product row on hover
+const PRODUCT_PREVIEW: Record<string, string> = {
+  "automotive-intelligence": "/images/automotive/command-centre.webp",
+  "organizational-intelligence": "/images/divisions/intelligence-tree.webp",
+};
 
 const SOLVES = {
   studio: [
@@ -57,7 +64,7 @@ export function DivisionPage({ division }: { division: Division }) {
           </div>
           <Stagger as="ul" gap={0.08} className="grid gap-px border border-line bg-line sm:grid-cols-2 lg:col-span-8">
             {SOLVES[division].map((x) => (
-              <Item as="li" key={x.t} className="bg-ink p-6 md:p-8">
+              <Item as="li" key={x.t} data-spot="" className="bg-ink p-6 md:p-8">
                 <h3 className="text-[19px] font-medium tracking-[-0.015em]">{x.t}</h3>
                 <p className="mt-2 text-[16px] leading-[1.55] text-mute">{x.b}</p>
               </Item>
@@ -75,7 +82,7 @@ export function DivisionPage({ division }: { division: Division }) {
           <Stagger as="div" gap={0.1} className="mt-12 grid gap-6 md:grid-cols-2 lg:grid-cols-3">
             {caps.map((s) => (
               <Item key={s.slug} y={40} whileHover={{ y: -8 }} className="flex">
-              <Link href={`/services/${s.slug}`} className="group flex w-full flex-col border border-line bg-ink-2 transition-colors duration-200 hover:border-line-2">
+              <Link href={`/services/${s.slug}`} data-tilt="" data-spot="" data-cursor="Explore" className="group flex w-full flex-col overflow-hidden border border-line bg-ink-2 transition-colors duration-200 hover:border-line-2">
                 <span className="relative block aspect-[16/10] overflow-hidden">
                   <Image src={s.image.src} alt={s.image.alt} fill sizes="(min-width: 1024px) 33vw, (min-width: 768px) 50vw, 100vw" className="object-cover transition-transform duration-[900ms] ease-[var(--ease-out)] group-hover:scale-[1.03]" />
                 </span>
@@ -108,30 +115,25 @@ export function DivisionPage({ division }: { division: Division }) {
             <h2 id="dw" className="t-h2 mt-4">
               {division === "studio" ? "Recent Studio projects." : "Built in-house first."}
             </h2>
-            <ul className="mt-10 border-t border-line">
-              {relatedWork.map((w) => (
-                <li key={w.slug} className="border-b border-line">
-                  <Link href={`/works/${w.slug}`} className="group grid items-center gap-4 py-6 sm:grid-cols-[1fr_auto_auto]">
-                    <span className="t-card group-hover:text-accent">{w.client}</span>
-                    <span className="text-[15px] text-mute">{w.services.join(" · ")}</span>
-                    <span className="text-[20px]" aria-hidden>
-                      ↗
-                    </span>
-                  </Link>
-                </li>
-              ))}
-              {division === "intelligence" ? products.map((product) => (
-                <li key={product.slug} className="border-b border-line">
-                  <Link href={`/products/${product.slug}`} className="group grid items-center gap-4 py-6 sm:grid-cols-[1fr_auto_auto]">
-                    <span className="t-card group-hover:text-accent">{product.name}</span>
-                    <span className="text-[15px] text-mute">Product · {product.status}</span>
-                    <span className="text-[20px]" aria-hidden>
-                      ↗
-                    </span>
-                  </Link>
-                </li>
-              )) : null}
-            </ul>
+            <PreviewList
+              className="mt-10"
+              items={[
+                ...relatedWork.map((w) => ({
+                  href: `/works/${w.slug}`,
+                  title: w.client,
+                  meta: w.services.join(" · "),
+                  image: { src: w.cover?.src ?? "/images/handshake.webp", alt: "" },
+                })),
+                ...(division === "intelligence"
+                  ? products.map((product) => ({
+                      href: `/products/${product.slug}`,
+                      title: product.name,
+                      meta: `Product · ${product.status}`,
+                      image: { src: PRODUCT_PREVIEW[product.slug] ?? "/images/divisions/intelligence-tree.webp", alt: "" },
+                    }))
+                  : []),
+              ]}
+            />
           </div>
         </section>
       ) : null}

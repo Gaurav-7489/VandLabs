@@ -1,3 +1,4 @@
+import { ScrollWords } from "@/components/ui/ScrollWords";
 import Link from "next/link";
 import { divisions, manifesto, principles, pillars, site } from "@/lib/content";
 import { pageMetadata } from "@/lib/seo";
@@ -42,11 +43,15 @@ export default function AboutPage() {
             How we think
           </h2>
           <div className="space-y-8 lg:col-span-9">
-            {manifesto.map((p, i) => (
-              <p key={i} className={i === 0 ? "t-h2 max-w-[30ch] font-medium" : "t-body max-w-[62ch] text-mute"} data-reveal>
-                {p}
-              </p>
-            ))}
+            {manifesto.map((p, i) =>
+              i === 0 ? (
+                <ScrollWords key={i} text={p} className="t-h2 max-w-[30ch] font-medium" />
+              ) : (
+                <p key={i} className="t-body max-w-[62ch] text-mute" data-reveal>
+                  {p}
+                </p>
+              ),
+            )}
           </div>
         </div>
       </section>
@@ -89,7 +94,7 @@ export default function AboutPage() {
           </h2>
           <Stagger as="div" gap={0.1} className="mt-8 grid gap-px border border-line bg-line md:grid-cols-3">
             {pillars.map((p) => (
-              <Item as="div" key={p.title} className="bg-ink p-6 md:p-10">
+              <Item as="div" key={p.title} data-spot="" className="bg-ink p-6 md:p-10">
                 <h3 className="t-card">{p.title}</h3>
                 <p className="mt-4 text-[16px] leading-[1.6] text-mute">{p.body}</p>
               </Item>

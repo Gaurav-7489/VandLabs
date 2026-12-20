@@ -30,7 +30,7 @@ export default function WorksPage() {
           <Stagger as="ul" gap={0.15} className="grid gap-x-[clamp(1.5rem,3vw,3.5rem)] gap-y-20 md:grid-cols-2">
             {published.map((w, i) => (
               <Item as="li" y={48} key={w.slug} className={i % 2 ? "md:pt-28" : ""}>
-                <Link href={`/works/${w.slug}`} className="group block" aria-label={`${w.title} case study`}>
+                <Link href={`/works/${w.slug}`} data-cursor="View" className="group block" aria-label={`${w.title} case study`}>
                   {w.cover ? (
                     <span className="block aspect-[4/5] overflow-hidden bg-ink-3">
                       <Image

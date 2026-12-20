@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useRef, type RefObject } from "react";
+import { useWebGL } from "@/lib/hooks";
 
 /** The ten disciplines from the Expertise menu, named in turn while the visitor sinks through. */
 export const tunnelTopics = [
@@ -117,6 +118,7 @@ function compile(gl: WebGL2RenderingContext, type: number, src: string) {
  * flight. One full-screen WebGL2 shader; without WebGL2 the captions still play over black.
  */
 export function ZoomTunnel({ progress, active, low }: { progress: RefObject<number>; active: boolean; low: boolean }) {
+  const webgl = useWebGL();
   const root = useRef<HTMLDivElement>(null);
   const canvas = useRef<HTMLCanvasElement>(null);
   const caption = useRef<HTMLDivElement>(null);
@@ -240,11 +242,11 @@ export function ZoomTunnel({ progress, active, low }: { progress: RefObject<numb
       }
       texture = null;
     };
-  }, [active, low, progress]);
+  }, [active, low, progress, webgl]);
 
   return (
     <div ref={root} className="pointer-events-none absolute inset-0 z-[4] overflow-hidden bg-black" aria-hidden>
-      <canvas ref={canvas} className="absolute inset-0 size-full" />
+      {webgl ? <canvas ref={canvas} className="absolute inset-0 size-full" /> : null}
       <div ref={caption} className="absolute inset-0 flex flex-col items-center justify-center text-center text-white will-change-transform">
         <p className="t-eyebrow !text-white/70">What we do</p>
         <p className="t-display mt-4 max-w-[14ch] px-6 [text-shadow:0_2px_30px_rgba(0,0,0,0.9)]">

@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { testimonials, works } from "@/lib/content";
 import { Item, Reveal, SplitHeading, Stagger } from "@/components/motion";
+import { ScrollWords } from "@/components/ui/ScrollWords";
 
 /** Screen 8. Client words exactly as given, set editorially, each linked to the project it refers to. */
 export function Testimonials() {
@@ -14,10 +15,13 @@ export function Testimonials() {
             const work = works.find((w) => w.client === t.company && w.published);
             return (
               <Item as="figure" y={40} key={t.name} className={i ? "lg:pt-24" : ""}>
-                <blockquote className="hang text-[clamp(1.375rem,1.1rem+1vw,2.125rem)] font-medium leading-[1.28] tracking-[-0.025em]">
-                  <span className="text-accent">“</span>
-                  {t.quote}
-                  <span className="text-accent">”</span>
+                <blockquote>
+                  <ScrollWords
+                    text={t.quote}
+                    className="hang text-[clamp(1.375rem,1.1rem+1vw,2.125rem)] font-medium leading-[1.28] tracking-[-0.025em]"
+                    before={<span className="text-accent" aria-hidden>“</span>}
+                    after={<span className="text-accent" aria-hidden>”</span>}
+                  />
                 </blockquote>
                 <figcaption className="mt-8 flex flex-wrap items-end justify-between gap-4 border-t border-line pt-5">
                   <span>

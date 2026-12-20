@@ -1660,3 +1660,172 @@ html[data-welcome="leaving"] .vl-welcome { animation: vl-welcome-exit .55s cubic
   .dv-node, .dv-signal, .dv-seam, .dv-glint { animation: none; }
   .dv-node, .dv-signal { opacity: 0; }
 }
+
+/* ---------------------------------------------------------------------------------------------
+ * Pointer interactions (components/layout/Interactions.tsx)
+ * ------------------------------------------------------------------------------------------- */
+.btn,
+[data-magnetic] {
+  transition-property: color, border-color, box-shadow, transform, translate;
+  transition-duration: 0.45s, 0.45s, 0.6s, 0.5s, 0.55s;
+  transition-timing-function: var(--ease-out-expo);
+}
+[data-tilt] {
+  --rx: 0deg;
+  --ry: 0deg;
+  transform: perspective(1100px) rotateX(var(--rx)) rotateY(var(--ry));
+  transform-style: preserve-3d;
+  transition: transform 0.7s var(--ease-out-expo);
+  will-change: transform;
+}
+[data-spot] {
+  position: relative;
+  isolation: isolate;
+}
+[data-spot]::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: 2;
+  pointer-events: none;
+  background: radial-gradient(420px circle at var(--mx, 50%) var(--my, 50%), color-mix(in oklch, var(--color-fg) 9%, transparent), transparent 60%);
+  opacity: 0;
+  transition: opacity 0.5s var(--ease-out-expo);
+}
+[data-spot]:hover::after {
+  opacity: 1;
+}
+
+/* The cursor ring: a small ring that trails the pointer, opens over links and shows a label
+ * over [data-cursor] targets. Inverts whatever is under it, so it reads on any theme. */
+.cursor-ring {
+  position: fixed;
+  left: 0;
+  top: 0;
+  z-index: 90;
+  pointer-events: none;
+  opacity: 0;
+  mix-blend-mode: difference;
+  transition: opacity 0.3s ease;
+}
+.has-ring .cursor-ring.is-on {
+  opacity: 1;
+}
+.cursor-ring__dot {
+  position: absolute;
+  left: 0;
+  top: 0;
+  display: grid;
+  place-items: center;
+  width: 10px;
+  height: 10px;
+  translate: -50% -50%;
+  border-radius: 999px;
+  background: #fff;
+  transition:
+    width 0.45s var(--ease-out-expo),
+    height 0.45s var(--ease-out-expo),
+    background-color 0.3s ease,
+    border-color 0.3s ease;
+}
+.cursor-ring[data-mode="link"] .cursor-ring__dot {
+  width: 44px;
+  height: 44px;
+  background: transparent;
+  border: 1px solid #fff;
+}
+.cursor-ring[data-mode="label"] {
+  mix-blend-mode: normal;
+}
+.cursor-ring[data-mode="label"] .cursor-ring__dot {
+  width: 88px;
+  height: 88px;
+  background: var(--color-signal);
+}
+.cursor-ring__label {
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: #fff;
+  opacity: 0;
+  scale: 0.6;
+  transition: opacity 0.3s ease, scale 0.45s var(--ease-out-expo);
+}
+.cursor-ring[data-mode="label"] .cursor-ring__label {
+  opacity: 1;
+  scale: 1;
+}
+
+/* Text that fills word by word on scroll (components/ui/ScrollWords.tsx) */
+.scroll-words {
+  --p: 1;
+}
+.js .scroll-words {
+  --p: 0;
+}
+.scroll-words__w {
+  opacity: clamp(0.16, calc(var(--p) * (var(--n) + 4) - var(--i)), 1);
+  transition: opacity 0.25s linear;
+}
+
+/* Endless ticker (components/ui/Marquee.tsx) */
+.marquee {
+  overflow: hidden;
+  border-block: 1px solid var(--color-line);
+  padding-block: clamp(1rem, 2.4vw, 2rem);
+}
+.marquee__track {
+  display: flex;
+  width: max-content;
+  will-change: transform;
+}
+.marquee__row {
+  display: flex;
+  flex: none;
+}
+.marquee__item {
+  display: flex;
+  align-items: center;
+  gap: clamp(1.25rem, 3vw, 3rem);
+  padding-right: clamp(1.25rem, 3vw, 3rem);
+  white-space: nowrap;
+  font-size: clamp(2.25rem, 1rem + 5vw, 6.5rem);
+  font-weight: 800;
+  font-stretch: 88%;
+  line-height: 1;
+  letter-spacing: -0.02em;
+  text-transform: uppercase;
+}
+.marquee__item:nth-child(even) {
+  color: transparent;
+  -webkit-text-stroke: 1px var(--color-fg);
+}
+.marquee__sep {
+  font-size: 0.45em;
+  color: var(--color-signal);
+  -webkit-text-stroke: 0;
+}
+
+/* Floating hover preview (components/ui/PreviewList.tsx) */
+.preview-list__card {
+  position: absolute;
+  left: 0;
+  top: 0;
+  z-index: 5;
+  width: clamp(220px, 22vw, 340px);
+  aspect-ratio: 4 / 3;
+  overflow: hidden;
+  pointer-events: none;
+  opacity: 0;
+  scale: 0.6;
+  transition: opacity 0.35s ease, scale 0.55s var(--ease-out-expo);
+}
+.preview-list__card.is-on {
+  opacity: 1;
+  scale: 1;
+}
+@media (hover: none), (prefers-reduced-motion: reduce) {
+  .preview-list__card { display: none; }
+  [data-tilt] { transform: none; }
+}

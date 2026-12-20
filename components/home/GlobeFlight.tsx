@@ -61,8 +61,8 @@ class FlightBoundary extends Component<{ children: ReactNode }, { failed: boolea
 export function GlobeFlight() {
   const [trackRef, scroll] = useScrollProgress<HTMLDivElement>("pinned");
   const [gateRef, gate] = useSceneGate<HTMLDivElement>("450px");
-  // with reduced motion there is no tunnel: the flight starts at the top
-  const tunnel = !gate.reduced;
+  // with reduced motion, or without WebGL, there is no tunnel: the flight starts at the top
+  const tunnel = !gate.reduced && !gate.fallback;
   const tunnelProgress = useMemo(() => slice(scroll, 0, TUNNEL_END), [scroll]);
   const revealProgress = useMemo(() => slice(scroll, TUNNEL_END, REVEAL_END), [scroll]);
   const progress = useMemo(() => (tunnel ? slice(scroll, REVEAL_END, 1) : scroll), [scroll, tunnel]);
@@ -123,7 +123,7 @@ export function GlobeFlight() {
       <div
         ref={trackRef}
         className={`relative ${gate.reduced ? "h-[100svh]" : "motion-reduce:h-[100svh]"}`}
-        style={gate.reduced ? undefined : { height: `${100 + INTRO_VH + FLIGHT_VH}svh` }}
+        style={gate.reduced ? undefined : { height: `${100 + (tunnel ? INTRO_VH : 0) + FLIGHT_VH}svh` }}
       >
         <div ref={gateRef} className="sticky top-0 h-[100svh] overflow-hidden bg-black">
           {gate.mount && !gate.reduced ? (

@@ -43,6 +43,7 @@ export function Divisions() {
                 y={40}
                 key={p.key}
                 data-tone={p.key}
+                data-spot=""
                 className={`division-panel group relative flex flex-col overflow-hidden border border-line bg-ink-2 ${i ? "lg:border-l-0" : ""}`}
               >
                 <div className="relative aspect-[16/9] overflow-hidden">

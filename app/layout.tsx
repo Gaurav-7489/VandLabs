@@ -12,6 +12,7 @@ import { ScrollFx } from "@/components/layout/ScrollFx";
 import { ScrollProgress } from "@/components/layout/ScrollProgress";
 import { SectionScene } from "@/components/layout/SectionScene";
 import { InkRipple } from "@/components/layout/InkRipple";
+import { Interactions } from "@/components/layout/Interactions";
 import { themeInitScript } from "@/components/layout/ThemeToggle";
 import { MotionProvider } from "@/components/motion/MotionProvider";
 import { Toaster } from "@/components/ui/Toaster";
@@ -90,6 +91,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
         <ScrollFx />
         <ScrollProgress />
         <InkRipple />
+        <Interactions />
         <Toaster />
         <Nav />
         <main id="main" tabIndex={-1} className="outline-none">

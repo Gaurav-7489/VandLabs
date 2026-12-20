@@ -64,7 +64,7 @@ export function SelectedWork() {
         <Stagger gap={0.16} className="mt-14 grid gap-x-[clamp(1.5rem,3vw,3.5rem)] gap-y-16 lg:mt-20 lg:grid-cols-12">
           {lead ? (
             <Item as="article" y={48} className="lg:col-span-7">
-              <Link href={`/works/${lead.slug}`} className="group block" aria-label={`${lead.title} case study`}>
+              <Link href={`/works/${lead.slug}`} data-cursor="View" className="group block" aria-label={`${lead.title} case study`}>
                 <Cover w={lead} sizes="(min-width: 1024px) 58vw, 100vw" ratio="aspect-[4/3]" />
               </Link>
               <div className="mt-6 flex flex-wrap items-baseline justify-between gap-3">
@@ -86,7 +86,7 @@ export function SelectedWork() {
 
           {second ? (
             <Item as="article" y={48} className="lg:col-span-5 lg:pt-[18%]">
-              <Link href={`/works/${second.slug}`} className="group block" aria-label={`${second.title} case study`}>
+              <Link href={`/works/${second.slug}`} data-cursor="View" className="group block" aria-label={`${second.title} case study`}>
                 <Cover w={second} sizes="(min-width: 1024px) 40vw, 100vw" ratio="aspect-[4/5]" />
               </Link>
               <div className="mt-6 flex flex-wrap items-baseline justify-between gap-3">
