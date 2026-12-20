@@ -8,10 +8,20 @@ import { Contact as FinalCta } from "@/components/home/Contact";
 import { Item, Reveal, SplitHeading, Stagger } from "@/components/motion";
 import { OrbTilt } from "@/components/services/OrbTilt";
 import { ServiceParticleField } from "@/components/services/ServiceParticleField";
+import type { FieldStyleName } from "@/components/services/ServiceParticleField";
 
-/* The AI Engineering and Automation page opts in to two additions: a pointer tilt on its orb
-   artwork and a particle-wave background. Every other service page is unchanged. */
+/* The AI Engineering and Automation page opts in to a pointer tilt on its orb artwork. */
 const INTERACTIVE = "ai-automation";
+
+/* Service pages with a particle background, each in its own style (see ServiceParticleField).
+   The AI page keeps the original field exactly; pages not listed here have none. */
+const FIELD: Record<string, FieldStyleName | "original"> = {
+  "ai-automation": "original",
+  "visual-branding": "twist",
+  "web-design-development": "lines",
+  "custom-software": "trails",
+  "data-intelligence": "focus",
+};
 
 export const dynamicParams = false;
 
@@ -47,7 +57,7 @@ export default async function ServicePage({ params }: { params: Promise<{ slug: 
 
   return (
     <>
-      {s.slug === INTERACTIVE ? <ServiceParticleField /> : null}
+      {FIELD[s.slug] === "original" ? <ServiceParticleField /> : FIELD[s.slug] ? <ServiceParticleField variant={FIELD[s.slug] as FieldStyleName} /> : null}
       <PageHero
         theme={chapter}
         label={`${s.index} · ${divisions[s.division].name}`}
