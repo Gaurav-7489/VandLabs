@@ -3,6 +3,7 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { getService, getWork, site, testimonials, works } from "@/lib/content";
 import { Breadcrumbs } from "@/components/ui/Breadcrumbs";
+import { PaperWaves } from "@/components/works/PaperWaves";
 import { JsonLd, pageMetadata } from "@/lib/seo";
 import { Contact as FinalCta } from "@/components/home/Contact";
 
@@ -37,70 +38,72 @@ export default async function WorkPage({ params }: { params: Promise<{ slug: str
 
   return (
     <>
-      <section data-theme="paper" className="relative pb-12 pt-24 md:pt-28">
-        <div className="container-x">
-          <Breadcrumbs
-            items={[
-              { label: "Work", href: "/works" },
-              { label: w.title, href: `/works/${w.slug}` },
-            ]}
-          />
-          <p className="t-eyebrow mt-10 hero-in md:mt-14">Case study · {w.industry}</p>
-          <h1 className="t-hero mt-5 hero-in" style={{ ["--i" as string]: 1 }}>
-            {w.title}
-          </h1>
-          <dl className="mt-12 grid gap-6 border-t border-line pt-6 sm:grid-cols-2 lg:grid-cols-4 hero-in" style={{ ["--i" as string]: 2 }}>
-            {facts.map(([k, v]) => (
-              <div key={k}>
-                <dt className="t-eyebrow">{k}</dt>
-                <dd className="mt-2 text-[16px]">{v}</dd>
-              </div>
-            ))}
-          </dl>
-        </div>
-      </section>
-
-      {w.cover && (
-        <div data-theme="paper" className="container-x">
-          <Image
-            src={w.cover.src}
-            alt={w.cover.alt}
-            width={w.cover.width}
-            height={w.cover.height}
-            priority
-            sizes="(min-width: 1600px) 1440px, 100vw"
-            style={{ viewTransitionName: `work-${w.slug}` }}
-            className="h-auto w-full"
-          />
-        </div>
-      )}
-
-      <section data-theme="paper" aria-labelledby="overview" className="py-20 md:py-28">
-        <div className="container-x grid gap-10 lg:grid-cols-12">
-          <h2 id="overview" className="t-eyebrow lg:col-span-3">
-            Overview
-          </h2>
-          <div className="lg:col-span-9">
-            <p className="t-h2 max-w-[34ch] font-medium">{w.summary}</p>
-            {w.brief ? (
-              <dl className="mt-12 grid gap-x-8 border-t border-line md:grid-cols-3">
-                {(
-                  [
-                    ["Problem", w.brief.problem],
-                    ["What we did", w.brief.delivered],
-                    ["Approach", w.brief.approach],
-                  ] as const
-                ).map(([k, v]) => (
-                  <div key={k} className="border-b border-line py-5">
-                    <dt className="t-eyebrow">{k}</dt>
-                    <dd className="mt-2 text-[16px] leading-[1.55]">{v}</dd>
-                  </div>
-                ))}
-              </dl>
-            ) : null}
+      <PaperWaves>
+        <section data-theme="paper" className="relative pb-12 pt-24 md:pt-28">
+          <div className="container-x">
+            <Breadcrumbs
+              items={[
+                { label: "Work", href: "/works" },
+                { label: w.title, href: `/works/${w.slug}` },
+              ]}
+            />
+            <p className="t-eyebrow mt-10 hero-in md:mt-14">Case study · {w.industry}</p>
+            <h1 className="t-hero mt-5 hero-in" style={{ ["--i" as string]: 1 }}>
+              {w.title}
+            </h1>
+            <dl className="mt-12 grid gap-6 border-t border-line pt-6 sm:grid-cols-2 lg:grid-cols-4 hero-in" style={{ ["--i" as string]: 2 }}>
+              {facts.map(([k, v]) => (
+                <div key={k}>
+                  <dt className="t-eyebrow">{k}</dt>
+                  <dd className="mt-2 text-[16px]">{v}</dd>
+                </div>
+              ))}
+            </dl>
           </div>
-        </div>
-      </section>
+        </section>
+
+        {w.cover && (
+          <div data-theme="paper" className="container-x">
+            <Image
+              src={w.cover.src}
+              alt={w.cover.alt}
+              width={w.cover.width}
+              height={w.cover.height}
+              priority
+              sizes="(min-width: 1600px) 1440px, 100vw"
+              style={{ viewTransitionName: `work-${w.slug}` }}
+              className="h-auto w-full"
+            />
+          </div>
+        )}
+
+        <section data-theme="paper" aria-labelledby="overview" className="py-20 md:py-28">
+          <div className="container-x grid gap-10 lg:grid-cols-12">
+            <h2 id="overview" className="t-eyebrow lg:col-span-3">
+              Overview
+            </h2>
+            <div className="lg:col-span-9">
+              <p className="t-h2 max-w-[34ch] font-medium">{w.summary}</p>
+              {w.brief ? (
+                <dl className="mt-12 grid gap-x-8 border-t border-line md:grid-cols-3">
+                  {(
+                    [
+                      ["Problem", w.brief.problem],
+                      ["What we did", w.brief.delivered],
+                      ["Approach", w.brief.approach],
+                    ] as const
+                  ).map(([k, v]) => (
+                    <div key={k} className="border-b border-line py-5">
+                      <dt className="t-eyebrow">{k}</dt>
+                      <dd className="mt-2 text-[16px] leading-[1.55]">{v}</dd>
+                    </div>
+                  ))}
+                </dl>
+              ) : null}
+            </div>
+          </div>
+        </section>
+      </PaperWaves>
 
       <section data-theme="night" aria-labelledby="challenge" className="py-20 md:py-28">
         <div className="container-x grid gap-10 lg:grid-cols-12">
@@ -196,22 +199,24 @@ export default async function WorkPage({ params }: { params: Promise<{ slug: str
       )}
 
       {quote ? (
-        <section data-theme="paper" aria-label="Client testimonial" className="py-20 md:py-28">
-          <figure className="container-x grid gap-8 lg:grid-cols-12">
-            <blockquote className="hang text-[clamp(1.5rem,1.1rem+1.6vw,2.75rem)] font-medium leading-[1.2] tracking-[-0.03em] lg:col-span-9 lg:col-start-3">
-              <span className="text-accent">“</span>
-              {quote.quote}
-              <span className="text-accent">”</span>
-            </blockquote>
-            <figcaption className="text-[16px] lg:col-span-9 lg:col-start-3">
-              <span className="font-semibold">{quote.name}</span>
-              <span className="text-mute">
-                {" "}
-                · {quote.role}, {quote.company}
-              </span>
-            </figcaption>
-          </figure>
-        </section>
+        <PaperWaves>
+          <section data-theme="paper" aria-label="Client testimonial" className="py-20 md:py-28">
+            <figure className="container-x grid gap-8 lg:grid-cols-12">
+              <blockquote className="hang text-[clamp(1.5rem,1.1rem+1.6vw,2.75rem)] font-medium leading-[1.2] tracking-[-0.03em] lg:col-span-9 lg:col-start-3">
+                <span className="text-accent">“</span>
+                {quote.quote}
+                <span className="text-accent">”</span>
+              </blockquote>
+              <figcaption className="text-[16px] lg:col-span-9 lg:col-start-3">
+                <span className="font-semibold">{quote.name}</span>
+                <span className="text-mute">
+                  {" "}
+                  · {quote.role}, {quote.company}
+                </span>
+              </figcaption>
+            </figure>
+          </section>
+        </PaperWaves>
       ) : null}
 
       {next && next.slug !== w.slug && (
