@@ -6,7 +6,7 @@ import styles from "./SignalMap.module.css";
 /*
  * AI Engineering and Automation hero artwork: a signal tower standing on a city map, broadcasting
  * to the systems around a business. The tower is "your business, powered by VandLabs Intelligence";
- * five nodes float above the map on dotted drop lines. In a loop, an arc draws out to one node, a
+ * five channels (SEO, social, website, listings, ads) float above the map on dotted drop lines. In a loop, an arc draws out to one node, a
  * signal travels along it, the node lights and pings the ground, then the next node takes over.
  * Radar rings spread from the tower base and a slow contour field drifts behind. Everything pauses
  * off-screen; reduced motion gets the still map with every arc shown.
@@ -23,11 +23,11 @@ const TOP = { x: 200, y: 178 };
 
 type Node = { id: string; label: string; x: number; y: number; ground: number; anchor: "start" | "end" | "middle" };
 const NODES: Node[] = [
-  { id: "inbox", label: "Inbox", x: 52, y: 250, ground: 352, anchor: "middle" },
-  { id: "crm", label: "CRM", x: 112, y: 128, ground: 262, anchor: "middle" },
-  { id: "scheduling", label: "Scheduling", x: 318, y: 150, ground: 282, anchor: "middle" },
-  { id: "follow-ups", label: "Follow-ups", x: 336, y: 292, ground: 408, anchor: "middle" },
-  { id: "reports", label: "Reports", x: 118, y: 362, ground: 440, anchor: "middle" },
+  { id: "seo", label: "SEO", x: 52, y: 250, ground: 352, anchor: "middle" },
+  { id: "social", label: "Social", x: 112, y: 128, ground: 262, anchor: "middle" },
+  { id: "website", label: "Website", x: 318, y: 150, ground: 282, anchor: "middle" },
+  { id: "listings", label: "Listings", x: 336, y: 292, ground: 408, anchor: "middle" },
+  { id: "ads", label: "Ads", x: 118, y: 362, ground: 440, anchor: "middle" },
 ];
 
 const arcPath = (n: Node) => {
@@ -284,7 +284,7 @@ export function SignalMap() {
       ref={root}
       className={styles.map}
       role="img"
-      aria-label="A signal tower on a city map, labelled Your business, powered by VandLabs Intelligence, broadcasting to the inbox, CRM, scheduling, follow-ups and reports around it."
+      aria-label="A signal tower on a city map, labelled Your business, powered by VandLabs Intelligence, broadcasting to its SEO, social, website, listings and ads around it."
     >
       <canvas ref={canvas} className={styles.field} aria-hidden />
       <svg viewBox={`0 0 ${W} ${H}`} preserveAspectRatio="xMidYMid meet" className={styles.svg} aria-hidden>
