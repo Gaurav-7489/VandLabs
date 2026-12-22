@@ -1,0 +1,265 @@
+/* Custom Software hero artwork (components/services/SystemsMap.tsx). Scoped to this module. */
+
+.map {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  background:
+    radial-gradient(120% 70% at 50% 100%, rgb(246 49 49 / 0.08), transparent 60%),
+    #07080a;
+  color: #fff;
+}
+
+.field,
+.svg {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+
+.grid {
+  fill: none;
+  stroke: rgb(255 255 255 / 0.04);
+  stroke-width: 0.5;
+}
+
+/* ---------- traces ---------- */
+.trace {
+  fill: none;
+  stroke: rgb(214 226 240 / 0.55);
+  stroke-width: 1.4;
+  stroke-linejoin: round;
+}
+/* faint dashes drifting toward the core along every trace */
+.traceFlow {
+  fill: none;
+  stroke: rgb(255 255 255 / 0.55);
+  stroke-width: 1.4;
+  stroke-dasharray: 1.5 14;
+  stroke-linecap: round;
+  opacity: 0;
+}
+.live .traceFlow {
+  opacity: 1;
+  animation: flow 1.6s linear infinite;
+}
+@keyframes flow {
+  to {
+    stroke-dashoffset: -15.5;
+  }
+}
+.joint {
+  fill: #07080a;
+  stroke: rgb(214 226 240 / 0.8);
+  stroke-width: 1.2;
+}
+
+.packet {
+  fill: #fff;
+  filter: drop-shadow(0 0 3px rgb(255 255 255 / 0.9)) drop-shadow(0 0 7px rgb(160 200 255 / 0.7));
+}
+.trail {
+  fill: none;
+  stroke: rgb(200 225 255 / 0.55);
+  stroke-width: 2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+/* ---------- module chips ---------- */
+.chip .body {
+  fill: #0b0d10;
+  stroke: rgb(214 226 240 / 0.85);
+  stroke-width: 1.2;
+  transition: fill 0.5s;
+}
+.chip .face {
+  fill: none;
+  stroke: rgb(214 226 240 / 0.25);
+  stroke-width: 0.8;
+}
+.chip .pin line {
+  stroke: rgb(214 226 240 / 0.7);
+  stroke-width: 1.4;
+}
+.chip .bracket {
+  fill: none;
+  stroke: rgb(214 226 240 / 0.3);
+  stroke-width: 0.9;
+  transition: stroke 0.5s;
+}
+.chip .icon {
+  fill: none;
+  stroke: #e8eef5;
+  stroke-width: 1;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.label {
+  fill: #e8eef5;
+  font-size: 9.5px;
+  font-weight: 500;
+  letter-spacing: 0.14em;
+}
+.status {
+  fill: rgb(143 176 210 / 0.9);
+  font-size: 7px;
+  font-weight: 500;
+  letter-spacing: 0.16em;
+  transition: fill 0.3s;
+}
+.statusBusy {
+  fill: #fff;
+}
+.live .status:not(.gateStatus):not(.statusBusy) {
+  animation: blink 3.2s ease-in-out infinite;
+}
+@keyframes blink {
+  0%,
+  100% {
+    opacity: 1;
+  }
+  50% {
+    opacity: 0.55;
+  }
+}
+
+/* a packet passing through a module lights it briefly */
+.chipHit .body {
+  animation: chipHit 0.9s ease-out;
+}
+.chipHit .bracket {
+  animation: bracketHit 0.9s ease-out;
+}
+@keyframes chipHit {
+  0% {
+    fill: rgb(170 205 255 / 0.35);
+    stroke: #fff;
+  }
+  100% {
+    fill: #0b0d10;
+  }
+}
+@keyframes bracketHit {
+  0% {
+    stroke: rgb(255 255 255 / 0.9);
+  }
+  100% {
+    stroke: rgb(214 226 240 / 0.3);
+  }
+}
+
+/* ---------- approval gate ---------- */
+.gateBody {
+  fill: var(--color-accent, #f63131);
+}
+.gateHalo {
+  fill: none;
+  stroke: var(--color-accent, #f63131);
+  stroke-width: 1;
+  opacity: 0.4;
+  transform-box: fill-box;
+  transform-origin: center;
+}
+.live .gateHalo {
+  animation: halo 2.4s ease-in-out infinite;
+}
+@keyframes halo {
+  0%,
+  100% {
+    opacity: 0.15;
+  }
+  50% {
+    opacity: 0.6;
+  }
+}
+.gateStatus {
+  fill: var(--color-accent, #f63131);
+}
+.gateHit .gateBody {
+  animation: gateHit 0.7s ease-out;
+}
+@keyframes gateHit {
+  0% {
+    fill: #fff;
+    filter: drop-shadow(0 0 8px rgb(246 49 49 / 1));
+  }
+  100% {
+    fill: var(--color-accent, #f63131);
+  }
+}
+
+/* ---------- core ---------- */
+.coreBody {
+  fill: #0d1016;
+  stroke: rgb(214 226 240 / 0.9);
+  stroke-width: 1.4;
+}
+.coreOrbit {
+  fill: none;
+  stroke: rgb(214 226 240 / 0.35);
+  stroke-width: 1;
+  stroke-dasharray: 2 5;
+}
+.live .coreOrbit {
+  animation: spin 18s linear infinite;
+}
+@keyframes spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+.coreGlow {
+  opacity: 0.6;
+}
+.live .coreGlow {
+  animation: breathe 3.6s ease-in-out infinite;
+}
+@keyframes breathe {
+  0%,
+  100% {
+    opacity: 0.45;
+  }
+  50% {
+    opacity: 0.85;
+  }
+}
+.corePulse {
+  fill: none;
+  stroke: #fff;
+  stroke-width: 1.2;
+  opacity: 0;
+  transform-box: fill-box;
+  transform-origin: center;
+}
+.coreHit .corePulse {
+  animation: pulse 1s ease-out;
+}
+@keyframes pulse {
+  0% {
+    opacity: 0.9;
+    transform: scale(1);
+  }
+  100% {
+    opacity: 0;
+    transform: scale(1.7);
+  }
+}
+.mark {
+  fill: #e8eef5;
+}
+.online {
+  fill: #7fe0a4;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .live .traceFlow,
+  .live .status,
+  .live .gateHalo,
+  .live .coreOrbit,
+  .live .coreGlow {
+    animation: none;
+  }
+}

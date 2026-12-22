@@ -7,11 +7,14 @@ import { PageHero } from "@/components/ui/PageHero";
 import { Contact as FinalCta } from "@/components/home/Contact";
 import { Item, Reveal, SplitHeading, Stagger } from "@/components/motion";
 import { OrbTilt } from "@/components/services/OrbTilt";
+import { SystemsMap } from "@/components/services/SystemsMap";
 import { ServiceParticleField } from "@/components/services/ServiceParticleField";
 import type { FieldStyleName } from "@/components/services/ServiceParticleField";
 
 /* The AI Engineering and Automation page opts in to a pointer tilt on its orb artwork. */
 const INTERACTIVE = "ai-automation";
+/* The Custom Software page shows a live systems map instead of a still image. */
+const SYSTEMS_MAP = "custom-software";
 
 /* Service pages with a particle background, each in its own style (see ServiceParticleField).
    The AI page keeps the original field exactly; pages not listed here have none. */
@@ -69,7 +72,9 @@ export default async function ServicePage({ params }: { params: Promise<{ slug: 
         ]}
         aside={
           <div className="relative aspect-[4/3] overflow-hidden border border-line bg-ink-2 lg:aspect-[4/5]">
-            {s.slug === INTERACTIVE ? (
+            {s.slug === SYSTEMS_MAP ? (
+              <SystemsMap />
+            ) : s.slug === INTERACTIVE ? (
               <OrbTilt>
                 <Image src={s.image.src} alt={s.image.alt} fill priority sizes="(min-width: 1024px) 40vw, 100vw" className="object-cover" />
               </OrbTilt>
