@@ -6,13 +6,13 @@ import { JsonLd, pageMetadata } from "@/lib/seo";
 import { PageHero } from "@/components/ui/PageHero";
 import { Contact as FinalCta } from "@/components/home/Contact";
 import { Item, Reveal, SplitHeading, Stagger } from "@/components/motion";
-import { OrbTilt } from "@/components/services/OrbTilt";
+import { SignalMap } from "@/components/services/SignalMap";
 import { SystemsMap } from "@/components/services/SystemsMap";
 import { ServiceParticleField } from "@/components/services/ServiceParticleField";
 import type { FieldStyleName } from "@/components/services/ServiceParticleField";
 
-/* The AI Engineering and Automation page opts in to a pointer tilt on its orb artwork. */
-const INTERACTIVE = "ai-automation";
+/* The AI Engineering and Automation page shows a live signal map instead of a still image. */
+const SIGNAL_MAP = "ai-automation";
 /* The Custom Software page shows a live systems map instead of a still image. */
 const SYSTEMS_MAP = "custom-software";
 
@@ -74,10 +74,8 @@ export default async function ServicePage({ params }: { params: Promise<{ slug: 
           <div className="relative aspect-[4/3] overflow-hidden border border-line bg-ink-2 lg:aspect-[4/5]">
             {s.slug === SYSTEMS_MAP ? (
               <SystemsMap />
-            ) : s.slug === INTERACTIVE ? (
-              <OrbTilt>
-                <Image src={s.image.src} alt={s.image.alt} fill priority sizes="(min-width: 1024px) 40vw, 100vw" className="object-cover" />
-              </OrbTilt>
+            ) : s.slug === SIGNAL_MAP ? (
+              <SignalMap />
             ) : (
               <Image src={s.image.src} alt={s.image.alt} fill priority sizes="(min-width: 1024px) 40vw, 100vw" className="object-cover" />
             )}

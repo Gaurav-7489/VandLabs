@@ -1,0 +1,273 @@
+/* AI Engineering and Automation hero artwork (components/services/SignalMap.tsx). Scoped to this module. */
+
+.map {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  background:
+    radial-gradient(90% 60% at 50% 70%, rgb(70 100 160 / 0.14), transparent 70%),
+    #05070b;
+  color: #fff;
+}
+.field,
+.svg {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+
+/* ---------- city map ---------- */
+.streetMinor {
+  fill: none;
+  stroke: rgb(170 190 220 / 0.22);
+  stroke-width: 0.6;
+}
+.streetMajor {
+  fill: none;
+  stroke: rgb(190 210 240 / 0.42);
+  stroke-width: 1.1;
+}
+.highway {
+  fill: none;
+  stroke: rgb(210 225 250 / 0.55);
+  stroke-width: 1.6;
+}
+.river {
+  fill: none;
+  stroke: rgb(120 160 220 / 0.3);
+  stroke-width: 3;
+}
+.lot {
+  fill: rgb(190 210 240 / 0.25);
+}
+.ringStatic {
+  fill: none;
+  stroke: rgb(200 220 250 / 0.22);
+  stroke-width: 0.8;
+}
+.radar {
+  fill: none;
+  stroke: rgb(200 220 255 / 0.6);
+  stroke-width: 1;
+  opacity: 0;
+  transform-box: fill-box;
+  transform-origin: center;
+}
+.live .radar {
+  animation: radar 4.2s cubic-bezier(0.2, 0.6, 0.3, 1) infinite;
+}
+@keyframes radar {
+  0% {
+    transform: scale(0.12);
+    opacity: 0.8;
+  }
+  100% {
+    transform: scale(1);
+    opacity: 0;
+  }
+}
+.pad {
+  fill: rgb(120 150 200 / 0.18);
+  stroke: rgb(210 225 250 / 0.7);
+  stroke-width: 1;
+}
+.padInner {
+  fill: none;
+  stroke: rgb(210 225 250 / 0.45);
+  stroke-width: 0.8;
+}
+
+/* ---------- tower ---------- */
+.towerLeg {
+  fill: none;
+  stroke: #dfe9f7;
+  stroke-width: 1.3;
+}
+.towerBrace {
+  fill: none;
+  stroke: rgb(215 230 250 / 0.75);
+  stroke-width: 0.6;
+}
+.panel {
+  fill: #a9c0e0;
+}
+.beacon {
+  fill: var(--color-accent, #f63131);
+}
+.live .beacon {
+  animation: beacon 1.8s steps(1) infinite;
+}
+@keyframes beacon {
+  0%,
+  60% {
+    opacity: 1;
+  }
+  61%,
+  100% {
+    opacity: 0.15;
+  }
+}
+
+/* ---------- drop lines and nodes ---------- */
+.drop {
+  stroke: rgb(200 215 240 / 0.5);
+  stroke-width: 0.9;
+  stroke-dasharray: 1 4;
+  stroke-linecap: round;
+}
+.live .drop {
+  animation: drop 1.2s linear infinite;
+}
+@keyframes drop {
+  to {
+    stroke-dashoffset: -5;
+  }
+}
+.groundDot {
+  fill: rgb(210 225 250 / 0.8);
+}
+.pingRing {
+  fill: none;
+  stroke: #cfe0ff;
+  stroke-width: 1;
+  opacity: 0;
+  transform-box: fill-box;
+  transform-origin: center;
+}
+.pingHit .pingRing {
+  animation: ping 1.3s ease-out;
+}
+@keyframes ping {
+  0% {
+    transform: scale(0.2);
+    opacity: 1;
+  }
+  100% {
+    transform: scale(1.8);
+    opacity: 0;
+  }
+}
+
+.node > g {
+  transition: opacity 0.4s;
+}
+.live .node {
+  animation: bob 3.6s ease-in-out infinite;
+}
+@keyframes bob {
+  0%,
+  100% {
+    transform: translateY(0);
+  }
+  50% {
+    transform: translateY(-3px);
+  }
+}
+.gem {
+  fill: #7f9cc6;
+  stroke: #e6efff;
+  stroke-width: 0.7;
+  transition: fill 0.4s;
+}
+.gemTop {
+  fill: rgb(255 255 255 / 0.55);
+}
+.nodeLabel {
+  fill: rgb(200 212 230 / 0.7);
+  font-size: 9px;
+  font-weight: 500;
+  letter-spacing: 0.16em;
+  transition: fill 0.4s;
+}
+.active .nodeLabel {
+  fill: #fff;
+}
+.active .gem {
+  fill: #cfe0ff;
+}
+.nodeHit .gem {
+  animation: gemHit 0.8s ease-out;
+}
+@keyframes gemHit {
+  0% {
+    fill: #fff;
+    filter: drop-shadow(0 0 6px #bcd4ff);
+  }
+}
+
+/* ---------- arcs and the signal ---------- */
+.arcRest {
+  fill: none;
+  stroke: rgb(210 225 250 / 0.16);
+  stroke-width: 0.9;
+}
+.arc {
+  fill: none;
+  stroke: rgb(235 242 255 / 0.9);
+  stroke-width: 1.3;
+  stroke-linecap: round;
+  opacity: 0;
+}
+.still .arc {
+  opacity: 0.6;
+}
+.signal {
+  fill: #fff;
+  filter: drop-shadow(0 0 3px #fff) drop-shadow(0 0 8px #9fc3ff);
+}
+.signalTail {
+  fill: none;
+  stroke: rgb(200 220 255 / 0.6);
+  stroke-width: 2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+/* ---------- the business at the top ---------- */
+.topOrbit {
+  fill: none;
+  stroke: rgb(210 225 250 / 0.4);
+  stroke-width: 0.8;
+  stroke-dasharray: 2 3;
+}
+.topGem {
+  fill: #9fb8dc;
+  stroke: #fff;
+  stroke-width: 0.8;
+  filter: drop-shadow(0 0 5px rgb(170 200 255 / 0.8));
+}
+.topHit .topGem {
+  animation: gemHit 0.7s ease-out;
+}
+.topLabel {
+  fill: #fff;
+  font-size: 10px;
+  font-weight: 500;
+  letter-spacing: 0.18em;
+}
+.topSub {
+  fill: var(--color-accent, #f63131);
+  font-size: 6.5px;
+  font-weight: 500;
+  letter-spacing: 0.18em;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .live .radar,
+  .live .beacon,
+  .live .drop,
+  .live .node {
+    animation: none;
+  }
+}
+
+/* labels sit over the arcs: a dark halo keeps them legible where a line crosses */
+.topLabel,
+.topSub,
+.nodeLabel {
+  paint-order: stroke;
+  stroke: #05070b;
+  stroke-width: 3px;
+  stroke-linejoin: round;
+}
