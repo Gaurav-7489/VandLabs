@@ -2,11 +2,10 @@ import Link from "next/link";
 import { divisions, manifesto, principles, pillars, site } from "@/lib/content";
 import { pageMetadata } from "@/lib/seo";
 import { PageHero } from "@/components/ui/PageHero";
-import { ZeroGravity } from "@/components/ui/ZeroGravity";
 import { CapsuleText } from "@/components/about/CapsuleText";
 import { ParticleTwist } from "@/components/about/ParticleTwist";
 import { Contact as FinalCta } from "@/components/home/Contact";
-import { Item, Reveal, SplitHeading, Stagger } from "@/components/motion";
+import { Item, Stagger } from "@/components/motion";
 
 export const metadata = pageMetadata({
   title: "About",
@@ -16,22 +15,11 @@ export const metadata = pageMetadata({
   ownImage: true,
 });
 
-const img = (n: string) => `/images/disciplines/fabric/${n}.webp`;
 /* Decorative capsules for the first "How we think" paragraph, each set before the word it shows. */
 const thinkCapsules = [
   { before: "interface", src: "/images/about-capsules/interface.webp" },
   { before: "observation", src: "/images/about-capsules/observation.webp" },
   { before: "infrastructure", src: "/images/about-capsules/infrastructure.webp" },
-];
-
-const disciplines = [
-  { label: "Strategy", image: img("strategy") },
-  { label: "Brand identity", image: img("brand-identity") },
-  { label: "Website design", image: img("website-design") },
-  { label: "Custom software", image: img("custom-software") },
-  { label: "Artificial intelligence", image: img("artificial-intelligence") },
-  { label: "Automation", image: img("automation") },
-  { label: "Data", image: img("data") },
 ];
 
 export default function AboutPage() {
@@ -62,21 +50,6 @@ export default function AboutPage() {
 
       {/* decorative particle band in the space between the two sections */}
       <ParticleTwist />
-
-      <section data-theme="night" aria-labelledby="disciplines-title" className="py-16 md:py-24">
-        <div className="container-x">
-          <div className="flex flex-wrap items-end justify-between gap-4">
-            <div>
-              <Reveal as="p" y={12} className="t-eyebrow">One team</Reveal>
-              <SplitHeading as="h2" id="disciplines-title" className="t-section mt-4 max-w-[18ch]" text="Seven disciplines, one fabric." />
-            </div>
-            <p className="max-w-[40ch] text-[15px] text-mute">Drag a card and throw it. Every discipline is connected to the others.</p>
-          </div>
-          <div className="mt-10" data-reveal="clip">
-            <ZeroGravity items={disciplines} className="h-[min(78svh,620px)] min-h-[480px] border border-line bg-ink-2" />
-          </div>
-        </div>
-      </section>
 
       <section data-theme="warm" aria-labelledby="believe" className="py-16 md:py-24">
         <div className="container-x grid gap-10 lg:grid-cols-12">

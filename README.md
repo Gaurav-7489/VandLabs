@@ -96,9 +96,6 @@ These layers sit on top of the navy chapter system and the globe flight; none of
   `html.light` inside a View Transition and reveals it with a growing circle from the button. The choice is
   stored as `vl-theme`. The contact chapter, the clients chapter and the process stage stay dark in day mode
   so the particle hands keep their additive glow.
-- **Zero-gravity fabric** (`components/ui/ZeroGravity.tsx`, statement chapter): the seven disciplines float
-  on one spring cloth as image cards. Drag a card (it lifts), throw it, click the cloth for a ripple. The simulation is
-  dt-based and pauses off-screen; chips are a real list, so the content is readable without the canvas.
 - **Section scenes** (`components/layout/SectionScene.tsx`): one persistent particle field behind every
   page, mounted in the root layout so it survives navigation. Each section gives the particles its own
   formation: Studio a twisting ribbon, Intelligence a neural network with travelling signals, Services nine

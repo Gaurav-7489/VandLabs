@@ -1,5 +1,5 @@
 /* About page particle band (components/about/ParticleTwist.tsx). Scoped to this module.
-   The band sits between "How we think" and "Seven disciplines", reaching only into those
+   The band sits between "How we think" and "What we believe", reaching only into those
    sections' empty padding. Particles are clipped to it and its edges fade out, so they never
    meet the text above or below. */
 
