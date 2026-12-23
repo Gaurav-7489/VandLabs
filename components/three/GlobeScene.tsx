@@ -16,6 +16,7 @@ import { Suspense, useMemo, useRef } from "react";
 import { useFrame } from "@react-three/fiber";
 import { Cloud, Clouds, Html, useTexture } from "@react-three/drei";
 import * as THREE from "three";
+import { NewarkMap } from "./NewarkMap";
 import { SceneCanvas, damp, smooth, type PointerRef, type ProgressRef } from "./shared";
 import type { Place } from "@/lib/content";
 
@@ -335,6 +336,12 @@ function Earth({ places, show, draw, reduced, low }: { places: Place[]; show: { 
 
   const ready = useRef(false);
   const spin = useRef<THREE.Group>(null);
+  const turned = useRef(0);
+  const home = useMemo(() => {
+    const hq = places.find((p) => p.hq) ?? places[0];
+    const v = toVec3(hq.lat, hq.lon, R);
+    return -Math.atan2(v.x, v.z) - 0.55;
+  }, [places]);
   const cloudShell = useRef<THREE.Mesh>(null);
   useFrame((_, dt) => {
     // The Earth textures have resolved and the scene is rendering. The splash can reveal.
@@ -344,14 +351,19 @@ function Earth({ places, show, draw, reduced, low }: { places: Place[]; show: { 
       window.dispatchEvent(new Event("vl:globe-ready"));
     }
     if (reduced) return;
-    if (spin.current) spin.current.rotation.y += dt * 0.1;
+    if (spin.current) {
+      // the climb leaves Newark facing the camera; once the Earth is in frame it turns on to the client
+      turned.current += dt * 0.085 * show.current;
+      if (show.current < 0.02) turned.current = 0;
+      spin.current.rotation.y = home + turned.current;
+    }
     if (cloudShell.current) cloudShell.current.rotation.y += dt * 0.012;
   });
 
   return (
     <group rotation={[0.38, 0, -0.12]}>
-      {/* start with the Americas facing the camera, so the route sweeps over as it turns */}
-      <group ref={spin} rotation-y={-1.2}>
+      {/* starts with the studio facing the camera, so the route sweeps over as it turns */}
+      <group ref={spin} rotation-y={home}>
         <mesh material={earthMat}>
           <sphereGeometry args={[R, low ? 48 : 96, low ? 32 : 64]} />
         </mesh>
@@ -372,8 +384,9 @@ function Earth({ places, show, draw, reduced, low }: { places: Place[]; show: { 
 
 /* ---------------------------------------------------------------- choreography */
 
-function Flight({ progress, pointer, places, reduced, low, compact }: { progress: ProgressRef; pointer: PointerRef; places: Place[]; reduced: boolean; low: boolean; compact: boolean }) {
-  const space = useRef(compact ? 1 : 0);
+function Flight({ progress, near, pointer, places, reduced, low, compact }: { progress: ProgressRef; near: ProgressRef; pointer: PointerRef; places: Place[]; reduced: boolean; low: boolean; compact: boolean }) {
+  const space = useRef(1);
+  const leave = useRef(compact || reduced ? 1 : 0);
   const show = useRef(0);
   const draw = useRef(0);
   // the compact globe starts where the flight ends: already in space, with the Earth in frame
@@ -384,22 +397,24 @@ function Flight({ progress, pointer, places, reduced, low, compact }: { progress
   useFrame((state, dt) => {
     // ease toward the scroll position so the flight glides rather than steps
     const target = reduced || compact ? 1 : (progress.current ?? 0);
-    p.current = reduced || compact ? 1 : damp(p.current, target, 4, dt);
+    p.current = reduced || compact ? 1 : damp(p.current, target, 2.6, dt);
     const k = p.current;
 
-    space.current = smooth(0.32, 0.66, k);
-    show.current = smooth(0.7, 0.86, k);
-    draw.current = smooth(0.74, 0.96, k);
+    // hold over the city, then climb: the map falls away as the edge of the Earth comes up from below
+    leave.current = smooth(0.34, 0.66, k);
+    show.current = smooth(0.8, 0.9, k);
+    draw.current = smooth(0.82, 0.98, k);
 
     if (cloudLayer.current) {
-      const climb = smooth(0.12, 0.72, k);
-      cloudLayer.current.position.y = THREE.MathUtils.lerp(0, -18, climb * climb);
-      cloudLayer.current.visible = climb < 0.99;
+      const climb = smooth(0.36, 0.72, k);
+      cloudLayer.current.position.y = THREE.MathUtils.lerp(13, -17, climb);
+      cloudLayer.current.visible = climb > 0.01 && climb < 0.99;
     }
     if (globe.current) {
-      const arrive = smooth(0.42, 0.86, k);
-      const e = 1 - Math.pow(1 - arrive, 3);
-      globe.current.position.y = THREE.MathUtils.lerp(9.5, state.size.width < state.size.height ? 1.4 : 0, e);
+      const arrive = smooth(0.42, 0.84, k);
+      const e = 1 - Math.pow(1 - arrive, 2);
+      globe.current.position.y = THREE.MathUtils.lerp(-8.6, state.size.width < state.size.height ? 1.4 : 0, e);
+      globe.current.scale.setScalar(THREE.MathUtils.lerp(2.1, 1, e));
       // wide screens: sit the globe right of centre so the caption has room on the left
       const wide = state.size.width / state.size.height > 1.25;
       globe.current.position.x = wide && !compact ? 1.9 : 0;
@@ -421,12 +436,12 @@ function Flight({ progress, pointer, places, reduced, low, compact }: { progress
       <SkyDome space={space} />
       <Stars space={space} />
 
-      {/* fallback for any pixel the sky dome does not cover: the horizon haze, never black */}
-      <color attach="background" args={["#33508f"]} />
+      {/* fallback for any pixel the sky dome does not cover */}
+      <color attach="background" args={["#03060f"]} />
 
-      {/* early light for the cloud layer, from behind the viewer so the faces we see are lit */}
-      <ambientLight intensity={1.1} color="#b9c8ee" />
-      <directionalLight position={[5, 4, 8]} intensity={2.4} color="#e6eeff" />
+      {/* moonlight for the cloud layer, from behind the viewer so the faces we see are lit */}
+      <ambientLight intensity={0.5} color="#5f7fd0" />
+      <directionalLight position={[5, 4, 8]} intensity={0.9} color="#8fa9ea" />
       <directionalLight position={[-6, 2, 4]} intensity={0.7} color="#8fb0ff" />
 
       {/* a sea of cloud below the horizon, puffs in the distance and a ceiling above that the camera climbs through */}
@@ -435,20 +450,22 @@ function Flight({ progress, pointer, places, reduced, low, compact }: { progress
         <Suspense fallback={null}>
         <Clouds material={THREE.MeshLambertMaterial} texture="/textures/cloud.png" limit={low ? 160 : 300}>
           {/* the sea of cloud, horizon to foreground */}
-          <Cloud seed={1} segments={low ? 26 : 50} bounds={[40, 1.2, 12]} volume={10} position={[0, -4.2, -10]} color="#e9f0ff" fade={80} speed={0.05} />
-          <Cloud seed={4} segments={low ? 10 : 18} bounds={[16, 0.8, 4]} volume={6} position={[0, -3.6, 1]} color="#d3e0fb" fade={40} speed={0.07} />
+          <Cloud seed={1} segments={low ? 26 : 50} bounds={[40, 1.2, 12]} volume={10} position={[0, -4.2, -10]} color="#6f8ad0" fade={80} speed={0.05} />
+          <Cloud seed={4} segments={low ? 10 : 18} bounds={[16, 0.8, 4]} volume={6} position={[0, -3.6, 1]} color="#6f8ad0" fade={40} speed={0.07} />
           {/* towers on the horizon, lit by the low sun */}
-          <Cloud seed={2} segments={low ? 8 : 14} bounds={[6, 2.4, 2]} volume={7} position={[-12, -1.6, -24]} color="#f4f3f2" fade={80} speed={0.04} />
-          <Cloud seed={3} segments={low ? 8 : 14} bounds={[8, 2.6, 2]} volume={8} position={[14, -1.4, -26]} color="#f1f3f8" fade={80} speed={0.04} />
+          <Cloud seed={2} segments={low ? 8 : 14} bounds={[6, 2.4, 2]} volume={7} position={[-12, -1.6, -24]} color="#6f8ad0" fade={80} speed={0.04} />
+          <Cloud seed={3} segments={low ? 8 : 14} bounds={[8, 2.6, 2]} volume={8} position={[14, -1.4, -26]} color="#6f8ad0" fade={80} speed={0.04} />
           {/* a thin ceiling the camera climbs through */}
-          <Cloud seed={5} segments={low ? 10 : 18} bounds={[24, 0.5, 10]} volume={6} position={[0, 5.4, -2]} color="#dfe8fb" fade={40} speed={0.06} opacity={0.7} />
-          <Cloud seed={6} segments={low ? 5 : 8} bounds={[4, 0.6, 1.5]} volume={3} position={[-5.5, 2.4, 2]} color="#e8effd" fade={20} speed={0.1} opacity={0.6} />
+          <Cloud seed={5} segments={low ? 10 : 18} bounds={[24, 0.5, 10]} volume={6} position={[0, 5.4, -2]} color="#6f8ad0" fade={40} speed={0.06} opacity={0.7} />
+          <Cloud seed={6} segments={low ? 5 : 8} bounds={[4, 0.6, 1.5]} volume={3} position={[-5.5, 2.4, 2]} color="#6f8ad0" fade={20} speed={0.1} opacity={0.6} />
         </Clouds>
         </Suspense>
       </group>
       )}
 
-      <group ref={globe} position-y={9.5}>
+      {!compact && !reduced && <NewarkMap near={near} leave={leave} pointer={pointer} low={low} />}
+
+      <group ref={globe} position-y={-8.6}>
         <Suspense fallback={null}>
           <Earth places={places} show={show} draw={draw} reduced={reduced} low={low} />
         </Suspense>
@@ -459,6 +476,8 @@ function Flight({ progress, pointer, places, reduced, low, compact }: { progress
 
 type Props = {
   progress: ProgressRef;
+  /** 1 once the opening has reached the map of the city */
+  near: ProgressRef;
   pointer: PointerRef;
   places: Place[];
   active: boolean;
@@ -468,7 +487,7 @@ type Props = {
   compact?: boolean;
 };
 
-export default function GlobeScene({ progress, pointer, places, active, reduced, low, compact = false }: Props) {
+export default function GlobeScene({ progress, near, pointer, places, active, reduced, low, compact = false }: Props) {
   return (
     <SceneCanvas
       active={active}
@@ -476,10 +495,10 @@ export default function GlobeScene({ progress, pointer, places, active, reduced,
       low={low}
       className="absolute inset-0"
       camera={{ position: [0, 0, 7.6], fov: 40 }}
-      label={compact ? "The Earth turning, with a route from the VandLabs studio in Newark, Delaware, to each client location." : "A flight from a dawn sky up through the clouds into space, where the Earth turns with a route from the VandLabs studio in Newark, Delaware, to each client location."}
+      label={compact ? "The Earth turning, with a route from the VandLabs studio in Newark, Delaware, to each client location." : "A map of Newark, Delaware, drawn street by street. The view climbs from the city up into space, where the Earth turns with a route from the VandLabs studio in Newark, Delaware, to each client location."}
     >
       <Suspense fallback={null}>
-        <Flight progress={progress} pointer={pointer} places={places} reduced={reduced} low={low} compact={compact} />
+        <Flight progress={progress} near={near} pointer={pointer} places={places} reduced={reduced} low={low} compact={compact} />
       </Suspense>
     </SceneCanvas>
   );

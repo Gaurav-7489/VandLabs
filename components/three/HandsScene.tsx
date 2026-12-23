@@ -109,6 +109,7 @@ function Hands({ progress, pointer, reduced, low, light }: { progress: ProgressR
   const [geometry, setGeometry] = useState<THREE.BufferGeometry | null>(null);
   const root = useRef<THREE.Group>(null);
   const meet = useRef(0);
+  const started = useRef(false);
 
   useEffect(() => {
     let made: THREE.BufferGeometry | null = null;
@@ -141,8 +142,10 @@ function Hands({ progress, pointer, reduced, low, light }: { progress: ProgressR
 
   useFrame((state, dt) => {
     const u = material.uniforms;
-    // the hands have met by the time the scene is centred, and stay together from there on
-    const target = reduced ? 1 : Math.min(1, Math.max(0, ((progress.current ?? 0) - 0.12) / 0.36));
+    // two hands are already there as the scene comes into view, reaching; they have closed before it is
+    // half on screen, and stay together from there on
+    const target = reduced ? 1 : 0.62 + 0.38 * Math.min(1, Math.max(0, ((progress.current ?? 0) - 0.04) / 0.2));
+    if (!started.current) { started.current = true; meet.current = target; }
     meet.current = reduced ? 1 : damp(meet.current, target, 3.2, dt);
     u.uMeet.value = meet.current;
     u.uTime.value = reduced ? 3 : state.clock.elapsedTime;

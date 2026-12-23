@@ -1,6 +1,7 @@
 /** One-time homepage splash: the head script starts image downloads before hydration. */
 export const WELCOME_ASSETS = [
   "/textures/earth-poster.webp",
+  "/map/newark-poster.webp",
   "/textures/cloud.png",
   "/textures/earth-day.webp",
   "/textures/earth-night.webp",

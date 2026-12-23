@@ -7,10 +7,11 @@ import { useIsDesktop, useReducedMotion, useWebGL } from "@/lib/hooks";
  * Decides when a 3D scene mounts and when it renders frames.
  * - mount: WebGL is available and the scene has come near the viewport at least once (so scenes
  *   further down the page cost nothing at load). Once mounted it stays mounted on the page.
+ *   mountMargin prepares a scene earlier than it draws, so it is ready the moment it is reached.
  * - active: the scene is near the viewport and the tab is visible. Rendering stops otherwise and
  *   resumes when the visitor scrolls back or returns to the tab.
  */
-export function useSceneGate<T extends HTMLElement>(rootMargin = "300px") {
+export function useSceneGate<T extends HTMLElement>(rootMargin = "300px", mountMargin = rootMargin) {
   const ref = useRef<T | null>(null);
   const webgl = useWebGL();
   const reduced = useReducedMotion();
@@ -37,13 +38,17 @@ export function useSceneGate<T extends HTMLElement>(rootMargin = "300px") {
       { rootMargin },
     );
     io.observe(el);
+    // a scene can be prepared well before it is close enough to be worth drawing
+    const early = new IntersectionObserver(([e]) => e.isIntersecting && setSeen(true), { rootMargin: mountMargin });
+    early.observe(el);
     const onVis = () => setHidden(document.hidden);
     document.addEventListener("visibilitychange", onVis);
     return () => {
       io.disconnect();
+      early.disconnect();
       document.removeEventListener("visibilitychange", onVis);
     };
-  }, [rootMargin]);
+  }, [rootMargin, mountMargin]);
 
   return [
     ref,

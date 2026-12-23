@@ -3,43 +3,29 @@ import type { ReactNode } from "react";
 import { StatementReveal } from "./StatementReveal";
 import styles from "./Statement.module.css";
 
-/* Crops of imagery the site already uses: the VandLabs identity render, the actual Dealer Command
-   Centre software, and the Intelligence circuit tree. Purely decorative, so alt is empty. */
+/* Three renders made for this sentence: the VandLabs mark as an object, the actual Dealer Command Centre
+   on screens (synthetic test data), and a district at work. Purely decorative, so alt is empty. */
 const CAPSULES = {
-  brand: "/images/statement/brand.webp",
-  software: "/images/statement/software.webp",
-  systems: "/images/statement/systems.webp",
+  brand: "/images/statement/mark.webp",
+  software: "/images/statement/screens.webp",
+  systems: "/images/statement/district.webp",
 } as const;
-
-/* One small drawn motion per capsule, over its image: a brush line for brand, a trend line for
-   software, a signal finding its way through the network for systems. */
-const MOTION: Record<keyof typeof CAPSULES, ReactNode> = {
-  brand: <path className={styles.stroke} pathLength={1} d="M-6 46C24 8 48 54 78 26S118 22 134 8" />,
-  software: <path className={styles.trend} pathLength={1} d="M-4 36L20 29L44 32L68 19L92 23L132 6" />,
-  systems: (
-    <>
-      <path className={styles.route} d="M-4 34H26L40 18H66L80 32H104L118 14H134" />
-      <path className={styles.signal} pathLength={1} d="M-4 34H26L40 18H66L80 32H104L118 14H134" />
-    </>
-  ),
-};
 
 /** A capsule bound to the words that follow it, so the image never wraps away from its phrase. */
 function Group({ image, order, children }: { image: keyof typeof CAPSULES; order: number; children: ReactNode }) {
   return (
     <span className={styles.group}>
       <span className={styles.capsule} style={{ ["--i" as string]: order }} aria-hidden>
-        <span className={`${styles.layer} ${image === "systems" ? styles.cool : ""}`}>
+        <span className={styles.layer}>
           <Image
             src={CAPSULES[image]}
             alt=""
-            width={648}
-            height={300}
+            width={1296}
+            height={570}
             loading="eager"
-            sizes="(min-width: 1024px) 260px, 130px"
+            sizes="(min-width: 1024px) 420px, 200px"
             className={styles.image}
           />
-          <svg className={styles.motion} viewBox="0 0 128 45" preserveAspectRatio="xMidYMid slice">{MOTION[image]}</svg>
         </span>
       </span>{" "}
       {children}

@@ -1,15 +1,17 @@
 "use client";
 
 import dynamic from "next/dynamic";
-import { Component, useEffect, useMemo, useRef, type ReactNode, type RefObject } from "react";
+import { Component, useEffect, useMemo, useRef, useState, type ReactNode, type RefObject } from "react";
 import { reach } from "@/lib/content";
 import { useScrollProgress } from "@/lib/hooks";
 import { usePointer, useSceneGate } from "@/components/three/gate";
-import { LiquidIntro } from "@/components/home/LiquidIntro";
+import { APPROACH, LiquidIntro } from "@/components/home/LiquidIntro";
+import { OpeningSound } from "@/components/layout/Sound";
 import styles from "./GlobeFlight.module.css";
 
-// The whole section, its pinned screen included, is 280svh (240svh on phones; .track in the module).
-// This is the share of the scrolling that belongs to the opening; the rest is the flight.
+// The whole section, its pinned screen included, is 460svh (380svh on phones; .track in the module), so
+// each scene holds for most of a screen of scrolling before the next one begins.
+// This is the share of the scrolling that belongs to the opening; the rest is the city and the flight.
 const INTRO_END = 0.54;
 
 /** A read-only view of a 0–1 progress ref, remapped to the part between from and to. */
@@ -29,7 +31,7 @@ const smooth = (a: number, b: number, v: number) => {
 
 function FlightBackdrop() {
   return <div className="absolute inset-0 bg-black" aria-hidden>
-    <div className="absolute inset-0 bg-[linear-gradient(to_top,#b9cdf2,#6f8fce_24%,#274a94_56%,#0a1738)]" style={{ opacity: "var(--flight-sky, 0)" }} />
+    <div className="absolute inset-0 bg-[url(/map/newark-poster.webp)] bg-cover bg-center" style={{ opacity: "var(--flight-sky, 0)" }} />
     <div className="absolute inset-0 bg-[radial-gradient(ellipse_at_70%_45%,#22272e,transparent_65%)]" />
     <div className="absolute inset-0 bg-[url(/textures/earth-poster.webp)] bg-contain bg-center bg-no-repeat" style={{
       opacity: "var(--flight-earth, 1)",
@@ -49,8 +51,8 @@ class FlightBoundary extends Component<{ children: ReactNode }, { failed: boolea
 /**
  * The opening and the globe flight: one tall section with a pinned full screen. The wordmark rises out
  * of a blue liquid, the liquid becomes Studio's work and then Intelligence's network (LiquidIntro), and
- * the network opens onto a blue dawn sky; scrolling on climbs up through the clouds to the Earth with
- * routes from the studio to each client. Captions change with the flight; their state is written straight to the DOM, and only
+ * the network settles into the streets of Newark, from real map data; scrolling on climbs away from the
+ * city to the Earth with routes from the studio to each client. Captions change with the flight; their state is written straight to the DOM, and only
  * while the section is on screen, so the rest of the page pays nothing for it.
  */
 export function GlobeFlight() {
@@ -62,6 +64,11 @@ export function GlobeFlight() {
   const progress = useMemo(() => (opening ? slice(scroll, INTRO_END, 1) : scroll), [scroll, opening]);
   const pointer = usePointer();
   const captions = useRef<HTMLDivElement>(null);
+  // 1 once the opening has thinned enough for the city behind it to start drawing itself
+  const near = useRef(0);
+  // two full-screen scenes never draw at once: the city sleeps while the liquid covers it, once it has
+  // drawn a first frame (which is also what the first-visit welcome waits for)
+  const [awake, setAwake] = useState(true);
 
   useEffect(() => {
     if (gate.reduced) {
@@ -80,16 +87,18 @@ export function GlobeFlight() {
     let last = -1;
     const loop = () => {
       const raw = scroll.current ?? 0;
+      setAwake((introProgress.current ?? 0) > 0.72 || document.documentElement.dataset.globeReady !== "true");
       if (raw === last) { raf = requestAnimationFrame(loop); return; }
       last = raw;
       const p = progress.current ?? 0;
+      near.current = !opening || (introProgress.current ?? 0) > 0.9 ? 1 : 0;
       // the sky caption arrives as the opening leaves; the globe caption as the Earth comes into frame
       const intro = opening ? (introProgress.current ?? 0) : 1;
-      captions.current?.setAttribute("data-caption", intro < 0.92 ? "none" : p < 0.56 ? "sky" : "globe");
+      captions.current?.setAttribute("data-caption", intro < 0.95 ? "none" : p < 0.46 ? "sky" : p < 0.72 ? "none" : "globe");
       const backdrop = gateRef.current;
-      const rise = smooth(0.36, 0.85, p);
+      const rise = smooth(0.5, 0.88, p);
       if (backdrop) {
-        backdrop.style.setProperty("--flight-sky", String(1 - smooth(0.15, 0.65, p)));
+        backdrop.style.setProperty("--flight-sky", String(1 - smooth(0.4, 0.7, p)));
         backdrop.style.setProperty("--flight-earth", String(rise));
         backdrop.style.setProperty("--flight-y", `${(1 - rise) * 95}%`);
         backdrop.style.setProperty("--flight-scale", String(0.75 + rise * 0.25));
@@ -109,14 +118,14 @@ export function GlobeFlight() {
         <div ref={gateRef} className="sticky top-0 h-[100svh] overflow-hidden bg-black">
           {gate.mount && !gate.reduced ? (
             <FlightBoundary>
-              <GlobeScene progress={progress} pointer={pointer} places={reach} active={gate.active} reduced={gate.reduced} low={gate.low} />
+              <GlobeScene progress={progress} near={near} pointer={pointer} places={reach} active={gate.active && awake} reduced={gate.reduced} low={gate.low} />
             </FlightBoundary>
           ) : <FlightBackdrop />}
 
           {opening && <LiquidIntro progress={introProgress} active={gate.active} low={gate.low} webgl={!gate.fallback} />}
           {/* the opening is drawn, so its message is also given as text */}
           <p className="sr-only">
-            VandLabs Studio: brands, websites and digital products. VandLabs Intelligence: AI, data and automation.
+            VandLabs Studio: brands, websites and digital products. VandLabs Intelligence: AI, data and automation. {APPROACH.map((s) => `${s.name}: ${s.body}`).join(" ")}
           </p>
 
           {/* the flight dissolves into the black page below, and a soft vignette keeps captions readable */}
@@ -124,13 +133,18 @@ export function GlobeFlight() {
           <div className={`${styles.shade} pointer-events-none absolute inset-0 z-[1]`} aria-hidden />
           <div className="vignette-eased pointer-events-none absolute inset-0" aria-hidden />
 
-          <div className="container-x pointer-events-none relative z-[2] flex h-full flex-col pb-12 pt-28 text-white md:pb-16">
+          <OpeningSound />
+
+          <div className="container-x pointer-events-none relative z-[4] flex h-full flex-col pb-12 pt-28 text-white md:pb-16">
             <div ref={captions} data-caption="none" className={styles.captions}>
               <div className={`${styles.caption} ${styles.sky}`}>
-                <p className={`t-eyebrow !text-white/80 ${styles.fade}`}>Studio and clients</p>
+                <p className={`t-eyebrow !text-white/80 ${styles.fade}`}>Our studio</p>
                 <p className="t-display mt-5">
                   <span className={styles.line}><span>Based in Newark,</span></span>
                   <span className={styles.line}><span>Delaware<span className="text-signal">.</span></span></span>
+                </p>
+                <p className={`mt-5 text-[13px] text-white/60 ${styles.fade} ${styles.credit}`}>
+                  Map data © <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener noreferrer" className="underline underline-offset-4 hover:text-white">OpenStreetMap contributors</a>, Overture Maps
                 </p>
               </div>
 

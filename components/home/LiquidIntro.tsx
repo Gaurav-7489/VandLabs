@@ -14,7 +14,16 @@ const smooth = (a: number, b: number, v: number) => {
 // seconds for the wordmark to rise out of the liquid, once, as the page opens
 const RISE = 2.1;
 // where, in the 0–1 intro progress, the words turn to Studio, to Intelligence, and leave
-const STAGES = [0.2, 0.55, 0.88];
+const STAGES = [0.17, 0.5, 0.9];
+
+/** How Intelligence works on a business, as five steps. An approach, not a project or a result. */
+export const APPROACH = [
+  { name: "Listen", body: "We map how the work really moves today." },
+  { name: "Connect", body: "Scattered records become one reliable source." },
+  { name: "Reason", body: "Models sort, draft and flag what matters." },
+  { name: "Approve", body: "A person signs off when judgement is needed." },
+  { name: "Act", body: "Systems carry it out, and report back." },
+];
 
 const VERT = `#version 300 es
 in vec2 aPos;
@@ -362,7 +371,7 @@ export function LiquidIntro({ progress, active, low, webgl }: { progress: RefObj
       prev = now;
       const raw = progress.current ?? 0;
       // the picture follows the scroll with a little weight, so wheel steps glide instead of jump
-      eased += (raw - eased) * (1 - Math.exp(-dt * 7));
+      eased += (raw - eased) * (1 - Math.exp(-dt * 4.5));
 
       const next = STAGES.filter((s) => raw >= s).length;
       if (next !== stage) {
@@ -383,7 +392,7 @@ export function LiquidIntro({ progress, active, low, webgl }: { progress: RefObj
 
       // the fade follows the scroll itself, so a jump past the intro never leaves it hanging over the
       // globe; once gone it is not drawn at all
-      const gone = smooth(0.84, 1, Math.max(eased, raw));
+      const gone = smooth(0.88, 1, Math.max(eased, raw));
       if (root.current) {
         root.current.style.setProperty("--gone", gone.toFixed(3));
         root.current.style.visibility = gone >= 1 ? "hidden" : "visible";
@@ -414,9 +423,9 @@ export function LiquidIntro({ progress, active, low, webgl }: { progress: RefObj
       gl.uniform3f(u.uPointer, pointer.ex, pointer.ey, pointer.stir);
       gl.uniform1f(u.uRise, 1 - Math.pow(1 - k, 2.4));
       gl.uniform1f(u.uWord, k < 1 ? 1 : 0);
-      gl.uniform1f(u.uForm, smooth(0.08, 0.36, eased));
-      gl.uniform1f(u.uData, smooth(0.44, 0.74, eased));
-      gl.uniform1f(u.uExit, smooth(0.74, 1, eased));
+      gl.uniform1f(u.uForm, smooth(0.05, 0.3, eased));
+      gl.uniform1f(u.uData, smooth(0.41, 0.63, eased));
+      gl.uniform1f(u.uExit, smooth(0.82, 1, eased));
       gl.uniform1f(u.uReady, ready);
       gl.uniform2f(u.uCentre, tall ? 0.05 : (el.width / el.height) * 0.24, tall ? 0.34 : 0.03);
       gl.uniform1f(u.uSpan, tall ? 0.7 : 0.82);
@@ -446,6 +455,14 @@ export function LiquidIntro({ progress, active, low, webgl }: { progress: RefObj
       <div className={styles.words}>
         <span ref={word} className={styles.wordmark}>VandLabs</span>
         <p className={`t-lead ${styles.opening}`}>Digital experiences and business intelligence.</p>
+        <ol className={styles.approach}>
+          {APPROACH.map((s, i) => (
+            <li key={s.name} style={{ ["--i" as string]: i }}>
+              <span className={styles.step}>{s.name}</span>
+              <span className={styles.body}>{s.body}</span>
+            </li>
+          ))}
+        </ol>
         <div className={styles.divisions}>
           <p className={`${styles.division} ${styles.studio}`}>
             <span className={styles.line}><span>Studio</span></span>

@@ -29,7 +29,8 @@ export function SmoothScroll() {
     const touchOnly = window.matchMedia("(hover: none) and (pointer: coarse)").matches;
     if (reduce || touchOnly) return;
 
-    const lenis = new Lenis({ duration: 1.15, smoothWheel: true, syncTouch: false });
+    // a long, soft follow: each wheel step carries on gliding rather than arriving
+    const lenis = new Lenis({ lerp: 0.072, wheelMultiplier: 0.85, smoothWheel: true, syncTouch: false });
     (window as unknown as { __lenis?: Lenis }).__lenis = lenis;
     lenis.on("scroll", ScrollTrigger.update);
     const tick = (time: number) => lenis.raf(time * 1000);

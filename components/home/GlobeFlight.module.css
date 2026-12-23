@@ -2,13 +2,14 @@
    Both captions share one place on the page grid and one type style, so the words change while
    the typography stays put. data-caption on the root says which is showing: none, sky or globe. */
 
-/* the pinned screen plus what it takes to scroll through it: under three screens in all */
+/* the pinned screen plus what it takes to scroll through it. Long enough
+   for each scene to be watched, not just passed */
 .track {
-  height: 280svh;
+  height: 460svh;
 }
 @media (max-width: 767px) {
   .track {
-    height: 240svh;
+    height: 380svh;
   }
 }
 @media (prefers-reduced-motion: reduce) {
@@ -66,7 +67,15 @@
   transition-delay: 0.25s;
 }
 
-/* The sky is bright: an eased shade from the lower left carries the caption, then lifts in space,
+/* the credit is a real link, so it takes the pointer only while it is showing */
+.captions[data-caption="sky"] .credit {
+  pointer-events: auto;
+}
+.captions:not([data-caption="sky"]) .credit {
+  visibility: hidden;
+}
+
+/* The city is bright: an eased shade from the lower left carries the caption, then lifts in space,
    where the globe needs none. */
 .shade {
   background: radial-gradient(
