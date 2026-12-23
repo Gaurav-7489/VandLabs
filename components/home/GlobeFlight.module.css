@@ -2,6 +2,21 @@
    Both captions share one place on the page grid and one type style, so the words change while
    the typography stays put. data-caption on the root says which is showing: none, sky or globe. */
 
+/* the pinned screen plus what it takes to scroll through it: under three screens in all */
+.track {
+  height: 280svh;
+}
+@media (max-width: 767px) {
+  .track {
+    height: 240svh;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .track {
+    height: 100svh;
+  }
+}
+
 .captions {
   position: relative;
   display: grid;

@@ -7,7 +7,7 @@ import { PaperWaves } from "@/components/works/PaperWaves";
 import { ProductPreview } from "@/components/home/ProductPreview";
 import { PointerDepth } from "@/components/ui/PointerDepth";
 import { Contact as FinalCta } from "@/components/home/Contact";
-import { Item, Stagger } from "@/components/motion";
+import { SharedCover } from "@/components/motion/PageTransition";
 
 export const metadata = pageMetadata({
   title: "Work",
@@ -30,59 +30,66 @@ export default function WorksPage() {
         />
         <section data-theme="paper" aria-label="Case studies" className="pb-20 md:pb-28">
           <div className="container-x">
-            <Stagger as="ul" gap={0.15} className="grid gap-x-[clamp(1.5rem,3vw,3.5rem)] gap-y-20 md:grid-cols-2">
+            <ul className="space-y-24 md:space-y-40">
               {published.map((w, i) => (
-                <Item as="li" y={48} key={w.slug} className={i % 2 ? "md:pt-28" : ""}>
+                <li key={w.slug}>
                   <Link href={`/works/${w.slug}`} className="group block" aria-label={`${w.title} case study`}>
                     {w.cover ? (
-                      <span className="block aspect-[4/5] overflow-hidden bg-ink-3">
-                        <Image loading="eager"
-                          src={w.cover.src}
-                          alt={w.cover.alt}
-                          width={w.cover.width}
-                          height={w.cover.height}
-                          priority={i === 0}
-                          sizes="(min-width: 768px) 46vw, 100vw"
-                          style={{ objectPosition: w.focus, viewTransitionName: `work-${w.slug}` }}
-                          className="h-full w-full object-cover transition-transform duration-[900ms] ease-[var(--ease-out)] group-hover:scale-[1.03]"
-                        />
-                      </span>
-                    ) : null}
-                    <span className="mt-6 flex flex-wrap items-baseline justify-between gap-3">
-                      <span className="t-h2 group-hover:text-accent">{w.title}</span>
-                      <span className="t-eyebrow">
-                        {w.industry} · {w.year}
-                      </span>
-                    </span>
-                    <span className="mt-3 block max-w-[52ch] text-[16px] leading-[1.55] text-mute">{w.brief?.problem ?? w.summary}</span>
-                    <span className="mt-4 flex flex-wrap gap-2">
-                      {w.services.map((s) => (
-                        <span key={s} className="inline-flex h-8 items-center border border-line-2 px-3 text-[14px]">
-                          {s}
+                      <SharedCover slug={w.slug}>
+                        <span
+                          data-reveal="clip"
+                          className={`block overflow-hidden bg-ink-3 ${
+                            i % 2 ? "aspect-[4/5] md:ml-auto md:aspect-[5/6] md:w-[56%]" : "aspect-[4/3] md:-mr-[clamp(1.25rem,4.5vw,5rem)] md:aspect-[16/9]"
+                          }`}
+                        >
+                          <span className="block h-full w-full overflow-hidden">
+                            <Image
+                              src={w.cover.src}
+                              alt={w.cover.alt}
+                              width={w.cover.width}
+                              height={w.cover.height}
+                              priority={i === 0}
+                              loading={i === 0 ? undefined : "eager"}
+                              sizes={i % 2 ? "(min-width: 768px) 56vw, 100vw" : "100vw"}
+                              style={{ objectPosition: w.focus }}
+                              data-zoom
+                              className="h-full w-full object-cover"
+                            />
+                          </span>
                         </span>
-                      ))}
+                      </SharedCover>
+                    ) : null}
+                    <span className={i % 2 ? "relative z-[1] block md:-mt-[24%] md:w-[52%]" : "relative z-[1] block"}>
+                      <span className="t-display mt-5 block">
+                        <span className="link-underline">{i % 2 ? w.client : w.title}</span>
+                      </span>
+                      <span className="mt-5 block text-[17px] text-mute">
+                        {w.industry}, {w.year}
+                      </span>
+                      <span className="t-lead mt-5 block max-w-[34ch]">{w.brief?.problem ?? w.summary}</span>
+                      <span className="mt-4 block max-w-[46ch] text-[16px] text-mute">{w.services.join(", ")}</span>
                     </span>
                   </Link>
-                </Item>
+                </li>
               ))}
-            </Stagger>
+            </ul>
           </div>
         </section>
       </PaperWaves>
 
-      <section data-theme="graphite" aria-labelledby="inhouse" className="py-20 md:py-28">
-        <div className="container-x grid gap-10 lg:grid-cols-12">
+      <section data-theme="graphite" aria-labelledby="inhouse" className="overflow-hidden py-24 md:py-36">
+        <div className="container-x grid items-center gap-10 lg:grid-cols-12">
           <div className="lg:col-span-5">
-            <p className="t-eyebrow">In-house product · {automotive.status}</p>
-            <h2 id="inhouse" className="t-h2 mt-4">
+            <p className="text-[17px] text-mute">In-house product. {automotive.status}</p>
+            <h2 id="inhouse" className="t-section mt-4">
               {automotive.name}
             </h2>
-            <p className="t-body mt-4 max-w-[46ch] text-mute">{automotive.summary}</p>
+            <p className="t-body mt-6 max-w-[46ch] text-mute">{automotive.summary}</p>
             <Link href={`/products/${automotive.slug}`} className="btn btn-ghost mt-8">
               See the product
             </Link>
           </div>
-          <div className="border border-line bg-ink-2 p-4 md:p-6 lg:col-span-7">
+          <div className="lg:col-span-7 lg:-mr-[4vw]">
             <PointerDepth shift={2}>
               <ProductPreview depth />
             </PointerDepth>

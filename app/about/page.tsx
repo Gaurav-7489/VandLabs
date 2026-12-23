@@ -33,14 +33,14 @@ export default function AboutPage() {
         crumbs={[{ label: "About", href: "/about" }]}
       />
 
-      <section data-theme="warm" aria-labelledby="approach-title" className="py-16 md:py-24">
+      <section data-theme="warm" aria-labelledby="approach-title" className="py-20 md:py-32">
         <div className="container-x grid gap-10 lg:grid-cols-12">
-          <h2 id="approach-title" className="t-eyebrow lg:col-span-3">
+          <h2 id="approach-title" className="t-card lg:col-span-3">
             How we think
           </h2>
           <div className="space-y-8 lg:col-span-9">
             {manifesto.map((p, i) => (
-              <p key={i} className={i === 0 ? "t-h2 max-w-[30ch] font-medium" : "t-body max-w-[62ch] text-mute"} data-reveal>
+              <p key={i} className={i === 0 ? "text-[clamp(2rem,1rem+3vw,4.25rem)] font-[560] leading-[1.08] tracking-[-0.045em]" : "t-lead max-w-[52ch] text-mute"} data-reveal>
                 {i === 0 ? <CapsuleText text={p} capsules={thinkCapsules} /> : p}
               </p>
             ))}
@@ -51,15 +51,14 @@ export default function AboutPage() {
       {/* decorative particle band in the space between the two sections */}
       <ParticleTwist />
 
-      <section data-theme="warm" aria-labelledby="believe" className="py-16 md:py-24">
+      <section data-theme="warm" aria-labelledby="believe" className="py-20 md:py-32">
         <div className="container-x grid gap-10 lg:grid-cols-12">
-          <h2 id="believe" className="t-eyebrow lg:col-span-3">
+          <h2 id="believe" className="t-section lg:col-span-4">
             What we believe
           </h2>
-          <ol className="lg:col-span-9">
-            {principles.map((p, i) => (
-              <li key={p} className="grid grid-cols-[3rem_1fr] border-t border-line py-6 text-[clamp(1.125rem,1rem+0.6vw,1.5rem)] leading-snug" data-reveal>
-                <span className="font-mono text-[13px] leading-[2] text-accent">{String(i + 1).padStart(2, "0")}</span>
+          <ol className="rows lg:col-span-7 lg:col-start-6">
+            {principles.map((p) => (
+              <li key={p} className="py-6 text-[clamp(1.375rem,1.1rem+1vw,2rem)] font-[500] leading-[1.2] tracking-[-0.03em]" data-reveal>
                 {p}
               </li>
             ))}
@@ -67,20 +66,20 @@ export default function AboutPage() {
         </div>
       </section>
 
-      <section data-theme="warm" aria-labelledby="pillars" className="py-16 md:py-24">
+      <section data-theme="warm" aria-labelledby="pillars" className="py-20 md:py-32">
         <div className="container-x">
-          <h2 id="pillars" className="t-eyebrow">
+          <h2 id="pillars" className="t-section">
             Principles in practice
           </h2>
-          <Stagger as="div" gap={0.1} className="mt-8 grid gap-px border border-line bg-line md:grid-cols-3">
+          <Stagger as="div" gap={0.1} className="columns mt-14 md:grid-cols-3">
             {pillars.map((p) => (
-              <Item as="div" key={p.title} className="bg-ink p-6 md:p-10">
-                <h3 className="t-card">{p.title}</h3>
-                <p className="mt-4 text-[16px] leading-[1.6] text-mute">{p.body}</p>
+              <Item as="div" key={p.title}>
+                <h3 className="t-h2">{p.title}</h3>
+                <p className="mt-4 text-[17px] leading-[1.5] text-mute">{p.body}</p>
               </Item>
             ))}
           </Stagger>
-          <dl className="mt-16 grid gap-8 border-t border-line pt-8 sm:grid-cols-3">
+          <dl className="mt-24 grid gap-8 border-t border-line pt-8 sm:grid-cols-3">
             <div>
               <dt className="t-eyebrow">Divisions</dt>
               <dd className="mt-3 flex flex-col text-[17px]">

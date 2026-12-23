@@ -5,6 +5,7 @@ import { getService, getWork, site, testimonials, works } from "@/lib/content";
 import { Breadcrumbs } from "@/components/ui/Breadcrumbs";
 import { PaperWaves } from "@/components/works/PaperWaves";
 import { JsonLd, pageMetadata } from "@/lib/seo";
+import { SharedCover } from "@/components/motion/PageTransition";
 import { Contact as FinalCta } from "@/components/home/Contact";
 
 export const dynamicParams = false;
@@ -39,7 +40,7 @@ export default async function WorkPage({ params }: { params: Promise<{ slug: str
   return (
     <>
       <PaperWaves>
-        <section data-theme="paper" className="relative pb-12 pt-24 md:pt-28">
+        <section data-hero data-theme="paper" className="relative pb-12 pt-24 md:pt-28">
           <div className="container-x">
             <Breadcrumbs
               items={[
@@ -47,14 +48,14 @@ export default async function WorkPage({ params }: { params: Promise<{ slug: str
                 { label: w.title, href: `/works/${w.slug}` },
               ]}
             />
-            <p className="t-eyebrow mt-10 hero-in md:mt-14">Case study · {w.industry}</p>
+            <p className="t-eyebrow mt-10 hero-in md:mt-14">{w.industry}</p>
             <h1 className="t-hero mt-5 hero-in" style={{ ["--i" as string]: 1 }}>
               {w.title}
             </h1>
             <dl className="mt-12 grid gap-6 border-t border-line pt-6 sm:grid-cols-2 lg:grid-cols-4 hero-in" style={{ ["--i" as string]: 2 }}>
               {facts.map(([k, v]) => (
                 <div key={k}>
-                  <dt className="t-eyebrow">{k}</dt>
+                  <dt className="text-[17px] font-semibold tracking-[-0.015em]">{k}</dt>
                   <dd className="mt-2 text-[16px]">{v}</dd>
                 </div>
               ))}
@@ -63,29 +64,30 @@ export default async function WorkPage({ params }: { params: Promise<{ slug: str
         </section>
 
         {w.cover && (
-          <div data-theme="paper" className="container-x">
+          <div data-theme="paper" className="overflow-hidden">
+            <SharedCover slug={w.slug}>
             <Image
               src={w.cover.src}
               alt={w.cover.alt}
               width={w.cover.width}
               height={w.cover.height}
               priority
-              sizes="(min-width: 1600px) 1440px, 100vw"
-              style={{ viewTransitionName: `work-${w.slug}` }}
+              sizes="100vw"
               className="h-auto w-full"
             />
+            </SharedCover>
           </div>
         )}
 
         <section data-theme="paper" aria-labelledby="overview" className="py-20 md:py-28">
           <div className="container-x grid gap-10 lg:grid-cols-12">
-            <h2 id="overview" className="t-eyebrow lg:col-span-3">
+            <h2 id="overview" className="t-card lg:col-span-3">
               Overview
             </h2>
             <div className="lg:col-span-9">
-              <p className="t-h2 max-w-[34ch] font-medium">{w.summary}</p>
+              <p className="t-h2 max-w-[30ch]">{w.summary}</p>
               {w.brief ? (
-                <dl className="mt-12 grid gap-x-8 border-t border-line md:grid-cols-3">
+                <dl className="mt-12 grid gap-x-8 md:grid-cols-3">
                   {(
                     [
                       ["Problem", w.brief.problem],
@@ -93,8 +95,8 @@ export default async function WorkPage({ params }: { params: Promise<{ slug: str
                       ["Approach", w.brief.approach],
                     ] as const
                   ).map(([k, v]) => (
-                    <div key={k} className="border-b border-line py-5">
-                      <dt className="t-eyebrow">{k}</dt>
+                    <div key={k} className="border-t border-line py-5">
+                      <dt className="text-[17px] font-semibold tracking-[-0.015em]">{k}</dt>
                       <dd className="mt-2 text-[16px] leading-[1.55]">{v}</dd>
                     </div>
                   ))}
@@ -107,12 +109,12 @@ export default async function WorkPage({ params }: { params: Promise<{ slug: str
 
       <section data-theme="night" aria-labelledby="challenge" className="py-20 md:py-28">
         <div className="container-x grid gap-10 lg:grid-cols-12">
-          <h2 id="challenge" className="t-eyebrow lg:col-span-3">
+          <h2 id="challenge" className="t-card lg:col-span-3">
             The challenge
           </h2>
           <div className="space-y-6 lg:col-span-6">
             {w.challenge.map((p) => (
-              <p key={p} className="t-body text-mute" data-reveal>
+              <p key={p} className="t-lead text-mute" data-reveal>
                 {p}
               </p>
             ))}
@@ -127,19 +129,19 @@ export default async function WorkPage({ params }: { params: Promise<{ slug: str
 
       <section data-theme="night" aria-labelledby="solution" className="pb-20 md:pb-28">
         <div className="container-x grid gap-10 lg:grid-cols-12">
-          <h2 id="solution" className="t-eyebrow lg:col-span-3">
+          <h2 id="solution" className="t-card lg:col-span-3">
             The solution
           </h2>
           <div className="space-y-6 lg:col-span-6">
             {w.solution.map((p) => (
-              <p key={p} className="t-body text-mute" data-reveal>
+              <p key={p} className="t-lead text-mute" data-reveal>
                 {p}
               </p>
             ))}
           </div>
           <dl className="space-y-8 lg:col-span-3">
             <div>
-              <dt className="t-eyebrow mb-3">Technologies</dt>
+              <dt className="mb-3 text-[17px] font-semibold tracking-[-0.015em]">Technologies</dt>
               <dd>
                 <ul className="space-y-2 text-[16px]">
                   {w.technologies.map((t) => (
@@ -150,7 +152,7 @@ export default async function WorkPage({ params }: { params: Promise<{ slug: str
             </div>
             {caps.length > 0 && (
               <div>
-                <dt className="t-eyebrow mb-3">Services</dt>
+                <dt className="mb-3 text-[17px] font-semibold tracking-[-0.015em]">Services</dt>
                 <dd>
                   <ul className="space-y-1 text-[16px]">
                     {caps.map((c) => (
@@ -165,7 +167,7 @@ export default async function WorkPage({ params }: { params: Promise<{ slug: str
               </div>
             )}
             <div>
-              <dt className="t-eyebrow mb-3">Outcome</dt>
+              <dt className="mb-3 text-[17px] font-semibold tracking-[-0.015em]">Outcome</dt>
               <dd className="text-[16px] text-mute">
                 {w.outcomes.length ? (
                   <ul className="space-y-2 text-fg">
@@ -202,16 +204,15 @@ export default async function WorkPage({ params }: { params: Promise<{ slug: str
         <PaperWaves>
           <section data-theme="paper" aria-label="Client testimonial" className="py-20 md:py-28">
             <figure className="container-x grid gap-8 lg:grid-cols-12">
-              <blockquote className="hang text-[clamp(1.5rem,1.1rem+1.6vw,2.75rem)] font-medium leading-[1.2] tracking-[-0.03em] lg:col-span-9 lg:col-start-3">
+              <blockquote className="hang text-[clamp(1.75rem,1.1rem+2.4vw,3.75rem)] font-[500] leading-[1.14] tracking-[-0.04em] lg:col-span-10 lg:col-start-2">
                 <span className="text-accent">“</span>
                 {quote.quote}
                 <span className="text-accent">”</span>
               </blockquote>
-              <figcaption className="text-[16px] lg:col-span-9 lg:col-start-3">
+              <figcaption className="text-[17px] lg:col-span-10 lg:col-start-2">
                 <span className="font-semibold">{quote.name}</span>
                 <span className="text-mute">
-                  {" "}
-                  · {quote.role}, {quote.company}
+                  , {quote.role}, {quote.company}
                 </span>
               </figcaption>
             </figure>
@@ -223,13 +224,17 @@ export default async function WorkPage({ params }: { params: Promise<{ slug: str
         <section data-theme="night" aria-label="Next project" className="py-16 md:py-20">
           <Link href={`/works/${next.slug}`} className="container-x group grid items-center gap-8 md:grid-cols-12">
             <span className="md:col-span-7">
-              <span className="t-eyebrow block">Next project</span>
-              <span className="t-display mt-4 block transition-colors group-hover:text-accent">{next.title}</span>
+              <span className="block text-[17px] text-mute">Next project</span>
+              <span className="t-display mt-4 block"><span className="link-underline">{next.title}</span></span>
               <span className="mt-3 block text-[16px] text-mute">{next.industry}</span>
             </span>
             {next.cover ? (
-              <span className="relative block aspect-[16/10] overflow-hidden md:col-span-5">
-                <Image loading="eager" src={next.cover.src} alt="" fill sizes="(min-width: 768px) 40vw, 100vw" style={{ objectPosition: next.focus }} className="object-cover transition-transform duration-[900ms] ease-[var(--ease-out)] group-hover:scale-[1.03]" />
+              <span className="block md:col-span-5">
+                <SharedCover slug={next.slug}>
+                  <span className="relative block aspect-[16/10] overflow-hidden">
+                    <Image loading="eager" src={next.cover.src} alt="" fill sizes="(min-width: 768px) 40vw, 100vw" style={{ objectPosition: next.focus }} className="object-cover transition-transform duration-[900ms] ease-[var(--ease-out)] group-hover:scale-[1.03]" />
+                  </span>
+                </SharedCover>
               </span>
             ) : null}
           </Link>

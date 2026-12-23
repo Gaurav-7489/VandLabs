@@ -3,8 +3,9 @@
 /*
  * VandLabs design system.
  * Monochrome stage: true black and white, a single grey ramp, and one signal red used sparingly
- * (live markers, the full stop of the wordmark, the current item). Headings are heavy uppercase
- * grotesque; body copy a plain medium-weight sans. Day mode is the exact inverse.
+ * (live markers, the full stop of the wordmark, the current item). A sapphire ramp exists for
+ * light inside media and motion only: never for text, buttons or page surfaces. Headings are large,
+ * tightly set sentence-case grotesque; body copy a plain medium-weight sans. Day mode is the inverse.
  * There are no scroll-driven palette changes: the colours on screen only change when the reader
  * toggles day mode, so scrolling never restyles the page.
  */
@@ -25,6 +26,11 @@
   --color-graphite: #141414;
   --color-danger: #ff5a4f;
   --color-silver: #d9d9d9;
+  /* the atmosphere: deep water, night blue, sapphire, and the light on a crest */
+  --color-abyss: #03060f;
+  --color-midnight: #08122e;
+  --color-sapphire: #2b5fdc;
+  --color-crest: #9dbdff;
 
   --font-sans: var(--font-display), ui-sans-serif, system-ui, sans-serif;
   --font-mono: var(--font-code), ui-monospace, SFMono-Regular, Menlo, monospace;
@@ -114,50 +120,22 @@ html.light [data-theme="paper"] {
   --color-soft: #4d4d4d;
 }
 
-/* The inverse of whatever mode is on: the navigation bar is white on the dark site, black in day mode. */
-.invert-palette {
-  --color-ink: #ffffff;
-  --color-ink-2: #f2f2f2;
-  --color-ink-3: #e6e6e6;
-  --color-fg: #000000;
-  --color-mute: #4d4d4d;
-  --color-soft: #666666;
-  --color-line: rgb(0 0 0 / 0.12);
-  --color-line-2: rgb(0 0 0 / 0.28);
-  --color-accent: #ca1d1d;
-  --color-accent-ink: #ffffff;
-  --color-signal: #ca1d1d;
-}
-html.light .invert-palette {
-  --color-ink: #000000;
-  --color-ink-2: #111111;
-  --color-ink-3: #1f1f1f;
-  --color-fg: #ffffff;
-  --color-mute: #b3b3b3;
-  --color-soft: #8c8c8c;
-  --color-line: rgb(255 255 255 / 0.14);
-  --color-line-2: rgb(255 255 255 / 0.3);
-  --color-accent: #f63131;
-  --color-accent-ink: #000000;
-  --color-signal: #f63131;
-}
-
 main,
 footer {
   position: relative;
   z-index: 1;
 }
 
-/* The continuous background of the site (components/layout/AmbientField.tsx): fine points on a slow
-   wave over a trace of the Earth's blue. --ambient (0..1) is set per section by the component. */
-.ambient-field {
+/* The continuous background of the site (components/layout/SectionScene.tsx): one particle canvas over a
+   trace of the Earth's blue. --ambient (0..1) is written by the component, per section. */
+.section-scene {
   position: fixed;
   inset: 0;
   z-index: 0;
   overflow: hidden;
   pointer-events: none;
 }
-.ambient-field canvas {
+.section-scene canvas {
   position: absolute;
   inset: 0;
   width: 100%;
@@ -168,35 +146,18 @@ footer {
   inset: -20%;
   opacity: var(--ambient, 0);
   background:
-    radial-gradient(42% 46% at 72% 34%, rgb(44 92 196 / 0.22), rgb(44 92 196 / 0.09) 45%, transparent 100%),
-    radial-gradient(38% 42% at 22% 78%, rgb(30 62 150 / 0.17), rgb(30 62 150 / 0.065) 45%, transparent 100%);
+    radial-gradient(44% 48% at 72% 34%, rgb(43 95 220 / 0.24), rgb(43 95 220 / 0.09) 45%, transparent 100%),
+    radial-gradient(38% 42% at 22% 78%, rgb(30 62 150 / 0.18), rgb(30 62 150 / 0.065) 45%, transparent 100%);
   animation: ambient-drift 46s ease-in-out infinite alternate;
 }
 html.light .ambient-light {
   background:
-    radial-gradient(42% 46% at 72% 34%, rgb(70 120 220 / 0.1), rgb(70 120 220 / 0.04) 45%, transparent 100%),
+    radial-gradient(44% 48% at 72% 34%, rgb(70 120 220 / 0.1), rgb(70 120 220 / 0.04) 45%, transparent 100%),
     radial-gradient(38% 42% at 22% 78%, rgb(70 120 220 / 0.07), rgb(70 120 220 / 0.03) 45%, transparent 100%);
 }
 @keyframes ambient-drift {
   from { transform: translate3d(-4%, -3%, 0); }
   to { transform: translate3d(5%, 4%, 0); }
-}
-
-/* The per-section particle field (components/layout/SectionScene.tsx). On wide screens it lives on the
-   right of the hero; an eased mask keeps it out from under the headline. */
-.section-scene {
-  position: fixed;
-  inset: 0;
-  z-index: 0;
-  width: 100%;
-  height: 100%;
-  pointer-events: none;
-}
-@media (min-width: 1024px) {
-  .section-scene:not([data-scene="contact"]) {
-    -webkit-mask-image: linear-gradient(90deg, transparent 40%, rgb(0 0 0 / 0.1) 47%, rgb(0 0 0 / 0.45) 54%, rgb(0 0 0 / 0.85) 61%, #000 66%);
-    mask-image: linear-gradient(90deg, transparent 40%, rgb(0 0 0 / 0.1) 47%, rgb(0 0 0 / 0.45) 54%, rgb(0 0 0 / 0.85) 61%, #000 66%);
-  }
 }
 
 @layer base {
@@ -369,13 +330,12 @@ html.light .ambient-light {
     display: inline-flex;
     align-items: center;
     justify-content: space-between;
-    gap: 1rem;
-    height: 3rem;
+    gap: 1.25rem;
+    height: 3.25rem;
     padding-inline: 1.5rem;
-    font-size: 0.8125rem;
-    font-weight: 600;
-    letter-spacing: 0.08em;
-    text-transform: uppercase;
+    font-size: 1rem;
+    font-weight: 550;
+    letter-spacing: -0.012em;
     white-space: nowrap;
     flex-shrink: 0;
     border: 1px solid var(--color-line-2);
@@ -386,7 +346,10 @@ html.light .ambient-light {
       color 0.45s var(--ease-out-expo),
       border-color 0.45s var(--ease-out-expo),
       box-shadow 0.6s var(--ease-out-expo),
-      transform 0.5s var(--ease-out-expo);
+      transform 0.5s var(--ease-out-expo),
+      translate 0.4s var(--ease-out);
+    /* primary buttons lean a few pixels toward the pointer (InkRipple writes --mx/--my) */
+    translate: var(--mx, 0px) var(--my, 0px);
   }
   /*
    * Ink: the hover fill spreads like ink from where the pointer entered and drains back toward
@@ -444,7 +407,7 @@ html.light .ambient-light {
     .btn {
       gap: 0.75rem;
       padding-inline: 1.1rem;
-      font-size: 0.75rem;
+      font-size: 0.9375rem;
     }
   }
   /* A row of buttons: side by side, and stacked full width on phones. Labels never wrap. */
@@ -589,7 +552,7 @@ html.light .ambient-light {
 }
 .js [data-reveal="split"] .sw > span {
   transform: translate3d(0, 110%, 0);
-  transition: transform 0.65s var(--ease-out-expo);
+  transition: transform 0.8s var(--ease-out);
   transition-delay: calc(var(--reveal-delay, 0ms) + var(--i, 0) * 42ms);
 }
 .js [data-reveal="split"][data-in] .sw > span {
@@ -1199,47 +1162,51 @@ html.light {
 }
 
 /* ------------------------------------------------------------------ */
-/* Type scale (fluid). Desktop and mobile ranges follow the design brief; tracking stays moderate. */
-/* Headings: heavy uppercase grotesque, slightly condensed, tight leading. */
+/* Type scale (fluid). Headings are set in sentence case at the natural width of the face: size,
+   tight leading and negative tracking carry the emphasis, and tracking tightens as size grows. */
 .t-hero,
 .t-display,
 .t-section,
 .t-h2,
 .t-card {
-  font-weight: 800;
-  font-stretch: 88%;
-  text-transform: uppercase;
+  font-stretch: 100%;
   text-wrap: balance;
 }
 .t-hero {
-  font-size: clamp(2.75rem, 1.1rem + 6.6vw, 8rem);
-  line-height: 0.92;
-  letter-spacing: -0.012em;
+  font-size: clamp(3.25rem, 10.4vw, 12.5rem);
+  font-weight: 560;
+  line-height: 0.9;
+  letter-spacing: -0.062em;
 }
 .t-display {
-  font-size: clamp(2.375rem, 1.3rem + 4.6vw, 6rem);
+  font-size: clamp(2.875rem, 1.15rem + 6.6vw, 8.5rem);
+  font-weight: 560;
   line-height: 0.94;
-  letter-spacing: -0.01em;
+  letter-spacing: -0.056em;
 }
 .t-section {
-  font-size: clamp(2rem, 1.1rem + 3.6vw, 4.5rem);
-  line-height: 0.96;
-  letter-spacing: -0.008em;
+  font-size: clamp(2.375rem, 1.2rem + 4.4vw, 6rem);
+  font-weight: 560;
+  line-height: 0.98;
+  letter-spacing: -0.05em;
 }
 .t-h2 {
-  font-size: clamp(1.5rem, 1.05rem + 1.7vw, 2.5rem);
-  line-height: 1;
-  letter-spacing: -0.005em;
+  font-size: clamp(1.75rem, 1.2rem + 1.9vw, 3.125rem);
+  font-weight: 560;
+  line-height: 1.04;
+  letter-spacing: -0.04em;
 }
 .t-card {
-  font-size: clamp(1.25rem, 1.05rem + 0.75vw, 1.75rem);
-  line-height: 1.04;
-  letter-spacing: 0;
+  font-size: clamp(1.375rem, 1.15rem + 0.85vw, 2rem);
+  font-weight: 560;
+  line-height: 1.1;
+  letter-spacing: -0.032em;
 }
 .t-lead {
-  font-size: clamp(1.0625rem, 0.98rem + 0.35vw, 1.25rem);
-  line-height: 1.45;
-  font-weight: 500;
+  font-size: clamp(1.125rem, 1rem + 0.55vw, 1.5rem);
+  line-height: 1.4;
+  font-weight: 450;
+  letter-spacing: -0.018em;
   text-wrap: pretty;
 }
 .t-body {
@@ -1248,10 +1215,10 @@ html.light {
   text-wrap: pretty;
 }
 .t-eyebrow {
-  font-size: 0.8125rem;
-  font-weight: 600;
-  letter-spacing: 0.08em;
-  text-transform: uppercase;
+  font-size: 0.9375rem;
+  font-weight: 500;
+  line-height: 1.4;
+  letter-spacing: -0.008em;
   color: var(--color-mute);
 }
 /* the full stop of the wordmark and other signature marks */
@@ -1284,11 +1251,8 @@ html.light {
   display: inline-flex;
   align-items: center;
   gap: 0.5rem;
-  font-family: var(--font-sans);
-  font-size: 0.75rem;
-  font-weight: 600;
-  letter-spacing: 0.06em;
-  text-transform: uppercase;
+  font-size: 0.8125rem;
+  font-weight: 500;
   color: var(--color-mute);
 }
 .demo-label::before {
@@ -1298,7 +1262,36 @@ html.light {
   border: 1px solid currentColor;
 }
 
-/* Primary navigation links: uppercase 13px; a red rule marks the current section. */
+/* The bar: the page's own surface with a hairline, or nothing at all over the opening scene, where it
+   takes the scene's light. While the opening wordmark is on screen the small one stands down for it. */
+.nav-bar {
+  background: var(--color-ink);
+  color: var(--color-fg);
+  transition: background-color var(--dur-ui) var(--ease-out), border-color var(--dur-ui) var(--ease-out);
+}
+.nav-bar[data-over] {
+  --color-ink: #000000;
+  --color-ink-2: #111111;
+  --color-ink-3: #1f1f1f;
+  --color-fg: #ffffff;
+  --color-mute: #b3b3b3;
+  --color-soft: #8c8c8c;
+  --color-line: rgb(255 255 255 / 0.14);
+  --color-line-2: rgb(255 255 255 / 0.3);
+  --color-accent: #f63131;
+  --color-accent-ink: #000000;
+  --color-signal: #f63131;
+  background: transparent;
+  border-color: transparent;
+}
+.nav-logo {
+  transition: opacity 0.45s var(--ease-out);
+}
+html[data-wordmark="large"] .nav-logo:not(:focus-visible) {
+  opacity: 0;
+}
+
+/* Primary navigation links; a red rule marks the current section. */
 .nav-link {
   position: relative;
   display: inline-flex;
@@ -1306,10 +1299,9 @@ html.light {
   gap: 0.35rem;
   height: 2.75rem;
   padding: 0 0.9rem;
-  font-size: 0.8125rem;
-  font-weight: 600;
-  letter-spacing: 0.08em;
-  text-transform: uppercase;
+  font-size: 0.9688rem;
+  font-weight: 500;
+  letter-spacing: -0.01em;
   color: var(--color-fg);
   transition: color var(--dur-hover) var(--ease-out);
 }
@@ -1351,56 +1343,7 @@ html.light {
   .hero-in { animation: none; }
 }
 
-/* Divisions share one palette; data-tone is kept as a hook but no longer changes colour. */
-[data-tone] { --tone-glow: transparent; --tone-warm: transparent; }
-
-.division-panel {
-  background-image: radial-gradient(80% 60% at 20% 0%, var(--tone-glow), transparent 70%), radial-gradient(60% 50% at 100% 100%, var(--tone-warm), transparent 70%);
-}
-.division-bridge {
-  background: var(--color-line-2);
-  z-index: 2;
-}
-.division-bridge span {
-  position: absolute;
-  top: -2px;
-  left: 0;
-  width: 5px;
-  height: 5px;
-  background: var(--color-signal);
-  animation: bridge 2.4s linear infinite;
-}
-.division-bridge span:nth-child(2) { animation-delay: -0.8s; }
-.division-bridge span:nth-child(3) { animation-delay: -1.6s; animation-direction: reverse; }
-@keyframes bridge {
-  from { transform: translateX(0); opacity: 0; }
-  15%, 85% { opacity: 1; }
-  to { transform: translateX(155px); opacity: 0; }
-}
-@media (prefers-reduced-motion: reduce) {
-  .division-bridge span { animation: none; opacity: 0; }
-}
-
-/* ---------------- What we build: viewfinder stage and demos */
-.viewfinder .vf-corner {
-  position: absolute;
-  width: 16px;
-  height: 16px;
-  border: 0 solid var(--color-accent);
-}
-.vf-corner.tl { top: 10px; left: 10px; border-top-width: 2px; border-left-width: 2px; }
-.vf-corner.tr { top: 10px; right: 10px; border-top-width: 2px; border-right-width: 2px; }
-.vf-corner.bl { bottom: 10px; left: 10px; border-bottom-width: 2px; border-left-width: 2px; }
-.vf-corner.br { bottom: 10px; right: 10px; border-bottom-width: 2px; border-right-width: 2px; }
-.vf-rec {
-  width: 7px;
-  height: 7px;
-  border-radius: 50%;
-  background: var(--color-signal);
-  animation: rec 1.6s steps(2, jump-none) infinite;
-}
-@keyframes rec { 50% { opacity: 0.25; } }
-
+/* ---------------- What we build */
 .expertise-tab-body {
   display: grid;
   grid-template-rows: 0fr;
@@ -1466,7 +1409,7 @@ html.light {
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .vf-rec, .demo-stage, .demo-piece, .demo-bar, .pipeline-step, .pipeline-node { animation: none; }
+  .demo-stage, .demo-piece, .demo-bar, .pipeline-step, .pipeline-node { animation: none; }
   .web-frame { animation: none; width: 92%; }
   .web-size::after { animation: none; }
 }
@@ -1477,15 +1420,59 @@ html.light {
 .js [data-reveal][data-in] .proc-link { stroke-dashoffset: 0; }
 @media (prefers-reduced-motion: reduce) { .js [data-reveal] .proc-link { transition: none; stroke-dashoffset: 0; } }
 
-/* Route transitions (React ViewTransition). Short and quiet; images with a shared name morph instead. */
-::view-transition-old(root),
-::view-transition-new(root) {
-  animation-duration: var(--dur-route);
-  animation-timing-function: var(--ease-out);
+/* Route transitions (React ViewTransition, app/template.tsx). The page leaving is pushed back and the
+   page arriving is drawn over it behind a moving edge; the navigation bar and the background canvas are
+   their own live layers, so neither restarts. Going up the site (html[data-nav="up"]) reverses the edge.
+   Nothing waits: the swap has already happened when this starts, and clicks pass through it. */
+::view-transition {
+  pointer-events: none;
 }
-::view-transition-group(*) {
-  animation-duration: var(--dur-route);
-  animation-timing-function: var(--ease-in-out);
+html:not(.theme-switching) .site-header {
+  view-transition-name: site-header;
+}
+html:not(.theme-switching) .section-scene {
+  view-transition-name: site-scene;
+}
+::view-transition-group(site-header) { z-index: 100; animation: none; }
+::view-transition-group(site-scene) { z-index: -1; animation: none; }
+::view-transition-old(site-header),
+::view-transition-old(site-scene) { display: none; }
+::view-transition-new(site-header),
+::view-transition-new(site-scene) { animation: none; }
+::view-transition-group(.page) { animation: none; }
+::view-transition-image-pair(.page) { isolation: auto; }
+::view-transition-old(.page) {
+  mix-blend-mode: normal;
+  animation: page-out 0.42s var(--ease-out) both;
+}
+::view-transition-new(.page) {
+  mix-blend-mode: normal;
+  animation: page-in 0.72s var(--ease-in-out-quart) both;
+}
+html[data-nav="up"]::view-transition-old(.page) { --shift: 7vh; }
+html[data-nav="up"]::view-transition-new(.page) { animation-name: page-in-up; }
+@keyframes page-out {
+  to { opacity: 0; transform: translate3d(0, var(--shift, -7vh), 0); }
+}
+@keyframes page-in {
+  from { clip-path: inset(100vh 0 0 0); transform: translate3d(0, 9vh, 0); }
+  to { clip-path: inset(0 0 0 0); transform: none; }
+}
+@keyframes page-in-up {
+  from { opacity: 0; transform: translate3d(0, -9vh, 0); }
+  to { opacity: 1; transform: none; }
+}
+/* a project's cover travels from the list to the head of its case study */
+::view-transition-group(.morph) {
+  z-index: 50;
+  animation-duration: 0.8s;
+  animation-timing-function: var(--ease-in-out-quart);
+}
+::view-transition-old(.morph),
+::view-transition-new(.morph) {
+  height: 100%;
+  object-fit: cover;
+  overflow: clip;
 }
 @media (prefers-reduced-motion: reduce) {
   ::view-transition-group(*),
@@ -1527,10 +1514,6 @@ html[data-welcome="leaving"] .vl-welcome { animation: vl-welcome-exit .55s cubic
   html[data-welcome="loading"], html[data-welcome="leaving"] { overflow: auto !important; }
 }
 
-/* Native page scroll moves the horizontal process rail while its deck is pinned.
-   Short viewports and reduced-motion users retain the accessible manual carousel. */
-[data-linked="true"] > .process-scroll-deck { position: sticky; top: 84px; }
-
 /* Studio / Intelligence hero visuals (components/sections/DivisionHeroVisual.tsx).
    Effects sit on the render in its own coordinates and only light what is already drawn. */
 .dv-frame { transform-style: preserve-3d; will-change: transform; }
@@ -1543,7 +1526,7 @@ html[data-welcome="leaving"] .vl-welcome { animation: vl-welcome-exit .55s cubic
 /* intelligence: twinkling nodes */
 .dv-node {
   position: absolute; width: 1.9%; aspect-ratio: 1; translate: -50% -50%; border-radius: 50%;
-  background: radial-gradient(circle, rgba(255, 90, 90, 0.95) 0%, rgba(246, 49, 49, 0.45) 35%, transparent 70%);
+  background: radial-gradient(circle, rgba(150, 190, 255, 0.95) 0%, rgba(43, 95, 220, 0.5) 35%, transparent 70%);
   opacity: 0; animation: dv-twinkle var(--t, 3s) var(--d, 0s) ease-in-out infinite;
 }
 .dv-node-white { background: radial-gradient(circle, rgba(255, 255, 255, 0.95) 0%, rgba(220, 225, 255, 0.4) 35%, transparent 70%); }
@@ -1551,7 +1534,7 @@ html[data-welcome="leaving"] .vl-welcome { animation: vl-welcome-exit .55s cubic
 /* intelligence: a signal climbing the trunk from the chip into the crown */
 .dv-signal {
   position: absolute; left: 45.6%; top: 70%; width: 1.2%; height: 9%; translate: -50% 0; border-radius: 999px;
-  background: linear-gradient(to top, transparent, rgba(255, 70, 70, 0.9) 55%, #fff 92%, transparent);
+  background: linear-gradient(to top, transparent, rgba(90, 140, 255, 0.9) 55%, #fff 92%, transparent);
   filter: blur(1.5px); opacity: 0;
   animation: dv-climb 3.9s var(--d, 0s) cubic-bezier(0.5, 0, 0.3, 1) infinite;
 }
@@ -1581,4 +1564,49 @@ html[data-welcome="leaving"] .vl-welcome { animation: vl-welcome-exit .55s cubic
 @media (prefers-reduced-motion: reduce) {
   .dv-node, .dv-signal, .dv-seam, .dv-glint { animation: none; }
   .dv-node, .dv-signal { opacity: 0; }
+}
+
+/* A render lit red in the original, regraded to sapphire for Intelligence: hue only, black stays black. */
+.sapphire-light {
+  position: relative;
+  isolation: isolate;
+}
+.sapphire-light::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  background: #3a70ea;
+  mix-blend-mode: color;
+  pointer-events: none;
+}
+
+/* Editorial lists: hairlines and columns of text instead of boxed cards. */
+.rows > * {
+  border-top: 1px solid var(--color-line);
+}
+.rows > :last-child {
+  border-bottom: 1px solid var(--color-line);
+}
+.columns {
+  display: grid;
+  column-gap: clamp(1.5rem, 3vw, 3.5rem);
+  row-gap: clamp(2rem, 3.5vw, 3.5rem);
+}
+.columns > * {
+  position: relative;
+  padding-top: 1.25rem;
+}
+.columns > *::before {
+  content: "";
+  position: absolute;
+  inset: 0 0 auto;
+  height: 1px;
+  background: var(--color-line-2);
+}
+
+/* Light editorial bands open from the dark field, so the background is seen to continue beside them
+   (components/layout/ScrollFx.tsx scrubs --open from 0 to 1). */
+[data-open] {
+  clip-path: inset(0 calc((1 - var(--open, 1)) * 5vw) 0 calc((1 - var(--open, 1)) * 5vw));
 }

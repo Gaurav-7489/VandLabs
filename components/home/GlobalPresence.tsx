@@ -17,7 +17,7 @@ function Clock({ zone }: { zone: string }) {
   }, []);
   const t = now ? new Intl.DateTimeFormat("en-US", { hour: "2-digit", minute: "2-digit", hour12: false, timeZone: zone }).format(now) : "--:--";
   return (
-    <time className="font-mono text-[clamp(1.75rem,1.4rem+1.2vw,2.5rem)] font-medium tabular-nums" suppressHydrationWarning>
+    <time className="text-[clamp(2.75rem,1.6rem+3.4vw,5rem)] font-[560] leading-none tracking-[-0.055em] tabular-nums" suppressHydrationWarning>
       {t}
     </time>
   );
@@ -29,13 +29,10 @@ function Clock({ zone }: { zone: string }) {
  */
 export function GlobalPresence() {
   return (
-    <section aria-labelledby="presence-title" className="py-20 md:py-28">
+    <section data-scene="wave" data-ambient="0.8" aria-labelledby="presence-title" className="py-24 md:py-36">
       <div className="container-x grid gap-10 lg:grid-cols-12 lg:gap-6">
         <div className="lg:col-span-6">
-          <p className="t-eyebrow" data-reveal>
-            How we work together
-          </p>
-          <h2 id="presence-title" className="t-section mt-4" data-reveal>
+          <h2 id="presence-title" className="t-section" data-reveal>
             One team, two time zones.
           </h2>
           <p className="t-lead mt-6 max-w-[42ch] text-mute" data-reveal>
@@ -45,11 +42,11 @@ export function GlobalPresence() {
         </div>
 
         <div className="lg:col-span-5 lg:col-start-8">
-          <ul className="grid grid-cols-2 gap-px border border-line bg-line" data-reveal>
+          <ul className="grid grid-cols-2 gap-x-8" data-reveal>
             {ZONES.map((z) => (
-              <li key={z.zone} className="bg-ink p-5">
+              <li key={z.zone} className="border-t border-line-2 pt-4">
                 <p className="t-eyebrow">
-                  {z.place} · {z.note}
+                  {z.place}, {z.note.toLowerCase()}
                 </p>
                 <p className="mt-2">
                   <Clock zone={z.zone} />
@@ -59,9 +56,9 @@ export function GlobalPresence() {
             ))}
           </ul>
 
-          <div className="mt-8 border-l-2 border-accent pl-5" data-reveal>
-            <p className="text-[17px] font-medium leading-snug">You work directly with the people designing and building your project.</p>
-            <p className="mt-2 text-[15px] leading-[1.55] text-mute">
+          <div className="mt-12" data-reveal>
+            <p className="text-[20px] font-medium leading-snug tracking-[-0.02em]">You work directly with the people designing and building your project.</p>
+            <p className="mt-2 text-[17px] leading-[1.5] text-mute">
               The team you speak to in the first conversation is the team that designs, builds and launches the work.
             </p>
           </div>

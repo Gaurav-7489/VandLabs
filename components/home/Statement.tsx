@@ -29,14 +29,14 @@ function Group({ image, order, children }: { image: keyof typeof CAPSULES; order
   return (
     <span className={styles.group}>
       <span className={styles.capsule} style={{ ["--i" as string]: order }} aria-hidden>
-        <span className={styles.layer}>
+        <span className={`${styles.layer} ${image === "systems" ? styles.cool : ""}`}>
           <Image
             src={CAPSULES[image]}
             alt=""
             width={648}
             height={300}
             loading="eager"
-            sizes="(min-width: 1024px) 128px, 96px"
+            sizes="(min-width: 1024px) 260px, 130px"
             className={styles.image}
           />
           <svg className={styles.motion} viewBox="0 0 128 45" preserveAspectRatio="xMidYMid slice">{MOTION[image]}</svg>
@@ -54,13 +54,14 @@ function Group({ image, order, children }: { image: keyof typeof CAPSULES; order
  */
 export function Statement() {
   return (
-    <section data-theme="night" data-ambient="1" aria-labelledby="statement-title" className="py-16 md:py-24">
+    <section data-theme="night" data-scene="ribbon" data-ambient="1" aria-labelledby="statement-title" className="py-32 md:py-52">
       <div className="container-x">
         <StatementReveal className={styles.stage}>
           <h2 id="statement-title" className={styles.statement}>
             We shape <Group image="brand" order={0}>brands,</Group>
-            <br className={styles.wideBreak} /> build <Group image="software" order={1}>software,</Group> and make
-            <br className={styles.wideBreak} /> <Group image="systems" order={2}>businesses</Group> work better.
+            <br className={styles.wideBreak} /> <span className={styles.step1}>build</span> <Group image="software" order={1}>software,</Group> and
+            <br className={styles.wideBreak} /> <span className={styles.step2}>make</span> <Group image="systems" order={2}>businesses</Group>
+            <br className={styles.wideBreak} /> work better.
           </h2>
         </StatementReveal>
       </div>

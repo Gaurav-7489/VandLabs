@@ -10,7 +10,6 @@ import { SmoothScroll } from "@/components/layout/SmoothScroll";
 import { RevealObserver } from "@/components/layout/RevealObserver";
 import { ScrollFx } from "@/components/layout/ScrollFx";
 import { ScrollProgress } from "@/components/layout/ScrollProgress";
-import { AmbientField } from "@/components/layout/AmbientField";
 import { SectionScene } from "@/components/layout/SectionScene";
 import { InkRipple } from "@/components/layout/InkRipple";
 import { themeInitScript } from "@/components/layout/ThemeToggle";
@@ -20,7 +19,7 @@ import { site } from "@/lib/content";
 import { JsonLd, organizationLd } from "@/lib/seo";
 
 // Archivo (OFL): a variable grotesque with weight and width axes, so one file gives the plain
-// body face and the heavy, slightly condensed uppercase headings.
+// body face and the large, tightly set headings.
 const display = Archivo({ subsets: ["latin"], axes: ["wdth"], variable: "--font-display", display: "swap" });
 // IBM Plex Mono is self-hosted from the official package: Google's subset drops the "zero"
 // feature, and every mono figure uses slashed zeros. (OFL, see app/fonts/IBMPlexMono-LICENSE.txt)
@@ -85,7 +84,6 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
       <body className="bg-ink text-fg">
         <Welcome />
         <MotionProvider>
-        <AmbientField />
         <SectionScene />
         <SmoothScroll />
         <RevealObserver />

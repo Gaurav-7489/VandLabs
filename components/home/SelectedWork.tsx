@@ -2,9 +2,34 @@ import Image from "next/image";
 import Link from "next/link";
 import { automotive, works, type Work } from "@/lib/content";
 import { ProductPreview } from "@/components/home/ProductPreview";
-import { Item, Reveal, SplitHeading, Stagger } from "@/components/motion";
+import { SharedCover } from "@/components/motion/PageTransition";
+import { Reveal, SplitHeading } from "@/components/motion";
 
-function Facts({ w }: { w: Work }) {
+/** The project's cover: opens behind a mask, then drifts inside its frame as the page moves. */
+function Cover({ w, sizes, ratio }: { w: Work; sizes: string; ratio: string }) {
+  if (!w.cover) return null;
+  return (
+    <SharedCover slug={w.slug}>
+      <span className={`block overflow-hidden bg-ink-3 ${ratio}`} data-reveal="clip">
+        <span className="block h-full w-full overflow-hidden">
+          <Image
+            loading="eager"
+            src={w.cover.src}
+            alt={w.cover.alt}
+            width={w.cover.width}
+            height={w.cover.height}
+            sizes={sizes}
+            style={{ objectPosition: w.focus }}
+            data-zoom
+            className="h-full w-full object-cover"
+          />
+        </span>
+      </span>
+    </SharedCover>
+  );
+}
+
+function Brief({ w, className = "" }: { w: Work; className?: string }) {
   const b = w.brief;
   if (!b) return null;
   const rows: [string, string][] = [
@@ -14,121 +39,107 @@ function Facts({ w }: { w: Work }) {
     ["Outcome", w.outcomes[0] ?? "Results will be published once they are confirmed with the client."],
   ];
   return (
-    <dl className="mt-6 grid gap-x-8 border-t border-line sm:grid-cols-2">
+    <dl className={className}>
       {rows.map(([k, v]) => (
-        <div key={k} className="border-b border-line py-4">
-          <dt className="t-eyebrow">{k}</dt>
-          <dd className={`mt-1.5 text-[16px] leading-[1.55] ${k === "Outcome" && !w.outcomes[0] ? "text-mute" : ""}`}>{v}</dd>
+        <div key={k}>
+          <dt className="text-[17px] font-semibold tracking-[-0.015em]">{k}</dt>
+          <dd className="mt-1 text-[17px] leading-[1.45] text-mute">{v}</dd>
         </div>
       ))}
     </dl>
   );
 }
 
-function Cover({ w, sizes, ratio }: { w: Work; sizes: string; ratio: string }) {
-  if (!w.cover) return null;
-  return (
-    <span className={`block overflow-hidden bg-ink-3 ${ratio}`} data-reveal="clip">
-      <Image loading="eager"
-        src={w.cover.src}
-        alt={w.cover.alt}
-        width={w.cover.width}
-        height={w.cover.height}
-        sizes={sizes}
-        style={{ objectPosition: w.focus, viewTransitionName: `work-${w.slug}` }}
-        className="h-full w-full object-cover transition-transform duration-[900ms] ease-[var(--ease-out)] group-hover:scale-[1.03]"
-      />
-    </span>
-  );
-}
-
 /**
- * Screen 2. Editorial paper chapter. Bhoomi Builders leads at full weight, SimplYes sits offset
- * beside it, and Automotive Intelligence follows as a technical preview of the in-house product.
+ * Screen 2. The light chapter. Three pieces of work, each set its own way: Bhoomi Builders runs off the
+ * right edge at full scale with its name laid over it, SimplYes stands as a tall plate beside its story,
+ * and Automotive Intelligence closes the chapter in the dark as a technical preview.
  */
 export function SelectedWork() {
   const [lead, second] = works.filter((w) => w.published);
   return (
-    <section id="work" data-theme="paper" data-ambient="0.3" aria-labelledby="work-title" className="scroll-mt-16 py-20 md:py-28">
+    <section id="work" data-theme="paper" data-open data-scene="ribbon" data-ambient="0.5" aria-labelledby="work-title" className="scroll-mt-16 pt-24 md:pt-36">
       <div className="container-x">
-        <div className="flex flex-wrap items-end justify-between gap-6">
-          <div>
-            <Reveal as="p" y={12} className="t-eyebrow">Selected work</Reveal>
-            <SplitHeading as="h2" id="work-title" className="t-section mt-4 max-w-[14ch]" text="Work for businesses that needed more than a website." />
-          </div>
-          <Link href="/works" className="text-link">
+        <div className="grid gap-x-6 gap-y-6 lg:grid-cols-12">
+          <SplitHeading as="h2" id="work-title" className="t-section lg:col-span-9" text="Work for businesses that needed more than a website." />
+          <Link href="/works" className="text-link self-end justify-self-start lg:col-span-3 lg:justify-self-end">
             All work <span className="arrow" aria-hidden>↗</span>
           </Link>
         </div>
+      </div>
 
-        <Stagger gap={0.16} className="mt-14 grid gap-x-[clamp(1.5rem,3vw,3.5rem)] gap-y-16 lg:mt-20 lg:grid-cols-12">
-          {lead ? (
-            <Item as="article" y={48} className="lg:col-span-7">
-              <Link href={`/works/${lead.slug}`} className="group block" aria-label={`${lead.title} case study`}>
-                <Cover w={lead} sizes="(min-width: 1024px) 58vw, 100vw" ratio="aspect-[4/3]" />
+      {lead ? (
+        <article className="relative mt-16 md:mt-24">
+          <Link href={`/works/${lead.slug}`} className="group block pl-[clamp(1.25rem,4.5vw,5rem)] md:pl-[16vw]" aria-label={`${lead.title} case study`}>
+            <Cover w={lead} sizes="(min-width: 768px) 84vw, 100vw" ratio="aspect-[4/3] md:aspect-[16/9]" />
+          </Link>
+          <div className="container-x relative">
+            {/* the name crosses from the page onto the picture, dark on the one and light on the other */}
+            <h3 className="t-display relative z-[1] -mt-[0.62em] text-white mix-blend-difference" data-reveal>
+              <Link href={`/works/${lead.slug}`} className="link-underline">
+                Bhoomi
+                <br />
+                Builders
               </Link>
-              <div className="mt-6 flex flex-wrap items-baseline justify-between gap-3">
-                <h3 className="t-card">
-                  <Link href={`/works/${lead.slug}`} className="hover:text-accent">
-                    {lead.client}
-                  </Link>
-                </h3>
-                <p className="t-eyebrow">
-                  {lead.industry} · {lead.year}
+            </h3>
+            <div className="mt-8 grid gap-x-6 gap-y-8 lg:grid-cols-12">
+              <div className="lg:col-span-4">
+                <p className="text-[17px] text-mute">
+                  {lead.industry}, {lead.year}
                 </p>
+                <Link href={`/works/${lead.slug}`} className="text-link mt-3">
+                  Read the case study <span className="arrow" aria-hidden>↗</span>
+                </Link>
               </div>
-              <Facts w={lead} />
-              <Link href={`/works/${lead.slug}`} className="text-link mt-4">
-                Read the case study <span className="arrow" aria-hidden>↗</span>
-              </Link>
-            </Item>
-          ) : null}
-
-          {second ? (
-            <Item as="article" y={48} className="lg:col-span-5 lg:pt-[18%]">
-              <Link href={`/works/${second.slug}`} className="group block" aria-label={`${second.title} case study`}>
-                <Cover w={second} sizes="(min-width: 1024px) 40vw, 100vw" ratio="aspect-[4/5]" />
-              </Link>
-              <div className="mt-6 flex flex-wrap items-baseline justify-between gap-3">
-                <h3 className="t-card">
-                  <Link href={`/works/${second.slug}`} className="hover:text-accent">
-                    {second.client}
-                  </Link>
-                </h3>
-                <p className="t-eyebrow">
-                  {second.industry} · {second.year}
-                </p>
-              </div>
-              <Facts w={second} />
-              <Link href={`/works/${second.slug}`} className="text-link mt-4">
-                Read the case study <span className="arrow" aria-hidden>↗</span>
-              </Link>
-            </Item>
-          ) : null}
-
-          <Item as="article" y={48} className="theme-dark grid overflow-hidden border border-line lg:col-span-12 lg:grid-cols-12">
-            <div className="flex flex-col justify-between gap-8 p-6 md:p-10 lg:col-span-5">
-              <div>
-                <p className="flex flex-wrap items-center gap-3">
-                  <span className="t-eyebrow">Technical preview</span>
-                  <span className="inline-flex h-7 items-center gap-2 border border-line-2 px-2.5 font-mono text-[12px] font-medium uppercase tracking-[0.06em] text-fg">
-                    <span className="size-1.5 rounded-full bg-signal" aria-hidden />
-                    {automotive.status}
-                  </span>
-                </p>
-                <h3 className="t-h2 mt-5">{automotive.name}</h3>
-                <p className="t-body mt-4 max-w-[44ch] text-mute">{automotive.summary}</p>
-              </div>
-              <Link href={`/products/${automotive.slug}`} className="text-link self-start">
-                See the product <span className="arrow" aria-hidden>↗</span>
-              </Link>
+              <Brief w={lead} className="grid gap-x-10 gap-y-7 sm:grid-cols-2 lg:col-span-7 lg:col-start-6" />
             </div>
-            <div className="relative border-t border-line bg-ink-2 p-4 md:p-6 lg:col-span-7 lg:border-l lg:border-t-0">
+          </div>
+        </article>
+      ) : null}
+
+      {second ? (
+        <article className="container-x mt-28 grid items-end gap-x-6 gap-y-10 md:mt-44 lg:grid-cols-12">
+          <Link href={`/works/${second.slug}`} className="group block md:max-w-[70%] lg:order-2 lg:col-span-6 lg:col-start-7 lg:max-w-none" aria-label={`${second.title} case study`}>
+            <Cover w={second} sizes="(min-width: 1024px) 48vw, (min-width: 768px) 70vw, 100vw" ratio="aspect-[4/5]" />
+          </Link>
+          <div className="lg:order-1 lg:col-span-4 lg:pb-4">
+            <h3 className="t-display lg:-mr-[40%] lg:relative lg:z-[1]" data-reveal>
+              <Link href={`/works/${second.slug}`} className="link-underline">
+                {second.client}
+              </Link>
+            </h3>
+            <p className="mt-5 text-[17px] text-mute">
+              {second.industry}, {second.year}
+            </p>
+            <Brief w={second} className="mt-9 grid gap-6 lg:max-w-[34ch]" />
+            <Link href={`/works/${second.slug}`} className="text-link mt-7">
+              Read the case study <span className="arrow" aria-hidden>↗</span>
+            </Link>
+          </div>
+        </article>
+      ) : null}
+
+      {/* the light chapter ends where the product begins */}
+      <article className="theme-dark relative overflow-hidden mt-28 md:mt-44">
+        <div className="container-x grid items-center gap-x-6 gap-y-12 py-20 md:py-28 lg:grid-cols-12">
+          <div className="lg:col-span-5">
+            <p className="flex items-center gap-2.5 text-[17px] text-mute">
+              <span className="size-2 rounded-full bg-signal" aria-hidden />
+              {automotive.status}
+            </p>
+            <h3 className="t-section mt-5">{automotive.name}</h3>
+            <Reveal as="p" className="t-lead mt-6 max-w-[40ch] text-mute">{automotive.summary}</Reveal>
+            <Link href={`/products/${automotive.slug}`} className="text-link mt-6">
+              See the product <span className="arrow" aria-hidden>↗</span>
+            </Link>
+          </div>
+          <div className="lg:col-span-7 lg:-mr-[4vw]">
+            <div data-settle>
               <ProductPreview />
             </div>
-          </Item>
-        </Stagger>
-      </div>
+          </div>
+        </div>
+      </article>
     </section>
   );
 }

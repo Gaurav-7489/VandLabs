@@ -1,0 +1,57 @@
+/* The process chapter (components/home/Process.tsx). Scoped to this module. */
+
+.body {
+  margin-top: 2rem;
+}
+/* small screens: the drawing holds the top of the screen and the stages pass under it */
+.visual {
+  position: sticky;
+  top: 4rem;
+  z-index: 1;
+  margin-inline: calc(clamp(1.25rem, 4.5vw, 5rem) * -1);
+  padding-inline: clamp(1.25rem, 4.5vw, 5rem);
+  background: linear-gradient(var(--color-ink) 88%, transparent);
+}
+.field {
+  height: min(38svh, 62vw);
+  color: var(--color-fg);
+}
+.stage {
+  padding-block: 2.5rem 4.5rem;
+  transition: opacity 0.5s var(--ease-out);
+}
+
+@media (min-width: 1024px) {
+  .body {
+    display: grid;
+    grid-template-columns: 7fr 5fr;
+    gap: clamp(3rem, 6vw, 7rem);
+    margin-top: 0;
+  }
+  .visual {
+    top: 0;
+    display: grid;
+    height: 100svh;
+    margin-inline: 0 !important;
+    padding-inline: 0;
+    place-items: center;
+    background: none;
+  }
+  .field {
+    width: 100%;
+    height: min(66svh, 640px);
+  }
+  .stages {
+    padding-block: 18svh 22svh;
+  }
+  .stage {
+    display: flex;
+    min-height: 66svh;
+    flex-direction: column;
+    justify-content: center;
+    padding-block: 0;
+  }
+  .stage:not([data-current]) {
+    opacity: 0.34;
+  }
+}

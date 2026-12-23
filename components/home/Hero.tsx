@@ -35,8 +35,9 @@ class HeroSceneBoundary extends Component<{ children: ReactNode }, { failed: boo
 }
 
 /**
- * Screen 1. Copy on the left, the point structure on the right (below the copy on small screens),
- * so the visual never sits under the headline. No loader and no pin: about one viewport.
+ * Screen 1. The headline takes the width of the page at the foot of the screen; the mark hangs in the
+ * space above it and turns toward the pointer, so the type passes in front of the object. No loader and
+ * no pin: about one viewport.
  */
 export function Hero() {
   const [gateRef, gate] = useSceneGate<HTMLDivElement>("0px");
@@ -55,46 +56,42 @@ export function Hero() {
   }, []);
 
   return (
-    <section data-theme="night" data-ambient="0.85" aria-labelledby="hero-title" className="relative overflow-hidden">
-      <div className="container-x relative grid min-h-[100svh] grid-rows-[1fr_auto] pt-24 lg:pt-28">
-        <div className="relative grid items-center gap-8 lg:grid-cols-12">
-          <div className="relative z-[2] lg:col-span-7 xl:col-span-7">
-            <p className="t-eyebrow" data-reveal style={{ ["--reveal-delay" as string]: "0ms" }}>
-              Independent digital engineering studio
-            </p>
-            <h1 id="hero-title" className="t-hero mt-6 max-w-[11ch]" data-reveal style={{ ["--reveal-delay" as string]: "80ms" }}>
-              Building systems <span className="text-accent">that think.</span>
-            </h1>
-            <p className="t-lead mt-7 max-w-[38ch] text-mute" data-reveal style={{ ["--reveal-delay" as string]: "160ms" }}>
-              We design brands, build software and automate business operations with AI.
-            </p>
-            <div className="btn-row mt-9" data-reveal style={{ ["--reveal-delay" as string]: "240ms" }}>
-              <Link href="/contact" className="btn btn-primary">
-                Start a project
-              </Link>
-              <a href="#work" className="btn btn-ghost btn-down">
-                Explore our work
-              </a>
-            </div>
-          </div>
+    <section data-theme="night" data-scene="dust" data-ambient="0.9" aria-labelledby="hero-title" className="relative overflow-hidden">
+      <div
+        ref={gateRef}
+        className="absolute inset-x-0 top-[9svh] h-[50svh] lg:left-[30%] lg:right-[-6%] lg:top-[1svh] lg:h-[72svh]"
+      >
+        {gate.mount && idle ? (
+          <HeroSceneBoundary>
+            <HeroScene pointer={pointer} active={gate.active} reduced={gate.reduced} low={gate.low} light={light} />
+          </HeroSceneBoundary>
+        ) : <MarkFallback />}
+      </div>
 
-          <div
-            ref={gateRef}
-            className="relative z-[1] -mx-[clamp(1.25rem,4.5vw,5rem)] h-[44svh] min-h-[300px] lg:absolute lg:inset-y-0 lg:right-[-4vw] lg:mx-0 lg:h-auto lg:w-[56%]"
-          >
-            {gate.mount && idle ? (
-              <HeroSceneBoundary>
-                <HeroScene pointer={pointer} active={gate.active} reduced={gate.reduced} low={gate.low} light={light} />
-              </HeroSceneBoundary>
-            ) : <MarkFallback />}
+      <div className="container-x pointer-events-none relative z-[2] flex min-h-[100svh] flex-col justify-end pb-6 pt-[54svh] [&_a]:pointer-events-auto">
+        <h1 id="hero-title" className="t-hero -ml-[0.04em]">
+          <span className="block" data-reveal>Building systems</span>{" "}
+          <span className="block text-accent" data-reveal style={{ ["--reveal-delay" as string]: "90ms" }}>that think.</span>
+        </h1>
+        <div className="mt-8 flex flex-col gap-7 lg:mt-[-5.6rem] lg:ml-auto lg:w-[38%] xl:w-[34rem]">
+          <p className="t-lead max-w-[34ch]" data-reveal style={{ ["--reveal-delay" as string]: "180ms" }}>
+            We design brands, build software and automate business operations with AI.
+          </p>
+          <div className="btn-row" data-reveal style={{ ["--reveal-delay" as string]: "260ms" }}>
+            <Link href="/contact" className="btn btn-primary">
+              Start a project
+            </Link>
+            <a href="#work" className="btn btn-ghost btn-down">
+              Explore our work
+            </a>
           </div>
         </div>
-
-        <div className="relative z-[2] flex flex-wrap items-center justify-between gap-4 border-t border-line py-5">
-          <p className="text-[15px] font-medium tracking-[-0.01em]">
+        <div className="mt-12 flex flex-wrap items-center justify-between gap-x-8 gap-y-1 text-[15px] text-mute lg:mt-16">
+          <p>Independent digital engineering studio</p>
+          <p className="font-medium text-fg">
             Innovate. Create. Solve<span className="signal">.</span>
           </p>
-          <p className="t-eyebrow">{site.location} · Working worldwide</p>
+          <p>{site.location}, working worldwide</p>
         </div>
       </div>
     </section>

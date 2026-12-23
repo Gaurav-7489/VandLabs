@@ -1,7 +1,7 @@
 "use client";
 
 /**
- * Worldwide: a scroll-driven flight from a dusk sky, up through the clouds, into space, where
+ * Worldwide: a scroll-driven flight from a dawn sky, up through the clouds, into space, where
  * the Earth turns with routes from the studio to each client location.
  *
  *   progress 0.00–0.20  inside the sky, clouds drifting at eye level
@@ -44,18 +44,18 @@ varying vec3 vDir;
 void main() {
   vec3 d = normalize(vDir);
   float h = d.y;
-  vec3 horizon = vec3(1.0, 0.56, 0.28);
-  vec3 low = vec3(0.86, 0.62, 0.58);
-  vec3 mid = vec3(0.32, 0.42, 0.68);
-  vec3 zenith = vec3(0.05, 0.09, 0.24);
+  vec3 horizon = vec3(0.70, 0.80, 0.96);
+  vec3 low = vec3(0.36, 0.53, 0.88);
+  vec3 mid = vec3(0.10, 0.22, 0.56);
+  vec3 zenith = vec3(0.015, 0.045, 0.17);
   vec3 col = mix(horizon, low, smoothstep(-0.02, 0.12, h));
   col = mix(col, mid, smoothstep(0.08, 0.35, h));
   col = mix(col, zenith, smoothstep(0.35, 0.95, h));
   // haze below the horizon
-  col = mix(col, vec3(0.42, 0.3, 0.3), (1.0 - smoothstep(-0.4, 0.0, h)));
+  col = mix(col, vec3(0.20, 0.31, 0.56), (1.0 - smoothstep(-0.4, 0.0, h)));
   float s = max(dot(d, normalize(uSun)), 0.0);
-  col += vec3(1.0, 0.72, 0.45) * pow(s, 220.0) * 2.5;
-  col += vec3(1.0, 0.5, 0.2) * pow(s, 8.0) * 0.35;
+  col += vec3(1.0, 0.93, 0.82) * pow(s, 220.0) * 2.0;
+  col += vec3(0.85, 0.88, 1.0) * pow(s, 8.0) * 0.22;
   col = mix(col, vec3(0.0, 0.0, 0.008), uSpace);
   gl_FragColor = vec4(col, 1.0);
   #include <colorspace_fragment>
@@ -152,7 +152,7 @@ void main() {
   vec3 col = mix(night, day, dayMix);
   // sun glint on the oceans
   vec3 h = normalize(uSun + v);
-  col += vec3(1.0, 0.88, 0.75) * pow(max(dot(n, h), 0.0), 140.0) * texture2D(uSpec, vUv).r * dayMix * 0.3;
+  col += vec3(1.0, 0.88, 0.75) * pow(max(dot(n, h), 0.0), 140.0) * texture2D(uSpec, vUv).r * dayMix * 0.1;
   // thin atmosphere at the limb
   float f = pow(1.0 - max(dot(n, v), 0.0), 3.0);
   col += mix(vec3(0.02, 0.04, 0.1), vec3(0.35, 0.6, 1.0), dayMix) * f * 0.9;
@@ -205,7 +205,7 @@ void main() {
   if (vT > uDraw) discard;
   float head = fract(uTime * 0.28);
   float pulse = (1.0 - smoothstep(0.0, 0.12, abs(vT - head)));
-  vec3 col = vec3(1.0, 0.4, 0.06) * (0.55 + pulse * 2.5);
+  vec3 col = vec3(1.0, 0.22, 0.17) * (0.55 + pulse * 2.5);
   gl_FragColor = vec4(col, 0.5 + pulse * 0.5);
 }`;
 
@@ -255,9 +255,9 @@ function Marker({ place, show }: { place: Place; show: { current: number } }) {
         <ringGeometry args={[0.05, 0.062, 48]} />
       </mesh>
       <Html position={[0, 0, 0.02]} zIndexRange={[20, 0]} style={{ pointerEvents: "none" }}>
-        <div ref={label} className="ml-4 -mt-3 whitespace-nowrap" style={{ opacity: 0, transition: "opacity .2s" }}>
+        <div ref={label} className="ml-7 -mt-3 whitespace-nowrap" style={{ opacity: 0, transition: "opacity .2s" }}>
           <p className="text-[15px] font-semibold leading-none tracking-[-0.01em] text-white">{place.name}</p>
-          <p className="mt-1.5 text-[11px] font-semibold uppercase leading-[1.25] tracking-[0.06em] text-white/75 max-md:w-[8.5rem] max-md:whitespace-normal">{place.detail}</p>
+          <p className="mt-1.5 text-[13px] font-medium leading-[1.25] text-white/75 max-md:w-[8.5rem] max-md:whitespace-normal">{place.detail}</p>
         </div>
       </Html>
     </group>
@@ -422,12 +422,12 @@ function Flight({ progress, pointer, places, reduced, low, compact }: { progress
       <Stars space={space} />
 
       {/* fallback for any pixel the sky dome does not cover: the horizon haze, never black */}
-      <color attach="background" args={["#6b4d4d"]} />
+      <color attach="background" args={["#33508f"]} />
 
-      {/* sunset light for the cloud layer, from behind the viewer so the faces we see are lit */}
-      <ambientLight intensity={1.1} color="#c9c3d9" />
-      <directionalLight position={[5, 4, 8]} intensity={2.4} color="#ffcfa6" />
-      <directionalLight position={[-6, 2, 4]} intensity={0.7} color="#bcc8ff" />
+      {/* early light for the cloud layer, from behind the viewer so the faces we see are lit */}
+      <ambientLight intensity={1.1} color="#b9c8ee" />
+      <directionalLight position={[5, 4, 8]} intensity={2.4} color="#e6eeff" />
+      <directionalLight position={[-6, 2, 4]} intensity={0.7} color="#8fb0ff" />
 
       {/* a sea of cloud below the horizon, puffs in the distance and a ceiling above that the camera climbs through */}
       {!compact && (
@@ -435,14 +435,14 @@ function Flight({ progress, pointer, places, reduced, low, compact }: { progress
         <Suspense fallback={null}>
         <Clouds material={THREE.MeshLambertMaterial} texture="/textures/cloud.png" limit={low ? 160 : 300}>
           {/* the sea of cloud, horizon to foreground */}
-          <Cloud seed={1} segments={low ? 26 : 50} bounds={[40, 1.2, 12]} volume={10} position={[0, -4.2, -10]} color="#ffeadc" fade={80} speed={0.05} />
-          <Cloud seed={4} segments={low ? 10 : 18} bounds={[16, 0.8, 4]} volume={6} position={[0, -3.6, 1]} color="#f3dcd2" fade={40} speed={0.07} />
+          <Cloud seed={1} segments={low ? 26 : 50} bounds={[40, 1.2, 12]} volume={10} position={[0, -4.2, -10]} color="#e9f0ff" fade={80} speed={0.05} />
+          <Cloud seed={4} segments={low ? 10 : 18} bounds={[16, 0.8, 4]} volume={6} position={[0, -3.6, 1]} color="#d3e0fb" fade={40} speed={0.07} />
           {/* towers on the horizon, lit by the low sun */}
-          <Cloud seed={2} segments={low ? 8 : 14} bounds={[6, 2.4, 2]} volume={7} position={[-12, -1.6, -24]} color="#ffcfaa" fade={80} speed={0.04} />
-          <Cloud seed={3} segments={low ? 8 : 14} bounds={[8, 2.6, 2]} volume={8} position={[14, -1.4, -26]} color="#ffd6b8" fade={80} speed={0.04} />
+          <Cloud seed={2} segments={low ? 8 : 14} bounds={[6, 2.4, 2]} volume={7} position={[-12, -1.6, -24]} color="#f4f3f2" fade={80} speed={0.04} />
+          <Cloud seed={3} segments={low ? 8 : 14} bounds={[8, 2.6, 2]} volume={8} position={[14, -1.4, -26]} color="#f1f3f8" fade={80} speed={0.04} />
           {/* a thin ceiling the camera climbs through */}
-          <Cloud seed={5} segments={low ? 10 : 18} bounds={[24, 0.5, 10]} volume={6} position={[0, 5.4, -2]} color="#efe4ec" fade={40} speed={0.06} opacity={0.7} />
-          <Cloud seed={6} segments={low ? 5 : 8} bounds={[4, 0.6, 1.5]} volume={3} position={[-5.5, 2.4, 2]} color="#f6e7e6" fade={20} speed={0.1} opacity={0.6} />
+          <Cloud seed={5} segments={low ? 10 : 18} bounds={[24, 0.5, 10]} volume={6} position={[0, 5.4, -2]} color="#dfe8fb" fade={40} speed={0.06} opacity={0.7} />
+          <Cloud seed={6} segments={low ? 5 : 8} bounds={[4, 0.6, 1.5]} volume={3} position={[-5.5, 2.4, 2]} color="#e8effd" fade={20} speed={0.1} opacity={0.6} />
         </Clouds>
         </Suspense>
       </group>
@@ -476,7 +476,7 @@ export default function GlobeScene({ progress, pointer, places, active, reduced,
       low={low}
       className="absolute inset-0"
       camera={{ position: [0, 0, 7.6], fov: 40 }}
-      label={compact ? "The Earth turning, with a route from the VandLabs studio in Newark, Delaware, to each client location." : "A flight from a dusk sky up through the clouds into space, where the Earth turns with a route from the VandLabs studio in Newark, Delaware, to each client location."}
+      label={compact ? "The Earth turning, with a route from the VandLabs studio in Newark, Delaware, to each client location." : "A flight from a dawn sky up through the clouds into space, where the Earth turns with a route from the VandLabs studio in Newark, Delaware, to each client location."}
     >
       <Suspense fallback={null}>
         <Flight progress={progress} pointer={pointer} places={places} reduced={reduced} low={low} compact={compact} />

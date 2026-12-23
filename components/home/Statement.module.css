@@ -3,19 +3,15 @@
 /* The type size lives on the stage so the container query below can measure in the same em. */
 .stage {
   container-type: inline-size;
-  font-size: clamp(2rem, 0.9rem + 4.1vw, 5rem);
+  font-size: clamp(2.5rem, 0.8rem + 6.1vw, 8rem);
 }
 
 .statement {
-  margin-inline: auto;
-  max-width: 15.5em;
+  max-width: 11em;
   font-size: 1em;
-  font-weight: 800;
-  font-stretch: 88%;
-  line-height: 1.04;
-  letter-spacing: -0.01em;
-  text-transform: uppercase;
-  text-align: center;
+  font-weight: 560;
+  line-height: 1.06;
+  letter-spacing: -0.056em;
   text-wrap: balance;
   color: var(--color-fg);
 }
@@ -33,8 +29,14 @@
     display: inline;
   }
   .group .capsule {
-    width: 2.05em;
+    width: 1.9em;
   }
+}
+
+/* The three lines step across the page rather than stacking at one edge. */
+@media (min-width: 1200px) {
+  .step1 { margin-left: 1.55em; }
+  .step2 { margin-left: 0.6em; }
 }
 
 /* A capsule and the word after it never part; the group itself is short enough for 320px. */
@@ -60,12 +62,10 @@
   position: relative;
   display: inline-block;
   width: 1.62em;
-  height: 0.72em;
-  margin-inline: 0.04em;
+  height: 0.7em;
+  margin-inline: 0.06em 0.02em;
   vertical-align: baseline;
   border-radius: 999px;
-  clip-path: inset(0 round 999px);
-  background: var(--color-ink-3);
 }
 /* A hairline in the site's line colour keeps dark images from dissolving into the page. */
 .capsule::after {
@@ -80,11 +80,14 @@
 .layer {
   position: absolute;
   inset: 0;
+  overflow: hidden;
+  border-radius: 999px;
+  background: var(--color-ink-3);
   clip-path: inset(0 round 999px);
   transition:
     opacity 300ms var(--ease-out),
-    clip-path 950ms var(--ease-out);
-  transition-delay: calc(var(--i, 0) * 130ms + 120ms);
+    inset 500ms var(--ease-out),
+    clip-path 950ms calc(var(--i, 0) * 130ms + 120ms) var(--ease-out);
 }
 
 .image {
@@ -161,6 +164,17 @@
   .group:hover .image {
     transform: scale(1);
   }
+  /* the picture opens over its surroundings; the capsule keeps its place in the line, so no word moves */
+  .group:hover .layer {
+    inset: -0.17em -0.12em;
+    z-index: 1;
+  }
+  .group:hover .capsule {
+    z-index: 1;
+  }
+  .group:hover .capsule::after {
+    opacity: 0;
+  }
 }
 
 @media (prefers-reduced-motion: reduce) {
@@ -179,4 +193,13 @@
   .group:hover .image {
     transform: scale(1.12);
   }
+}
+
+/* the intelligence picture is lit in sapphire, as it is everywhere else */
+.cool::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: #3a70ea;
+  mix-blend-mode: color;
 }

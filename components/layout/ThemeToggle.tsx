@@ -65,6 +65,8 @@ export function ThemeToggle({ className = "" }: { className?: string }) {
     const x = r ? r.left + r.width / 2 : window.innerWidth - 40;
     const y = r ? r.top + r.height / 2 : 32;
     const radius = Math.hypot(Math.max(x, window.innerWidth - x), Math.max(y, window.innerHeight - y));
+    // set before the old picture is taken, so the bar and background wipe with the page as one image
+    root.classList.add("theme-switching");
     const t = start.call(document, apply);
     t.ready
       .then(() => {

@@ -1,0 +1,126 @@
+/* The opening (components/home/LiquidIntro.tsx). Scoped to this module.
+   data-stage says which words are up: 0 the wordmark, 1 Studio, 2 Intelligence, 3 none. Scrolling only
+   switches the state; the words move on time, so a fast scroll never leaves one half revealed. */
+
+.root {
+  --gutter: clamp(1.25rem, 4.5vw, 5rem);
+  opacity: calc(1 - var(--gone, 0));
+  background: radial-gradient(90% 80% at 60% 30%, #0b2160, #050d26 48%, #02040b);
+}
+@media (min-width: 1600px) {
+  .root {
+    --gutter: calc((100vw - 1600px) / 2 + 5rem);
+  }
+}
+
+/* carries the words where they cross the picture */
+.shade {
+  position: absolute;
+  inset: 0;
+  opacity: 0;
+  background: radial-gradient(90% 80% at 0% 100%, rgb(2 4 11 / 0.86), rgb(2 4 11 / 0.6) 40%, transparent);
+  transition: opacity 0.8s var(--ease-out);
+}
+.root:is([data-stage="1"], [data-stage="2"]) .shade {
+  opacity: 1;
+}
+
+.words {
+  position: absolute;
+  inset: 0;
+}
+
+/* The width of the page at any size: eight letters, about 4.5 ems. */
+.wordmark {
+  position: absolute;
+  left: var(--gutter);
+  top: 50%;
+  margin-left: -0.055em;
+  font-size: min(21.4vw, 21.5rem);
+  font-weight: 600;
+  line-height: 1;
+  letter-spacing: -0.065em;
+  white-space: nowrap;
+  opacity: 0;
+  transform: translate3d(0, -54%, 0);
+  transform-origin: 0 0;
+}
+/* drawn by the liquid until it has settled, then plain text */
+.root[data-settled] .wordmark {
+  opacity: 1;
+  transition:
+    transform 0.95s var(--ease-in-out-quart),
+    opacity 0.3s var(--ease-out);
+}
+/* the wordmark goes to its place in the navigation, where the small one takes over */
+.root:not([data-stage="0"]) .wordmark {
+  opacity: 0;
+  transform: translate3d(0, calc(-50svh + 1rem), 0) scale(0.09);
+  transition:
+    transform 0.95s var(--ease-in-out-quart),
+    opacity 0.25s 0.6s linear;
+}
+
+.opening {
+  position: absolute;
+  left: var(--gutter);
+  bottom: clamp(2.5rem, 8svh, 5rem);
+  max-width: 24ch;
+  opacity: 0;
+  transition: opacity 0.4s var(--ease-out);
+}
+.root[data-stage="0"][data-settled] .opening {
+  opacity: 1;
+  transition: opacity 0.9s 0.1s var(--ease-out);
+}
+
+.divisions {
+  position: absolute;
+  inset: auto var(--gutter) clamp(2.5rem, 8svh, 5rem);
+  display: grid;
+  align-items: end;
+}
+.division {
+  grid-area: 1 / 1;
+}
+.line {
+  display: block;
+  overflow: hidden;
+  margin-left: -0.045em;
+  padding-bottom: 0.16em;
+  margin-bottom: -0.02em;
+  font-size: clamp(3.6rem, 10.4vw, 11rem);
+  font-weight: 560;
+  line-height: 0.98;
+  letter-spacing: -0.06em;
+}
+.line > span {
+  display: block;
+  transform: translate3d(0, 118%, 0);
+  transition: transform 0.75s var(--ease-out);
+}
+.note {
+  display: block;
+  opacity: 0;
+  transition: opacity 0.3s var(--ease-out);
+}
+.root[data-stage="1"] .studio .line > span,
+.root[data-stage="2"] .intelligence .line > span {
+  transform: none;
+  transition: transform 0.95s 0.08s var(--ease-out);
+}
+.root[data-stage="1"] .studio .note,
+.root[data-stage="2"] .intelligence .note {
+  opacity: 1;
+  transition: opacity 0.7s 0.3s var(--ease-out);
+}
+.root:is([data-stage="2"], [data-stage="3"]) .studio .line > span,
+.root[data-stage="3"] .intelligence .line > span {
+  transform: translate3d(0, -118%, 0);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .root {
+    display: none;
+  }
+}

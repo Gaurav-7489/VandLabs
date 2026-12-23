@@ -265,7 +265,7 @@ async function main() {
       page.on("pageerror", (e) => errs.push(e.message));
       await page.goto(url + "/", { waitUntil: "load" });
       await page.waitForTimeout(1500);
-      const canvases = await page.locator("canvas:not(.ambient-field canvas):not(.section-scene)").count();
+      const canvases = await page.locator("canvas:not(.section-scene canvas):not([data-flat] canvas)").count();
       const text = await page.getByRole("heading", { level: 1 }).textContent();
       if (canvases === 0 && text?.includes("Building systems") && !errs.length) pass("home renders fully with vector fallback");
       else fail(`no-WebGL: canvases=${canvases} errors=${errs.join("; ")}`);
