@@ -476,6 +476,19 @@ export const methodology = [
   },
 ];
 
+/** One working day, as an illustration of what connected systems do. Not a client and not a result. */
+export const dayStory = {
+  title: "A day that runs itself.",
+  note: "An illustration of how we build, not a client.",
+  moments: [
+    { id: "dawn", at: "06:40", title: "Before you open", body: "Overnight enquiries are already read, sorted and waiting in order." },
+    { id: "morning", at: "09:30", title: "Doors open", body: "The website takes the bookings while your team looks after the people in front of them." },
+    { id: "noon", at: "13:15", title: "The busy hour", body: "One sale updates the stock, the books and the follow-up list in a single step." },
+    { id: "dusk", at: "18:20", title: "Closing up", body: "The day arrives as a short summary, with anything unusual flagged for a person to decide." },
+    { id: "night", at: "23:00", title: "Lights out", body: "Records are backed up, reports are ready, and tomorrow is already in order." },
+  ],
+};
+
 export const pillars = [
   {
     title: "Business First",

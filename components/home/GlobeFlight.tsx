@@ -9,10 +9,10 @@ import { APPROACH, LiquidIntro } from "@/components/home/LiquidIntro";
 import { OpeningSound } from "@/components/layout/Sound";
 import styles from "./GlobeFlight.module.css";
 
-// The whole section, its pinned screen included, is 460svh (380svh on phones; .track in the module), so
+// The whole section, its pinned screen included, is 720svh (560svh on phones; .track in the module), so
 // each scene holds for most of a screen of scrolling before the next one begins.
 // This is the share of the scrolling that belongs to the opening; the rest is the city and the flight.
-const INTRO_END = 0.54;
+const INTRO_END = 0.36;
 
 /** A read-only view of a 0–1 progress ref, remapped to the part between from and to. */
 function slice(source: RefObject<number>, from: number, to: number): RefObject<number> {
@@ -94,11 +94,11 @@ export function GlobeFlight() {
       near.current = !opening || (introProgress.current ?? 0) > 0.9 ? 1 : 0;
       // the sky caption arrives as the opening leaves; the globe caption as the Earth comes into frame
       const intro = opening ? (introProgress.current ?? 0) : 1;
-      captions.current?.setAttribute("data-caption", intro < 0.95 ? "none" : p < 0.46 ? "sky" : p < 0.72 ? "none" : "globe");
+      captions.current?.setAttribute("data-caption", intro < 0.95 ? "none" : p < 0.34 ? "sky" : p < 0.58 ? "none" : "globe");
       const backdrop = gateRef.current;
-      const rise = smooth(0.5, 0.88, p);
+      const rise = smooth(0.36, 0.68, p);
       if (backdrop) {
-        backdrop.style.setProperty("--flight-sky", String(1 - smooth(0.4, 0.7, p)));
+        backdrop.style.setProperty("--flight-sky", String(1 - smooth(0.3, 0.52, p)));
         backdrop.style.setProperty("--flight-earth", String(rise));
         backdrop.style.setProperty("--flight-y", `${(1 - rise) * 95}%`);
         backdrop.style.setProperty("--flight-scale", String(0.75 + rise * 0.25));
@@ -110,7 +110,7 @@ export function GlobeFlight() {
   }, [gate.active, gate.reduced, gateRef, introProgress, progress, scroll, opening]);
 
   return (
-    <section aria-labelledby="flight-title" data-ambient="0" data-intro className="theme-dark relative">
+    <section aria-labelledby="flight-title" data-ambient="0" data-intro data-pin className="theme-dark relative">
       <div
         ref={trackRef}
         className={`${styles.track} relative`}
@@ -170,6 +170,8 @@ export function GlobeFlight() {
           </div>
         </div>
       </div>
+      {/* by day, the page below is white: the night over the Earth breaks into morning on the way there */}
+      <div className={styles.daybreak} aria-hidden />
     </section>
   );
 }

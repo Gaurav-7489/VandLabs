@@ -382,7 +382,7 @@ export function LiquidIntro({ progress, active, low, webgl }: { progress: RefObj
       }
 
       // wait behind the first-visit welcome; a visitor who has already scrolled on skips the rise
-      if (played.current < RISE && html.dataset.welcome !== "loading") {
+      if (played.current < RISE && html.dataset.welcome !== "loading" && html.dataset.welcome !== "ready") {
         played.current = next > 0 ? RISE : played.current + real;
         if (played.current >= RISE || !program) {
           played.current = RISE;
@@ -401,6 +401,8 @@ export function LiquidIntro({ progress, active, low, webgl }: { progress: RefObj
       // modest devices draw every other frame: the motion is slow enough to carry it
       if (low && now - drawnAt < 30) return;
       drawnAt = now;
+      // nothing can be seen behind the welcome, and it needs the frame time
+      if (ready >= 1 && (html.dataset.welcome === "loading" || html.dataset.welcome === "ready")) return;
       // the liquid is soft by nature, so when frames run long it gives up sharpness before smoothness
       spent += real;
       if (++frames === 16) {

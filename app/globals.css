@@ -1484,34 +1484,52 @@ html[data-nav="up"]::view-transition-new(.page) { animation-name: page-in-up; }
 
 /* First-visit brand sting. The head bootstrap shows it before hydration. */
 .vl-welcome { display: none; }
-html[data-welcome="loading"], html[data-welcome="leaving"] { overflow: hidden !important; }
-html[data-welcome="loading"] .vl-welcome,
-html[data-welcome="leaving"] .vl-welcome {
-  position: fixed; inset: 0; z-index: 10000; display: grid; place-items: center;
-  overflow: hidden; isolation: isolate; color: #fff; outline: none;
-  background: radial-gradient(ellipse at 50% 44%, #15161b 0%, #07080b 40%, #000 78%);
+html[data-welcome="loading"], html[data-welcome="ready"], html[data-welcome="leaving"] { overflow: hidden !important; }
+html:is([data-welcome="loading"], [data-welcome="ready"], [data-welcome="leaving"]) .vl-welcome {
+  position: fixed; inset: 0; z-index: 10000; display: block; overflow: hidden; isolation: isolate;
+  background: var(--color-ink); color: var(--color-fg); outline: none;
 }
-.vl-welcome-center { display: grid; justify-items: center; width: min(86vw, 420px); transform: translateY(-3vh); }
-.vl-welcome-art { width: 100%; height: auto; overflow: visible; }
-.vl-welcome-orbit { stroke-dasharray: 1; stroke-dashoffset: 1; animation: vl-welcome-orbit 1.4s cubic-bezier(.2,.75,.2,1) both; }
-.vl-welcome-particles { animation: vl-welcome-particles-out .45s 1.25s both; }
-.vl-welcome-particles circle { animation: vl-welcome-particle 1.05s var(--delay) cubic-bezier(.2,.75,.15,1) both; }
-.vl-welcome-mark { opacity: 0; animation: vl-welcome-mark .6s .85s ease-out both; }
-.vl-welcome-glint { opacity: 0; animation: vl-welcome-glint .95s 1.03s ease-out both; }
-.vl-welcome-wordmark { margin-top: -12%; padding-left: .55em; font-size: clamp(1rem, 4vw, 1.35rem); letter-spacing: .55em; font-weight: 400; animation: vl-welcome-wordmark .6s 1.03s ease-out both; }
-.vl-welcome-track { --welcome-progress: 0; width: 76px; height: 1px; margin-top: 38px; background: #33343b; overflow: hidden; animation: vl-welcome-wordmark .45s .5s both; }
-.vl-welcome-track span { display: block; width: 100%; height: 100%; background: #f63131; transform-origin: left; transform: scaleX(var(--welcome-progress)); transition: transform .22s ease-out; }
-html[data-welcome="leaving"] .vl-welcome { animation: vl-welcome-exit .55s cubic-bezier(.6,0,.2,1) both; pointer-events: none; }
-@keyframes vl-welcome-particle { 0% { transform: translate(var(--dx),var(--dy)); opacity: 0; } 20% { opacity: .85; } 100% { transform: translate(0,0); opacity: 1; } }
-@keyframes vl-welcome-particles-out { to { opacity: 0; } }
-@keyframes vl-welcome-orbit { 0% { stroke-dashoffset: 1; opacity: 0; } 30% { opacity: .45; } 80% { stroke-dashoffset: 0; opacity: .25; } 100% { stroke-dashoffset: 0; opacity: 0; } }
-@keyframes vl-welcome-mark { from { opacity: 0; } to { opacity: 1; } }
-@keyframes vl-welcome-glint { 0% { transform: translateX(0) skewX(-15deg); opacity: 0; } 15% { opacity: .8; } 100% { transform: translateX(1150px) skewX(-15deg); opacity: 0; } }
-@keyframes vl-welcome-wordmark { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: translateY(0); } }
-@keyframes vl-welcome-exit { to { opacity: 0; transform: scale(1.045); } }
+.vl-welcome-field { position: absolute; inset: 9svh 4vw 30svh; transition: transform 1.1s cubic-bezier(.7,0,.2,1), opacity .6s .35s; }
+.vl-welcome-field > div { width: 100%; height: 100%; }
+.vl-welcome-foot {
+  position: absolute; inset: auto clamp(1.25rem,4.5vw,5rem) clamp(1.75rem,5svh,3.5rem);
+  display: flex; align-items: flex-end; justify-content: space-between; gap: 2rem;
+  transition: opacity .4s, translate .6s var(--ease-out);
+}
+/* the words change in place: each rises out of its line as the last one leaves */
+.vl-welcome-words { position: relative; display: grid; }
+.vl-welcome-words > div { grid-area: 1 / 1; visibility: hidden; opacity: 0; translate: 0 -1.25rem; transition: opacity .35s, translate .5s var(--ease-out), visibility 0s .5s; }
+.vl-welcome-words > div[data-on] { visibility: visible; opacity: 1; translate: 0 0; transition: opacity .6s .18s, translate .8s .18s var(--ease-out), visibility 0s; }
+.vl-welcome-words > div[data-next] { translate: 0 1.75rem; transition: none; }
+.vl-welcome-word { font-size: clamp(3rem, 1.2rem + 7vw, 8.5rem); font-weight: 560; line-height: .95; letter-spacing: -.06em; }
+.vl-welcome-line { margin-top: .9rem; font-size: 1.125rem; letter-spacing: -.015em; color: var(--color-mute); }
+.vl-welcome-count { font-size: clamp(1.5rem, 1rem + 1.6vw, 2.5rem); font-weight: 500; letter-spacing: -.045em; line-height: 1; font-variant-numeric: tabular-nums; }
+.vl-welcome-track { --welcome-progress: 0; position: absolute; inset: auto 0 0; height: 3px; background: var(--color-line); }
+.vl-welcome-track span { display: block; height: 100%; background: var(--color-signal); transform-origin: left; transform: scaleX(var(--welcome-progress)); transition: transform .5s var(--ease-out); }
+.vl-welcome-choices { display: none; flex-wrap: wrap; align-items: center; justify-content: flex-end; gap: 1rem 1.5rem; }
+html[data-welcome="ready"] .vl-welcome-choices, html[data-welcome="leaving"] .vl-welcome-choices { display: flex; animation: vl-welcome-in .8s .25s var(--ease-out) both; }
+html[data-welcome="ready"] .vl-welcome-count, html[data-welcome="leaving"] .vl-welcome-count { display: none; }
+.vl-welcome-theme { display: inline-flex; border: 1px solid var(--color-line-2); }
+.vl-welcome-theme button { min-height: 3rem; padding: 0 1.1rem; font-size: 1rem; font-weight: 500; letter-spacing: -.015em; color: var(--color-mute); }
+.vl-welcome-theme button[aria-pressed="true"] { background: var(--color-fg); color: var(--color-ink); }
+.vl-welcome-quiet { min-height: 3rem; font-size: 1rem; font-weight: 500; letter-spacing: -.015em; text-decoration: underline; text-decoration-color: var(--color-line-2); text-underline-offset: .35em; }
+.vl-welcome-quiet:hover { text-decoration-color: currentColor; }
+@keyframes vl-welcome-in { from { opacity: 0; translate: 0 1.25rem; } }
+/* leaving: the visitor goes in through the mark */
+html[data-welcome="leaving"] .vl-welcome { pointer-events: none; animation: vl-welcome-exit .75s .45s ease both; }
+html[data-welcome="leaving"] .vl-welcome-field { transform: scale(7); opacity: 0; }
+html[data-welcome="leaving"] .vl-welcome-foot { opacity: 0; translate: 0 1.5rem; }
+html[data-welcome="leaving"] .vl-welcome-track { opacity: 0; transition: opacity .3s; }
+@keyframes vl-welcome-exit { to { opacity: 0; } }
+@media (max-width: 767px) {
+  .vl-welcome-field { inset: 9svh 0 42svh; }
+  html:is([data-welcome="ready"], [data-welcome="leaving"]) .vl-welcome-foot { flex-direction: column; align-items: stretch; }
+  .vl-welcome-choices { justify-content: space-between; }
+  .vl-welcome-enter { order: -1; width: 100%; }
+}
 @media (prefers-reduced-motion: reduce) {
-  html[data-welcome="loading"] .vl-welcome, html[data-welcome="leaving"] .vl-welcome { display: none; }
-  html[data-welcome="loading"], html[data-welcome="leaving"] { overflow: auto !important; }
+  html[data-welcome] .vl-welcome { display: none !important; }
+  html[data-welcome] { overflow: auto !important; }
 }
 
 /* Studio / Intelligence hero visuals (components/sections/DivisionHeroVisual.tsx).
@@ -1661,5 +1679,98 @@ html[data-wordmark="large"] .opening-sound {
   .sound-bars[data-on] i {
     scale: 1 0.7;
     animation: none;
+  }
+}
+
+/* One surface that changes tone (components/layout/ToneScope.tsx). The colours are registered, so they
+   ease from one tone to the next as real colours everywhere they are used. */
+@property --color-ink { syntax: "<color>"; inherits: true; initial-value: #000; }
+@property --color-ink-2 { syntax: "<color>"; inherits: true; initial-value: #111; }
+@property --color-ink-3 { syntax: "<color>"; inherits: true; initial-value: #1f1f1f; }
+@property --color-fg { syntax: "<color>"; inherits: true; initial-value: #fff; }
+@property --color-mute { syntax: "<color>"; inherits: true; initial-value: #b3b3b3; }
+@property --color-soft { syntax: "<color>"; inherits: true; initial-value: #8c8c8c; }
+@property --color-line { syntax: "<color>"; inherits: true; initial-value: rgb(255 255 255 / 0.14); }
+@property --color-line-2 { syntax: "<color>"; inherits: true; initial-value: rgb(255 255 255 / 0.3); }
+@property --color-accent { syntax: "<color>"; inherits: true; initial-value: #f63131; }
+@property --color-accent-ink { syntax: "<color>"; inherits: true; initial-value: #000; }
+@property --color-signal { syntax: "<color>"; inherits: true; initial-value: #f63131; }
+.tones {
+  color: var(--color-fg);
+  transition: background-color 0.9s var(--ease-in-out), --color-ink 0.9s var(--ease-in-out), --color-ink-2 0.9s var(--ease-in-out), --color-ink-3 0.9s var(--ease-in-out), --color-fg 0.9s var(--ease-in-out), --color-mute 0.9s var(--ease-in-out), --color-soft 0.9s var(--ease-in-out), --color-line 0.9s var(--ease-in-out), --color-line-2 0.9s var(--ease-in-out), --color-accent 0.9s var(--ease-in-out), --color-accent-ink 0.9s var(--ease-in-out), --color-signal 0.9s var(--ease-in-out);
+}
+.tones[data-surface="paper"] {
+  --color-ink: #f2f2f2;
+  --color-ink-2: #e6e6e6;
+  --color-ink-3: #d9d9d9;
+  --color-fg: #000000;
+  --color-mute: #4d4d4d;
+  --color-soft: #5c5c5c;
+  --color-line: rgb(0 0 0 / 0.12);
+  --color-line-2: rgb(0 0 0 / 0.28);
+  --color-accent: #ca1d1d;
+  --color-accent-ink: #ffffff;
+  --color-signal: #ca1d1d;
+  background-color: #f2f2f2;
+}
+html.light .tones[data-surface="paper"] {
+  --color-ink: #ebebeb;
+  --color-ink-2: #dedede;
+  --color-ink-3: #d0d0d0;
+  --color-soft: #4d4d4d;
+  background-color: #ebebeb;
+}
+.tones[data-surface="dark"] {
+  --color-ink: #000000;
+  --color-ink-2: #111111;
+  --color-ink-3: #1f1f1f;
+  --color-fg: #ffffff;
+  --color-mute: #b3b3b3;
+  --color-soft: #8c8c8c;
+  --color-line: rgb(255 255 255 / 0.14);
+  --color-line-2: rgb(255 255 255 / 0.3);
+  --color-accent: #f63131;
+  --color-accent-ink: #000000;
+  --color-signal: #f63131;
+  background-color: #000;
+}
+html.theme-switching .tones {
+  transition: none;
+}
+@media (prefers-reduced-motion: reduce) {
+  .tones {
+    transition: none;
+  }
+}
+
+/* The services scene (components/home/Expertise.tsx): held in place on wide screens */
+@media (min-width: 1024px) {
+  .expertise-track {
+    height: var(--track);
+  }
+  .expertise-screen {
+    position: sticky;
+    top: 0;
+    display: flex;
+    height: 100svh;
+    min-height: 620px;
+    flex-direction: column;
+    padding-bottom: 5svh;
+  }
+  .expertise-rule {
+    position: absolute;
+    inset: -1px 0 auto;
+    height: 2px;
+    background: var(--color-fg);
+    transform: scaleX(var(--through, 1));
+    transform-origin: 0 50%;
+  }
+}
+@media (min-width: 1024px) and (prefers-reduced-motion: reduce) {
+  .expertise-track {
+    height: auto;
+  }
+  .expertise-screen {
+    position: relative;
   }
 }

@@ -19,7 +19,7 @@ const PATH = "M352 262 C 430 300, 470 356, 560 322 S 690 150, 772 214";
  */
 export function Divisions() {
   return (
-    <section data-theme="night" data-scene="structure" data-ambient="0.55" aria-labelledby="divisions-title" className={`theme-dark ${styles.section}`}>
+    <section data-tone="dark" data-scene="structure" data-ambient="0.55" aria-labelledby="divisions-title" className={styles.section}>
       <div className="container-x relative z-[2] pt-24 md:pt-32">
         <div className="grid gap-6 lg:grid-cols-12">
           <SplitHeading as="h2" id="divisions-title" className="t-section lg:col-span-7" text="Design meets intelligence." />

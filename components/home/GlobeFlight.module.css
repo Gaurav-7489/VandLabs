@@ -5,11 +5,11 @@
 /* the pinned screen plus what it takes to scroll through it. Long enough
    for each scene to be watched, not just passed */
 .track {
-  height: 460svh;
+  height: 720svh;
 }
 @media (max-width: 767px) {
   .track {
-    height: 380svh;
+    height: 560svh;
   }
 }
 @media (prefers-reduced-motion: reduce) {
@@ -88,4 +88,31 @@
     transparent 100%
   );
   opacity: var(--flight-sky, 0);
+}
+
+/* Day theme only: space, high atmosphere, horizon, morning. */
+.daybreak {
+  display: none;
+}
+:global(html.light) .daybreak {
+  display: block;
+  height: 95svh;
+  margin-bottom: -1px;
+  background: linear-gradient(
+    in oklab,
+    #000 0%,
+    #02040b 10%,
+    #071334 24%,
+    #123079 40%,
+    #2f63cf 55%,
+    #7ba5ee 69%,
+    #bcd3f8 81%,
+    #e7effd 91%,
+    #fff 100%
+  );
+}
+@media (prefers-reduced-motion: reduce) {
+  :global(html.light) .daybreak {
+    height: 40svh;
+  }
 }

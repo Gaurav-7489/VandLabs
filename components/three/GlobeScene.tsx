@@ -401,17 +401,17 @@ function Flight({ progress, near, pointer, places, reduced, low, compact }: { pr
     const k = p.current;
 
     // hold over the city, then climb: the map falls away as the edge of the Earth comes up from below
-    leave.current = smooth(0.34, 0.66, k);
-    show.current = smooth(0.8, 0.9, k);
-    draw.current = smooth(0.82, 0.98, k);
+    leave.current = smooth(0.27, 0.54, k);
+    show.current = smooth(0.6, 0.7, k);
+    draw.current = smooth(0.62, 0.84, k);
 
     if (cloudLayer.current) {
-      const climb = smooth(0.36, 0.72, k);
+      const climb = smooth(0.29, 0.58, k);
       cloudLayer.current.position.y = THREE.MathUtils.lerp(13, -17, climb);
       cloudLayer.current.visible = climb > 0.01 && climb < 0.99;
     }
     if (globe.current) {
-      const arrive = smooth(0.42, 0.84, k);
+      const arrive = smooth(0.34, 0.66, k);
       const e = 1 - Math.pow(1 - arrive, 2);
       globe.current.position.y = THREE.MathUtils.lerp(-8.6, state.size.width < state.size.height ? 1.4 : 0, e);
       globe.current.scale.setScalar(THREE.MathUtils.lerp(2.1, 1, e));
@@ -426,9 +426,9 @@ function Flight({ progress, near, pointer, places, reduced, low, compact }: { pr
     // narrow screens: step back far enough that the whole globe fits the width
     const aspect = state.size.width / state.size.height;
     const fit = Math.max(8.6, 2.55 / (Math.tan(THREE.MathUtils.degToRad(20)) * aspect));
-    cam.position.z = THREE.MathUtils.lerp(7.6, fit, smooth(0.5, 1, k));
+    cam.position.z = THREE.MathUtils.lerp(7.6, fit, smooth(0.36, 0.7, k));
     cam.position.x = damp(cam.position.x, (pointer.current?.x ?? 0) * 0.25, 2, dt);
-    cam.lookAt(globe.current ? globe.current.position.x * 0.35 * smooth(0.6, 1, k) : 0, 0, 0);
+    cam.lookAt(globe.current ? globe.current.position.x * 0.35 * smooth(0.45, 0.7, k) : 0, 0, 0);
   });
 
   return (

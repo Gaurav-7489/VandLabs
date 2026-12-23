@@ -5,7 +5,7 @@ import { Item, SplitHeading, Stagger } from "@/components/motion";
 /** Screen 8. Client words exactly as given, set editorially, each linked to the project it refers to. */
 export function Testimonials() {
   return (
-    <section data-theme="paper" data-open data-scene="wave" data-ambient="0.5" aria-labelledby="voices-title" className="py-24 md:py-40">
+    <section data-tone="paper" data-scene="wave" data-ambient="0.5" aria-labelledby="voices-title" className="py-24 md:py-40">
       <div className="container-x">
         <SplitHeading as="h2" id="voices-title" className="t-section max-w-[16ch]" text="In their words." />
         <Stagger as="div" gap={0.15} className="mt-12 grid gap-16 lg:mt-16 lg:grid-cols-2 lg:gap-[clamp(2rem,5vw,6rem)]">

@@ -1,57 +1,28 @@
 "use client";
 
 import { useEffect, useSyncExternalStore } from "react";
-import type { Mood, Score } from "@/lib/score";
+import type { Score } from "@/lib/score";
 
 /*
  * Sound is off until the visitor asks for it: browsers require that, and so do most offices. The choice
  * is remembered; on a later visit the music returns with the first click or key press.
  */
 const KEY = "vandlabs-sound";
-const LEVEL = 1;
+const LEVEL = 1.35;
 
 const listeners = new Set<() => void>();
 let on = false;
 let ctx: AudioContext | null = null;
 let score: Score | null = null;
 let timer = 0;
-let mood: Mood | null = null;
 const emit = () => listeners.forEach((f) => f());
 const subscribe = (f: () => void) => {
   listeners.add(f);
   return () => void listeners.delete(f);
 };
 
-const BY_SCENE: Record<string, Mood> = { dust: "calm", ribbon: "work", structure: "calm", network: "systems", data: "systems", wave: "calm", meet: "meet" };
-
-/** What the middle of the screen is showing, as a mood for the score. */
-function readMood(): Mood {
-  const intro = document.querySelector("[data-intro]")?.getBoundingClientRect();
-  if (intro && intro.bottom > window.innerHeight * 0.5) {
-    const caption = document.querySelector<HTMLElement>("[data-caption]")?.dataset.caption;
-    if (caption === "globe") return "earth";
-    if (caption === "sky") return "city";
-    const stage = document.querySelector<HTMLElement>("[data-intro] [data-stage]")?.dataset.stage;
-    return stage === "0" ? "liquid" : stage === "1" ? "studio" : stage === "2" ? "network" : "city";
-  }
-  const mid = window.innerHeight / 2;
-  for (const s of document.querySelectorAll<HTMLElement>("[data-scene]")) {
-    const r = s.getBoundingClientRect();
-    if (r.top <= mid && r.bottom > mid) return BY_SCENE[s.dataset.scene ?? ""] ?? "calm";
-  }
-  return "calm";
-}
-
-function follow(sweep = true) {
-  if (!score) return;
-  const next = readMood();
-  if (next === mood) return;
-  if (mood && sweep) score.sweep();
-  mood = next;
-  score.mood(next);
-}
-
-async function play() {
+/** Starts the music. Call it directly from a click or key press. */
+export async function play() {
   on = true;
   emit();
   try { localStorage.setItem(KEY, "on"); } catch {}
@@ -64,13 +35,11 @@ async function play() {
       score ??= new Made(ctx);
     }
     if (!on) return;
-    follow(false);
     score.volume(LEVEL, 3);
     window.clearInterval(timer);
     const tick = () => {
       if (ctx?.state !== "running") return;
-      score?.schedule(ctx.currentTime + 2.5);
-      follow();
+      score?.schedule(ctx.currentTime + 3);
     };
     tick();
     timer = window.setInterval(tick, 400);
@@ -104,7 +73,7 @@ function Bars({ playing }: { playing: boolean }) {
   );
 }
 
-/** The switch in the navigation. Also carries the score through the site: one is always mounted. */
+/** The switch in the navigation. Also carries the music through the site: one is always mounted. */
 export function SoundToggle({ className = "" }: { className?: string }) {
   const playing = useSound();
 
@@ -126,23 +95,11 @@ export function SoundToggle({ className = "" }: { className?: string }) {
       if (document.hidden) void ctx.suspend();
       else void ctx.resume();
     };
-    const target = (e: Event) => (e.target as Element | null)?.closest?.("a,button,summary,[role=tab]") ?? null;
-    let last: Element | null = null;
-    const onOver = (e: PointerEvent) => {
-      const el = target(e);
-      if (el && el !== last && on && e.pointerType === "mouse") score?.touch("hover");
-      last = el;
-    };
-    const onClick = (e: MouseEvent) => { if (on && target(e)) score?.touch("press"); };
     document.addEventListener("visibilitychange", onVisible);
-    document.addEventListener("pointerover", onOver, { passive: true });
-    document.addEventListener("click", onClick);
     return () => {
       window.removeEventListener("pointerdown", wake);
       window.removeEventListener("keydown", wake);
       document.removeEventListener("visibilitychange", onVisible);
-      document.removeEventListener("pointerover", onOver);
-      document.removeEventListener("click", onClick);
     };
   }, []);
 

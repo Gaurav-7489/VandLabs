@@ -5,11 +5,6 @@
   overflow: hidden;
 }
 
-/* at night the space has no edges: the page's own background shows through above and below */
-:global(html:not(.light)) .section {
-  background: linear-gradient(transparent, #000 14%, #000 82%, transparent);
-}
-
 .stage {
   position: relative;
   display: grid;

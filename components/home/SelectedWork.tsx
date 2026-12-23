@@ -58,7 +58,7 @@ function Brief({ w, className = "" }: { w: Work; className?: string }) {
 export function SelectedWork() {
   const [lead, second] = works.filter((w) => w.published);
   return (
-    <section id="work" data-theme="paper" data-open data-scene="ribbon" data-ambient="0.5" aria-labelledby="work-title" className="scroll-mt-16 pt-24 md:pt-36">
+    <section id="work" data-tone="paper" data-scene="ribbon" data-ambient="0.5" aria-labelledby="work-title" className="scroll-mt-16 pt-24 md:pt-36">
       <div className="container-x">
         <div className="grid gap-x-6 gap-y-6 lg:grid-cols-12">
           <SplitHeading as="h2" id="work-title" className="t-section lg:col-span-9" text="Work for businesses that needed more than a website." />
@@ -120,7 +120,7 @@ export function SelectedWork() {
       ) : null}
 
       {/* the light chapter ends where the product begins */}
-      <article className="theme-dark relative overflow-hidden mt-28 md:mt-44">
+      <article data-tone="dark" className="relative mt-28 overflow-hidden md:mt-44">
         <div className="container-x grid items-center gap-x-6 gap-y-12 py-20 md:py-28 lg:grid-cols-12">
           <div className="lg:col-span-5">
             <p className="flex items-center gap-2.5 text-[17px] text-mute">
