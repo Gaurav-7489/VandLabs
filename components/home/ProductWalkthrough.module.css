@@ -1,0 +1,66 @@
+/* The product stage (components/home/ProductWalkthrough.tsx). Scoped to this module. */
+
+.stage {
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  margin-top: clamp(3rem, 6vw, 6rem);
+}
+.scenery {
+  z-index: -2;
+  object-fit: cover;
+  object-position: center 66%;
+}
+/* the scene goes down to night blue, so the interface is what is lit */
+.dusk {
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  background:
+    linear-gradient(to top, rgb(3 6 15 / 0.9), rgb(3 6 15 / 0.42) 55%, rgb(3 6 15 / 0.7)),
+    linear-gradient(to right, transparent 50%, rgb(3 6 15 / 0.75) 85%);
+}
+
+.layout {
+  display: grid;
+  gap: 2rem;
+  padding-block: 2.5rem;
+}
+.glass {
+  position: relative;
+  aspect-ratio: 16 / 10;
+  overflow: hidden;
+  border-radius: 6px;
+  background: #eef1ef;
+  box-shadow: 0 0 0 1px rgb(157 189 255 / 0.28), 0 50px 90px -30px rgb(0 0 0 / 0.85);
+}
+.focus {
+  position: absolute;
+  z-index: 2;
+  border-radius: 5px;
+  outline: 2px solid var(--color-sapphire);
+  outline-offset: 2px;
+  box-shadow: 0 0 0 200vmax rgb(8 18 46 / 0.16);
+  transition:
+    left 0.7s var(--ease-in-out),
+    top 0.7s var(--ease-in-out),
+    width 0.7s var(--ease-in-out),
+    height 0.7s var(--ease-in-out);
+}
+/* the tallest description is always reserved for, so changing screens never moves the page */
+.steps {
+  min-height: 27rem;
+}
+
+@media (min-width: 1024px) {
+  .layout {
+    grid-template-columns: minmax(0, 2.15fr) minmax(0, 1fr);
+    align-items: center;
+    gap: clamp(2rem, 4vw, 4.5rem);
+    padding-block: clamp(4rem, 7vw, 7rem);
+  }
+  /* the screen is larger than its column and runs off the left of the stage */
+  .screen {
+    margin-left: -7vw;
+  }
+}

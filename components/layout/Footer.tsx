@@ -15,7 +15,7 @@ const COMPANY = [
 /** Closing frame: every route in one place, the contact line, and the wordmark as the foundation. */
 export function Footer() {
   return (
-    <footer data-theme="night" className="relative overflow-hidden" aria-labelledby="footer-heading">
+    <footer data-theme="night" data-scene="meet" data-ambient="0.35" className="relative overflow-hidden" aria-labelledby="footer-heading">
       <h2 id="footer-heading" className="sr-only">
         Footer
       </h2>
@@ -23,7 +23,7 @@ export function Footer() {
       <div className="container-x">
         <Stagger as="div" gap={0.08} className="grid gap-10 border-b border-line py-14 sm:grid-cols-2 lg:grid-cols-12 lg:gap-6 lg:py-20">
           {(["studio", "intelligence"] as const).map((d) => (
-            <nav key={d} aria-label={divisions[d].name} className="lg:col-span-3" data-tone={d}>
+            <nav key={d} aria-label={divisions[d].name} className="lg:col-span-3">
               <Link href={`/${d}`} className="t-eyebrow hover:text-fg">
                 {divisions[d].name}
               </Link>

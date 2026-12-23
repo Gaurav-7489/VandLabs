@@ -132,7 +132,7 @@ function Structure({ pointer, reduced, low, light }: { pointer: PointerRef; redu
     const t = state.clock.elapsedTime;
     if (start.current === null) start.current = t;
     const u = material.uniforms;
-    u.uPx.value = state.gl.getPixelRatio() * (state.size.height / 900);
+    u.uPx.value = state.gl.getPixelRatio() * (state.size.height / 540);
     if (reduced) {
       u.uT.value = 2;
       u.uTime.value = 0;

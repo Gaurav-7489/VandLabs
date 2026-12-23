@@ -20,13 +20,12 @@ const NEXT = [
 
 export default function ContactPage() {
   return (
-    <section data-theme="contact" className="relative pb-24 pt-24 md:pt-28">
+    <section data-hero data-theme="contact" className="relative pb-24 pt-24 md:pt-28">
       <div className="container-x relative">
         <Breadcrumbs items={[{ label: "Contact", href: "/contact" }]} />
         <div className="grid gap-16 pt-10 md:pt-14 lg:grid-cols-12">
           <div className="lg:col-span-5">
-            <p className="t-eyebrow hero-in">Start a project</p>
-            <h1 className="t-display mt-5 hero-in" style={{ ["--i" as string]: 1 }}>
+            <h1 className="t-display hero-in" style={{ ["--i" as string]: 1 }}>
               Tell us what you’re trying to achieve.
             </h1>
             <p className="t-lead mt-7 max-w-[42ch] text-mute hero-in" style={{ ["--i" as string]: 2 }}>
@@ -49,9 +48,8 @@ export default function ContactPage() {
               </div>
             </dl>
             <Stagger as="ol" gap={0.1} delay={0.3} className="mt-12 border-t border-line" aria-label="What happens next">
-              {NEXT.map((n, i) => (
-                <Item as="li" y={14} key={n.t} className="grid grid-cols-[2.5rem_1fr] border-b border-line py-4">
-                  <span className="font-mono text-[13px] leading-[1.8] text-accent">{String(i + 1).padStart(2, "0")}</span>
+              {NEXT.map((n) => (
+                <Item as="li" y={14} key={n.t} className="border-b border-line py-4">
                   <span>
                     <span className="block text-[17px] font-medium">{n.t}</span>
                     <span className="mt-1 block text-[15px] leading-snug text-mute">{n.b}</span>
@@ -61,7 +59,7 @@ export default function ContactPage() {
             </Stagger>
           </div>
           <div className="lg:col-span-6 lg:col-start-7">
-            <div className="border border-line bg-ink-2 p-6 md:p-10">
+            <div className="border-t border-line-2 pt-8 md:pt-10">
               <ContactForm />
             </div>
           </div>

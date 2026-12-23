@@ -1,0 +1,110 @@
+/* Studio and Intelligence in one space (components/home/Divisions.tsx). Scoped to this module. */
+
+.section {
+  position: relative;
+  overflow: hidden;
+}
+
+.stage {
+  position: relative;
+  display: grid;
+}
+
+.side {
+  position: relative;
+  transition: opacity 0.6s var(--ease-out);
+}
+
+/* Both renders stand on black, so their edges are melted and the two floors read as one. */
+.picture {
+  position: relative;
+  aspect-ratio: 4 / 3;
+  -webkit-mask-image: radial-gradient(62% 66% at 50% 48%, #000 52%, transparent 100%);
+  mask-image: radial-gradient(62% 66% at 50% 48%, #000 52%, transparent 100%);
+}
+.light {
+  position: absolute !important;
+  inset: 0;
+  transition: scale 1s var(--ease-out), filter 0.7s var(--ease-out);
+}
+
+.copy {
+  position: relative;
+  z-index: 2;
+  padding: 0 clamp(1.25rem, 4.5vw, 5rem) 4rem;
+}
+
+.bridge {
+  display: none;
+}
+
+@media (min-width: 768px) {
+  .stage {
+    grid-template-columns: 1fr 1fr;
+    max-width: 1760px;
+    margin-inline: auto;
+    padding-bottom: 6rem;
+  }
+  .picture {
+    width: 112%;
+    margin-top: -1rem;
+  }
+  .intelligence .picture {
+    margin-left: -12%;
+  }
+  .copy {
+    margin-top: -3.5rem;
+    padding-bottom: 0;
+  }
+  .intelligence .copy {
+    padding-left: clamp(1.5rem, 5vw, 5.5rem);
+  }
+
+  .bridge {
+    display: block;
+    position: absolute;
+    inset: 0 0 auto;
+    z-index: 1;
+    width: 100%;
+    height: auto;
+    aspect-ratio: 1000 / 440;
+    fill: none;
+    stroke: var(--color-crest);
+    stroke-width: 1;
+    pointer-events: none;
+  }
+  .bridge path {
+    vector-effect: non-scaling-stroke;
+  }
+  .bridge path:first-child {
+    stroke-opacity: 0.32;
+    --len: 1200;
+  }
+  .signal {
+    stroke-width: 2.5;
+    stroke-linecap: round;
+    stroke-dasharray: 0.06 1.2;
+    animation: cross 4.6s var(--ease-in-out) infinite;
+  }
+}
+@keyframes cross {
+  0% { stroke-dashoffset: 0.07; opacity: 0; }
+  12%, 72% { opacity: 1; }
+  88%, 100% { stroke-dashoffset: -1.02; opacity: 0; }
+}
+
+/* pointing at one side leans the light toward it; both stay readable */
+@media (hover: hover) and (pointer: fine) and (min-width: 768px) {
+  .side:hover .light {
+    scale: 1.035;
+    filter: brightness(1.14);
+  }
+  .stage:has(.side:hover) .side:not(:hover) .light {
+    filter: brightness(0.5) saturate(0.7);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .signal {
+    display: none;
+  }
+}

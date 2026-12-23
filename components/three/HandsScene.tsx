@@ -1,162 +1,186 @@
 "use client";
 
 /**
- * Contact: two hands made of light reach toward each other as the visitor scrolls. When the
- * fingertips meet, the particles near the contact point brighten and a wave of light passes from
- * one hand to the other: the studio and the client working together.
+ * The closing scene: a handshake made of points of light. Two people arrive as two loose streams, one
+ * from each side of the page, and take the shape of two hands as they meet. Where they hold, the light
+ * gathers, and it passes from one to the other.
  *
- * Geometry comes from lib/hands.ts (procedural, shared with the SVG fallback). Each hand is one
- * THREE.Points with a small custom shader. Scroll and time drive uniforms only, never React state.
+ * Every point is taken from the studio's own handshake picture (public/images/handshake.webp): bright
+ * skin gives many points, black gives none. Scroll and time only drive uniforms, never React state.
  */
 
-import { useMemo, useRef } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import { useFrame } from "@react-three/fiber";
 import * as THREE from "three";
-import { SceneCanvas, damp, smooth, type PointerRef, type ProgressRef } from "./shared";
-import { buildHand, mirror, HAND_POSE, type HandCloud } from "@/lib/hands";
+import { SceneCanvas, damp, type PointerRef, type ProgressRef } from "./shared";
+import { rng } from "@/lib/mark";
+
+const SRC = "/images/handshake.webp";
+const WIDE = 8.4; // scene units across the picture
 
 const vert = /* glsl */ `
 uniform float uTime;
+uniform float uMeet;    // 0 two streams, 1 the hands
 uniform float uSize;
-uniform float uPR;
-uniform float uClose;   // 0..1, how close the fingertips are
-uniform float uWave;    // world x of the travelling light
-uniform float uWaveOn;  // 0..1
-attribute float aFade;
-attribute float aReach;
-attribute float aSeed;
+uniform float uLight;   // 1 on a light page
+uniform vec2 uPointer;
+attribute vec3 aFrom;
+attribute vec4 aMeta;   // brightness, delay, seed, side
+varying vec3 vColor;
 varying float vAlpha;
-varying float vGlow;
 void main() {
-  vec3 p = position;
-  // a slow breathing shimmer so the hands feel alive, strongest at the fingers
-  p += normalize(p + 0.001) * sin(uTime * 1.3 + aSeed * 40.0) * 0.012 * (0.4 + aReach);
-  vec4 world = modelMatrix * vec4(p, 1.0);
-  // proximity: particles near the meeting point gather light as the hands close in
-  float near = smoothstep(0.9, 0.0, abs(world.x)) * uClose;
-  // the travelling wave
-  float wave = exp(-pow((world.x - uWave) * 2.2, 2.0)) * uWaveOn;
-  vGlow = clamp(near * 0.9 + wave, 0.0, 1.6);
-  vAlpha = aFade * (0.55 + 0.45 * aReach) * (0.6 + 0.4 * fract(aSeed * 7.0));
-  vec4 mv = viewMatrix * world;
-  gl_PointSize = uSize * uPR * (1.0 + vGlow * 0.9) * (6.0 / -mv.z);
+  float k = clamp((uMeet * 1.5 - aMeta.y * 0.5) / 1.0, 0.0, 1.0);
+  k = k * k * (3.0 - 2.0 * k);
+  // on the way, each stream runs along its own slow wave
+  vec3 from = aFrom;
+  from.y += 0.35 * sin(aFrom.x * 0.9 + uTime * 0.5 + aMeta.w);
+  from.x += mod(uTime * 0.12 * (0.4 + aMeta.z), 1.2) * -aMeta.w * (1.0 - k);
+  vec3 p = mix(from, position, k);
+  p.y += sin(k * 3.14159) * 0.35 * (aMeta.z - 0.5);
+  p += vec3(sin(uTime * 0.9 + aMeta.z * 40.0), cos(uTime * 0.8 + aMeta.z * 31.0), 0.0) * 0.007;
+  // points lean away from the cursor
+  vec2 d = p.xy - uPointer;
+  p.xy += normalize(d + 0.0001) * 0.16 * exp(-dot(d, d) * 5.0);
+  vec4 mv = modelViewMatrix * vec4(p, 1.0);
   gl_Position = projectionMatrix * mv;
+
+  // the light crosses from one wrist to the other and back
+  float x = sin(uTime * 0.45) * 3.4;
+  float wave = exp(-pow((position.x - x) * 1.1, 2.0)) * k;
+  float hold = exp(-dot(position.xy, position.xy) * 0.75) * k;
+  float lum = aMeta.x;
+  vec3 deep = vec3(0.10, 0.25, 0.86);
+  vec3 lit = mix(vec3(0.42, 0.62, 1.0), vec3(0.94, 0.97, 1.0), clamp(lum * 0.7 + wave * 0.6 + hold * 0.25, 0.0, 1.0));
+  vColor = mix(deep, lit, clamp(lum * 1.15 + wave * 0.5, 0.0, 1.0));
+  vColor = mix(vColor, mix(vec3(0.03, 0.09, 0.36), vec3(0.14, 0.33, 0.85), clamp(wave + lum * 0.4, 0.0, 1.0)), uLight);
+  vAlpha = (0.30 + 0.70 * lum + 0.35 * wave) * mix(0.45, 1.0, k);
+  gl_PointSize = uSize * (0.62 + lum * 0.75 + wave * 0.45) * (7.0 / -mv.z);
 }`;
 
 const frag = /* glsl */ `
-uniform vec3 uBlue;
-uniform vec3 uCyan;
+varying vec3 vColor;
 varying float vAlpha;
-varying float vGlow;
 void main() {
-  vec2 c = gl_PointCoord - 0.5;
-  float d = length(c);
-  if (d > 0.5) discard;
-  float soft = smoothstep(0.5, 0.0, d);
-  vec3 col = mix(uBlue, uCyan, clamp(vGlow, 0.0, 1.0));
-  col = mix(col, vec3(1.0), clamp(vGlow - 0.6, 0.0, 1.0));
-  gl_FragColor = vec4(col * soft * 1.3, soft * vAlpha * (0.9 + vGlow));
+  float d = length(gl_PointCoord - 0.5);
+  float a = smoothstep(0.5, 0.28, d) * vAlpha;
+  if (a < 0.01) discard;
+  gl_FragColor = vec4(vColor, a);
 }`;
 
-function makeGeometry(h: HandCloud) {
+/** Points placed in proportion to the picture's brightness, with a depth read from the same light. */
+function sample(img: HTMLImageElement, count: number) {
+  const w = 420;
+  const h = Math.round((w * img.naturalHeight) / img.naturalWidth);
+  const c = document.createElement("canvas");
+  c.width = w;
+  c.height = h;
+  const ctx = c.getContext("2d", { willReadFrequently: true });
+  if (!ctx) return null;
+  ctx.drawImage(img, 0, 0, w, h);
+  const px = ctx.getImageData(0, 0, w, h).data;
+  const r = rng(23);
+  const pos = new Float32Array(count * 3);
+  const from = new Float32Array(count * 3);
+  const meta = new Float32Array(count * 4);
+  let i = 0;
+  for (let guard = 0; i < count && guard < count * 60; guard++) {
+    const x = r() * w;
+    const y = r() * h;
+    const at = ((y | 0) * w + (x | 0)) * 4;
+    const l = Math.min(1, (px[at] * 0.5 + px[at + 1] * 0.38 + px[at + 2] * 0.12) / 150);
+    if (l < 0.045 || r() > Math.pow(l, 0.8)) continue;
+    const u = x / w - 0.5;
+    const v = 0.5 - y / h;
+    const side = u + (r() - 0.5) * 0.05 < 0 ? -1 : 1;
+    pos.set([u * WIDE, (v + 0.02) * WIDE * (h / w), (l - 0.4) * 0.7], i * 3);
+    from.set([side * (3.2 + r() * 5.5), (r() - 0.5) * 2.6, (r() - 0.5) * 3], i * 3);
+    // the wrists take shape first and the fingers close last
+    meta.set([l, 1 - Math.min(1, Math.abs(u) * 2.3) * 0.75 - r() * 0.25, r(), side], i * 4);
+    i++;
+  }
   const g = new THREE.BufferGeometry();
-  g.setAttribute("position", new THREE.BufferAttribute(h.positions, 3));
-  g.setAttribute("aFade", new THREE.BufferAttribute(h.fade, 1));
-  g.setAttribute("aReach", new THREE.BufferAttribute(h.reach, 1));
-  g.setAttribute("aSeed", new THREE.BufferAttribute(h.seed, 1));
+  g.setAttribute("position", new THREE.BufferAttribute(pos.slice(0, i * 3), 3));
+  g.setAttribute("aFrom", new THREE.BufferAttribute(from.slice(0, i * 3), 3));
+  g.setAttribute("aMeta", new THREE.BufferAttribute(meta.slice(0, i * 4), 4));
   return g;
 }
 
-function Hands({ progress, pointer, reduced, low }: { progress: ProgressRef; pointer: PointerRef; reduced: boolean; low: boolean }) {
-  const { left, right } = useMemo(() => {
-    const l = buildHand(low ? 3600 : 9000, 3);
-    return { left: makeGeometry(l), right: makeGeometry(mirror(l)) };
+function Hands({ progress, pointer, reduced, low, light }: { progress: ProgressRef; pointer: PointerRef; reduced: boolean; low: boolean; light: boolean }) {
+  const [geometry, setGeometry] = useState<THREE.BufferGeometry | null>(null);
+  const root = useRef<THREE.Group>(null);
+  const meet = useRef(0);
+  const started = useRef(false);
+
+  useEffect(() => {
+    let made: THREE.BufferGeometry | null = null;
+    const img = new Image();
+    img.decoding = "async";
+    img.onload = () => {
+      made = sample(img, low ? 11000 : 30000);
+      setGeometry(made);
+    };
+    img.src = SRC;
+    return () => {
+      img.onload = null;
+      made?.dispose();
+    };
   }, [low]);
 
-  const mat = useMemo(
+  const material = useMemo(
     () =>
       new THREE.ShaderMaterial({
         vertexShader: vert,
         fragmentShader: frag,
         transparent: true,
         depthWrite: false,
-        blending: THREE.AdditiveBlending,
-        uniforms: {
-          uTime: { value: 0 },
-          uSize: { value: low ? 5.2 : 4.4 },
-          uPR: { value: 1 },
-          uClose: { value: 0 },
-          uWave: { value: -10 },
-          uWaveOn: { value: 0 },
-          uBlue: { value: new THREE.Color("#d42020") },
-          uCyan: { value: new THREE.Color("#ff8a80") },
-        },
+        blending: light ? THREE.NormalBlending : THREE.AdditiveBlending,
+        uniforms: { uTime: { value: 0 }, uMeet: { value: 0 }, uSize: { value: 2 }, uLight: { value: light ? 1 : 0 }, uPointer: { value: new THREE.Vector2(9, 9) } },
       }),
-    [low],
+    [light],
   );
-
-  const leftHand = useRef<THREE.Group>(null);
-  const rightHand = useRef<THREE.Group>(null);
-  const root = useRef<THREE.Group>(null);
-  const p = useRef(0);
+  useEffect(() => () => material.dispose(), [material]);
 
   useFrame((state, dt) => {
-    const t = state.clock.elapsedTime;
-    p.current = reduced ? 1 : damp(p.current, progress.current ?? 0, 3, dt);
-    // approach across the first half of the section, then hold the near-touch
-    const approach = smooth(0.04, 0.4, p.current);
-    const gap = THREE.MathUtils.lerp(2.6, 0.14, approach);
-    const close = smooth(0.3, 0.46, p.current);
-
-    if (leftHand.current) leftHand.current.position.x = -gap;
-    if (rightHand.current) rightHand.current.position.x = gap;
-    if (root.current) {
-      // narrow screens: shrink the pair so the meeting point and both hands stay in frame
-      root.current.scale.setScalar(Math.min(1, Math.max(0.38, state.size.width / state.size.height / 2.1)));
-      root.current.rotation.y = damp(root.current.rotation.y, (pointer.current?.x ?? 0) * 0.18, 2, dt);
-      root.current.rotation.x = damp(root.current.rotation.x, -(pointer.current?.y ?? 0) * 0.1, 2, dt);
-    }
-
-    const u = mat.uniforms;
-    u.uTime.value = reduced ? 0 : t;
-    u.uPR.value = state.viewport.dpr;
-    u.uClose.value = close;
-    // once connected, a wave crosses from the left wrist to the right one every few seconds
-    const cycle = reduced ? 0.5 : (t * 0.22) % 1;
-    u.uWave.value = THREE.MathUtils.lerp(-4.2, 4.2, cycle);
-    u.uWaveOn.value = close;
+    const u = material.uniforms;
+    // two hands are already there as the scene comes into view, reaching; they have closed before it is
+    // half on screen, and stay together from there on
+    const target = reduced ? 1 : 0.62 + 0.38 * Math.min(1, Math.max(0, ((progress.current ?? 0) - 0.04) / 0.2));
+    if (!started.current) { started.current = true; meet.current = target; }
+    meet.current = reduced ? 1 : damp(meet.current, target, 3.2, dt);
+    u.uMeet.value = meet.current;
+    u.uTime.value = reduced ? 3 : state.clock.elapsedTime;
+    u.uSize.value = state.viewport.dpr * (low ? 2.5 : 2.15) * Math.min(1.25, Math.max(0.8, state.size.height / 620));
+    const g = root.current;
+    if (!g) return;
+    // the pair always fits the width; on tall phones it grows past the edges, sleeves first
+    const s = Math.max(0.62, Math.min(1.2, state.viewport.width / WIDE));
+    g.scale.setScalar(s);
+    const px = pointer.current?.x ?? 0;
+    const py = pointer.current?.y ?? 0;
+    g.rotation.y = damp(g.rotation.y, px * 0.14, 2, dt);
+    g.rotation.x = damp(g.rotation.x, -py * 0.08, 2, dt);
+    const r = state.gl.domElement.getBoundingClientRect();
+    const cx = (((px + 1) / 2) * window.innerWidth - r.left) / r.width - 0.5;
+    const cy = 0.5 - (((1 - py) / 2) * window.innerHeight - r.top) / r.height;
+    if (px || py) u.uPointer.value.set((cx * state.viewport.width) / s, (cy * state.viewport.height) / s);
   });
 
-  const { scale, tilt, yaw, lift } = HAND_POSE;
-  return (
-    <group ref={root}>
-      <group ref={leftHand}>
-        <group rotation={[tilt, -yaw * -1, 0]} position-y={-lift * 0.4} scale={scale}>
-          <points geometry={left} material={mat} frustumCulled={false} />
-        </group>
-      </group>
-      <group ref={rightHand}>
-        <group rotation={[tilt, -yaw, 0]} position-y={lift * 0.4} scale={scale}>
-          <points geometry={right} material={mat} frustumCulled={false} />
-        </group>
-      </group>
-    </group>
-  );
+  return <group ref={root}>{geometry ? <points geometry={geometry} material={material} frustumCulled={false} /> : null}</group>;
 }
 
-type Props = { progress: ProgressRef; pointer: PointerRef; active: boolean; reduced: boolean; low: boolean };
+type Props = { progress: ProgressRef; pointer: PointerRef; active: boolean; reduced: boolean; low: boolean; light: boolean };
 
-export default function HandsScene({ progress, pointer, active, reduced, low }: Props) {
+export default function HandsScene({ progress, pointer, active, reduced, low, light }: Props) {
   return (
     <SceneCanvas
       active={active}
       reduced={reduced}
       low={low}
       className="absolute inset-0"
-      camera={{ position: [0, 0, 6.4], fov: 38 }}
-      label="Two hands formed from points of blue light reach toward each other; when their fingertips meet, light passes between them."
+      camera={{ position: [0, 0, 7], fov: 36 }}
+      label="Two streams of light meeting as a handshake"
     >
-      <Hands progress={progress} pointer={pointer} reduced={reduced} low={low} />
+      <Hands progress={progress} pointer={pointer} reduced={reduced} low={low} light={light} />
     </SceneCanvas>
   );
 }

@@ -15,7 +15,7 @@ in the workspace are unrelated templates (a real-estate template, and a portfoli
 | Process (Understand, Architect, Build, Scale) | Home / About | Copy kept |
 | Principles and "how we work" copy | About | Copy kept |
 | Testimonials: Vishnu K Salim (Bhoomi Builders) and Vishnu Rajesh (SimplYes) | Home | See "needs confirmation" |
-| Email `hello@vandlabs.com`, location "Wyoming, United States" | Footer | |
+| Email `hello@vandlabs.com`, location | Footer | The old site said Wyoming; the location is now "Newark, Delaware, United States" (`site.location` and `reach` in `lib/content.ts`) |
 | Contact form fields (name, email, budget, service, message) | Contact | Company field added; it is optional |
 
 ## Excluded on purpose

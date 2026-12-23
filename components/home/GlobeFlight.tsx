@@ -1,21 +1,18 @@
 "use client";
 
 import dynamic from "next/dynamic";
-import { Component, useEffect, useMemo, useRef, type ReactNode, type RefObject } from "react";
+import { Component, useEffect, useMemo, useRef, useState, type ReactNode, type RefObject } from "react";
 import { reach } from "@/lib/content";
 import { useScrollProgress } from "@/lib/hooks";
 import { usePointer, useSceneGate } from "@/components/three/gate";
-import { ZoomTunnel } from "@/components/home/ZoomTunnel";
-import { LiquidReveal } from "@/components/home/LiquidReveal";
+import { APPROACH, LiquidIntro } from "@/components/home/LiquidIntro";
+import { OpeningSound } from "@/components/layout/Sound";
+import styles from "./GlobeFlight.module.css";
 
-// scroll lengths, in viewport heights: the zoom-through tunnel, the liquid VandLabs reveal in the
-// sky, then the flight itself
-const TUNNEL_VH = 160;
-const REVEAL_VH = 140;
-const FLIGHT_VH = 180;
-const INTRO_VH = TUNNEL_VH + REVEAL_VH;
-const TUNNEL_END = TUNNEL_VH / (INTRO_VH + FLIGHT_VH);
-const REVEAL_END = INTRO_VH / (INTRO_VH + FLIGHT_VH);
+// The whole section, its pinned screen included, is 720svh (560svh on phones; .track in the module), so
+// each scene holds for most of a screen of scrolling before the next one begins.
+// This is the share of the scrolling that belongs to the opening; the rest is the city and the flight.
+const INTRO_END = 0.36;
 
 /** A read-only view of a 0–1 progress ref, remapped to the part between from and to. */
 function slice(source: RefObject<number>, from: number, to: number): RefObject<number> {
@@ -34,7 +31,7 @@ const smooth = (a: number, b: number, v: number) => {
 
 function FlightBackdrop() {
   return <div className="absolute inset-0 bg-black" aria-hidden>
-    <div className="absolute inset-0 bg-[linear-gradient(to_top,#f18e50,#9f7779_28%,#344366_60%,#10192f)]" style={{ opacity: "var(--flight-sky, 0)" }} />
+    <div className="absolute inset-0 bg-[url(/map/newark-poster.webp)] bg-cover bg-center" style={{ opacity: "var(--flight-sky, 0)" }} />
     <div className="absolute inset-0 bg-[radial-gradient(ellipse_at_70%_45%,#22272e,transparent_65%)]" />
     <div className="absolute inset-0 bg-[url(/textures/earth-poster.webp)] bg-contain bg-center bg-no-repeat" style={{
       opacity: "var(--flight-earth, 1)",
@@ -52,24 +49,26 @@ class FlightBoundary extends Component<{ children: ReactNode }, { failed: boolea
 }
 
 /**
- * The globe flight. A tall section with a pinned full-screen canvas. It opens by zooming through a
- * tunnel of the studio's disciplines, which melts into the sky where VandLabs fills with liquid; scrolling on climbs
- * from a dusk sky, up through the clouds, to the Earth with routes from the studio to each client.
- * Captions cross-fade with the flight; they are written straight to the DOM, and only while the
- * section is on screen, so the rest of the page pays nothing for it.
+ * The opening and the globe flight: one tall section with a pinned full screen. The wordmark rises out
+ * of a blue liquid, the liquid becomes Studio's work and then Intelligence's network (LiquidIntro), and
+ * the network settles into the streets of Newark, from real map data; scrolling on climbs away from the
+ * city to the Earth with routes from the studio to each client. Captions change with the flight; their state is written straight to the DOM, and only
+ * while the section is on screen, so the rest of the page pays nothing for it.
  */
 export function GlobeFlight() {
   const [trackRef, scroll] = useScrollProgress<HTMLDivElement>("pinned");
   const [gateRef, gate] = useSceneGate<HTMLDivElement>("450px");
-  // with reduced motion there is no tunnel: the flight starts at the top
-  const tunnel = !gate.reduced;
-  const tunnelProgress = useMemo(() => slice(scroll, 0, TUNNEL_END), [scroll]);
-  const revealProgress = useMemo(() => slice(scroll, TUNNEL_END, REVEAL_END), [scroll]);
-  const progress = useMemo(() => (tunnel ? slice(scroll, REVEAL_END, 1) : scroll), [scroll, tunnel]);
+  // with reduced motion there is no opening: the flight starts at the top
+  const opening = !gate.reduced;
+  const introProgress = useMemo(() => slice(scroll, 0, INTRO_END), [scroll]);
+  const progress = useMemo(() => (opening ? slice(scroll, INTRO_END, 1) : scroll), [scroll, opening]);
   const pointer = usePointer();
-  const skyText = useRef<HTMLDivElement>(null);
-  const globeText = useRef<HTMLDivElement>(null);
-  const bar = useRef<HTMLSpanElement>(null);
+  const captions = useRef<HTMLDivElement>(null);
+  // 1 once the opening has thinned enough for the city behind it to start drawing itself
+  const near = useRef(0);
+  // two full-screen scenes never draw at once: the city sleeps while the liquid covers it, once it has
+  // drawn a first frame (which is also what the first-visit welcome waits for)
+  const [awake, setAwake] = useState(true);
 
   useEffect(() => {
     if (gate.reduced) {
@@ -80,8 +79,7 @@ export function GlobeFlight() {
         backdrop.style.setProperty("--flight-y", "0%");
         backdrop.style.setProperty("--flight-scale", "1");
       }
-      if (skyText.current) skyText.current.style.opacity = "0";
-      if (globeText.current) globeText.current.style.opacity = "1";
+      captions.current?.setAttribute("data-caption", "globe");
       return;
     }
     if (!gate.active) return;
@@ -89,77 +87,80 @@ export function GlobeFlight() {
     let last = -1;
     const loop = () => {
       const raw = scroll.current ?? 0;
+      setAwake((introProgress.current ?? 0) > 0.72 || document.documentElement.dataset.globeReady !== "true");
       if (raw === last) { raf = requestAnimationFrame(loop); return; }
       last = raw;
       const p = progress.current ?? 0;
-      // the sky caption arrives as the VandLabs reveal flows away
-      const a = (1 - smooth(0.16, 0.32, p)) * (tunnel ? smooth(0.9, 1, revealProgress.current ?? 0) : 1);
-      const b = smooth(0.76, 0.9, p);
+      near.current = !opening || (introProgress.current ?? 0) > 0.9 ? 1 : 0;
+      // the sky caption arrives as the opening leaves; the globe caption as the Earth comes into frame
+      const intro = opening ? (introProgress.current ?? 0) : 1;
+      captions.current?.setAttribute("data-caption", intro < 0.95 ? "none" : p < 0.34 ? "sky" : p < 0.58 ? "none" : "globe");
       const backdrop = gateRef.current;
-      const rise = smooth(0.36, 0.85, p);
+      const rise = smooth(0.36, 0.68, p);
       if (backdrop) {
-        backdrop.style.setProperty("--flight-sky", String(1 - smooth(0.15, 0.65, p)));
+        backdrop.style.setProperty("--flight-sky", String(1 - smooth(0.3, 0.52, p)));
         backdrop.style.setProperty("--flight-earth", String(rise));
         backdrop.style.setProperty("--flight-y", `${(1 - rise) * 95}%`);
         backdrop.style.setProperty("--flight-scale", String(0.75 + rise * 0.25));
       }
-      if (skyText.current) {
-        skyText.current.style.opacity = String(a);
-        skyText.current.style.transform = `translate3d(0, ${(1 - a) * -40}px, 0)`;
-      }
-      if (globeText.current) {
-        globeText.current.style.opacity = String(b);
-        globeText.current.style.transform = `translate3d(0, ${(1 - b) * 40}px, 0)`;
-      }
-      if (bar.current) bar.current.style.transform = `scaleX(${raw})`;
       raf = requestAnimationFrame(loop);
     };
     raf = requestAnimationFrame(loop);
     return () => cancelAnimationFrame(raf);
-  }, [gate.active, gate.reduced, gateRef, progress, revealProgress, scroll, tunnel]);
+  }, [gate.active, gate.reduced, gateRef, introProgress, progress, scroll, opening]);
 
   return (
-    <section aria-labelledby="flight-title" className="theme-dark relative">
+    <section aria-labelledby="flight-title" data-ambient="0" data-intro data-pin className="theme-dark relative">
       <div
         ref={trackRef}
-        className={`relative ${gate.reduced ? "h-[100svh]" : "motion-reduce:h-[100svh]"}`}
-        style={gate.reduced ? undefined : { height: `${100 + INTRO_VH + FLIGHT_VH}svh` }}
+        className={`${styles.track} relative`}
       >
         <div ref={gateRef} className="sticky top-0 h-[100svh] overflow-hidden bg-black">
           {gate.mount && !gate.reduced ? (
             <FlightBoundary>
-              <GlobeScene progress={progress} pointer={pointer} places={reach} active={gate.active} reduced={gate.reduced} low={gate.low} />
+              <GlobeScene progress={progress} near={near} pointer={pointer} places={reach} active={gate.active && awake} reduced={gate.reduced} low={gate.low} />
             </FlightBoundary>
           ) : <FlightBackdrop />}
 
-          {tunnel && <LiquidReveal progress={revealProgress} active={gate.active} />}
-          {tunnel && <ZoomTunnel progress={tunnelProgress} active={gate.active} low={gate.low} />}
+          {opening && <LiquidIntro progress={introProgress} active={gate.active} low={gate.low} webgl={!gate.fallback} />}
+          {/* the opening is drawn, so its message is also given as text */}
+          <p className="sr-only">
+            VandLabs Studio: brands, websites and digital products. VandLabs Intelligence: AI, data and automation. {APPROACH.map((s) => `${s.name}: ${s.body}`).join(" ")}
+          </p>
 
           {/* the flight dissolves into the black page below, and a soft vignette keeps captions readable */}
           <div className="fade-down pointer-events-none absolute inset-x-0 bottom-0 z-[1] h-[34%]" aria-hidden />
+          <div className={`${styles.shade} pointer-events-none absolute inset-0 z-[1]`} aria-hidden />
           <div className="vignette-eased pointer-events-none absolute inset-0" aria-hidden />
 
-          <div className="container-x pointer-events-none relative z-[2] flex h-full flex-col pb-12 pt-28 text-white md:pb-16">
-            <div className="relative flex-1">
-              <div ref={skyText} className="absolute inset-x-0 top-[12%] text-center will-change-transform">
-                <p className="t-eyebrow !text-white/80">Studio and clients</p>
-                <p className="t-hero mx-auto mt-5 max-w-[14ch] drop-shadow-[0_2px_24px_rgba(0,0,0,0.35)]">
-                  Based in Wyoming<span className="text-signal">.</span>
+          <OpeningSound />
+
+          <div className="container-x pointer-events-none relative z-[4] flex h-full flex-col pb-12 pt-28 text-white md:pb-16">
+            <div ref={captions} data-caption="none" className={styles.captions}>
+              <div className={`${styles.caption} ${styles.sky}`}>
+                <p className={`t-eyebrow !text-white/80 ${styles.fade}`}>Our studio</p>
+                <p className="t-display mt-5">
+                  <span className={styles.line}><span>Based in Newark,</span></span>
+                  <span className={styles.line}><span>Delaware<span className="text-signal">.</span></span></span>
                 </p>
-                <p className="t-lead mx-auto mt-6 max-w-[34ch] text-white [text-shadow:0_1px_14px_rgba(0,0,0,0.6)]">Scroll to fly up through the clouds to where our clients are.</p>
+                <p className={`mt-5 text-[13px] text-white/60 ${styles.fade} ${styles.credit}`}>
+                  Map data © <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener noreferrer" className="underline underline-offset-4 hover:text-white">OpenStreetMap contributors</a>, Overture Maps
+                </p>
               </div>
 
-              <div ref={globeText} className="absolute inset-x-0 bottom-0 opacity-0 will-change-transform">
-                <h2 id="flight-title" className="t-display max-w-[12ch]">
-                  Working across <span className="text-signal">borders.</span>
+              <div className={`${styles.caption} ${styles.globe}`}>
+                <h2 id="flight-title" className="t-display">
+                  <span className={styles.line}><span>Working</span></span>{" "}
+                  <span className={styles.line}><span>across</span></span>{" "}
+                  <span className={styles.line}><span className="text-signal">borders.</span></span>
                 </h2>
-                <ul className="mt-6 flex flex-wrap gap-2">
+                <ul className={`mt-6 flex flex-wrap gap-x-7 gap-y-1.5 ${styles.fade}`}>
                   {reach.map((r) => (
                     <li
                       key={r.name}
-                      className="flex h-8 items-center gap-2 border border-white/30 bg-black/50 px-3 text-[12px] font-semibold uppercase tracking-[0.08em]"
+                      className="flex items-center gap-2.5 text-[15px] font-medium tracking-[-0.01em] text-white/85"
                     >
-                      <span className={`size-1.5 ${r.hq ? "bg-white" : "bg-signal"}`} aria-hidden />
+                      <span className={`size-1.5 rounded-full ${r.hq ? "bg-white" : "bg-signal"}`} aria-hidden />
                       {r.name}, {r.detail.split(" · ")[0]}
                     </li>
                   ))}
@@ -167,13 +168,10 @@ export function GlobeFlight() {
               </div>
             </div>
           </div>
-
-          {/* flight progress */}
-          <span className="absolute inset-x-0 bottom-0 z-[3] h-[2px] bg-white/10" aria-hidden>
-            <span ref={bar} className="block h-full origin-left scale-x-0 bg-signal" />
-          </span>
         </div>
       </div>
+      {/* by day, the page below is white: the night over the Earth breaks into morning on the way there */}
+      <div className={styles.daybreak} aria-hidden />
     </section>
   );
 }

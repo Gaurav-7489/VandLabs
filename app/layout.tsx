@@ -19,7 +19,7 @@ import { site } from "@/lib/content";
 import { JsonLd, organizationLd } from "@/lib/seo";
 
 // Archivo (OFL): a variable grotesque with weight and width axes, so one file gives the plain
-// body face and the heavy, slightly condensed uppercase headings.
+// body face and the large, tightly set headings.
 const display = Archivo({ subsets: ["latin"], axes: ["wdth"], variable: "--font-display", display: "swap" });
 // IBM Plex Mono is self-hosted from the official package: Google's subset drops the "zero"
 // feature, and every mono figure uses slashed zeros. (OFL, see app/fonts/IBMPlexMono-LICENSE.txt)
@@ -48,7 +48,7 @@ export const metadata: Metadata = {
     "AI engineering",
     "automation",
     "data intelligence",
-    "Wyoming",
+    "Newark, Delaware",
   ],
   authors: [{ name: site.legalName, url: site.url }],
   creator: site.legalName,

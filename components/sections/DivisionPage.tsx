@@ -4,7 +4,7 @@ import { products, divisions, services, works, type Division } from "@/lib/conte
 import { PageHero } from "@/components/ui/PageHero";
 import { DivisionHeroVisual } from "@/components/sections/DivisionHeroVisual";
 import { Contact as FinalCta } from "@/components/home/Contact";
-import { Item, Reveal, SplitHeading, Stagger } from "@/components/motion";
+import { Item, SplitHeading, Stagger } from "@/components/motion";
 
 const SOLVES = {
   studio: [
@@ -52,13 +52,12 @@ export function DivisionPage({ division }: { division: Division }) {
       <section data-theme={division} aria-labelledby="solves" className="py-20 md:py-28">
         <div className="container-x grid gap-10 lg:grid-cols-12">
           <div className="lg:col-span-4">
-            <Reveal as="p" y={12} className="t-eyebrow">What it solves</Reveal>
-            <SplitHeading as="h2" id="solves" className="t-h2 mt-4 max-w-[16ch]" text="The problems we are usually asked to fix." />
+            <SplitHeading as="h2" id="solves" className="t-h2 max-w-[16ch]" text="The problems we are usually asked to fix." />
           </div>
-          <Stagger as="ul" gap={0.08} className="grid gap-px border border-line bg-line sm:grid-cols-2 lg:col-span-8">
+          <Stagger as="ul" gap={0.08} className="columns sm:grid-cols-2 lg:col-span-8">
             {SOLVES[division].map((x) => (
-              <Item as="li" key={x.t} className="bg-ink p-6 md:p-8">
-                <h3 className="text-[19px] font-medium tracking-[-0.015em]">{x.t}</h3>
+              <Item as="li" key={x.t}>
+                <h3 className="text-[22px] font-[560] leading-tight tracking-[-0.03em]">{x.t}</h3>
                 <p className="mt-2 text-[16px] leading-[1.55] text-mute">{x.b}</p>
               </Item>
             ))}
@@ -68,52 +67,46 @@ export function DivisionPage({ division }: { division: Division }) {
 
       <section id="services" data-theme={division} aria-labelledby="caps" className="scroll-mt-20 pb-20 md:pb-28">
         <div className="container-x">
-          <Reveal as="p" y={12} className="t-eyebrow">Services</Reveal>
-          <h2 id="caps" className="t-section mt-4">
+          <h2 id="caps" className="t-section" data-reveal>
             What {division === "studio" ? "Studio" : "Intelligence"} delivers.
           </h2>
-          <Stagger as="div" gap={0.1} className="mt-12 grid gap-6 md:grid-cols-2 lg:grid-cols-3">
-            {caps.map((s) => (
-              <Item key={s.slug} y={40} whileHover={{ y: -8 }} className="flex">
-              <Link href={`/services/${s.slug}`} className="group flex w-full flex-col border border-line bg-ink-2 transition-colors duration-200 hover:border-line-2">
-                <span className="relative block aspect-[16/10] overflow-hidden">
-                  <Image loading="eager" src={s.image.src} alt={s.image.alt} fill sizes="(min-width: 1024px) 33vw, (min-width: 768px) 50vw, 100vw" className="object-cover transition-transform duration-[900ms] ease-[var(--ease-out)] group-hover:scale-[1.03]" />
+          <div className="mt-14 space-y-20 md:mt-20 md:space-y-32">
+            {caps.map((s, i) => (
+              <Link key={s.slug} href={`/services/${s.slug}`} className="group grid items-center gap-x-6 gap-y-7 md:grid-cols-12">
+                <span
+                  data-reveal="clip"
+                  className={`relative block overflow-hidden bg-ink-2 ${
+                    i % 2 ? "aspect-[4/3] md:order-2 md:col-span-6 md:col-start-7" : "aspect-[16/10] md:col-span-7 md:-ml-[clamp(1.25rem,4.5vw,5rem)]"
+                  }`}
+                >
+                  <Image loading="eager" src={s.image.src} alt={s.image.alt} fill sizes="(min-width: 768px) 58vw, 100vw" data-zoom className="object-cover" />
                 </span>
-                <span className="flex flex-1 flex-col p-6 md:p-8">
-                  <span className="font-mono text-[13px] text-accent">{s.index}</span>
-                  <span className="t-card mt-3">{s.title}</span>
-                  <span className="mt-3 text-[16px] leading-[1.55] text-mute">{s.proposition}</span>
-                  <ul className="mt-5 flex flex-wrap gap-2">
-                    {s.capabilities.map((c) => (
-                      <li key={c.id} className="inline-flex h-8 items-center border border-line-2 px-3 text-[14px]">
-                        {c.title}
-                      </li>
-                    ))}
-                  </ul>
-                  <span className="text-link mt-auto pt-6">
+                <span className={`block ${i % 2 ? "md:order-1 md:col-span-5" : "md:col-span-4 md:col-start-9"}`} data-reveal>
+                  <span className="t-h2 link-underline">{s.title}</span>
+                  <span className="t-lead mt-5 block max-w-[34ch] text-mute">{s.proposition}</span>
+                  <span className="mt-5 block max-w-[44ch] text-[16px] leading-[1.6] text-soft">{s.capabilities.map((c) => c.title).join(", ")}</span>
+                  <span className="text-link mt-6">
                     Explore the service <span className="arrow" aria-hidden>↗</span>
                   </span>
                 </span>
               </Link>
-              </Item>
             ))}
-          </Stagger>
+          </div>
         </div>
       </section>
 
       {relatedWork.length > 0 || division === "intelligence" ? (
-        <section data-theme="paper" aria-labelledby="dw" className="py-20 md:py-28">
+        <section data-theme="paper" data-open aria-labelledby="dw" className="py-20 md:py-28">
           <div className="container-x">
-            <p className="t-eyebrow">{division === "studio" ? "Selected work" : "In development"}</p>
-            <h2 id="dw" className="t-h2 mt-4">
+            <h2 id="dw" className="t-section">
               {division === "studio" ? "Recent Studio projects." : "Built in-house first."}
             </h2>
             <ul className="mt-10 border-t border-line">
               {relatedWork.map((w) => (
                 <li key={w.slug} className="border-b border-line">
-                  <Link href={`/works/${w.slug}`} className="group grid items-center gap-4 py-6 sm:grid-cols-[1fr_auto_auto]">
-                    <span className="t-card group-hover:text-accent">{w.client}</span>
-                    <span className="text-[15px] text-mute">{w.services.join(" · ")}</span>
+                  <Link href={`/works/${w.slug}`} className="group grid items-center gap-x-8 gap-y-2 py-7 sm:grid-cols-[1fr_auto_auto]">
+                    <span className="t-h2 link-underline">{w.client}</span>
+                    <span className="text-[15px] text-mute">{w.services.join(", ")}</span>
                     <span className="text-[20px]" aria-hidden>
                       ↗
                     </span>
@@ -122,9 +115,9 @@ export function DivisionPage({ division }: { division: Division }) {
               ))}
               {division === "intelligence" ? products.map((product) => (
                 <li key={product.slug} className="border-b border-line">
-                  <Link href={`/products/${product.slug}`} className="group grid items-center gap-4 py-6 sm:grid-cols-[1fr_auto_auto]">
-                    <span className="t-card group-hover:text-accent">{product.name}</span>
-                    <span className="text-[15px] text-mute">Product · {product.status}</span>
+                  <Link href={`/products/${product.slug}`} className="group grid items-center gap-x-8 gap-y-2 py-7 sm:grid-cols-[1fr_auto_auto]">
+                    <span className="t-h2 link-underline">{product.name}</span>
+                    <span className="text-[15px] text-mute">{product.status}</span>
                     <span className="text-[20px]" aria-hidden>
                       ↗
                     </span>
@@ -138,7 +131,7 @@ export function DivisionPage({ division }: { division: Division }) {
 
       <section data-theme={otherKey} aria-labelledby="other" className="py-20 md:py-24">
         <div className="container-x">
-          <Reveal as="p" y={12} className="t-eyebrow">The other half of the practice</Reveal>
+          <p className="text-[17px] text-mute">The other half of the practice</p>
           <Link href={`/${otherKey}`} className="group mt-5 flex flex-wrap items-end justify-between gap-6">
             <span>
               <span id="other" className="t-section block">

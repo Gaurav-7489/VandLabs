@@ -3,19 +3,15 @@
 /* The type size lives on the stage so the container query below can measure in the same em. */
 .stage {
   container-type: inline-size;
-  font-size: clamp(2rem, 0.9rem + 4.1vw, 5rem);
+  font-size: clamp(2.5rem, 0.8rem + 6.1vw, 8rem);
 }
 
 .statement {
-  margin-inline: auto;
-  max-width: 15.5em;
+  max-width: 11em;
   font-size: 1em;
-  font-weight: 800;
-  font-stretch: 88%;
-  line-height: 1.04;
-  letter-spacing: -0.01em;
-  text-transform: uppercase;
-  text-align: center;
+  font-weight: 560;
+  line-height: 1.06;
+  letter-spacing: -0.056em;
   text-wrap: balance;
   color: var(--color-fg);
 }
@@ -32,6 +28,15 @@
   .wideBreak {
     display: inline;
   }
+  .group .capsule {
+    width: 1.9em;
+  }
+}
+
+/* The three lines step across the page rather than stacking at one edge. */
+@media (min-width: 1200px) {
+  .step1 { margin-left: 1.55em; }
+  .step2 { margin-left: 0.6em; }
 }
 
 /* A capsule and the word after it never part; the group itself is short enough for 320px. */
@@ -56,13 +61,11 @@
 .capsule {
   position: relative;
   display: inline-block;
-  width: 1.62em;
-  height: 0.72em;
-  margin-inline: 0.04em;
+  width: 1.8em;
+  height: 0.74em;
+  margin-inline: 0.06em 0.02em;
   vertical-align: baseline;
   border-radius: 999px;
-  clip-path: inset(0 round 999px);
-  background: var(--color-ink-3);
 }
 /* A hairline in the site's line colour keeps dark images from dissolving into the page. */
 .capsule::after {
@@ -77,10 +80,14 @@
 .layer {
   position: absolute;
   inset: 0;
+  overflow: hidden;
+  border-radius: 999px;
+  background: var(--color-ink-3);
+  clip-path: inset(0 round 999px);
   transition:
-    opacity 400ms var(--ease-out),
-    transform 400ms var(--ease-out);
-  transition-delay: calc(var(--i, 0) * 90ms);
+    opacity 300ms var(--ease-out),
+    inset 500ms var(--ease-out),
+    clip-path 950ms calc(var(--i, 0) * 130ms + 120ms) var(--ease-out);
 }
 
 .image {
@@ -90,18 +97,39 @@
   object-fit: cover;
   /* Rest on a slightly tighter crop; hover reveals the full frame. */
   transform: scale(1.12);
-  transition: transform 220ms cubic-bezier(0.22, 1, 0.36, 1);
+  transition: transform 500ms var(--ease-out);
+  animation: capsule-pan 16s ease-in-out calc(var(--i, 0) * -5s) infinite alternate;
+}
+/* the pictures drift inside their capsules, which leaves transform to the hover */
+@keyframes capsule-pan {
+  from { translate: -3% 0; }
+  to { translate: 3% 0; }
+}
+/* paused until the statement has arrived */
+.stage:not([data-in]) .image {
+  animation-play-state: paused;
 }
 
 /* One-time entrance: only once scripts are running, so the images are never hidden without JS. */
 :global(.js) .stage:not([data-in]) .layer {
   opacity: 0;
-  transform: translate3d(0, 8px, 0);
+  clip-path: inset(0 46% round 999px);
 }
 
 @media (hover: hover) and (pointer: fine) {
   .group:hover .image {
     transform: scale(1);
+  }
+  /* the picture opens over its surroundings; the capsule keeps its place in the line, so no word moves */
+  .group:hover .layer {
+    inset: -0.17em -0.12em;
+    z-index: 1;
+  }
+  .group:hover .capsule {
+    z-index: 1;
+  }
+  .group:hover .capsule::after {
+    opacity: 0;
   }
 }
 
@@ -109,10 +137,11 @@
   .layer,
   .image {
     transition: none;
+    animation: none;
   }
   :global(.js) .stage:not([data-in]) .layer {
     opacity: 1;
-    transform: none;
+    clip-path: inset(0 round 999px);
   }
   .group:hover .image {
     transform: scale(1.12);

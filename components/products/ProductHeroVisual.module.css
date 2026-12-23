@@ -10,8 +10,7 @@
   aspect-ratio: 5 / 4;
   overflow: hidden;
   margin: 0;
-  border: 1px solid var(--color-line);
-  background: var(--color-ink-2);
+  background: linear-gradient(160deg, var(--color-midnight), var(--color-abyss));
 }
 
 .back,
@@ -53,15 +52,12 @@
   display: flex;
   justify-content: space-between;
   gap: 1rem;
-  font-family: var(--font-mono);
-  font-size: 11px;
-  letter-spacing: 0.08em;
-  text-transform: uppercase;
-  color: var(--color-mute);
+  font-size: 13px;
+  color: rgb(255 255 255 / 0.75);
   white-space: nowrap;
 }
 @media (max-width: 480px) {
   .caption {
-    font-size: 10px;
+    font-size: 12px;
   }
 }

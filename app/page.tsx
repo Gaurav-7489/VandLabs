@@ -10,23 +10,28 @@ import { GlobeFlight } from "@/components/home/GlobeFlight";
 import { GlobalPresence } from "@/components/home/GlobalPresence";
 import { Testimonials } from "@/components/home/Testimonials";
 import { Contact } from "@/components/home/Contact";
+import { DayStory } from "@/components/home/DayStory";
+import { ToneScope } from "@/components/layout/ToneScope";
 
-/* Homepage: globe flight opening, brand hero, work, products, process, presence, contact. */
+/* Homepage: the opening flight, then one continuous surface that changes tone under its sections. */
 export default function HomePage() {
   return (
     <>
       <GlobeFlight />
-      <Hero />
-      <SelectedWork />
-      <Divisions />
-      <Statement />
-      <Expertise />
-      <ProductWalkthrough />
-      <IntelligenceShowcase />
-      <Process />
-      <GlobalPresence />
-      <Testimonials />
-      <Contact />
+      <ToneScope>
+        <Hero />
+        <SelectedWork />
+        <Divisions />
+        <Statement />
+        <DayStory />
+        <Expertise />
+        <ProductWalkthrough />
+        <IntelligenceShowcase />
+        <Process />
+        <GlobalPresence />
+        <Testimonials />
+        <Contact />
+      </ToneScope>
     </>
   );
 }

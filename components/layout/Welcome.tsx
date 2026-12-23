@@ -1,136 +1,165 @@
 "use client";
 
-import { useEffect, useRef, type CSSProperties } from "react";
+import { useEffect, useRef, useState } from "react";
 import { usePathname } from "next/navigation";
-import { MARK_POLYS, rng, sampleMark } from "@/lib/mark";
-import { detectWebGL } from "@/lib/hooks";
-import { WELCOME_TIMEOUT } from "@/lib/welcome";
+import { MorphField, type Shape } from "@/components/visual/MorphField";
+import { play } from "@/components/layout/Sound";
+import { changeTheme } from "@/components/layout/ThemeToggle";
+import { detectWebGL, useIsLight } from "@/lib/hooks";
+import { WELCOME_ASSETS, WELCOME_TIMEOUT } from "@/lib/welcome";
 
-const random = rng(112);
-const points = sampleMark(170, 87).map(([x, y], i) => ({
-  x, y,
-  dx: (random() - 0.5) * 1150,
-  dy: (random() - 0.5) * 850,
-  delay: random() * 0.35,
-  radius: 1.5 + random() * 3,
-  red: i % 11 === 0,
-}));
-const paths = MARK_POLYS.map(polygon => polygon.map(([x, y]) => `${x},${y}`).join(" "));
+/**
+ * The welcome, once per visit. It shows what is really being fetched: one field of points draws each
+ * scene of the opening as that scene's files arrive, then settles into the mark and offers two choices,
+ * night or day and with or without music. Entering goes in through the mark. It never traps anyone:
+ * Escape or a scroll enters at any time, and it enters by itself if left alone.
+ */
+const ACTS: { word: string; line: string; shape: Shape; needs: string[] }[] = [
+  { word: "Studio", line: "Brands, websites and digital products", shape: "frames", needs: ["/images/tunnel/atlas.webp"] },
+  { word: "Intelligence", line: "AI, data and automation", shape: "agents", needs: ["scenes"] },
+  { word: "Newark", line: "The streets we work from", shape: "city", needs: ["map", "/map/newark-poster.webp"] },
+  { word: "Earth", line: "And the places we work for", shape: "earth", needs: ["globe", ...WELCOME_ASSETS.filter((a) => /textures|day|handshake/.test(a))] },
+];
+const READY = ACTS.length;
+/** the least time each scene is shown, however fast the connection */
+const HOLD = 1050;
+const LEAVE = 1150;
+/** how long the choices wait for an answer before the site opens quietly */
+const PATIENCE = 14000;
 
-/** A short first-visit animation; the globe can mount and fetch assets behind it. */
 export function Welcome() {
   const pathname = usePathname();
   const overlay = useRef<HTMLDivElement>(null);
-  const progress = useRef<HTMLDivElement>(null);
+  const bar = useRef<HTMLDivElement>(null);
+  const count = useRef<HTMLParagraphElement>(null);
+  const enter = useRef<() => void>(() => {});
+  const light = useIsLight();
+  // -1: not showing (the usual case, so the drawing costs nothing)
+  const [act, setAct] = useState(-1);
 
   useEffect(() => {
+    const root = document.documentElement;
     if (pathname !== "/") {
-      delete document.documentElement.dataset.welcome;
+      delete root.dataset.welcome;
       return;
     }
     window.__vlStartWelcome?.();
     const runtime = window.__vlWelcome;
-    const root = document.documentElement;
     const node = overlay.current;
     if (!runtime || !node || root.dataset.welcome !== "loading") return;
+    window.clearTimeout(runtime.timer);
 
-    let cancelled = false;
     let frame = 0;
-    let hideTimer = 0;
-    let deadline = 0;
-    let assetsReady = false;
-    const needsGlobe = detectWebGL();
-    let globeReady = !needsGlobe || root.dataset.globeReady === "true";
-    const minDuration = 1850;
-    const onGlobeReady = () => { globeReady = true; };
-    window.addEventListener("vl:globe-ready", onGlobeReady);
-    runtime.assets.then(() => { assetsReady = true; });
-    const siblings = Array.from(node.parentElement?.children ?? []).filter((el): el is HTMLElement => el instanceof HTMLElement && el !== node && !el.inert);
-    siblings.forEach(el => { el.inert = true; });
+    let hide = 0;
+    let auto = 0;
+    let shown = 0;
+    let since = performance.now();
+    let percent = 0;
+    const { done } = runtime;
+    const mark = (k: string) => () => { done[k] = true; };
+    // the scenes themselves: map data, the 3D code, and the first frame of the globe
+    fetch("/map/newark.json").then((r) => r.arrayBuffer()).then(mark("map"), mark("map"));
+    Promise.all([import("@/components/three/HandsScene"), import("@/components/three/HeroScene")]).then(mark("scenes"), mark("scenes"));
+    const onGlobe = mark("globe");
+    if (!detectWebGL() || root.dataset.globeReady === "true") onGlobe();
+    window.addEventListener("vl:globe-ready", onGlobe);
+
+    const others = Array.from(node.parentElement?.children ?? []).filter((el): el is HTMLElement => el instanceof HTMLElement && el !== node && !el.inert);
+    others.forEach((el) => { el.inert = true; });
     node.focus({ preventScroll: true });
+     
+    setAct(0);
 
     const release = () => {
       delete root.dataset.welcome;
-      siblings.forEach(el => { el.inert = false; });
-      node.blur();
+      others.forEach((el) => { el.inert = false; });
+      setAct(-1);
     };
-    const finish = () => {
-      if (cancelled) return;
-      if (root.dataset.welcome !== "loading") {
-        if (root.dataset.welcome !== "leaving") release();
-        return;
-      }
+    enter.current = () => {
+      if (root.dataset.welcome === "leaving" || !root.dataset.welcome) return;
       cancelAnimationFrame(frame);
-      window.clearTimeout(runtime.timer);
-      window.clearTimeout(deadline);
-      if (progress.current) progress.current.style.setProperty("--welcome-progress", "1");
+      window.clearTimeout(auto);
       root.dataset.welcome = "leaving";
-      hideTimer = window.setTimeout(release, 550);
+      hide = window.setTimeout(release, LEAVE);
     };
-    const onKey = (event: KeyboardEvent) => { if (event.key === "Escape") finish(); };
-    window.addEventListener("keydown", onKey);
-    const tick = () => {
-      if (root.dataset.welcome !== "loading") {
-        if (root.dataset.welcome !== "leaving") release();
-        return;
-      }
-      const elapsed = performance.now() - runtime.started;
-      const fraction = (runtime.loaded + (globeReady ? 1 : 0)) / (runtime.total + 1);
-      if (progress.current) {
-        progress.current.style.setProperty("--welcome-progress", String(Math.min(0.98, fraction * Math.min(1, elapsed / minDuration))));
-        progress.current.setAttribute("aria-valuenow", String(Math.round(fraction * 100)));
-      }
-      if ((elapsed >= minDuration && assetsReady && globeReady) || elapsed >= WELCOME_TIMEOUT) finish();
-      else frame = requestAnimationFrame(tick);
+    const wait = () => {
+      window.clearTimeout(auto);
+      auto = window.setTimeout(() => enter.current(), PATIENCE);
     };
-    deadline = window.setTimeout(finish, Math.max(0, WELCOME_TIMEOUT - (performance.now() - runtime.started)));
+    const onKey = (e: KeyboardEvent) => { if (e.key === "Escape") enter.current(); };
+    const onScroll = () => { if (root.dataset.welcome === "ready") enter.current(); };
+    const onMove = () => { if (root.dataset.welcome === "ready") wait(); };
+
+    const all = ACTS.flatMap((a) => a.needs);
+    const tick = (now: number) => {
+      const late = now - runtime.started > WELCOME_TIMEOUT;
+      // the number is what has arrived, but it never runs ahead of the scene being shown
+      const real = all.filter((k) => done[k]).length / all.length;
+      const pace = Math.min(1, (shown + Math.min(1, (now - since) / HOLD)) / READY);
+      percent += (Math.min(late ? 1 : real, pace) - percent) * 0.12;
+      if (pace === 1 && (late || real === 1) && percent > 0.985) percent = 1;
+      if (count.current) count.current.textContent = `${Math.round(percent * 100)}%`;
+      bar.current?.style.setProperty("--welcome-progress", String(percent));
+      bar.current?.setAttribute("aria-valuenow", String(Math.round(percent * 100)));
+      if (now - since > HOLD && (late || ACTS[shown].needs.every((k) => done[k]))) {
+        if (shown < READY - 1) {
+          shown++;
+          since = now;
+          setAct(shown);
+        } else if (percent === 1) {
+          root.dataset.welcome = "ready";
+          setAct(READY);
+          wait();
+          return;
+        }
+      }
+      frame = requestAnimationFrame(tick);
+    };
     frame = requestAnimationFrame(tick);
+    window.addEventListener("keydown", onKey);
+    window.addEventListener("wheel", onScroll, { passive: true });
+    window.addEventListener("pointermove", onMove, { passive: true });
     return () => {
-      cancelled = true;
       cancelAnimationFrame(frame);
-      clearTimeout(hideTimer);
-      clearTimeout(deadline);
-      window.removeEventListener("vl:globe-ready", onGlobeReady);
+      window.clearTimeout(hide);
+      window.clearTimeout(auto);
+      window.removeEventListener("vl:globe-ready", onGlobe);
       window.removeEventListener("keydown", onKey);
-      siblings.forEach(el => { el.inert = false; });
+      window.removeEventListener("wheel", onScroll);
+      window.removeEventListener("pointermove", onMove);
+      others.forEach((el) => { el.inert = false; });
       // React Strict Mode re-runs effects on mount: leave the bootstrap state intact.
-      if (root.dataset.welcome === "leaving") delete root.dataset.welcome;
+      if (root.dataset.welcome !== "loading") delete root.dataset.welcome;
     };
   }, [pathname]);
 
+  const theme = (day: boolean) => (e: React.MouseEvent) => changeTheme(day, { x: e.clientX || window.innerWidth / 2, y: e.clientY || window.innerHeight / 2 });
+
   return (
-    <div ref={overlay} className="vl-welcome" role="dialog" aria-modal="true" aria-label="VandLabs welcome" tabIndex={-1}>
-      <div className="vl-welcome-center">
-        <svg className="vl-welcome-art" viewBox="120 110 1020 850" aria-hidden="true">
-          <defs>
-            <linearGradient id="vl-welcome-metal" x1="0" y1="0" x2="1" y2="1" gradientUnits="objectBoundingBox">
-              <stop offset="0" stopColor="#fcfcff" />
-              <stop offset=".35" stopColor="#b8bbc1" />
-              <stop offset=".52" stopColor="#f3f4f6" />
-              <stop offset=".75" stopColor="#858990" />
-              <stop offset="1" stopColor="#d2d4d9" />
-            </linearGradient>
-            <linearGradient id="vl-welcome-shine">
-              <stop stopColor="#fff" stopOpacity="0" />
-              <stop offset=".5" stopColor="#fff" stopOpacity=".95" />
-              <stop offset="1" stopColor="#fff" stopOpacity="0" />
-            </linearGradient>
-            <clipPath id="vl-welcome-clip">{paths.map(path => <polygon key={path} points={path} />)}</clipPath>
-          </defs>
-          <ellipse className="vl-welcome-orbit" cx="630" cy="552" rx="430" ry="220" fill="none" stroke="#d6d7dc" strokeWidth="1.25" pathLength="1" transform="rotate(-26 630 552)" />
-          <g className="vl-welcome-particles">
-            {points.map((p, i) => <circle key={i} cx={p.x} cy={p.y} r={p.radius} fill={p.red ? "#ff3838" : "#e4e6e9"} style={{ "--dx": `${p.dx}px`, "--dy": `${p.dy}px`, "--delay": `${p.delay}s` } as CSSProperties} />)}
-          </g>
-          <g className="vl-welcome-mark">
-            {paths.map(path => <polygon key={path} points={path} fill="url(#vl-welcome-metal)" stroke="#fff" strokeWidth="1" strokeOpacity=".25" />)}
-            <g clipPath="url(#vl-welcome-clip)">
-              <rect className="vl-welcome-glint" x="80" y="250" width="180" height="600" fill="url(#vl-welcome-shine)" />
-            </g>
-          </g>
-        </svg>
-        <div className="vl-welcome-wordmark">VANDLABS</div>
-        <div ref={progress} className="vl-welcome-track" role="progressbar" aria-label="Loading VandLabs" aria-valuemin={0} aria-valuemax={100} aria-valuenow={0}><span /></div>
+    <div ref={overlay} className="vl-welcome" role="dialog" aria-modal="true" aria-label="Welcome to VandLabs" tabIndex={-1}>
+      <div className="vl-welcome-field" aria-hidden>
+        {act >= 0 ? <MorphField dense shape={ACTS[act]?.shape ?? "mark"} label="" /> : null}
       </div>
+      <div className="vl-welcome-foot">
+        <div className="vl-welcome-words" aria-live="polite">
+          {[...ACTS, { word: "VandLabs", line: "Ready when you are." }].map((a, i) => (
+            <div key={a.word} data-on={i === Math.max(0, act) ? "" : undefined} data-next={i > Math.max(0, act) ? "" : undefined}>
+              <p className="vl-welcome-word">{a.word}</p>
+              <p className="vl-welcome-line">{a.line}</p>
+            </div>
+          ))}
+        </div>
+        <p ref={count} className="vl-welcome-count" aria-hidden>0%</p>
+        <div className="vl-welcome-choices">
+          <div className="vl-welcome-theme" role="group" aria-label="Theme">
+            <button type="button" aria-pressed={!light} onClick={theme(false)}>Night</button>
+            <button type="button" aria-pressed={light} onClick={theme(true)}>Day</button>
+          </div>
+          <button type="button" className="vl-welcome-quiet" onClick={() => enter.current()}>Enter quietly</button>
+          <button type="button" data-sound className="btn btn-primary vl-welcome-enter" onClick={() => { void play(); enter.current(); }}>Enter with music</button>
+        </div>
+      </div>
+      <div ref={bar} className="vl-welcome-track" role="progressbar" aria-label="Loading VandLabs" aria-valuemin={0} aria-valuemax={100} aria-valuenow={0}><span /></div>
     </div>
   );
 }

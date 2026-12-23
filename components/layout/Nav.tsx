@@ -6,6 +6,7 @@ import { useCallback, useEffect, useId, useRef, useState } from "react";
 import { AnimatePresence, motion } from "motion/react";
 import { ChevronDown } from "lucide-react";
 import { Logo } from "@/components/ui/Logo";
+import { SoundToggle } from "@/components/layout/Sound";
 import { ThemeToggle } from "@/components/layout/ThemeToggle";
 import { divisions, expertiseMenu, nav, site } from "@/lib/content";
 import expStyles from "./ExpertisePanel.module.css";
@@ -23,6 +24,8 @@ export function Nav() {
   const [expertise, setExpertise] = useState(false);
   const [scrolled, setScrolled] = useState(false);
   const [hidden, setHidden] = useState(false);
+  // over the homepage's opening the bar has no surface of its own; it lands on the page after it
+  const [over, setOver] = useState(pathname === "/");
   const lastY = useRef(0);
   const toggleRef = useRef<HTMLButtonElement>(null);
   const panelRef = useRef<HTMLDivElement>(null);
@@ -35,6 +38,8 @@ export function Nav() {
     const onScroll = () => {
       const y = window.scrollY;
       setScrolled(y > 24);
+      const intro = document.querySelector("[data-intro]");
+      setOver(!!intro && intro.getBoundingClientRect().bottom > 72);
       if (y > 480 && y > lastY.current + 6) {
         setHidden(true);
         setExpertise(false);
@@ -45,7 +50,7 @@ export function Nav() {
     onScroll();
     window.addEventListener("scroll", onScroll, { passive: true });
     return () => window.removeEventListener("scroll", onScroll);
-  }, []);
+  }, [pathname]);
 
   // Close both menus on route change.
   const [prevPath, setPrevPath] = useState(pathname);
@@ -133,19 +138,21 @@ export function Nav() {
         Skip to content
       </a>
       <header
-        className={`fixed inset-x-0 top-0 z-50 transition-transform duration-[520ms] ease-[var(--ease-out)] ${
+        className={`site-header fixed inset-x-0 top-0 z-50 transition-transform duration-[520ms] ease-[var(--ease-out)] ${
           hidden && !open ? "-translate-y-full" : "translate-y-0"
         }`}
       >
-        {/* the bar is the inverse of the page: white on the dark site, black in day mode */}
-        <div className={`invert-palette border-b bg-ink text-fg ${scrolled || open || expertise ? "border-line-2" : "border-line"}`}>
+        <div
+          data-over={over && !open ? "" : undefined}
+          className={`nav-bar border-b ${scrolled || open || expertise ? "border-line" : "border-transparent"}`}
+        >
           <div className="container-x grid h-16 grid-cols-[1fr_auto] items-center gap-6 lg:h-[72px] lg:grid-cols-[1fr_auto_1fr]">
             <Link
               href="/"
               aria-label="VandLabs home"
-              className="relative z-10 flex h-11 items-center justify-self-start bg-fg px-3.5 text-ink lg:h-12 lg:px-4"
+              className="nav-logo relative z-10 flex h-11 items-center justify-self-start"
             >
-              <Logo className="!text-ink" />
+              <Logo />
             </Link>
 
             <nav aria-label="Primary" className="hidden lg:block" aria-hidden={open || undefined}>
@@ -187,7 +194,7 @@ export function Nav() {
                                 style={{ ["--i" as string]: gi * 8 }}
                               >
                                 <span>
-                                  <span className="block text-[13px] font-semibold uppercase tracking-[0.08em] text-fg">{divisions[group.division].name}</span>
+                                  <span className="block text-[17px] font-semibold tracking-[-0.02em] text-fg">{divisions[group.division].name}</span>
                                   <span className="mt-1 block text-[13px] leading-snug text-mute">{divisions[group.division].line}</span>
                                 </span>
                                 <span className="text-signal transition-transform duration-200 group-hover:-translate-y-0.5 group-hover:translate-x-0.5" aria-hidden>
@@ -244,8 +251,9 @@ export function Nav() {
             </nav>
 
             <div className="flex items-center justify-self-end gap-2">
+              <SoundToggle />
               <ThemeToggle />
-              <Link href="/contact" tabIndex={open ? -1 : undefined} className="btn btn-primary hidden h-10 sm:inline-flex">
+              <Link href="/contact" tabIndex={open ? -1 : undefined} className="btn btn-primary !hidden h-10 sm:!inline-flex">
                 Start a project
               </Link>
               <button
@@ -284,10 +292,10 @@ export function Nav() {
             aria-modal="true"
             aria-label="Site menu"
             className="fixed inset-0 z-40 overflow-y-auto bg-ink text-fg"
-            initial={{ opacity: 0 }}
-            animate={{ opacity: 1 }}
-            exit={{ opacity: 0, transition: { duration: 0.18 } }}
-            transition={{ duration: 0.3, ease: EASE }}
+            initial={{ clipPath: "inset(0 0 100% 0)" }}
+            animate={{ clipPath: "inset(0 0 0% 0)" }}
+            exit={{ clipPath: "inset(0 0 100% 0)", transition: { duration: 0.28, ease: EASE } }}
+            transition={{ duration: 0.45, ease: EASE }}
           >
             <div className="container-x flex min-h-full flex-col gap-10 pb-8 pt-24">
               <MobileNav links={links} isActive={isActive} expertiseActive={expertiseActive} close={() => setOpen(false)} />
@@ -315,7 +323,7 @@ export function Nav() {
   );
 }
 
-const rowClass = "flex min-h-14 w-full items-center justify-between text-left text-[clamp(1.5rem,6vw,2.25rem)] font-extrabold uppercase [font-stretch:88%]";
+const rowClass = "flex min-h-[4.5rem] w-full items-center justify-between text-left text-[clamp(2rem,9vw,3rem)] font-[560] leading-none tracking-[-0.045em]";
 const reveal = {
   initial: { height: 0, opacity: 0 },
   animate: { height: "auto", opacity: 1 },

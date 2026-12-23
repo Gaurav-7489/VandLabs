@@ -1,0 +1,118 @@
+/* Captions of the globe flight (components/home/GlobeFlight.tsx). Scoped to this module.
+   Both captions share one place on the page grid and one type style, so the words change while
+   the typography stays put. data-caption on the root says which is showing: none, sky or globe. */
+
+/* the pinned screen plus what it takes to scroll through it. Long enough
+   for each scene to be watched, not just passed */
+.track {
+  height: 720svh;
+}
+@media (max-width: 767px) {
+  .track {
+    height: 560svh;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .track {
+    height: 100svh;
+  }
+}
+
+.captions {
+  position: relative;
+  display: grid;
+  flex: 1;
+  align-items: end;
+}
+.caption {
+  grid-area: 1 / 1;
+}
+
+.line {
+  display: block;
+  overflow: hidden;
+  /* room for the overshoot of round letters and the comma, given back to the leading */
+  padding-bottom: 0.12em;
+  margin-bottom: -0.12em;
+}
+.line > span {
+  display: block;
+  transform: translate3d(0, 114%, 0);
+  transition: transform 0.55s var(--ease-out);
+}
+.line + .line > span {
+  transition-delay: 0.05s;
+}
+.fade {
+  opacity: 0;
+  transition: opacity 0.3s var(--ease-out);
+}
+
+.captions[data-caption="sky"] .sky .line > span,
+.captions[data-caption="globe"] .globe .line > span {
+  transform: none;
+  transition-duration: 0.85s;
+}
+.captions[data-caption="sky"] .sky .line + .line > span,
+.captions[data-caption="globe"] .globe .line + .line > span {
+  transition-delay: 0.09s;
+}
+.captions[data-caption="globe"] .sky .line > span {
+  transform: translate3d(0, -114%, 0);
+}
+.captions[data-caption="sky"] .sky .fade,
+.captions[data-caption="globe"] .globe .fade {
+  opacity: 1;
+  transition-duration: 0.7s;
+  transition-delay: 0.25s;
+}
+
+/* the credit is a real link, so it takes the pointer only while it is showing */
+.captions[data-caption="sky"] .credit {
+  pointer-events: auto;
+}
+.captions:not([data-caption="sky"]) .credit {
+  visibility: hidden;
+}
+
+/* The city is bright: an eased shade from the lower left carries the caption, then lifts in space,
+   where the globe needs none. */
+.shade {
+  background: radial-gradient(
+    120% 95% at 0% 100%,
+    rgb(4 8 20 / 0.78) 0%,
+    rgb(4 8 20 / 0.7) 22%,
+    rgb(4 8 20 / 0.45) 45%,
+    rgb(4 8 20 / 0.18) 66%,
+    rgb(4 8 20 / 0.05) 82%,
+    transparent 100%
+  );
+  opacity: var(--flight-sky, 0);
+}
+
+/* Day theme only: space, high atmosphere, horizon, morning. */
+.daybreak {
+  display: none;
+}
+:global(html.light) .daybreak {
+  display: block;
+  height: 95svh;
+  margin-bottom: -1px;
+  background: linear-gradient(
+    in oklab,
+    #000 0%,
+    #02040b 10%,
+    #071334 24%,
+    #123079 40%,
+    #2f63cf 55%,
+    #7ba5ee 69%,
+    #bcd3f8 81%,
+    #e7effd 91%,
+    #fff 100%
+  );
+}
+@media (prefers-reduced-motion: reduce) {
+  :global(html.light) .daybreak {
+    height: 40svh;
+  }
+}

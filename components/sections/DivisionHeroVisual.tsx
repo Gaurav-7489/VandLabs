@@ -14,7 +14,7 @@ type Division = "studio" | "intelligence";
 const ART: Record<Division, { src: string; alt: string }> = {
   intelligence: {
     src: "/images/divisions/intelligence-tree.webp",
-    alt: "Intelligence render: a tree of glowing circuit traces growing out of a processor, its nodes lit in red and white",
+    alt: "Intelligence render: a tree of glowing circuit traces growing out of a processor, its nodes lit in blue and white",
   },
   studio: {
     src: "/images/divisions/studio-plane.webp",
@@ -112,7 +112,7 @@ export function DivisionHeroVisual({ division }: { division: Division }) {
     >
       <motion.div
         style={{ rotateX, rotateY }}
-        className={`dv-frame dv-${division} relative aspect-[4/3] overflow-hidden border border-line bg-[#020203]`}
+        className={`dv-frame dv-${division} relative aspect-[4/3] overflow-hidden bg-[#020203] lg:-mr-[4vw]`}
       >
         <motion.div
           className="absolute -inset-[6%]"
@@ -128,7 +128,9 @@ export function DivisionHeroVisual({ division }: { division: Division }) {
               <StudioScene pointer={pointer} active={gate.active} reduced={gate.reduced} low={gate.low} />
             ) : (
               <>
-                <Image src={art.src} alt={art.alt} fill priority sizes="(min-width: 1024px) 40vw, 100vw" className="object-cover" />
+                <div className={`absolute inset-0 ${division === "intelligence" ? "sapphire-light !absolute" : ""}`}>
+                  <Image src={art.src} alt={art.alt} fill priority sizes="(min-width: 1024px) 50vw, 100vw" className="object-cover" />
+                </div>
                 {division === "intelligence" ? <IntelligenceLayer /> : <StudioLayer />}
               </>
             )}

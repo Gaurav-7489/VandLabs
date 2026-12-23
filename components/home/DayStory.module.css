@@ -1,0 +1,189 @@
+/* One day in one street (components/home/DayStory.tsx).
+   --open 0..1 capsule to full screen, --close 0..1 back to a card, --day 0..1 through the day. */
+.track {
+  height: 780svh;
+}
+.screen {
+  position: sticky;
+  top: 0;
+  height: 100svh;
+  overflow: hidden;
+}
+/* the title waits above the capsule and is covered as the picture opens */
+.title {
+  position: absolute;
+  inset: 15svh 0 auto;
+  padding-inline: clamp(1.25rem, 4.5vw, 5rem);
+  text-align: center;
+}
+.stage {
+  --open: 0;
+  --close: 0;
+  --day: 0;
+  --c: calc(1 - var(--open));
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  color: #fff;
+  /* a capsule in the middle of the screen, growing to its edges; at the end it draws in as a card */
+  clip-path: inset(
+    calc(var(--c) * 42% + var(--close) * 5%)
+    calc(var(--c) * 34% + var(--close) * 4%)
+    calc(var(--c) * 36% + var(--close) * 5%)
+    round calc(var(--c) * 14rem + var(--close) * 2.5rem)
+  );
+}
+.picture {
+  position: absolute;
+  inset: 0;
+  /* a slow push in across the whole day */
+  transform: scale(calc(1.02 + var(--c) * 0.12 + var(--day) * 0.09));
+  transform-origin: 66% 62%;
+}
+.picture img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: 68% 50%;
+}
+.picture img:not(:first-child) {
+  opacity: 0;
+}
+.shade {
+  position: absolute;
+  inset: 0;
+  opacity: var(--open);
+  background:
+    linear-gradient(to top, rgb(3 6 15 / 0.82), rgb(3 6 15 / 0.42) 26%, transparent 56%),
+    linear-gradient(100deg, rgb(3 6 15 / 0.62), rgb(3 6 15 / 0.24) 34%, transparent 58%);
+}
+.copy {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-end;
+  padding-bottom: clamp(2rem, 6svh, 4rem);
+  opacity: calc(var(--open) * 3 - 2 - var(--close) * 2);
+}
+.clock {
+  font-size: clamp(4.5rem, 2rem + 11vw, 13rem);
+  font-weight: 500;
+  line-height: 0.86;
+  letter-spacing: -0.07em;
+  font-variant-numeric: tabular-nums;
+}
+.moments {
+  display: grid;
+  margin-top: 1.75rem;
+}
+.moments li {
+  grid-area: 1 / 1;
+  max-width: 36rem;
+  opacity: 0;
+  visibility: hidden;
+  translate: 0 -1.25rem;
+  transition:
+    opacity 0.3s var(--ease-out),
+    translate 0.5s var(--ease-out),
+    visibility 0s 0.5s;
+}
+.moments li[data-next] {
+  translate: 0 1.75rem;
+}
+.moments li[data-on] {
+  opacity: 1;
+  visibility: visible;
+  translate: 0 0;
+  transition:
+    opacity 0.7s 0.16s var(--ease-out),
+    translate 0.9s 0.16s var(--ease-out),
+    visibility 0s;
+}
+.moments h3 {
+  font-size: clamp(1.75rem, 1.2rem + 1.7vw, 3rem);
+}
+.moments li > p:last-child {
+  margin-top: 0.75rem;
+  max-width: 34ch;
+  color: rgb(255 255 255 / 0.86);
+}
+.rail {
+  position: relative;
+  height: 2px;
+  margin-top: 2rem;
+  background: rgb(255 255 255 / 0.28);
+}
+.rail span {
+  position: absolute;
+  inset: 0;
+  background: #fff;
+  transform: scaleX(var(--day));
+  transform-origin: 0 50%;
+}
+.note {
+  margin-top: 0.9rem;
+  font-size: 0.875rem;
+  color: rgb(255 255 255 / 0.72);
+}
+
+@media (max-width: 767px) {
+  .track {
+    height: 600svh;
+  }
+  .picture {
+    transform-origin: 50% 62%;
+  }
+  .picture img {
+    object-position: 53% 50%;
+  }
+  .stage {
+    clip-path: inset(
+      calc(var(--c) * 42% + var(--close) * 3%)
+      calc(var(--c) * 10% + var(--close) * 4%)
+      calc(var(--c) * 40% + var(--close) * 3%)
+      round calc(var(--c) * 14rem + var(--close) * 1.75rem)
+    );
+  }
+}
+
+/* everything at once, nothing moving */
+@media (prefers-reduced-motion: reduce) {
+  .track,
+  .screen {
+    position: relative;
+    height: auto;
+  }
+  .title {
+    position: static;
+    padding-block: 5rem 2.5rem;
+  }
+  .stage {
+    position: relative;
+    clip-path: none;
+  }
+  .shade {
+    opacity: 1;
+    background: rgb(3 6 15 / 0.66);
+  }
+  .copy {
+    position: relative;
+    padding-top: 5rem;
+    opacity: 1;
+  }
+  .clock,
+  .rail {
+    display: none;
+  }
+  .moments {
+    gap: 2rem;
+  }
+  .moments li {
+    grid-area: auto;
+    opacity: 1;
+    visibility: visible;
+    translate: none;
+  }
+}

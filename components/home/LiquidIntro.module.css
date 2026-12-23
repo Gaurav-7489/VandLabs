@@ -1,0 +1,233 @@
+/* The opening (components/home/LiquidIntro.tsx). Scoped to this module.
+   data-stage says which words are up: 0 the wordmark, 1 Studio, 2 Intelligence, 3 none. Scrolling only
+   switches the state; the words move on time, so a fast scroll never leaves one half revealed. */
+
+.root {
+  --gutter: clamp(1.25rem, 4.5vw, 5rem);
+  opacity: calc(1 - var(--gone, 0));
+  background: radial-gradient(90% 80% at 60% 30%, #0b2160, #050d26 48%, #02040b);
+}
+@media (min-width: 1600px) {
+  .root {
+    --gutter: calc((100vw - 1600px) / 2 + 5rem);
+  }
+}
+
+/* carries the words where they cross the picture */
+.shade {
+  position: absolute;
+  inset: 0;
+  opacity: 0;
+  background: radial-gradient(90% 80% at 0% 100%, rgb(2 4 11 / 0.86), rgb(2 4 11 / 0.6) 40%, transparent);
+  transition: opacity 0.8s var(--ease-out);
+}
+.root:is([data-stage="1"], [data-stage="2"]) .shade {
+  opacity: 1;
+}
+
+.words {
+  position: absolute;
+  inset: 0;
+}
+
+/* The width of the page at any size: eight letters, about 4.5 ems. */
+.wordmark {
+  position: absolute;
+  left: var(--gutter);
+  top: 50%;
+  margin-left: -0.055em;
+  font-size: min(21.4vw, 21.5rem);
+  font-weight: 600;
+  line-height: 1;
+  letter-spacing: -0.065em;
+  white-space: nowrap;
+  opacity: 0;
+  transform: translate3d(0, -54%, 0);
+  transform-origin: 0 0;
+}
+/* drawn by the liquid until it has settled, then plain text */
+.root[data-settled] .wordmark {
+  opacity: 1;
+  transition:
+    transform 0.95s var(--ease-in-out-quart),
+    opacity 0.3s var(--ease-out);
+}
+/* the wordmark goes to its place in the navigation, where the small one takes over */
+.root:not([data-stage="0"]) .wordmark {
+  opacity: 0;
+  transform: translate3d(0, calc(-50svh + 1rem), 0) scale(0.09);
+  transition:
+    transform 0.95s var(--ease-in-out-quart),
+    opacity 0.25s 0.6s linear;
+}
+
+.opening {
+  position: absolute;
+  left: var(--gutter);
+  bottom: clamp(2.5rem, 8svh, 5rem);
+  max-width: 24ch;
+  opacity: 0;
+  transition: opacity 0.4s var(--ease-out);
+}
+.root[data-stage="0"][data-settled] .opening {
+  opacity: 1;
+  transition: opacity 0.9s 0.1s var(--ease-out);
+}
+
+.divisions {
+  position: absolute;
+  inset: auto var(--gutter) clamp(2.5rem, 8svh, 5rem);
+  display: grid;
+  align-items: end;
+}
+.division {
+  grid-area: 1 / 1;
+}
+.line {
+  display: block;
+  overflow: hidden;
+  margin-left: -0.045em;
+  padding-bottom: 0.16em;
+  margin-bottom: -0.02em;
+  font-size: clamp(3.6rem, 10.4vw, 11rem);
+  font-weight: 560;
+  line-height: 0.98;
+  letter-spacing: -0.06em;
+}
+.line > span {
+  display: block;
+  transform: translate3d(0, 118%, 0);
+  transition: transform 0.75s var(--ease-out);
+}
+.note {
+  display: block;
+  opacity: 0;
+  transition: opacity 0.3s var(--ease-out);
+}
+.root[data-stage="1"] .studio .line > span,
+.root[data-stage="2"] .intelligence .line > span {
+  transform: none;
+  transition: transform 0.95s 0.08s var(--ease-out);
+}
+.root[data-stage="1"] .studio .note,
+.root[data-stage="2"] .intelligence .note {
+  opacity: 1;
+  transition: opacity 0.7s 0.3s var(--ease-out);
+}
+.root:is([data-stage="2"], [data-stage="3"]) .studio .line > span,
+.root[data-stage="3"] .intelligence .line > span {
+  transform: translate3d(0, -118%, 0);
+}
+
+/* Intelligence's way of working, over its network: five nodes on one line, lit in order. */
+.approach {
+  isolation: isolate;
+  position: absolute;
+  right: var(--gutter);
+  top: 50%;
+  width: min(25rem, 32vw);
+  translate: 0 -50%;
+}
+.approach::before {
+  content: "";
+  position: absolute;
+  inset: -30% -30% -30% -45%;
+  z-index: -1;
+  background: radial-gradient(closest-side, rgb(2 4 11 / 0.94), rgb(2 4 11 / 0.8) 55%, transparent);
+  opacity: 0;
+  transition: opacity 0.6s var(--ease-out);
+}
+.approach li {
+  position: relative;
+  padding: 0 0 clamp(1.1rem, 3.2svh, 2rem) 2.6rem;
+  opacity: 0;
+  translate: 0 14px;
+  transition:
+    opacity 0.35s var(--ease-out),
+    translate 0.35s var(--ease-out);
+}
+.approach li:last-child {
+  padding-bottom: 0;
+}
+/* the node, and the line down to the next */
+.approach li::before {
+  content: "";
+  position: absolute;
+  left: 0;
+  top: 0.5rem;
+  width: 11px;
+  height: 11px;
+  border-radius: 50%;
+  background: var(--color-crest);
+  box-shadow: 0 0 0 5px rgb(43 95 220 / 0.28);
+}
+.approach li:not(:last-child)::after {
+  content: "";
+  position: absolute;
+  left: 5px;
+  top: 1.7rem;
+  bottom: -0.1rem;
+  width: 1px;
+  background: linear-gradient(transparent, #dbe7ff, transparent) 0 -100% / 100% 60% no-repeat, rgb(157 189 255 / 0.45);
+  scale: 1 0;
+  transform-origin: 0 0;
+  transition: scale 0.3s var(--ease-out);
+  animation: pass 5s calc(var(--i) * 0.55s) linear infinite;
+}
+@keyframes pass {
+  0% { background-position: 0 -160%, 0 0; }
+  22%, 100% { background-position: 0 260%, 0 0; }
+}
+.step {
+  display: block;
+  font-size: clamp(1.5rem, 1.1rem + 1vw, 2.125rem);
+  font-weight: 560;
+  line-height: 1.05;
+  letter-spacing: -0.04em;
+}
+.body {
+  display: block;
+  margin-top: 0.3rem;
+  font-size: 1.0625rem;
+  line-height: 1.4;
+  color: rgb(255 255 255 / 0.78);
+}
+.root[data-stage="2"] .approach::before {
+  opacity: 1;
+  transition-duration: 1.2s;
+}
+.root[data-stage="2"] .approach li {
+  opacity: 1;
+  translate: 0 0;
+  transition-duration: 0.8s;
+  transition-delay: calc(0.45s + var(--i) * 0.26s);
+}
+.root[data-stage="2"] .approach li::after {
+  scale: 1 1;
+  transition-duration: 0.6s;
+  transition-delay: calc(0.7s + var(--i) * 0.26s);
+}
+/* small screens keep the five names, above the title */
+@media (max-width: 1023px) {
+  .approach {
+    right: auto;
+    left: var(--gutter);
+    top: 5.5rem;
+    width: calc(100vw - 2 * var(--gutter));
+    translate: none;
+  }
+  .approach::before {
+    inset: -7rem calc(-1 * var(--gutter)) -5rem;
+    background: linear-gradient(rgb(2 4 11 / 0.8) 85%, transparent);
+  }
+  .body {
+    color: rgb(255 255 255 / 0.86);
+    font-size: 0.9375rem;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .root {
+    display: none;
+  }
+}
