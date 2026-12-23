@@ -10,6 +10,7 @@ import { SmoothScroll } from "@/components/layout/SmoothScroll";
 import { RevealObserver } from "@/components/layout/RevealObserver";
 import { ScrollFx } from "@/components/layout/ScrollFx";
 import { ScrollProgress } from "@/components/layout/ScrollProgress";
+import { AmbientField } from "@/components/layout/AmbientField";
 import { SectionScene } from "@/components/layout/SectionScene";
 import { InkRipple } from "@/components/layout/InkRipple";
 import { themeInitScript } from "@/components/layout/ThemeToggle";
@@ -48,7 +49,7 @@ export const metadata: Metadata = {
     "AI engineering",
     "automation",
     "data intelligence",
-    "Wyoming",
+    "Newark, Delaware",
   ],
   authors: [{ name: site.legalName, url: site.url }],
   creator: site.legalName,
@@ -84,6 +85,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
       <body className="bg-ink text-fg">
         <Welcome />
         <MotionProvider>
+        <AmbientField />
         <SectionScene />
         <SmoothScroll />
         <RevealObserver />

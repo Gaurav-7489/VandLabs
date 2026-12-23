@@ -10,7 +10,7 @@ import { Item, Stagger } from "@/components/motion";
 export const metadata = pageMetadata({
   title: "About",
   description:
-    "VandLabs is an independent digital engineering studio in Wyoming. We understand businesses, identify operational opportunities and engineer the systems that help them grow.",
+    "VandLabs is an independent digital engineering studio in Newark, Delaware. We understand businesses, identify operational opportunities and engineer the systems that help them grow.",
   path: "/about",
   ownImage: true,
 });

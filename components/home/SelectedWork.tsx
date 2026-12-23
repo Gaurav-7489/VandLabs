@@ -49,7 +49,7 @@ function Cover({ w, sizes, ratio }: { w: Work; sizes: string; ratio: string }) {
 export function SelectedWork() {
   const [lead, second] = works.filter((w) => w.published);
   return (
-    <section id="work" data-theme="paper" aria-labelledby="work-title" className="scroll-mt-16 py-20 md:py-28">
+    <section id="work" data-theme="paper" data-ambient="0.3" aria-labelledby="work-title" className="scroll-mt-16 py-20 md:py-28">
       <div className="container-x">
         <div className="flex flex-wrap items-end justify-between gap-6">
           <div>

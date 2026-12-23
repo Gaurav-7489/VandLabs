@@ -98,12 +98,14 @@ html.light {
   --color-ink: #141414;
   --color-ink-2: #1f1f1f;
   --color-ink-3: #2b2b2b;
-  background-color: var(--color-ink);
+  /* the same #141414, as a veil over the black page, so the ambient field carries on behind it */
+  background-color: rgb(255 255 255 / 0.0784);
 }
 html.light [data-theme="graphite"] {
   --color-ink: #f2f2f2;
   --color-ink-2: #e6e6e6;
   --color-ink-3: #d9d9d9;
+  background-color: rgb(0 0 0 / 0.051);
 }
 html.light [data-theme="paper"] {
   --color-ink: #e6e6e6;
@@ -144,6 +146,40 @@ main,
 footer {
   position: relative;
   z-index: 1;
+}
+
+/* The continuous background of the site (components/layout/AmbientField.tsx): fine points on a slow
+   wave over a trace of the Earth's blue. --ambient (0..1) is set per section by the component. */
+.ambient-field {
+  position: fixed;
+  inset: 0;
+  z-index: 0;
+  overflow: hidden;
+  pointer-events: none;
+}
+.ambient-field canvas {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+.ambient-light {
+  position: absolute;
+  inset: -20%;
+  opacity: var(--ambient, 0);
+  background:
+    radial-gradient(42% 46% at 72% 34%, rgb(44 92 196 / 0.22), rgb(44 92 196 / 0.09) 45%, transparent 100%),
+    radial-gradient(38% 42% at 22% 78%, rgb(30 62 150 / 0.17), rgb(30 62 150 / 0.065) 45%, transparent 100%);
+  animation: ambient-drift 46s ease-in-out infinite alternate;
+}
+html.light .ambient-light {
+  background:
+    radial-gradient(42% 46% at 72% 34%, rgb(70 120 220 / 0.1), rgb(70 120 220 / 0.04) 45%, transparent 100%),
+    radial-gradient(38% 42% at 22% 78%, rgb(70 120 220 / 0.07), rgb(70 120 220 / 0.03) 45%, transparent 100%);
+}
+@keyframes ambient-drift {
+  from { transform: translate3d(-4%, -3%, 0); }
+  to { transform: translate3d(5%, 4%, 0); }
 }
 
 /* The per-section particle field (components/layout/SectionScene.tsx). On wide screens it lives on the
@@ -527,8 +563,8 @@ footer {
   opacity: 0;
   transform: translate3d(0, 18px, 0);
   transition:
-    opacity 0.55s var(--ease-out-expo),
-    transform 0.7s var(--ease-out-expo);
+    opacity 0.6s var(--ease-out),
+    transform 0.8s var(--ease-out);
   transition-delay: var(--reveal-delay, 0ms);
 }
 .js [data-reveal][data-in] {

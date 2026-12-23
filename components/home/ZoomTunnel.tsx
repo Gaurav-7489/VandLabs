@@ -2,20 +2,6 @@
 
 import { useEffect, useRef, type RefObject } from "react";
 
-/** The ten disciplines from the Expertise menu, named in turn while the visitor sinks through. */
-export const tunnelTopics = [
-  "Visual Branding",
-  "UI/UX Design",
-  "Website Development",
-  "Digital Products",
-  "Custom Software",
-  "AI Engineering",
-  "AI Agents",
-  "Business Automation",
-  "Data and Analytics",
-  "Business Intelligence",
-] as const;
-
 // public/images/tunnel/atlas.webp: 24 photographs from the studio's work, 6 × 4 cells of 4:3
 const ATLAS = { src: "/images/tunnel/atlas.webp", cols: 6, rows: 4, count: 24 };
 
@@ -43,6 +29,7 @@ uniform float uSpin;
 uniform float uTwist;
 uniform float uExit;
 uniform float uReady;
+uniform float uCool;
 uniform sampler2D uAtlas;
 out vec4 outColor;
 
@@ -92,8 +79,11 @@ void main() {
   // soft light falling across each tile, and darkness gathering down the well
   col *= 0.78 + 0.22 * sin(f.y * 3.14159);
   col *= exp(-z * 0.32) * 1.15;
-  // a quieter core behind the headline
-  col *= mix(0.22, 1.0, smoothstep(0.08, 0.42, r));
+  // held back so the wordmark in front stays the brightest thing on screen, and quieter still at the core
+  col *= 0.5 * mix(0.2, 1.0, smoothstep(0.08, 0.5, r));
+  // Studio to Intelligence: the photographs cool toward a night blue
+  float luma = dot(col, vec3(0.2126, 0.7152, 0.0722));
+  col = mix(col, luma * vec3(0.55, 0.85, 1.7), uCool * 0.8);
 
   // the far end opens into the warm sky of the flight
   vec3 sky = vec3(0.96, 0.58, 0.33);
@@ -112,16 +102,13 @@ function compile(gl: WebGL2RenderingContext, type: number, src: string) {
 }
 
 /**
- * The zoom-through intro: a round tunnel walled with the studio's photographs. Scrolling sinks the
+ * The backdrop of the intro: a round tunnel walled with the studio's photographs. Scrolling sinks the
  * camera down it in a slow spiral; at the end of the scroll it opens into the dusk sky of the globe
- * flight. One full-screen WebGL2 shader; without WebGL2 the captions still play over black.
+ * flight. One full-screen WebGL2 shader; without WebGL2 the intro (LiquidReveal) plays over black.
  */
-export function ZoomTunnel({ progress, active, low }: { progress: RefObject<number>; active: boolean; low: boolean }) {
+export function ZoomTunnel({ progress, active, low, webgl }: { progress: RefObject<number>; active: boolean; low: boolean; webgl: boolean }) {
   const root = useRef<HTMLDivElement>(null);
   const canvas = useRef<HTMLCanvasElement>(null);
-  const caption = useRef<HTMLDivElement>(null);
-  const word = useRef<HTMLSpanElement>(null);
-  const count = useRef<HTMLSpanElement>(null);
 
   useEffect(() => {
     if (!active) return;
@@ -149,7 +136,7 @@ export function ZoomTunnel({ progress, active, low }: { progress: RefObject<numb
         const loc = gl.getAttribLocation(program, "aPos");
         gl.enableVertexAttribArray(loc);
         gl.vertexAttribPointer(loc, 2, gl.FLOAT, false, 0, 0);
-        for (const n of ["uRes", "uCenter", "uTravel", "uSpin", "uTwist", "uExit", "uReady", "uAtlas"]) uni[n] = gl.getUniformLocation(program, n);
+        for (const n of ["uRes", "uCenter", "uTravel", "uSpin", "uTwist", "uExit", "uReady", "uCool", "uAtlas"]) uni[n] = gl.getUniformLocation(program, n);
 
         texture = gl.createTexture();
         gl.bindTexture(gl.TEXTURE_2D, texture);
@@ -186,7 +173,6 @@ export function ZoomTunnel({ progress, active, low }: { progress: RefObject<numb
     if (el) observer.observe(el);
 
     let raf = 0;
-    let topic = -1;
     let eased = progress.current ?? 0;
     let prev = performance.now();
     const start = prev;
@@ -197,35 +183,32 @@ export function ZoomTunnel({ progress, active, low }: { progress: RefObject<numb
       // the camera follows the scroll with a little weight, so wheel steps glide instead of jump
       eased += ((progress.current ?? 0) - eased) * (1 - Math.exp(-dt * 5));
       const p = eased;
-      const exit = smooth(0.72, 1, p);
+      const exit = smooth(0.78, 1, p);
 
-      if (gl && program && el) {
+      // the fade follows the scroll itself, so a jump past the intro never leaves the tunnel hanging over
+      // the globe; once gone it is not drawn at all
+      const gone = smooth(0.86, 1, Math.max(p, progress.current ?? 0));
+      if (root.current) {
+        root.current.style.opacity = String(1 - gone);
+        root.current.style.visibility = gone >= 1 ? "hidden" : "visible";
+      }
+
+      if (gone < 1 && gl && program && el) {
         ready = loaded ? Math.min(1, ready + dt * 2.5) : 0;
         gl.viewport(0, 0, el.width, el.height);
         gl.uniform2f(uni.uRes, el.width, el.height);
         // the vanishing point wanders a little, as if drifting down a well
         gl.uniform2f(uni.uCenter, Math.sin(time * 0.35) * 0.035 * (1 - exit), Math.cos(time * 0.27) * 0.03 * (1 - exit));
-        gl.uniform1f(uni.uTravel, p * p * 9 + p * 5 + time * 0.22);
+        gl.uniform1f(uni.uTravel, p * p * 7 + p * 4.5 + time * 0.16);
         gl.uniform1f(uni.uSpin, time * 0.012 + p * 0.45);
         gl.uniform1f(uni.uTwist, 0.035 + p * 0.06);
         gl.uniform1f(uni.uExit, exit);
         gl.uniform1f(uni.uReady, ready);
+        gl.uniform1f(uni.uCool, smooth(0.5, 0.66, p));
         gl.uniform1i(uni.uAtlas, 0);
         gl.drawArrays(gl.TRIANGLES, 0, 3);
       }
 
-      if (root.current) root.current.style.opacity = String(1 - smooth(0.84, 1, p));
-      const next = Math.min(tunnelTopics.length - 1, Math.floor(smooth(0, 0.78, p) * tunnelTopics.length));
-      if (next !== topic) {
-        topic = next;
-        if (word.current) word.current.textContent = tunnelTopics[next];
-        if (count.current) count.current.textContent = `${String(next + 1).padStart(2, "0")} / ${tunnelTopics.length}`;
-      }
-      if (caption.current) {
-        const fade = 1 - smooth(0.68, 0.84, p);
-        caption.current.style.opacity = String(fade);
-        caption.current.style.transform = `scale(${1 - (1 - fade) * 0.25})`;
-      }
       raf = requestAnimationFrame(loop);
     };
     raf = requestAnimationFrame(loop);
@@ -243,18 +226,8 @@ export function ZoomTunnel({ progress, active, low }: { progress: RefObject<numb
   }, [active, low, progress]);
 
   return (
-    <div ref={root} className="pointer-events-none absolute inset-0 z-[4] overflow-hidden bg-black" aria-hidden>
-      <canvas ref={canvas} className="absolute inset-0 size-full" />
-      <div ref={caption} className="absolute inset-0 flex flex-col items-center justify-center text-center text-white will-change-transform">
-        <p className="t-eyebrow !text-white/70">What we do</p>
-        <p className="t-display mt-4 max-w-[14ch] px-6 [text-shadow:0_2px_30px_rgba(0,0,0,0.9)]">
-          <span ref={word}>{tunnelTopics[0]}</span><span className="text-signal">.</span>
-        </p>
-        <p className="mt-5 font-mono text-[13px] tracking-[0.12em] text-white/60">
-          <span ref={count}>01 / {tunnelTopics.length}</span>
-        </p>
-        <p className="mt-10 text-[12px] font-semibold uppercase tracking-[0.18em] text-white/50">Scroll to sink through</p>
-      </div>
+    <div ref={root} className="pointer-events-none absolute inset-0 z-[3] overflow-hidden bg-black motion-reduce:hidden" aria-hidden>
+      {webgl && <canvas ref={canvas} className="absolute inset-0 size-full" />}
     </div>
   );
 }

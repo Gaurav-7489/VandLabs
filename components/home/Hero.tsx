@@ -55,20 +55,20 @@ export function Hero() {
   }, []);
 
   return (
-    <section data-theme="night" aria-labelledby="hero-title" className="relative overflow-hidden">
+    <section data-theme="night" data-ambient="0.85" aria-labelledby="hero-title" className="relative overflow-hidden">
       <div className="container-x relative grid min-h-[100svh] grid-rows-[1fr_auto] pt-24 lg:pt-28">
         <div className="relative grid items-center gap-8 lg:grid-cols-12">
           <div className="relative z-[2] lg:col-span-7 xl:col-span-7">
-            <p className="t-eyebrow hero-in" style={{ ["--i" as string]: 0 }}>
+            <p className="t-eyebrow" data-reveal style={{ ["--reveal-delay" as string]: "0ms" }}>
               Independent digital engineering studio
             </p>
-            <h1 id="hero-title" className="t-hero mt-6 max-w-[11ch] hero-in" style={{ ["--i" as string]: 1 }}>
+            <h1 id="hero-title" className="t-hero mt-6 max-w-[11ch]" data-reveal style={{ ["--reveal-delay" as string]: "80ms" }}>
               Building systems <span className="text-accent">that think.</span>
             </h1>
-            <p className="t-lead mt-7 max-w-[38ch] text-mute hero-in" style={{ ["--i" as string]: 2 }}>
+            <p className="t-lead mt-7 max-w-[38ch] text-mute" data-reveal style={{ ["--reveal-delay" as string]: "160ms" }}>
               We design brands, build software and automate business operations with AI.
             </p>
-            <div className="btn-row mt-9 hero-in" style={{ ["--i" as string]: 3 }}>
+            <div className="btn-row mt-9" data-reveal style={{ ["--reveal-delay" as string]: "240ms" }}>
               <Link href="/contact" className="btn btn-primary">
                 Start a project
               </Link>

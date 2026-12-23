@@ -40,7 +40,7 @@ export function ProductWalkthrough() {
   }, [auto, visible, reduced, step]);
 
   return (
-    <section ref={ref} data-theme="graphite" aria-labelledby={`${base}-title`} className="py-20 md:py-28">
+    <section ref={ref} data-theme="graphite" data-ambient="0.45" aria-labelledby={`${base}-title`} className="py-20 md:py-28">
       <div className="container-x">
         <div className="grid gap-6 lg:grid-cols-12">
           <div className="lg:col-span-7">

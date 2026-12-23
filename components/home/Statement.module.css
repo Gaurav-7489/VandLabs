@@ -32,6 +32,9 @@
   .wideBreak {
     display: inline;
   }
+  .group .capsule {
+    width: 2.05em;
+  }
 }
 
 /* A capsule and the word after it never part; the group itself is short enough for 320px. */
@@ -77,10 +80,11 @@
 .layer {
   position: absolute;
   inset: 0;
+  clip-path: inset(0 round 999px);
   transition:
-    opacity 400ms var(--ease-out),
-    transform 400ms var(--ease-out);
-  transition-delay: calc(var(--i, 0) * 90ms);
+    opacity 300ms var(--ease-out),
+    clip-path 950ms var(--ease-out);
+  transition-delay: calc(var(--i, 0) * 130ms + 120ms);
 }
 
 .image {
@@ -90,13 +94,67 @@
   object-fit: cover;
   /* Rest on a slightly tighter crop; hover reveals the full frame. */
   transform: scale(1.12);
-  transition: transform 220ms cubic-bezier(0.22, 1, 0.36, 1);
+  transition: transform 500ms var(--ease-out);
+  animation: capsule-pan 16s ease-in-out calc(var(--i, 0) * -5s) infinite alternate;
+}
+/* the pictures drift inside their capsules, which leaves transform to the hover */
+@keyframes capsule-pan {
+  from { translate: -3% 0; }
+  to { translate: 3% 0; }
+}
+
+.motion {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  fill: none;
+  stroke: #fff;
+  stroke-width: 1.6;
+}
+/* All three share one slow cycle and take turns, left to right, like a sentence being read. */
+.stroke {
+  stroke-width: 2.4;
+  stroke-linecap: round;
+  stroke-dasharray: 1 1;
+  animation: capsule-stroke 7.5s var(--ease-in-out) infinite;
+}
+@keyframes capsule-stroke {
+  0% { stroke-dashoffset: 1; opacity: 0; }
+  4% { opacity: 0.9; }
+  28% { stroke-dashoffset: 0; opacity: 0.9; }
+  45%, 100% { stroke-dashoffset: 0; opacity: 0; }
+}
+.trend {
+  stroke: #0c1a3a;
+  stroke-width: 2.4;
+  stroke-linejoin: round;
+  stroke-dasharray: 1 1;
+  animation: capsule-stroke 7.5s 2.5s var(--ease-in-out) infinite both;
+}
+.route {
+  stroke-opacity: 0.28;
+  stroke-width: 1;
+}
+.signal {
+  stroke-width: 2;
+  stroke-linecap: round;
+  stroke-dasharray: 0.12 1.2;
+  animation: capsule-signal 7.5s 5s linear infinite both;
+}
+@keyframes capsule-signal {
+  0% { stroke-dashoffset: 0.14; }
+  34%, 100% { stroke-dashoffset: -1.1; }
+}
+/* paused until the statement has arrived */
+.stage:not([data-in]) :is(.image, .motion *) {
+  animation-play-state: paused;
 }
 
 /* One-time entrance: only once scripts are running, so the images are never hidden without JS. */
 :global(.js) .stage:not([data-in]) .layer {
   opacity: 0;
-  transform: translate3d(0, 8px, 0);
+  clip-path: inset(0 46% round 999px);
 }
 
 @media (hover: hover) and (pointer: fine) {
@@ -109,10 +167,14 @@
   .layer,
   .image {
     transition: none;
+    animation: none;
+  }
+  .motion {
+    display: none;
   }
   :global(.js) .stage:not([data-in]) .layer {
     opacity: 1;
-    transform: none;
+    clip-path: inset(0 round 999px);
   }
   .group:hover .image {
     transform: scale(1.12);

@@ -6,6 +6,7 @@ export const WELCOME_ASSETS = [
   "/textures/earth-night.webp",
   "/textures/earth-specular.webp",
   "/textures/earth-clouds.webp",
+  "/images/tunnel/atlas.webp",
   "/images/handshake.webp",
 ];
 

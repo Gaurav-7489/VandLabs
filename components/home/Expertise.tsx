@@ -206,7 +206,7 @@ export function Expertise() {
   };
 
   return (
-    <section data-theme="night" aria-labelledby="expertise-title" className="py-20 md:py-28">
+    <section data-theme="night" data-ambient="0.45" aria-labelledby="expertise-title" className="py-20 md:py-28">
       <div className="container-x">
         <div className="grid gap-6 lg:grid-cols-12">
           <div className="lg:col-span-6">

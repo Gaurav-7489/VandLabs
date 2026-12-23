@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useId, useRef, type RefObject } from "react";
-import { LogoMark } from "@/components/ui/Logo";
+import styles from "./LiquidReveal.module.css";
 
 const smooth = (a: number, b: number, v: number) => {
   const t = Math.min(1, Math.max(0, (v - a) / (b - a)));
@@ -14,6 +14,11 @@ const H = 300;
 const TOP = 62; // cap height top
 const BASE = 238; // baseline
 
+// seconds for the liquid to fill the letters, once, as the page opens
+const FILL_TIME = 1.7;
+// where, in the 0–1 intro progress, the lockup turns to Studio, to Intelligence, and leaves
+const STAGES = [0.2, 0.52, 0.84];
+
 /** A wavy liquid surface at the given level, closed along the bottom of the box. */
 function surface(level: number, amp: number, t: number, phase: number) {
   let d = `M0 ${H + 40}`;
@@ -25,64 +30,58 @@ function surface(level: number, amp: number, t: number, phase: number) {
 }
 
 /**
- * The VandLabs reveal between the tunnel and the globe flight: in the dusk sky the wordmark fills
- * with rising liquid while the letters ripple like water, settles crisp, then flows away to the
- * sky caption. Drawn in SVG, driven by its own 0–1 slice of the scroll.
+ * The opening sequence, in front of the tunnel. VandLabs fills with liquid once, on arrival, and
+ * settles into plain, crisp letters; scrolling then steps the same wordmark back to a name plate
+ * over Studio, and Studio turns over to Intelligence, before the sky of the globe flight opens.
  */
 export function LiquidReveal({ progress, active }: { progress: RefObject<number>; active: boolean }) {
   const uid = useId().replace(/:/g, "");
   const root = useRef<HTMLDivElement>(null);
-  const mark = useRef<HTMLDivElement>(null);
-  const line = useRef<HTMLParagraphElement>(null);
+  const liquid = useRef<SVGGElement>(null);
+  const solid = useRef<SVGGElement>(null);
   const back = useRef<SVGPathElement>(null);
   const front = useRef<SVGPathElement>(null);
   const disp = useRef<SVGFEDisplacementMapElement>(null);
-  const turb = useRef<SVGFETurbulenceElement>(null);
+  // seconds of the fill already played: kept across pauses, so it plays once and never restarts
+  const played = useRef(0);
 
   useEffect(() => {
     if (!active) return;
     let raf = 0;
-    let eased = progress.current ?? 0;
+    let stage = -1;
     let prev = performance.now();
-    const start = prev;
+
+    const settle = () => {
+      // from here the wordmark is plain vector text: no filter, no clip, sharp at any scale
+      liquid.current?.setAttribute("display", "none");
+      solid.current?.removeAttribute("display");
+      root.current?.setAttribute("data-settled", "");
+    };
+    if (played.current >= FILL_TIME) settle();
+
     const loop = (now: number) => {
       const dt = Math.min(0.1, (now - prev) / 1000);
       prev = now;
-      const t = (now - start) / 1000;
-      eased += ((progress.current ?? 0) - eased) * (1 - Math.exp(-dt * 6));
-      const p = eased;
+      const p = progress.current ?? 0;
 
-      const show = smooth(0, 0.12, p);
-      const fill = smooth(0.04, 0.68, p);
-      const leave = smooth(0.76, 0.92, p);
-      const settle = smooth(0.1, 0.72, p);
-
-      if (root.current) {
-        const visible = show * (1 - leave);
-        root.current.style.opacity = String(visible);
-        root.current.style.visibility = visible > 0.002 ? "visible" : "hidden";
-        root.current.style.transform = `translate3d(0, ${leave * -60}px, 0) scale(${1 + leave * 0.06})`;
+      const next = STAGES.filter((s) => p >= s).length;
+      if (next !== stage) {
+        stage = next;
+        root.current?.setAttribute("data-stage", String(next));
       }
-      // the liquid climbs from below the baseline to above the cap height, calming as it fills
-      const level = BASE + 30 - fill * (BASE - TOP + 60);
-      const amp = 4 + 14 * (1 - fill) * (fill > 0.98 ? 0 : 1);
-      front.current?.setAttribute("d", surface(level, amp, t, 0));
-      back.current?.setAttribute("d", surface(level - 10, amp * 1.2, t * 0.8, 2.1));
 
-      // the letters ripple like water at first, settle crisp, then melt away as the section leaves
-      const wobble = 46 * (1 - settle) + 1.5 + leave * 70;
-      disp.current?.setAttribute("scale", wobble.toFixed(1));
-      turb.current?.setAttribute("baseFrequency", `${(0.006 + Math.sin(t * 0.6) * 0.0015).toFixed(4)} ${(0.018 + Math.cos(t * 0.5) * 0.003).toFixed(4)}`);
-
-      if (mark.current) {
-        const m = smooth(0.45, 0.7, p);
-        mark.current.style.opacity = String(m);
-        mark.current.style.transform = `translate3d(0, ${(1 - m) * 24}px, 0)`;
-      }
-      if (line.current) {
-        const l = smooth(0.55, 0.78, p);
-        line.current.style.opacity = String(l);
-        line.current.style.transform = `translate3d(0, ${(1 - l) * 18}px, 0)`;
+      // wait behind the first-visit welcome; a visitor who has already scrolled on skips the fill
+      if (played.current < FILL_TIME && document.documentElement.dataset.welcome !== "loading") {
+        played.current = next > 0 ? FILL_TIME : played.current + dt;
+        const t = played.current;
+        const k = t / FILL_TIME;
+        const fill = smooth(0, 0.92, k);
+        const level = BASE + 24 - fill * (BASE - TOP + 50);
+        const amp = 4 + 13 * (1 - fill);
+        front.current?.setAttribute("d", surface(level, amp, t * 1.6, 0));
+        back.current?.setAttribute("d", surface(level - 10, amp * 1.2, t * 1.3, 2.1));
+        disp.current?.setAttribute("scale", (30 * (1 - smooth(0, 0.95, k))).toFixed(1));
+        if (t >= FILL_TIME) settle();
       }
       raf = requestAnimationFrame(loop);
     };
@@ -97,7 +96,7 @@ export function LiquidReveal({ progress, active }: { progress: RefObject<number>
       x={W / 2}
       y={BASE}
       textAnchor="middle"
-      textLength={W - 40}
+      textLength={W - 20}
       lengthAdjust="spacingAndGlyphs"
       fontSize={238}
       fontWeight={800}
@@ -110,35 +109,38 @@ export function LiquidReveal({ progress, active }: { progress: RefObject<number>
   return (
     <div
       ref={root}
-      className="pointer-events-none absolute inset-0 z-[3] flex flex-col items-center justify-center px-[clamp(1.25rem,4.5vw,5rem)] text-white opacity-0 will-change-transform"
-      style={{ visibility: "hidden" }}
+      data-stage="0"
+      className={`${styles.root} pointer-events-none absolute inset-0 z-[4] flex items-center px-[clamp(1.25rem,4.5vw,5rem)] text-white`}
       aria-hidden
     >
-      <div ref={mark} className="mb-[clamp(1rem,3vw,2.5rem)] opacity-0">
-        <LogoMark className="h-[clamp(28px,4vw,56px)] w-auto drop-shadow-[0_2px_24px_rgba(0,0,0,0.25)]" />
-      </div>
-
-      <svg viewBox={`0 0 ${W} ${H}`} className="w-full max-w-[1500px] overflow-visible">
-        <defs>
-          <clipPath id={clip}>{text}</clipPath>
-          <filter id={filter} x="-10%" y="-40%" width="120%" height="180%">
-            <feTurbulence ref={turb} type="fractalNoise" baseFrequency="0.006 0.018" numOctaves={2} seed={7} result="noise" />
-            <feDisplacementMap ref={disp} in="SourceGraphic" in2="noise" scale={46} xChannelSelector="R" yChannelSelector="G" />
-          </filter>
-        </defs>
-        <g filter={`url(#${filter})`}>
-          {/* the empty letters, a faint vessel for the liquid */}
-          <g fill="rgba(255,255,255,0.08)" stroke="rgba(255,255,255,0.55)" strokeWidth={1.5}>{text}</g>
-          <g clipPath={`url(#${clip})`}>
-            <path ref={back} fill="rgba(255,255,255,0.45)" d={surface(BASE + 30, 18, 0, 2.1)} />
-            <path ref={front} fill="#ffffff" d={surface(BASE + 30, 18, 0, 0)} />
+      <div className={styles.lockup}>
+        <svg viewBox={`0 0 ${W} ${H}`} className={`${styles.wordmark} overflow-visible`}>
+          <defs>
+            <clipPath id={clip}>{text}</clipPath>
+            <filter id={filter} x="-5%" y="-20%" width="110%" height="140%">
+              <feTurbulence type="fractalNoise" baseFrequency="0.006 0.018" numOctaves={2} seed={7} result="noise" />
+              <feDisplacementMap ref={disp} in="SourceGraphic" in2="noise" scale={30} xChannelSelector="R" yChannelSelector="G" />
+            </filter>
+          </defs>
+          <g ref={liquid} filter={`url(#${filter})`}>
+            {/* the empty letters, a faint vessel for the liquid */}
+            <g fill="rgba(255,255,255,0.08)" stroke="rgba(255,255,255,0.55)" strokeWidth={1.5}>{text}</g>
+            <g clipPath={`url(#${clip})`}>
+              <path ref={back} fill="rgba(255,255,255,0.45)" d={surface(BASE + 24, 17, 0, 2.1)} />
+              <path ref={front} fill="#ffffff" d={surface(BASE + 24, 17, 0, 0)} />
+            </g>
           </g>
-        </g>
-      </svg>
+          <g ref={solid} display="none" fill="#ffffff">{text}</g>
+        </svg>
 
-      <p ref={line} className="t-eyebrow mt-[clamp(1rem,3vw,2.5rem)] !text-white/85 opacity-0 [text-shadow:0_1px_14px_rgba(0,0,0,0.35)]">
-        Innovate. Create. Solve<span className="text-signal">.</span>
-      </p>
+        <p className={`${styles.word} ${styles.studio}`}><span>Studio</span></p>
+        <p className={`${styles.word} ${styles.intelligence}`}><span>Intelligence</span></p>
+
+        <p className={`t-lead ${styles.line} ${styles.lineIntro} ${styles.introLine}`}>Digital experiences and business intelligence.</p>
+        <p className={`t-lead ${styles.line} ${styles.lineDivision} ${styles.studioLine}`}>Brands, websites and digital products.</p>
+        <p className={`t-lead ${styles.line} ${styles.lineDivision} ${styles.intelligenceLine}`}>AI, data and automation.</p>
+      </div>
+      <span className={styles.cue} />
     </div>
   );
 }

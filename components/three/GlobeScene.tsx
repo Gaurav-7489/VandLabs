@@ -235,6 +235,13 @@ function Marker({ place, show }: { place: Place; show: { current: number } }) {
       toCam.copy(state.camera.position).sub(world).normalize();
       const facing = THREE.MathUtils.smoothstep(normal.dot(toCam), 0.05, 0.35);
       label.current.style.opacity = String(facing * s);
+      // near the right edge of a narrow screen the label hangs to the left of its point instead
+      if (state.size.width < 768) {
+        const x = ((world.project(state.camera).x + 1) / 2) * state.size.width;
+        const flip = x > state.size.width * 0.55;
+        label.current.style.transform = flip ? "translateX(calc(-100% - 2rem))" : "";
+        label.current.style.textAlign = flip ? "right" : "";
+      }
     }
   });
 
@@ -249,8 +256,8 @@ function Marker({ place, show }: { place: Place; show: { current: number } }) {
       </mesh>
       <Html position={[0, 0, 0.02]} zIndexRange={[20, 0]} style={{ pointerEvents: "none" }}>
         <div ref={label} className="ml-4 -mt-3 whitespace-nowrap" style={{ opacity: 0, transition: "opacity .2s" }}>
-          <p className="text-[15px] font-semibold leading-none tracking-[-0.02em] text-[#f2f0ea]">{place.name}</p>
-          <p className="mt-1 font-mono text-[10px] uppercase tracking-[0.08em] text-[#ff6b5e]">{place.detail}</p>
+          <p className="text-[15px] font-semibold leading-none tracking-[-0.01em] text-white">{place.name}</p>
+          <p className="mt-1.5 text-[11px] font-semibold uppercase leading-[1.25] tracking-[0.06em] text-white/75 max-md:w-[8.5rem] max-md:whitespace-normal">{place.detail}</p>
         </div>
       </Html>
     </group>
@@ -469,7 +476,7 @@ export default function GlobeScene({ progress, pointer, places, active, reduced,
       low={low}
       className="absolute inset-0"
       camera={{ position: [0, 0, 7.6], fov: 40 }}
-      label={compact ? "The Earth turning, with a route from the VandLabs studio in Wyoming to each client location." : "A flight from a dusk sky up through the clouds into space, where the Earth turns with a route from the VandLabs studio in Wyoming to each client location."}
+      label={compact ? "The Earth turning, with a route from the VandLabs studio in Newark, Delaware, to each client location." : "A flight from a dusk sky up through the clouds into space, where the Earth turns with a route from the VandLabs studio in Newark, Delaware, to each client location."}
     >
       <Suspense fallback={null}>
         <Flight progress={progress} pointer={pointer} places={places} reduced={reduced} low={low} compact={compact} />

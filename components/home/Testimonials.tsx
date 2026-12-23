@@ -5,7 +5,7 @@ import { Item, Reveal, SplitHeading, Stagger } from "@/components/motion";
 /** Screen 8. Client words exactly as given, set editorially, each linked to the project it refers to. */
 export function Testimonials() {
   return (
-    <section data-theme="paper" aria-labelledby="voices-title" className="py-20 md:py-28">
+    <section data-theme="paper" data-ambient="0.3" aria-labelledby="voices-title" className="py-20 md:py-28">
       <div className="container-x">
         <Reveal as="p" y={12} className="t-eyebrow">Clients</Reveal>
         <SplitHeading as="h2" id="voices-title" className="t-section mt-4 max-w-[16ch]" text="In their words." />

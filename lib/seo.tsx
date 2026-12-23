@@ -51,7 +51,7 @@ export const organizationLd = {
   logo: `${site.url}/brand/mark-512.png`,
   email: site.email,
   description: site.description,
-  address: { "@type": "PostalAddress", addressRegion: "WY", addressCountry: "US" },
+  address: { "@type": "PostalAddress", addressLocality: "Newark", addressRegion: "DE", addressCountry: "US" },
   department: [
     { "@type": "Organization", name: "VandLabs Studio" },
     { "@type": "Organization", name: "VandLabs Intelligence" },

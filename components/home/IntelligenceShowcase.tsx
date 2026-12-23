@@ -31,7 +31,7 @@ export function IntelligencePreview() {
 
 export function IntelligenceShowcase() {
   return (
-    <section data-theme="graphite" aria-labelledby="org-intelligence-title" className="py-20 md:py-28">
+    <section data-theme="graphite" data-ambient="0.45" aria-labelledby="org-intelligence-title" className="py-20 md:py-28">
       <div className="container-x grid gap-10 lg:grid-cols-12 lg:items-center">
         <div className="lg:col-span-5">
           <p className="t-eyebrow">In-house product · {product.status}</p>

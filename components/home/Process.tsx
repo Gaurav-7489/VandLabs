@@ -102,7 +102,7 @@ export function Process() {
   }
 
   return (
-    <section data-theme="night" aria-labelledby="process-title" className="py-20 md:py-28">
+    <section data-theme="night" data-ambient="0.5" aria-labelledby="process-title" className="py-20 md:py-28">
       <div className="container-x">
         <div className="grid gap-6 lg:grid-cols-12">
           <div className="lg:col-span-6">

@@ -13,7 +13,7 @@ export const site = {
   legalName: "VandLabs Studio",
   url: (process.env.NEXT_PUBLIC_SITE_URL || "https://vandlabs.com").replace(/\/$/, ""),
   email: "hello@vandlabs.com",
-  location: "Wyoming, United States",
+  location: "Newark, Delaware, United States",
   tagline: "Innovate. Create. Solve.",
   headline: "Building systems that think.",
   description:
@@ -515,7 +515,7 @@ export const principles = [
 export type Place = { name: string; detail: string; lat: number; lon: number; hq?: boolean };
 
 export const reach: Place[] = [
-  { name: "Wyoming", detail: "United States · Studio", lat: 43.07, lon: -107.29, hq: true },
+  { name: "Newark", detail: "Delaware, United States · Studio", lat: 39.68, lon: -75.75, hq: true },
   { name: "Kerala", detail: "India · Bhoomi Builders", lat: 10.52, lon: 76.21 },
 ];
 

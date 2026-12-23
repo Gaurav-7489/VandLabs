@@ -3,7 +3,7 @@
 import { useEffect, useState } from "react";
 
 const ZONES = [
-  { place: "Wyoming", zone: "America/Denver", note: "Studio" },
+  { place: "Newark, DE", zone: "America/New_York", note: "Studio" },
   { place: "Kerala", zone: "Asia/Kolkata", note: "Client" },
 ];
 
@@ -39,7 +39,7 @@ export function GlobalPresence() {
             One team, two time zones.
           </h2>
           <p className="t-lead mt-6 max-w-[42ch] text-mute" data-reveal>
-            The studio is in Wyoming; our clients so far are in Kerala, India. Projects run on shared documents, regular calls and a working overlap
+            The studio is in Newark, Delaware; our clients so far are in Kerala, India. Projects run on shared documents, regular calls and a working overlap
             each day.
           </p>
         </div>

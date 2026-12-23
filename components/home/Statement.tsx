@@ -11,6 +11,19 @@ const CAPSULES = {
   systems: "/images/statement/systems.webp",
 } as const;
 
+/* One small drawn motion per capsule, over its image: a brush line for brand, a trend line for
+   software, a signal finding its way through the network for systems. */
+const MOTION: Record<keyof typeof CAPSULES, ReactNode> = {
+  brand: <path className={styles.stroke} pathLength={1} d="M-6 46C24 8 48 54 78 26S118 22 134 8" />,
+  software: <path className={styles.trend} pathLength={1} d="M-4 36L20 29L44 32L68 19L92 23L132 6" />,
+  systems: (
+    <>
+      <path className={styles.route} d="M-4 34H26L40 18H66L80 32H104L118 14H134" />
+      <path className={styles.signal} pathLength={1} d="M-4 34H26L40 18H66L80 32H104L118 14H134" />
+    </>
+  ),
+};
+
 /** A capsule bound to the words that follow it, so the image never wraps away from its phrase. */
 function Group({ image, order, children }: { image: keyof typeof CAPSULES; order: number; children: ReactNode }) {
   return (
@@ -26,6 +39,7 @@ function Group({ image, order, children }: { image: keyof typeof CAPSULES; order
             sizes="(min-width: 1024px) 128px, 96px"
             className={styles.image}
           />
+          <svg className={styles.motion} viewBox="0 0 128 45" preserveAspectRatio="xMidYMid slice">{MOTION[image]}</svg>
         </span>
       </span>{" "}
       {children}
@@ -35,12 +49,12 @@ function Group({ image, order, children }: { image: keyof typeof CAPSULES; order
 
 /**
  * A single editorial statement between the divisions and the services: real text, with three
- * image capsules set inline. The sentence is readable from the first paint; only the capsule
- * images settle in once, and on hover they reveal a little more of their crop.
+ * living image capsules set inline. The sentence is readable from the first paint; the capsules open
+ * from a point to their full width once (their space is always reserved), then drift slowly.
  */
 export function Statement() {
   return (
-    <section data-theme="night" aria-labelledby="statement-title" className="py-16 md:py-24">
+    <section data-theme="night" data-ambient="1" aria-labelledby="statement-title" className="py-16 md:py-24">
       <div className="container-x">
         <StatementReveal className={styles.stage}>
           <h2 id="statement-title" className={styles.statement}>
