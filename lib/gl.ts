@@ -42,17 +42,23 @@ export function glPicture(canvas: HTMLCanvasElement, frag: string) {
       if (size === 1) gl.uniform1fv(at(name), v);
       else gl.uniform4fv(at(name), v);
     },
+    /** returns a way to paint another picture into the same texture later */
     texture(name: string, image: TexImageSource, nearest = false) {
       const unit = units++;
-      gl.activeTexture(gl.TEXTURE0 + unit);
-      gl.bindTexture(gl.TEXTURE_2D, gl.createTexture());
-      gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, image);
+      const held = gl.createTexture();
+      const fill = (next: TexImageSource) => {
+        gl.activeTexture(gl.TEXTURE0 + unit);
+        gl.bindTexture(gl.TEXTURE_2D, held);
+        gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, next);
+      };
+      fill(image);
       const filter = nearest ? gl.NEAREST : gl.LINEAR;
       gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, filter);
       gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, filter);
       gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE);
       gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE);
       gl.uniform1i(at(name), unit);
+      return fill;
     },
     size(w: number, h: number) {
       if (canvas.width === w && canvas.height === h) return;

@@ -1,0 +1,144 @@
+/* Everything a small shop prints, on one table (BrandScene.tsx). The canvas paints the table; the words lie on the free part of it. */
+.track {
+  position: relative;
+  height: calc((var(--screens) + 1) * 100svh);
+}
+.stage {
+  --side: max(4.5vw, calc((100vw - 1600px) / 2 + 5rem));
+  position: sticky;
+  top: 0;
+  height: 100svh;
+  min-height: 340px;
+  overflow: hidden;
+  overflow: clip;
+}
+.canvas {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  opacity: 0;
+  transition: opacity 0.9s var(--ease-out);
+}
+.canvas[data-on] {
+  opacity: 1;
+}
+/* without WebGL: the finished table as a plain picture */
+.flat {
+  display: none;
+  position: absolute;
+  inset: 0;
+  background: center 40% / cover no-repeat url("/images/services/brand/done-night-wide.webp");
+}
+.stage[data-flat] .flat {
+  display: block;
+}
+:global(html.light) .flat {
+  background-image: url("/images/services/brand/done-day-wide.webp");
+}
+.intro {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+}
+.steps {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
+.steps li {
+  position: absolute;
+  left: var(--side);
+  bottom: 13svh;
+  width: min(31vw, 32rem);
+  opacity: 0;
+}
+.steps h2 {
+  max-width: 10ch;
+  font-size: clamp(2.5rem, 1rem + 3.9vw, 5.5rem);
+}
+.steps p {
+  max-width: 24ch;
+  margin-top: 1.1rem;
+}
+.label {
+  position: absolute;
+  left: var(--side);
+  bottom: 2.25rem;
+}
+@media (max-aspect-ratio: 1/1) {
+  .stage {
+    --side: 1.25rem;
+  }
+  .steps li {
+    right: var(--side);
+    bottom: 7rem;
+    width: auto;
+  }
+  .steps h2 {
+    max-width: 13ch;
+  }
+  .steps p {
+    max-width: 32ch;
+    margin-top: 0.7rem;
+  }
+  .label {
+    display: none;
+  }
+  .flat {
+    background-image: url("/images/services/brand/done-night-tall.webp");
+    background-position: center top;
+  }
+  :global(html.light) .flat {
+    background-image: url("/images/services/brand/done-day-tall.webp");
+  }
+}
+
+/* read as a page */
+@media (prefers-reduced-motion: reduce) {
+  .track,
+  .stage {
+    height: auto;
+  }
+  .stage {
+    position: relative;
+    overflow: visible;
+  }
+  .canvas,
+  .flat {
+    height: 100svh;
+    transition: none;
+  }
+  .flat {
+    inset: 0 0 auto;
+  }
+  .intro,
+  .steps,
+  .steps li {
+    position: relative;
+    left: auto;
+    right: auto;
+    bottom: auto;
+    width: auto;
+    opacity: 1;
+  }
+  .intro {
+    height: 100svh;
+  }
+  .steps {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(16rem, 1fr));
+    gap: 3rem;
+    padding: 4rem var(--side) 3rem;
+  }
+  .steps h2 {
+    max-width: none;
+    font-size: 2.25rem;
+  }
+  .label {
+    position: static;
+    padding: 0 var(--side) 3rem;
+  }
+}

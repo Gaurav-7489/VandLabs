@@ -1,0 +1,199 @@
+/* The visitor's own name on the table (YourName.tsx). */
+.yours {
+  position: relative;
+  display: grid;
+  grid-template-columns: max(4.5vw, calc((100vw - 1600px) / 2 + 5rem)) minmax(17rem, 1fr) minmax(0, 2.5fr);
+  align-items: center;
+  padding-block: clamp(4rem, 8vw, 8rem);
+  overflow-x: clip;
+}
+.head {
+  grid-column: 1 / -1;
+  width: 100%;
+}
+.table {
+  grid-column: 3;
+  grid-row: 2;
+}
+.table canvas,
+.flat {
+  display: block;
+  width: 100%;
+  height: clamp(26rem, 88svh, 54rem);
+}
+.table canvas {
+  opacity: 0;
+  transition: opacity 0.9s var(--ease-out);
+}
+.table canvas[data-on] {
+  opacity: 1;
+}
+.flat {
+  background: 60% center / cover no-repeat url("/images/services/brand/done-night-wide.webp");
+}
+:global(html.light) .flat {
+  background-image: url("/images/services/brand/done-day-wide.webp");
+}
+.form {
+  grid-column: 2;
+  grid-row: 2;
+  display: grid;
+  gap: 1.75rem;
+}
+.form fieldset {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.6rem;
+}
+.form legend,
+.name span {
+  margin-bottom: 0.65rem;
+  font-size: 1.0625rem;
+  letter-spacing: -0.02em;
+  color: var(--color-mute);
+}
+.name {
+  container-type: inline-size;
+}
+.name span {
+  display: block;
+  margin-bottom: 0;
+}
+.name input {
+  width: 100%;
+  padding: 0.1rem 0 0.4rem;
+  border: 0;
+  border-bottom: 2px solid var(--color-line-2);
+  background: none;
+  height: 1.5em;
+  font-size: min(clamp(2.25rem, 1.5rem + 1.9vw, 3.5rem), calc(100cqi / (var(--n) * 0.56)));
+  font-weight: 580;
+  letter-spacing: -0.05em;
+  color: var(--color-fg);
+  transition: border-color 0.3s;
+}
+.name input::placeholder {
+  color: var(--color-soft);
+  opacity: 0.55;
+}
+.name input:focus {
+  outline: none;
+  border-color: var(--color-accent);
+}
+.form fieldset label {
+  position: relative;
+  cursor: pointer;
+}
+.form fieldset input {
+  position: absolute;
+  inset: 0;
+  opacity: 0;
+  cursor: pointer;
+}
+.form fieldset input + span {
+  display: grid;
+  place-items: center;
+  transition: background-color 0.3s, color 0.3s, box-shadow 0.3s;
+}
+.form fieldset input:focus-visible + span {
+  outline: 2px solid var(--color-accent);
+  outline-offset: 4px;
+}
+.colors input + span {
+  width: 2.75rem;
+  height: 2.75rem;
+  border-radius: 50%;
+  box-shadow: inset 0 0 0 1px var(--color-line-2);
+}
+.colors :checked + span {
+  box-shadow: 0 0 0 3px var(--color-ink), 0 0 0 5px var(--color-fg);
+}
+.marks input + span {
+  width: 3.75rem;
+  height: 3.75rem;
+  border-radius: 0.9rem;
+  background: var(--color-ink-3);
+}
+.marks svg {
+  width: 54%;
+  fill: currentColor;
+}
+.marks text {
+  font-size: 66px;
+  font-weight: 640;
+  fill: var(--color-ink-3);
+  transition: fill 0.3s;
+}
+.types input + span {
+  padding: 0.6rem 1.15rem 0.7rem;
+  border-radius: 99px;
+  background: var(--color-ink-3);
+  font-size: 1.1875rem;
+  line-height: 1.3;
+}
+.marks :checked + span,
+.types :checked + span {
+  background: var(--color-fg);
+  color: var(--color-ink);
+}
+.marks :checked + span text {
+  fill: var(--color-fg);
+}
+.end p {
+  max-width: 34ch;
+  margin-bottom: 1.4rem;
+  font-size: 1.0625rem;
+  line-height: 1.45;
+  color: var(--color-mute);
+}
+@media (max-aspect-ratio: 1/1), (max-width: 860px) {
+  .yours {
+    display: block;
+  }
+  .table canvas,
+  .flat {
+    height: min(108vw, 50svh);
+  }
+  .form {
+    gap: 1.1rem;
+    padding: 0.5rem 1.25rem 0;
+  }
+  .name span {
+    font-size: 0.9375rem;
+  }
+  .name input {
+    height: 1.35em;
+    font-size: min(2.25rem, calc(100cqi / (var(--n) * 0.56)));
+  }
+  .colors input + span {
+    width: 2.5rem;
+    height: 2.5rem;
+  }
+  .form fieldset {
+    align-items: center;
+    flex-wrap: nowrap;
+    gap: 0.4rem;
+  }
+  .form legend {
+    float: left;
+    flex: none;
+    width: 3.1rem;
+    margin: 0;
+  }
+  .marks input + span {
+    width: 3rem;
+    height: 3rem;
+  }
+  .types input + span {
+    padding: 0.5rem 0.62rem 0.6rem;
+    font-size: 0.9375rem;
+  }
+  .end {
+    margin-top: 0.4rem;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .table canvas {
+    transition: none;
+  }
+}

@@ -1,0 +1,94 @@
+/* All five in words (Five.tsx). */
+.five {
+  padding-bottom: clamp(5rem, 10vw, 10rem);
+}
+.half {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 2.6fr);
+  gap: 3rem 5vw;
+}
+.half + .half {
+  margin-top: clamp(4rem, 8vw, 8rem);
+}
+.name {
+  position: sticky;
+  top: 7rem;
+  align-self: start;
+}
+.name p {
+  max-width: 28ch;
+  margin-block: 0.9rem 1.2rem;
+  font-size: 1.0625rem;
+  line-height: 1.5;
+  color: var(--color-mute);
+}
+.half > ul > li {
+  position: relative;
+  display: grid;
+  grid-template-columns: minmax(0, 1.5fr) minmax(0, 1fr);
+  gap: 1rem 4vw;
+  padding-block: 2rem 2.6rem;
+  border-top: 1px solid var(--color-line-2);
+}
+.half h4 {
+  grid-column: 1 / -1;
+  font-size: clamp(1.75rem, 1rem + 2.3vw, 3.25rem);
+  font-weight: 580;
+  line-height: 1.05;
+  letter-spacing: -0.05em;
+}
+.half h4 a {
+  display: flex;
+  justify-content: space-between;
+  gap: 1rem;
+  transition: transform 0.6s var(--ease-out);
+}
+.half h4 span {
+  color: var(--color-accent);
+  opacity: 0;
+  transform: translate(-0.6rem, 0.4rem);
+  transition: opacity 0.35s, transform 0.6s var(--ease-out);
+}
+@media (hover: hover) {
+  .half h4 a:hover {
+    transform: translateX(0.6rem);
+  }
+  .half h4 a:hover span {
+    opacity: 1;
+    transform: none;
+  }
+}
+.half li > p {
+  max-width: 52ch;
+  line-height: 1.6;
+  color: var(--color-mute);
+}
+.half li ul {
+  display: grid;
+  gap: 0.35rem;
+  justify-items: start;
+  align-content: start;
+}
+@media (max-width: 1023px) {
+  .half {
+    grid-template-columns: 1fr;
+  }
+  .name {
+    position: static;
+  }
+}
+@media (max-width: 640px) {
+  .half > ul > li {
+    grid-template-columns: 1fr;
+  }
+  .half h4 span {
+    opacity: 1;
+    transform: none;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .half h4 a,
+  .half h4 span {
+    transition: none;
+  }
+}
