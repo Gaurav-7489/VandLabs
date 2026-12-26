@@ -75,7 +75,7 @@ export function OneLine({ children }: { children: ReactNode }) {
     const still = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
     const column = window.matchMedia(NARROW);
 
-    let vw = 1, vh = 1, narrow = false, side = 0, D = [0, 1, 2], g1 = 0, cw = 1, rw = 1, az = 1, travel = 0, em = 0, bandH = 1;
+    let vw = 1, vh = 1, narrow = false, side = 0, D = [0, 1, 2], g1 = 0, cw = 1, rw = 1, az = 1, travel = 0, em = 0, bandH = 1, drop = 1;
     let y0 = [0, 0, 0], x0 = [0, 0, 0], s0 = [1, 1, 1], base = [0, 0, 0], at0 = [0, 0, 0], middles: number[] = [];
     let screens: { x: number; top: number; w: number; h: number }[] = [];
 
@@ -124,12 +124,16 @@ export function OneLine({ children }: { children: ReactNode }) {
       // and all three together: side by side on one line, on a phone each on its own
       if (narrow) {
         const band = (vh - foot - 10) / 3, tall = band - cap - 16;
+        // the row: its name and date are whole, and it leaves the window within its last cell
+        const last = cells[cells.length - 1], shown = last.offsetLeft + last.offsetWidth * 0.5;
+        drop = band - 10; // from the line above, never across the words
         y0 = [1, 2, 3].map((n) => foot + band * n - cap - 6);
-        s0 = [Math.min(tall / ch, (vw * 0.68) / cw), Math.min((tall * 0.66) / rh, 1), Math.min(tall / (az * TALL), 1)];
+        s0 = [Math.min(tall / ch, (vw * 0.68) / cw), Math.min((tall * 0.66) / rh, (vw - side) / shown, 1), Math.min(tall / (az * TALL), 1)];
         x0 = [side + (cw * s0[0]) / 2, side + (rw * s0[1]) / 2, vw - side - (az * HEAD * s0[2]) / 2];
         at0 = [side, side, side];
       } else {
         const y = Math.min(vh * 0.765, vh - cap - 44);
+        drop = vh * 0.3;
         y0 = [y, y, y];
         s0 = [Math.min((y - foot - 12) / ch, (room * 0.34) / cw), (room * 0.362) / rw, Math.min((y - (vh < 480 ? foot : under) - 4) / (az * TALL), (room * 0.193) / (az * HEAD))];
         const lefts = [cw * s0[0], rw * s0[1], az * HEAD * s0[2]], free = (room - lefts[0] - lefts[1] - lefts[2]) / 2;
@@ -226,7 +230,7 @@ export function OneLine({ children }: { children: ReactNode }) {
       strip.style.transform = `translate3d(${rx - rw / 2}px,${ground[1] - strip.offsetHeight}px,0) scale(${rs})`;
       cells.forEach((c, i) => {
         const q = (T - 1.05 - i * 0.14) / 0.62;
-        c.style.transform = `translate3d(0,${-(fall(q) * vh * 0.3 + lift(rx + middles[i] * rs)) / rs}px,0)`;
+        c.style.transform = `translate3d(0,${-(fall(q) * drop + lift(rx + middles[i] * rs)) / rs}px,0)`;
         c.style.opacity = String(clamp(q * 5));
       });
       strip.dataset.state = part[1] >= 2.02 ? "done" : part[1] >= 1.02 ? "late" : "";
