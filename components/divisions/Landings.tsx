@@ -3,10 +3,10 @@
 import Image from "next/image";
 import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
-import { SplitHeading } from "@/components/motion";
+import { Reveal, SplitHeading } from "@/components/motion";
 import { MiniSite } from "@/components/services/web/MiniSite";
 import { Board } from "@/components/services/software/Tool";
-import { getService } from "@/lib/content";
+import { divisions, getService } from "@/lib/content";
 import styles from "./Landings.module.css";
 
 /** The board from Custom Software, one step further each time it has come higher up the screen. */
@@ -35,8 +35,9 @@ const ROWS = [
 export function Landings() {
   return (
     <section id="services" aria-labelledby="land-title" className={styles.land}>
-      <div className="container-x">
+      <div className="container-x lead-pair">
         <SplitHeading as="h2" id="land-title" className="t-display max-w-[12ch]" text="Three things we make," accent="and where they land." />
+        <Reveal as="p" delay={0.15}>{divisions.studio.body}</Reveal>
       </div>
       <ul className={styles.rows}>
         {ROWS.map((r, i) => {

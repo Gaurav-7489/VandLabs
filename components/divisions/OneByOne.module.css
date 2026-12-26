@@ -1,0 +1,163 @@
+/* One morning's mail, answered one by one and then counted (OneByOne.tsx). */
+.track {
+  position: relative;
+  height: calc((var(--screens) + 1) * 100svh);
+}
+.stage {
+  --side: max(4.5vw, calc((100vw - 1600px) / 2 + 5rem));
+  position: sticky;
+  top: 0;
+  height: 100svh;
+  min-height: 340px;
+  overflow: hidden;
+  overflow: clip;
+}
+.texts > div {
+  position: absolute;
+  left: var(--side);
+  bottom: 13svh;
+  width: min(29vw, 32rem);
+  opacity: 0;
+}
+.texts > div:first-child {
+  opacity: 1;
+}
+.texts h2 {
+  max-width: 8ch;
+}
+.texts > div:last-child h2 {
+  max-width: 12ch;
+}
+.texts p {
+  max-width: 27ch;
+  margin-block: 1.2rem 1.6rem;
+}
+.field {
+  position: absolute;
+  inset: 11svh var(--side) 13svh 38vw;
+}
+.mail {
+  --words: 1;
+  --hot: 0;
+  --ball: 0;
+  position: absolute;
+  left: 0;
+  top: 0;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  padding: 0.7rem 0.9rem;
+  background: color-mix(in srgb, var(--color-accent) calc(var(--hot) * 100%), color-mix(in srgb, var(--color-soft) calc(var(--ball) * 100%), var(--color-ink-2)));
+  color: var(--color-fg);
+  font-size: clamp(0.8125rem, 0.7rem + 0.35vw, 1.0625rem);
+  line-height: 1.2;
+  letter-spacing: -0.02em;
+  will-change: transform, clip-path;
+}
+.mail span,
+.mail b {
+  opacity: var(--words);
+}
+.mail b {
+  font-size: 0.92em;
+  font-weight: 560;
+  color: var(--color-mute);
+  clip-path: inset(0 100% 0 0);
+  transition: clip-path 0.5s var(--ease-out);
+}
+.mail[data-read] b {
+  clip-path: inset(0);
+}
+.mail[data-new] {
+  outline: 2px solid color-mix(in srgb, var(--color-fg) calc(var(--words) * 100%), transparent);
+  outline-offset: -2px;
+  border-radius: 12px;
+}
+.mail[data-new] b {
+  color: var(--color-fg);
+}
+.kind {
+  position: absolute;
+  translate: -50% 0;
+  display: grid;
+  gap: 0.15rem;
+  text-align: center;
+  font-size: clamp(0.8125rem, 0.7rem + 0.4vw, 1.125rem);
+  line-height: 1.15;
+  letter-spacing: -0.025em;
+  color: var(--color-mute);
+  opacity: 0;
+}
+.kind b {
+  font-size: 1.5em;
+  font-weight: 620;
+  color: var(--color-fg);
+}
+.note {
+  position: absolute;
+  left: var(--side);
+  bottom: 5svh;
+}
+:global(html.light) .mail {
+  background: color-mix(in srgb, var(--color-accent) calc(var(--hot) * 100%), color-mix(in srgb, var(--color-soft) calc(var(--ball) * 100%), #fff));
+}
+@media (max-aspect-ratio: 1/1) {
+  .stage {
+    --side: 1.25rem;
+  }
+  .field {
+    inset: 5.25rem var(--side) auto;
+    height: calc(100svh - 5.25rem - 21.5rem);
+    overflow: hidden;
+  }
+  .texts > div {
+    right: var(--side);
+    bottom: 6.25rem;
+    width: auto;
+  }
+  .texts h2 {
+    max-width: none;
+  }
+  .texts p {
+    max-width: 34ch;
+    margin-block: 0.6rem 0.9rem;
+  }
+  .note {
+    bottom: 3.6rem;
+  }
+}
+/* read as a page */
+@media (prefers-reduced-motion: reduce) {
+  .track,
+  .stage {
+    height: auto;
+  }
+  .stage {
+    position: relative;
+    display: grid;
+    gap: 3rem;
+    padding: 5rem var(--side);
+    overflow: visible;
+  }
+  .texts {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(16rem, 1fr));
+    gap: 3rem;
+  }
+  .texts > div {
+    position: static;
+    width: auto;
+    opacity: 1;
+  }
+  .texts h2 {
+    font-size: 2.5rem;
+  }
+  .field {
+    position: relative;
+    inset: auto;
+    height: 46rem;
+  }
+  .note {
+    position: static;
+  }
+}

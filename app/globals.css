@@ -817,6 +817,27 @@ html.light .ambient-light {
 }
 
 /* Hang the quote marks: the opening mark sits in the margin so the text edge stays straight. */
+/* a headline, and a paragraph beside its last line */
+.lead-pair {
+  display: grid;
+  gap: 1.75rem 6vw;
+}
+.lead-pair > p {
+  max-width: 46ch;
+  font-size: 1.0625rem;
+  line-height: 1.55;
+  color: var(--color-mute);
+}
+@media (min-width: 1024px) {
+  .lead-pair {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 0.62fr);
+    align-items: end;
+  }
+  .lead-pair > p {
+    justify-self: end;
+    padding-bottom: 0.5rem;
+  }
+}
 .hang {
   hanging-punctuation: first last;
 }

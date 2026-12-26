@@ -1,0 +1,52 @@
+/* The tree, and the words that hang on its leaves and lie beside its records (TreeScene.tsx). */
+@media (max-aspect-ratio: 1/1) {
+  /* the words below stand on plain ground */
+  .canvas {
+    -webkit-mask: linear-gradient(#000 calc(100% - 22rem), transparent calc(100% - 17.5rem));
+    mask: linear-gradient(#000 calc(100% - 22rem), transparent calc(100% - 17.5rem));
+  }
+}
+.words span {
+  position: absolute;
+  left: 0;
+  top: 0;
+  opacity: 0;
+  pointer-events: none;
+}
+.words i {
+  position: absolute;
+  left: -5px;
+  top: -5px;
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  background: var(--color-soft);
+  box-shadow: 0 0 0 4px var(--color-ink);
+  transition: background-color 0.4s;
+}
+.words [data-on] i {
+  background: var(--color-accent);
+}
+.words b {
+  position: absolute;
+  left: 14px;
+  top: 0;
+  transform: translateY(-50%);
+  white-space: nowrap;
+  padding: 0.35rem 0.6rem;
+  border-radius: 0.4rem;
+  background: var(--color-ink);
+  color: var(--color-fg);
+  font-size: clamp(0.875rem, 0.75rem + 0.35vw, 1.0625rem);
+  font-weight: 560;
+  letter-spacing: -0.02em;
+}
+.words [data-left] b {
+  left: auto;
+  right: 14px;
+}
+@media (prefers-reduced-motion: reduce) {
+  .words {
+    display: none;
+  }
+}
