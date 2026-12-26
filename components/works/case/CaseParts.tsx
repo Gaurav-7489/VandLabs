@@ -3,6 +3,7 @@ import Link from "next/link";
 import type { ReactNode } from "react";
 import { getService, testimonials, type Work } from "@/lib/content";
 import { Item, Reveal, SplitHeading, Stagger } from "@/components/motion";
+import { PaperWaves } from "@/components/works/PaperWaves";
 import styles from "./CaseParts.module.css";
 
 /** The brief in the project's own words: what stood in the way, what was done, and the plain facts. */
@@ -53,12 +54,13 @@ export function Paperwork({ w }: { w: Work }) {
   );
 }
 
-/** The client's words, brought up to full strength as they are read. */
+/** The client's words on satin, brought up to full strength as they are read. */
 export function Voice({ client }: { client: string }) {
   const q = testimonials.find((t) => t.company === client);
   if (!q) return null;
   return (
-    <section data-scene="wave" data-ambient="0.4" aria-label="In the client’s words" className="py-28 md:py-48">
+    <PaperWaves>
+    <section data-ambient="0" aria-label="In the client’s words" className="flex min-h-[82svh] items-center py-28 md:min-h-[112svh] md:py-48">
       <figure className="container-x">
         <blockquote data-words className="hang max-w-[24ch] text-[clamp(1.875rem,1.1rem+3.4vw,5rem)] font-[540] leading-[1.04] tracking-[-0.045em]">
           <span className="text-accent">“</span>
@@ -71,6 +73,7 @@ export function Voice({ client }: { client: string }) {
         </figcaption>
       </figure>
     </section>
+    </PaperWaves>
   );
 }
 

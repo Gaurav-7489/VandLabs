@@ -1,9 +1,10 @@
 import { site } from "@/lib/content";
 import { pageMetadata } from "@/lib/seo";
-import { ContactForm } from "@/components/sections/ContactForm";
-import { CopyEmail } from "@/components/ui/Toaster";
+import { Desk } from "@/components/contact/Desk";
+import { Letter } from "@/components/contact/Letter";
+import { Guide } from "@/components/home/Guide";
 import { Breadcrumbs } from "@/components/ui/Breadcrumbs";
-import { Item, Stagger } from "@/components/motion";
+import { CopyEmail } from "@/components/ui/Toaster";
 
 export const metadata = pageMetadata({
   title: "Contact",
@@ -12,59 +13,28 @@ export const metadata = pageMetadata({
   ownImage: true,
 });
 
-const NEXT = [
-  { t: "We read it", b: "A person on the team reads your message, not an autoresponder." },
-  { t: "We reply", b: "With questions, or a suggestion for a short call to understand the problem." },
-  { t: "We propose", b: "A written scope, approach and cost, so you can decide before any work starts." },
-];
-
 export default function ContactPage() {
   return (
-    <section data-hero data-theme="contact" className="relative pb-24 pt-24 md:pt-28">
-      <div className="container-x relative">
-        <Breadcrumbs items={[{ label: "Contact", href: "/contact" }]} />
-        <div className="grid gap-16 pt-10 md:pt-14 lg:grid-cols-12">
-          <div className="lg:col-span-5">
-            <h1 className="t-display hero-in" style={{ ["--i" as string]: 1 }}>
-              Tell us what you’re trying to achieve.
-            </h1>
-            <p className="t-lead mt-7 max-w-[42ch] text-mute hero-in" style={{ ["--i" as string]: 2 }}>
-              The business, the problem, and what success should look like. If you are not sure which service you need, say so. Working that out is
-              part of the job.
-            </p>
-            <dl className="mt-12 space-y-8 border-t border-line pt-8">
-              <div>
-                <dt className="t-eyebrow">Email</dt>
-                <dd className="mt-2 flex flex-wrap items-center gap-x-3 gap-y-2 text-[19px]">
-                  <a href={`mailto:${site.email}`} className="text-link">
-                    {site.email}
-                  </a>
-                  <CopyEmail email={site.email} />
-                </dd>
-              </div>
-              <div>
-                <dt className="t-eyebrow">Studio</dt>
-                <dd className="mt-2 text-[17px]">{site.location}</dd>
-              </div>
-            </dl>
-            <Stagger as="ol" gap={0.1} delay={0.3} className="mt-12 border-t border-line" aria-label="What happens next">
-              {NEXT.map((n) => (
-                <Item as="li" y={14} key={n.t} className="border-b border-line py-4">
-                  <span>
-                    <span className="block text-[17px] font-medium">{n.t}</span>
-                    <span className="mt-1 block text-[15px] leading-snug text-mute">{n.b}</span>
-                  </span>
-                </Item>
-              ))}
-            </Stagger>
-          </div>
-          <div className="lg:col-span-6 lg:col-start-7">
-            <div className="border-t border-line-2 pt-8 md:pt-10">
-              <ContactForm />
+    <>
+      <section data-hero data-ambient="0" aria-labelledby="page-title" className="group/hero relative pb-24 pt-24 md:pb-36 md:pt-28">
+        <div className="container-x grid gap-x-[5vw] gap-y-12 lg:grid-cols-[minmax(0,1fr)_minmax(0,min(50vw,52rem))]">
+          <div className="flex flex-col lg:sticky lg:top-28 lg:h-[calc(100svh-9.5rem)] lg:justify-between">
+            <Breadcrumbs items={[{ label: "Contact", href: "/contact" }]} />
+            <div className="pt-10 transition-opacity duration-700 group-has-[[data-sent]]/hero:opacity-30 lg:pt-0">
+              <h1 id="page-title" className="hero-in t-display max-w-[11ch]" style={{ ["--i" as string]: 1, fontSize: "clamp(2.875rem, 1rem + 5.2vw, 7rem)" }}>Tell us what you’re trying to achieve.</h1>
+              <p className="t-lead hero-in mt-6 max-w-[34ch]" style={{ ["--i" as string]: 2 }}>If you are not sure which service you need, say so. Working that out is part of the job.</p>
+              <p className="hero-in mt-7 flex flex-wrap items-center gap-x-3 gap-y-2 text-[17px]" style={{ ["--i" as string]: 3 }}>
+                <span className="text-mute">Rather write an email?</span>
+                <a href={`mailto:${site.email}`} className="text-link">{site.email}</a>
+                <CopyEmail email={site.email} />
+              </p>
             </div>
           </div>
+          <Letter />
         </div>
-      </div>
-    </section>
+      </section>
+      <Desk />
+      <Guide stops={[{ at: "[aria-labelledby=page-title]", name: "your letter" }, { at: "#next", name: "what happens next" }, { at: "footer", name: "the end of the page" }]} />
+    </>
   );
 }

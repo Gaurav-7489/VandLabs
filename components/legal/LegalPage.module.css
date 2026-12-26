@@ -1,0 +1,149 @@
+/* Legal pages (LegalPage.tsx). --read: how much has been read; without the script everything has. */
+.page {
+  display: grid;
+  gap: 3rem;
+  padding-block: 6rem 6rem;
+}
+.side {
+  display: grid;
+  gap: 2.25rem;
+  align-content: start;
+}
+.picture {
+  display: flex;
+  align-items: flex-end;
+}
+.text {
+  display: grid;
+  align-content: start;
+  max-width: 40rem;
+  font-size: clamp(1.0625rem, 1rem + 0.25vw, 1.25rem);
+  line-height: 1.6;
+  letter-spacing: -0.012em;
+  color: var(--color-mute);
+}
+.text section {
+  margin-top: clamp(2.75rem, 4.5vw, 4.75rem);
+}
+.text h2 {
+  margin-bottom: 0.6em;
+  color: var(--color-fg);
+}
+.text section p + p,
+.text section ul + p {
+  margin-top: 1em;
+}
+.text li {
+  position: relative;
+  padding-left: 1.4em;
+}
+.text li + li {
+  margin-top: 0.6em;
+}
+.text li::before {
+  content: "";
+  position: absolute;
+  left: 0;
+  top: 0.62em;
+  width: 0.42em;
+  height: 0.42em;
+  background: var(--color-accent);
+}
+.text a {
+  color: var(--color-fg);
+  text-decoration: underline;
+  text-underline-offset: 4px;
+}
+
+/* Privacy: the letter, and what is covered in it */
+.sheet {
+  --high: min(44svh, 27rem);
+  width: calc(var(--high) / 1.294);
+  height: var(--high);
+  padding: calc(var(--high) * 0.075);
+  background: #ffffff;
+  color: #0c1230;
+  font-size: calc(var(--high) * 0.05);
+  letter-spacing: -0.03em;
+  transform: rotate(-2.4deg);
+  box-shadow: 0 1px 1px rgb(20 40 110 / 0.12), 0 2rem 4rem -1.25rem rgb(20 46 130 / 0.36);
+}
+:global(html:not(.light)) .sheet {
+  background: #edeff5;
+  box-shadow: 0 2rem 5rem -1rem rgb(30 70 200 / 0.32);
+}
+.sheet p {
+  margin-bottom: 0.7em;
+  font-size: 1.35em;
+  font-weight: 620;
+  letter-spacing: -0.042em;
+}
+.sheet li {
+  display: flex;
+}
+.sheet li + li {
+  margin-top: 0.72em;
+}
+.sheet span {
+  position: relative;
+  padding: 0.1em 0.2em;
+  margin-left: -0.2em;
+  color: #1a45c2;
+  font-weight: 560;
+  line-height: 1.35;
+  white-space: nowrap;
+}
+.sheet span::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: #0c1230;
+  transform-origin: 0 50%;
+  transform: scaleX(clamp(0, var(--read, 1) * 7.4 - var(--i), 1));
+}
+@media (hover: hover) {
+  .sheet span::after {
+    transition: opacity 0.35s;
+  }
+  .sheet li:hover span::after {
+    opacity: 0;
+  }
+}
+
+/* Terms: the sign of a paragraph */
+.sign {
+  --full: calc(var(--read, 1) * 100%);
+  font-size: min(62svh, 34vw, 40rem);
+  font-weight: 640;
+  line-height: 1.16;
+  margin-block: -0.17em -0.1em;
+  letter-spacing: 0;
+  color: transparent;
+  background: linear-gradient(var(--color-accent) 0 0) 0 100% / 100% var(--full) no-repeat;
+  -webkit-background-clip: text;
+  background-clip: text;
+  -webkit-text-stroke: 2px var(--color-fg);
+}
+@media (min-width: 1024px) {
+  .page {
+    grid-template-columns: minmax(0, 1.05fr) minmax(0, 1fr);
+    gap: 5vw;
+    padding-top: 7rem;
+  }
+  .side {
+    position: sticky;
+    top: 7rem;
+    grid-template-rows: auto auto minmax(0, 1fr);
+    gap: 1.75rem;
+    height: calc(100svh - 9.5rem);
+    min-height: 32rem;
+  }
+  .text {
+    padding-top: 3.6rem;
+  }
+}
+@media (max-width: 1023px) {
+  .sign {
+    font-size: 38svh;
+  }
+}

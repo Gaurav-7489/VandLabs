@@ -6,6 +6,7 @@
 }
 
 /* once the shader is running, the paper bands inside drop their flat fill so the folds show */
+.region.ready,
 .ready [data-theme="paper"] {
   background-color: transparent;
 }
@@ -19,6 +20,9 @@
   pointer-events: none;
   opacity: 0;
   transition: opacity 0.9s ease;
+  /* the folds come out of the page and go back into it */
+  -webkit-mask: linear-gradient(transparent, #000 24% 76%, transparent);
+  mask: linear-gradient(transparent, #000 24% 76%, transparent);
 }
 .ready .layer {
   opacity: 1;

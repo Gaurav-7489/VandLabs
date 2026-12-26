@@ -1,39 +1,27 @@
 import Link from "next/link";
-import { LogoMark } from "@/components/ui/Logo";
+import { LostPlane } from "@/components/lost/LostPlane";
 
 export const metadata = { title: "Page not found", robots: { index: false } };
 
+const PLACES = [["Home", "/"], ["Work", "/works"], ["Services", "/services"], ["Products", "/products"], ["Studio", "/studio"], ["Intelligence", "/intelligence"], ["About", "/about"], ["Contact", "/contact"]];
+
 export default function NotFound() {
   return (
-    <section data-theme="night" className="relative flex min-h-svh items-center overflow-hidden pb-20 pt-32">
-      <LogoMark className="pointer-events-none absolute right-[-8%] top-1/2 h-auto w-[min(90vw,760px)] -translate-y-1/2 text-accent opacity-[0.07]" />
+    <section data-hero data-ambient="0" aria-labelledby="page-title" className="relative flex min-h-svh flex-col justify-between gap-16 overflow-hidden pb-10 pt-28 md:pb-14 md:pt-36">
+      <LostPlane />
       <div className="container-x relative">
-        <p className="t-eyebrow">Error 404</p>
-        <h1 className="t-display mt-5 max-w-[14ch]">This page isn’t part of the system.</h1>
-        <p className="t-lead mt-7 max-w-[44ch] text-mute">It may have moved, or the link may be wrong. These are the places most people are looking for.</p>
-        <div className="btn-row mt-10">
-          <Link href="/" className="btn btn-primary">
-            Back to home
-          </Link>
-          <Link href="/works" className="btn btn-ghost">
-            See our work
-          </Link>
-        </div>
-        <ul className="mt-12 flex flex-wrap gap-x-8 gap-y-2 border-t border-line pt-6">
-          {[
-            ["Services", "/services"],
-            ["Products", "/products"],
-            ["About", "/about"],
-            ["Contact", "/contact"],
-          ].map(([l, h]) => (
-            <li key={h}>
-              <Link href={h} className="text-link">
-                {l} <span className="arrow" aria-hidden>↗</span>
-              </Link>
+        <h1 id="page-title" className="t-hero hero-in max-w-[8ch]" style={{ ["--i" as string]: 1 }}>This page isn’t here.</h1>
+        <p className="t-lead hero-in mt-7 max-w-[34ch]" style={{ ["--i" as string]: 2 }}>It may have moved, or the link may be wrong (error 404). Our plane is still looking. These pages are easy to find:</p>
+      </div>
+      <nav aria-label="All pages" className="container-x relative">
+        <ul className="grid grid-cols-2 gap-x-6 gap-y-1 md:grid-cols-4">
+          {PLACES.map(([label, href], i) => (
+            <li key={href} className="hero-in" style={{ ["--i" as string]: 3 + i * 0.5 }}>
+              <Link href={href} className="t-h2 inline-block py-2 hover:text-accent"><span className="link-underline">{label}</span></Link>
             </li>
           ))}
         </ul>
-      </div>
+      </nav>
     </section>
   );
 }

@@ -1,0 +1,174 @@
+/* What happens to a letter here (Desk.tsx). Without the scene everything has already happened: every variable is 1. */
+.table {
+  position: absolute;
+  inset: 0;
+}
+.paper {
+  --sheet: #ffffff;
+  --ink: #0c1230;
+  --red: #d3121a;
+  position: absolute;
+  display: flex;
+  flex-direction: column;
+  width: var(--wide);
+  height: calc(var(--wide) * 1.294);
+  padding: calc(var(--wide) * 0.085);
+  background: var(--sheet);
+  color: var(--ink);
+  font-size: calc(var(--wide) * 0.0435);
+  line-height: 1.5;
+  letter-spacing: -0.024em;
+  box-shadow: 0 1px 1px rgb(20 40 110 / 0.12), 0 2rem 4rem -1.25rem rgb(20 46 130 / 0.36);
+}
+:global(html:not(.light)) .paper {
+  --sheet: #edeff5;
+  box-shadow: 0 2.5rem 6rem -1rem rgb(30 70 200 / 0.3);
+}
+.desk {
+  --wide: min(39vw, 63svh, 44rem);
+}
+.letter {
+  right: calc(var(--side) + var(--wide) * 0.1);
+  top: calc(50% - var(--wide) * 0.6);
+  transform: rotate(-2.2deg) translate(calc(var(--plan, 1) * -9%), calc(var(--plan, 1) * -7%));
+}
+.which {
+  margin-bottom: 1.4em;
+  font-size: 0.72em;
+  line-height: 1.3;
+  letter-spacing: -0.01em;
+  color: #59628b;
+}
+.hello {
+  margin-bottom: 0.4em;
+  font-size: 1.4em;
+  font-weight: 620;
+  line-height: 1.2;
+  letter-spacing: -0.042em;
+}
+.own {
+  white-space: pre-line;
+  overflow-wrap: anywhere;
+}
+.letter mark {
+  background: linear-gradient(var(--red) 0 0) 0 96% / calc(var(--read, 1) * 100%) 0.12em no-repeat;
+  color: inherit;
+}
+.notes {
+  display: grid;
+  align-content: end;
+  justify-items: start;
+  gap: 0.5em;
+  flex: 1;
+  transform: rotate(-3deg);
+  transform-origin: 0 100%;
+}
+.notes svg,
+.yours svg {
+  height: calc(var(--wide) * 0.077);
+  overflow: visible;
+  fill: none;
+  stroke: var(--red);
+  stroke-width: 5.5;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+.notes path,
+.yours path {
+  stroke-dasharray: 1;
+  stroke-dashoffset: calc(1 - var(--k));
+  opacity: calc(var(--k) * 200);
+}
+.notes svg:nth-child(1) {
+  --k: var(--ask0, 1);
+}
+.notes svg:nth-child(2) {
+  --k: var(--ask1, 1);
+  margin-left: 4%;
+}
+.notes svg:nth-child(3) {
+  --k: var(--ask2, 1);
+  margin-left: 9%;
+}
+.plan {
+  right: calc(var(--side) - var(--wide) * 0.02);
+  top: calc(50% - var(--wide) * 0.5);
+  transform: translateY(calc((1 - var(--plan, 1)) * 115svh)) rotate(calc(9deg - var(--plan, 1) * 6.6deg));
+}
+.plan .hello {
+  margin-bottom: 0.7em;
+  font-size: 2em;
+}
+.plan dl {
+  display: grid;
+}
+.plan dl > div {
+  display: grid;
+  grid-template-columns: 0.42fr 1fr;
+  gap: 0.6em;
+  padding-block: 0.85em;
+  background: linear-gradient(rgb(12 18 48 / 0.3) 0 0) 0 0 / calc(var(--k) * 100%) 1.5px no-repeat;
+}
+.plan dt {
+  font-weight: 620;
+}
+.plan dd {
+  line-height: 1.35;
+}
+.plan dt,
+.plan dd {
+  opacity: var(--k);
+  transform: translateY(calc((1 - var(--k)) * 0.7em));
+}
+.yours {
+  --k: var(--yours, 1);
+  position: relative;
+  margin-top: auto;
+  padding-left: 1.2em;
+}
+.yours::before,
+.yours::after {
+  content: "";
+  position: absolute;
+  left: 0;
+  bottom: 0.45em;
+  width: 80%;
+  height: 1.5px;
+  background: rgb(12 18 48 / 0.45);
+}
+.yours::before {
+  bottom: 0.75em;
+  width: 0.62em;
+  height: 0.62em;
+  background: linear-gradient(45deg, transparent 43%, var(--red) 0 57%, transparent 0), linear-gradient(-45deg, transparent 43%, var(--red) 0 57%, transparent 0);
+}
+.yours svg {
+  stroke: #1a45c2;
+}
+@media (max-aspect-ratio: 1/1) {
+  .desk {
+    --wide: min(74vw, 42svh, 34rem);
+  }
+  .letter {
+    right: auto;
+    left: calc(50% - var(--wide) * 0.54);
+    top: 5.75rem;
+  }
+  .plan {
+    right: auto;
+    left: calc(50% - var(--wide) * 0.42);
+    top: calc(5.75rem + var(--wide) * 0.1);
+    transform: translateX(calc((1 - var(--plan, 1)) * 105vw)) rotate(calc(9deg - var(--plan, 1) * 6.6deg)); /* from the side: the words are below */
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .desk {
+    display: flex;
+    flex-direction: column;
+    padding-top: 6rem;
+  }
+  .table {
+    position: relative;
+    height: calc(var(--wide) * 1.6);
+  }
+}

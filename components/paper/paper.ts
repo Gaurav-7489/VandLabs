@@ -4,7 +4,7 @@ import { FULL, H, W, creases, triangles, type Folds } from "./folds";
 export { THREE };
 export type Pose = { x?: number; y?: number; z?: number; rx?: number; ry?: number; rz?: number; scale?: number };
 /** What is printed: three layers that can appear one after the other. Red channel: lines, green: type, blue: the brand's red. */
-export type Show = { lines: number; type: number; art: number };
+export type Show = { lines: number; type: number; art: number; /** how strong the lines are */ pen?: number };
 /** The height of the world that the camera sees at the depth of the sheet. */
 export const TALL = 16;
 const FOV = 30, FAR = TALL / 2 / Math.tan((FOV * Math.PI) / 360);
@@ -35,20 +35,20 @@ export function makePaper(canvas: HTMLCanvasElement, night: boolean) {
   blank.width = blank.height = 4;
   const print = new THREE.CanvasTexture(blank);
   print.anisotropy = 8;
-  const u = { uPrint: { value: print }, uShow: { value: new THREE.Vector3() }, uInk: { value: new THREE.Color() }, uLine: { value: new THREE.Color() }, uRed: { value: new THREE.Color() } };
+  const u = { uPrint: { value: print }, uShow: { value: new THREE.Vector3() }, uPen: { value: 0.55 }, uInk: { value: new THREE.Color() }, uLine: { value: new THREE.Color() }, uRed: { value: new THREE.Color() } };
   const front = new THREE.MeshLambertMaterial({ side: THREE.FrontSide, shadowSide: THREE.DoubleSide });
   front.onBeforeCompile = (s) => {
     Object.assign(s.uniforms, u);
     s.vertexShader = s.vertexShader.replace("void main() {", "varying vec2 vSheet;\nvoid main() {\n  vSheet = uv;");
     s.fragmentShader = s.fragmentShader
-      .replace("void main() {", "varying vec2 vSheet;\nuniform sampler2D uPrint;\nuniform vec3 uShow, uInk, uLine, uRed;\nvoid main() {")
+      .replace("void main() {", "varying vec2 vSheet;\nuniform sampler2D uPrint;\nuniform vec3 uShow, uInk, uLine, uRed;\nuniform float uPen;\nvoid main() {")
       .replace("#include <map_fragment>", `
         vec3 p = texture2D(uPrint, vSheet).rgb;
         float down = 1. - vSheet.y;
         float lines = p.r * smoothstep(0., .12, uShow.x * 1.14 - (vSheet.x + down) * .5);
         float type = p.g * smoothstep(0., .05, uShow.y * 1.25 - down - vSheet.x * .18);
         float art = p.b * smoothstep(0., .03, uShow.z * 1.05 - vSheet.y);
-        diffuseColor.rgb = mix(diffuseColor.rgb, uLine, lines * .55);
+        diffuseColor.rgb = mix(diffuseColor.rgb, uLine, lines * uPen);
         diffuseColor.rgb = mix(diffuseColor.rgb, uRed, art);
         diffuseColor.rgb = mix(diffuseColor.rgb, uInk, type);`);
   };
@@ -108,7 +108,7 @@ export function makePaper(canvas: HTMLCanvasElement, night: boolean) {
       print.image = art;
       print.needsUpdate = true;
     },
-    show(s: Show) { u.uShow.value.set(s.lines, s.type, s.art); },
+    show(s: Show) { u.uShow.value.set(s.lines, s.type, s.art); u.uPen.value = s.pen ?? 0.55; },
     /** wave: how much a flat sheet moves in the air, t: seconds */
     fold(f: Folds, wave = 0, t = 0) {
       let i = 0;
