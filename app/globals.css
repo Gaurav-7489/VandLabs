@@ -1275,8 +1275,8 @@ html.light {
   border-color: transparent;
 }
 /* by day, pale air behind it, so ink stays readable over a dark photograph */
-html.light .nav-bar[data-over] {
-  background: linear-gradient(rgb(240 244 251 / 0.96), rgb(240 244 251 / 0.86) 65%, rgb(240 244 251 / 0));
+html.light:not([data-wordmark="large"]) .nav-bar[data-over] {
+  background: linear-gradient(rgb(240 244 251 / 0.96), rgb(240 244 251 / 0.86) 65%, rgb(240 244 251 / 0)) padding-box no-repeat;
 }
 .nav-logo {
   transition: opacity 0.45s var(--ease-out);
