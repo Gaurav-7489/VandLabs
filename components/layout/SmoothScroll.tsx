@@ -29,8 +29,8 @@ export function SmoothScroll() {
     const touchOnly = window.matchMedia("(hover: none) and (pointer: coarse)").matches;
     if (reduce || touchOnly) return;
 
-    // the page goes exactly as far as the wheel asks, at the normal speed, with its steps smoothed out
-    const lenis = new Lenis({ lerp: 0.115, wheelMultiplier: 1, smoothWheel: true, syncTouch: false });
+    // the page goes exactly as far as the wheel asks; each step glides to rest instead of stopping
+    const lenis = new Lenis({ lerp: 0.085, wheelMultiplier: 1, smoothWheel: true, syncTouch: false });
     (window as unknown as { __lenis?: Lenis }).__lenis = lenis;
     lenis.on("scroll", ScrollTrigger.update);
     const tick = (time: number) => lenis.raf(time * 1000);

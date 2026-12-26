@@ -281,10 +281,10 @@ export function NewarkMap({ near, leave, pointer, low, light }: { near: RefObjec
           <Html key={l.text} position={[l.at[0], l.at[1], l.city ? 10 : 120]} zIndexRange={[20, 0]} style={{ pointerEvents: "none" }}>
             <span
               ref={(el) => { labels.current[i] = el; }}
-              className={`absolute bottom-0 left-0 items-center gap-2 whitespace-nowrap text-[13px] font-medium leading-none tracking-[-0.01em] ${light ? "text-[#14161b] [text-shadow:0_0_8px_#eef2fa,0_0_3px_#eef2fa,0_0_2px_#eef2fa]" : "text-white [text-shadow:0_0_8px_#03060f,0_0_3px_#03060f]"} ${l.wide ? "hidden lg:flex" : "flex"}`}
+              className={`absolute bottom-0 left-0 items-center gap-2 whitespace-nowrap text-[13px] font-medium leading-none tracking-[-0.01em] ${light ? "text-[#0c1230] [text-shadow:0_0_8px_#eef2fa,0_0_3px_#eef2fa,0_0_2px_#eef2fa]" : "text-white [text-shadow:0_0_8px_#03060f,0_0_3px_#03060f]"} ${l.wide ? "hidden lg:flex" : "flex"}`}
               style={{ opacity: 0, transition: "opacity .25s" }}
             >
-              <span className={`size-1.5 shrink-0 rounded-full ${l.city ? "bg-signal" : light ? "bg-[#14161b]" : "bg-white"}`} />
+              <span className={`size-1.5 shrink-0 rounded-full ${l.city ? "bg-signal" : light ? "bg-[#0c1230]" : "bg-white"}`} />
               {l.text}
             </span>
           </Html>

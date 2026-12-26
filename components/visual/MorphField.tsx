@@ -307,7 +307,7 @@ export function MorphField({ shape, label, className = ""} : { shape: Shape; lab
       const next = W < 520 ? 620 : modest ? 1000 : W > 700 ? 2100 : 1300;
       const cs = getComputedStyle(el);
       const light = document.documentElement.classList.contains("light");
-      colours = [cs.color, light ? "#2b5fdc" : "#7fa8ff", cs.getPropertyValue("--color-signal").trim() || "#f63131"];
+      colours = [cs.color, light ? "#1a55f5" : "#7fa8ff", cs.getPropertyValue("--color-signal").trim() || "#f63131"];
       if (next !== n) {
         n = next;
         [x, y, vx, vy, a, s, at] = Array.from({ length: 7 }, () => new Float32Array(n));

@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useRef, type RefObject } from "react";
+import { follow } from "@/lib/follow";
 import styles from "./LiquidIntro.module.css";
 
 // public/images/tunnel/atlas.webp: 24 photographs from the studio's work, 6 × 4 cells of 4:3
@@ -97,7 +98,7 @@ vec2 node(vec2 id) { return (id + 0.5 + (hash2(id + 3.0) - 0.5) * 0.8 + 0.05 * s
 
 vec3 atlas(sampler2D tex, float idx, vec2 uv) {
   vec2 cell = vec2(mod(idx, ${ATLAS.cols}.0), floor(idx / ${ATLAS.cols}.0));
-  return textureLod(tex, (cell + clamp(vec2(uv.x, 1.0 - uv.y), 0.006, 0.994)) / vec2(${ATLAS.cols}.0, ${ATLAS.rows}.0), 0.6).rgb;
+  return textureLod(tex, (cell + clamp(vec2(uv.x, 1.0 - uv.y), 0.006, 0.994)) / vec2(${ATLAS.cols}.0, ${ATLAS.rows}.0), 0.0).rgb;
 }
 
 /* A loose wall of pictures. scatter 0..1 re-draws them as points, gone 0..1 thins the points out.
@@ -138,7 +139,7 @@ vec4 plates(sampler2D tex, vec2 r, float seed, float form, float scatter, float 
       if (uLight > 0.5) {
         // ink on paper: the darker the patch, the larger its dot
         dot_ = (1.0 - smoothstep(-px, px, length(r - at) - cell * 0.66 * sqrt(1.0 - luma * 0.85))) * keep;
-        points = mix(behind, mix(vec3(0.07, 0.17, 0.56), vec3(0.40, 0.56, 0.95), luma), dot_);
+        points = mix(behind, mix(vec3(0.03, 0.13, 0.62), vec3(0.20, 0.45, 1.0), luma), dot_);
       }
       // by day a hairline keeps a white screen from dissolving into pale water
       photo = mix(photo, vec3(0.45, 0.55, 0.75), uLight * 0.5 * smoothstep(-2.5 * px, -1.0 * px, max(d.x, d.y)));
@@ -171,10 +172,10 @@ void main() {
   col += vec3(0.52, 0.72, 1.0) * spec * 0.34;
   col *= mix(1.0, 0.34, smoothstep(0.45, 1.25, length(p * vec2(0.72, 1.0))));
   if (uLight > 0.5) {
-    col = mix(vec3(0.70, 0.79, 0.95), vec3(0.965, 0.977, 0.998), smoothstep(0.30, 0.98, diffuse));
-    col = mix(col, vec3(0.42, 0.59, 0.94), smoothstep(0.55, 0.95, h) * (1.0 - diffuse) * 0.9);
+    col = mix(vec3(0.42, 0.61, 1.0), vec3(0.90, 0.945, 1.0), smoothstep(0.30, 0.98, diffuse));
+    col = mix(col, vec3(0.10, 0.34, 0.95), smoothstep(0.50, 0.95, h) * (1.0 - diffuse) * 1.0);
     col += vec3(1.0) * spec * 0.35;
-    col = mix(col, vec3(0.933, 0.949, 0.980), clamp(smoothstep(0.35, 1.15, length(p * vec2(0.72, 1.0))) * 0.75 + 0.45 * uForm + 0.3 * uData, 0.0, 1.0));
+    col = mix(col, vec3(0.875, 0.922, 1.0), clamp(smoothstep(0.35, 1.15, length(p * vec2(0.72, 1.0))) * 0.45 + 0.34 * uForm + 0.26 * uData, 0.0, 1.0));
   } else
   // the water goes still and dark as the work takes the stage
   col *= 1.0 - 0.52 * uForm - 0.26 * uData;
@@ -186,10 +187,11 @@ void main() {
   float glow = 0.0;
   if (uForm > 0.001 && uData < 0.999) {
     float under = 1.0 - smoothstep(0.35, 1.0, uForm);
-    // by day the wall stands further right, off the words; at night it falls away into the dark behind them
-    vec2 aside = vec2(uLight * wide * 0.06, 0.0);
-    vec2 clear = uLight * wide > 0.5 ? vec2(-0.17 * asp, -0.05) - aside : vec2(-9.0);
-    vec4 work = plates(uAtlas, q - aside + n.xy * (0.02 + 0.20 * under), 11.0, uForm, smoothstep(0.0, 0.55, uData), smoothstep(0.35, 0.95, uData), clear, col, glow);
+    // the same wall in both themes. At night it falls into the dark behind the words; by day it goes
+    // to ink points there, and the points give way to the water
+    vec2 off = (p - vec2(-0.5 * asp, -0.40)) / vec2(0.44 * max(asp, 0.9), 0.36);
+    float words = uLight * wide * (1.0 - smoothstep(0.62, 1.08, length(off)));
+    vec4 work = plates(uAtlas, q + n.xy * (0.02 + 0.20 * under), 11.0, uForm, max(smoothstep(0.0, 0.55, uData), smoothstep(0.0, 0.45, words)), max(smoothstep(0.35, 0.95, uData), smoothstep(0.25, 0.95, words)), vec2(-9.0), col, glow);
     // the surface still catches light over a plate that has not quite come up
     work.rgb += vec3(0.45, 0.66, 1.0) * spec * under * 0.6;
     col = mix(col, work.rgb, work.a);
@@ -223,7 +225,7 @@ void main() {
     }
     vec3 light = vec3(0.20, 0.42, 1.0) * lines * 0.42 + vec3(0.72, 0.84, 1.0) * nodes + vec3(0.62, 0.80, 1.0) * pulses * 0.95;
     if (uLight > 0.5) {
-      col = mix(col, vec3(0.30, 0.48, 0.90), clamp(lines * 0.55 * reach * web, 0.0, 1.0));
+      col = mix(col, vec3(0.12, 0.34, 0.95), clamp(lines * 0.7 * reach * web, 0.0, 1.0));
       col = mix(col, vec3(0.06, 0.15, 0.52), clamp((nodes + pulses) * reach * web, 0.0, 1.0));
     } else col += light * reach * web;
   }
@@ -440,9 +442,10 @@ export function LiquidIntro({ progress, active, low, webgl }: { progress: RefObj
       prev = now;
       const raw = progress.current ?? 0;
       // the picture follows the scroll with a little weight, so wheel steps glide instead of jump
-      eased += (raw - eased) * (1 - Math.exp(-dt * 4.5));
+      eased = follow(eased, raw, dt, 3.6, 0.3);
 
-      const next = STAGES.filter((s) => raw >= s).length;
+      // the words keep to the picture, not to the wheel
+      const next = STAGES.filter((s) => eased >= s).length;
       if (next !== stage) {
         stage = next;
         root.current?.setAttribute("data-stage", String(next));

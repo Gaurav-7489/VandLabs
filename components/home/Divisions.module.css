@@ -136,3 +136,7 @@
     display: none;
   }
 }
+
+:global(html.light) .day img {
+  filter: saturate(1.2) contrast(1.04);
+}

@@ -58,3 +58,7 @@
   .street { animation: none; }
   .place { transition: none; }
 }
+
+:global(html.light) .street {
+  filter: saturate(1.35) contrast(1.05);
+}

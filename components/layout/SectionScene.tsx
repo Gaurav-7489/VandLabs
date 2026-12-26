@@ -459,8 +459,8 @@ export function SectionScene() {
       const cs = getComputedStyle(document.documentElement);
       const light = document.documentElement.classList.contains("light");
       ink = light ? 1.55 : 1;
-      fg = light ? "#1b2c52" : "#e9efff";
-      blue = light ? "#2b5fdc" : "#7fa8ff";
+      fg = light ? "#12297d" : "#e9efff";
+      blue = light ? "#1a55f5" : "#7fa8ff";
       accent = cs.getPropertyValue("--color-accent").trim() || accent;
     };
     const setup = () => {

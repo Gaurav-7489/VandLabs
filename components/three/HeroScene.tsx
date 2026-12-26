@@ -57,7 +57,7 @@ void main() {
 }`;
 
 const NIGHT = { mark: ["#d9d9d9", "#8c8c8c", "#ffffff"], lattice: "#595959", orbit: "#bfbfbf" };
-const DAY = { mark: ["#14161b", "#1d3f9e", "#0b1230"], lattice: "#6f92dc", orbit: "#1d3f9e" };
+const DAY = { mark: ["#0c1230", "#1a4fe0", "#12297d"], lattice: "#4d80f5", orbit: "#1a4fe0" };
 const SIGNAL = "#f63131";
 
 function build(count: number, light: boolean) {

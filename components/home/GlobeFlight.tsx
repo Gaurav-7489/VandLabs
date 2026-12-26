@@ -8,10 +8,10 @@ import { usePointer, useSceneGate } from "@/components/three/gate";
 import { APPROACH, LiquidIntro } from "@/components/home/LiquidIntro";
 import styles from "./GlobeFlight.module.css";
 
-// The whole section, its pinned screen included, is 500svh (420svh on phones; .track in the module), so
+// The whole section, its pinned screen included, is 660svh (540svh on phones; .track in the module), so
 // every scene is held long enough to be read, and Guide offers a way past all of them.
 // This is the share of the scrolling that belongs to the opening; the rest is the city and the flight.
-const INTRO_END = 0.48;
+const INTRO_END = 0.5;
 
 /** A read-only view of a 0–1 progress ref, remapped to the part between from and to. */
 function slice(source: RefObject<number>, from: number, to: number): RefObject<number> {

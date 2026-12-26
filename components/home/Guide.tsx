@@ -45,10 +45,12 @@ export function Guide() {
     const ask = () => { if (!raf) raf = requestAnimationFrame(read); };
     read();
     window.addEventListener("scroll", ask, { passive: true });
+    window.addEventListener("vl:tone", ask);
     window.addEventListener("resize", ask);
     return () => {
       cancelAnimationFrame(raf);
       window.removeEventListener("scroll", ask);
+      window.removeEventListener("vl:tone", ask);
       window.removeEventListener("resize", ask);
     };
   }, []);

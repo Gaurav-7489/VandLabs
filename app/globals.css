@@ -63,20 +63,21 @@ html.theme-switching {
   transition: none !important;
 }
 
-/* Day mode: the exact inverse. */
+/* Day mode: its own palette. White carries a clear blue light and the ink is a deep navy, so the page
+   reads as rich as the black one instead of grey. */
 html.light {
-  --color-ink: #f6f7f9;
-  --color-ink-2: #eceef2;
-  --color-ink-3: #dfe2e8;
-  --color-fg: #14161b;
-  --color-mute: #4a4f5a;
-  --color-soft: #626873;
-  --color-line: rgb(20 22 27 / 0.11);
-  --color-line-2: rgb(20 22 27 / 0.26);
-  --color-accent: #c8221f;
+  --color-ink: #f1f5ff;
+  --color-ink-2: #e3ebfd;
+  --color-ink-3: #d0dcf8;
+  --color-fg: #0c1230;
+  --color-mute: #37406a;
+  --color-soft: #525c86;
+  --color-line: rgb(12 18 48 / 0.11);
+  --color-line-2: rgb(12 18 48 / 0.26);
+  --color-accent: #d3121a;
   --color-accent-ink: #ffffff;
-  --color-signal: #c8221f;
-  --color-dim: #626873;
+  --color-signal: #d3121a;
+  --color-dim: #525c86;
 }
 
 /*
@@ -92,10 +93,10 @@ html.light {
   color: var(--color-fg);
 }
 html.light [data-theme="paper"] {
-  --color-ink: #eceef2;
+  --color-ink: #e3ebfd;
   --color-ink-2: #e2e5ea;
   --color-ink-3: #d5d9e0;
-  --color-soft: #585e69;
+  --color-soft: #4a5480;
 }
 [data-theme="graphite"] {
   --color-ink: #14161a;
@@ -105,10 +106,10 @@ html.light [data-theme="paper"] {
   background-color: rgb(255 255 255 / 0.036);
 }
 html.light [data-theme="graphite"] {
-  --color-ink: #eceef2;
+  --color-ink: #e3ebfd;
   --color-ink-2: #e2e5ea;
   --color-ink-3: #d5d9e0;
-  background-color: rgb(20 22 27 / 0.045);
+  background-color: rgb(12 18 48 / 0.045);
 }
 
 main,
@@ -143,8 +144,8 @@ footer {
 }
 html.light .ambient-light {
   background:
-    radial-gradient(44% 48% at 72% 34%, rgb(70 120 220 / 0.1), rgb(70 120 220 / 0.04) 45%, transparent 100%),
-    radial-gradient(38% 42% at 22% 78%, rgb(70 120 220 / 0.07), rgb(70 120 220 / 0.03) 45%, transparent 100%);
+    radial-gradient(48% 52% at 72% 34%, rgb(38 98 255 / 0.3), rgb(38 98 255 / 0.12) 48%, transparent 100%),
+    radial-gradient(42% 46% at 22% 78%, rgb(20 74 235 / 0.22), rgb(20 74 235 / 0.085) 48%, transparent 100%);
 }
 @keyframes ambient-drift {
   from { transform: translate3d(-4%, -3%, 0); }
@@ -1276,7 +1277,7 @@ html.light {
 }
 /* by day, pale air behind it, so ink stays readable over a dark photograph */
 html.light:not([data-wordmark="large"]) .nav-bar[data-over] {
-  background: linear-gradient(rgb(240 244 251 / 0.96), rgb(240 244 251 / 0.86) 65%, rgb(240 244 251 / 0)) padding-box no-repeat;
+  background: linear-gradient(rgb(232 240 255 / 0.96), rgb(232 240 255 / 0.86) 65%, rgb(232 240 255 / 0)) padding-box no-repeat;
 }
 .nav-logo {
   transition: opacity 0.45s var(--ease-out);
@@ -1538,7 +1539,7 @@ html[data-welcome="ready"] .vl-welcome-choices, html[data-welcome="leaving"] .vl
 .vl-solid {
   position: absolute; inset: -0.2em -0.12em; padding: 0.2em 0.12em; color: #fff; clip-path: inset(100% 0 0 0);
 }
-html.light .vl-solid { color: #14161b; }
+html.light .vl-solid { color: #0c1230; }
 html[data-welcome="leaving"] .vl-solid { clip-path: inset(0); transition: clip-path .75s calc(var(--i) * 40ms) var(--ease-in-out-quart); }
 html[data-welcome="leaving"] .vl-letter { color: transparent; transition: color .3s; }
 html[data-welcome="leaving"] .vl-window { opacity: 0; transition: opacity .2s calc(.72s + var(--i) * 40ms); }
@@ -1687,11 +1688,11 @@ html:not(.light) .dv-room {
   background-color: #13151a;
 }
 html.light .tones[data-surface="paper"] {
-  --color-ink: #eceef2;
+  --color-ink: #e3ebfd;
   --color-ink-2: #e2e5ea;
   --color-ink-3: #d5d9e0;
-  --color-soft: #585e69;
-  background-color: #eceef2;
+  --color-soft: #4a5480;
+  background-color: #e3ebfd;
 }
 html.theme-switching .tones {
   transition: none;
@@ -1735,6 +1736,6 @@ html.theme-switching .tones {
 }
 
 /* The product picture by day: the same room in white, dark type (components/home/ProductPreview.tsx) */
-html.light .product-room { background: #e3e9f4; color: #14161b; }
-html.light .product-room > .product-scene { opacity: 0.32; filter: grayscale(1) brightness(1.5); }
-html.light .product-room > .product-air { background: linear-gradient(to bottom, rgb(240 244 251 / 0.9), rgb(214 225 246 / 0.55) 55%, rgb(240 244 251 / 0.9)); }
+html.light .product-room { background: #e3e9f4; color: #0c1230; }
+html.light .product-room > .product-scene { opacity: 0.5; filter: saturate(1.2) brightness(1.35); }
+html.light .product-room > .product-air { background: linear-gradient(to bottom, rgb(232 240 255 / 0.9), rgb(214 225 246 / 0.55) 55%, rgb(232 240 255 / 0.9)); }

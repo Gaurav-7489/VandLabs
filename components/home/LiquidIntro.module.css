@@ -19,10 +19,10 @@
 
 /* the day version: pale water, and ink */
 :global(html.light) .root {
-  --word: #14161b;
-  --under: 238 242 250;
-  --node: #2b5fdc;
-  background: radial-gradient(90% 80% at 60% 30%, #f7f9fe, #dfe8f8 60%, #eef2fa);
+  --word: #0c1230;
+  --under: 224 236 255;
+  --node: #1a55f5;
+  background: radial-gradient(90% 80% at 60% 30%, #eef4ff, #b9d0ff 60%, #dfebff);
 }
 
 /* carries the words where they cross the picture */

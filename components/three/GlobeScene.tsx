@@ -60,7 +60,7 @@ void main() {
   col += vec3(0.85, 0.88, 1.0) * pow(s, 8.0) * 0.22;
   col = mix(col, vec3(0.0020, 0.0024, 0.0040), uSpace);
   // the day version of the climb: a pale sky over the city, clear blue, then space
-  vec3 pale = mix(vec3(0.86, 0.90, 0.97), vec3(0.74, 0.83, 0.97), smoothstep(-0.1, 0.6, h));
+  vec3 pale = mix(vec3(0.82, 0.90, 1.0), vec3(0.52, 0.72, 1.0), smoothstep(-0.1, 0.6, h));
   vec3 blue = mix(vec3(0.42, 0.64, 1.0), vec3(0.16, 0.38, 0.95), smoothstep(-0.3, 0.6, h));
   col = mix(mix(col, blue, smoothstep(0.0, 0.5, uDay)), pale, smoothstep(0.4, 1.0, uDay));
   gl_FragColor = vec4(col, 1.0);
@@ -166,7 +166,8 @@ void main() {
   col += mix(vec3(0.02, 0.04, 0.1), vec3(0.35, 0.6, 1.0), dayMix) * f * 0.9;
   if (uLight > 0.5) {
     // full daylight: no night side, softer oceans, and the air at the edge melts into the pale sky
-    vec3 land = pow(texture2D(uDay, vUv).rgb, vec3(0.62)) * vec3(0.92, 0.94, 0.84);
+    vec3 land = pow(texture2D(uDay, vUv).rgb, vec3(0.66));
+    land = max(mix(vec3(dot(land, vec3(0.2126, 0.7152, 0.0722))), land, 1.75), 0.0) * vec3(0.94, 1.0, 0.82);
     land = mix(land, vec3(0.05, 0.19, 0.60), texture2D(uSpec, vUv).r * 0.86);
     col = land * (1.05 + 0.85 * smoothstep(-0.5, 0.9, d)) + vec3(0.015, 0.03, 0.06);
     col += vec3(1.0) * pow(max(dot(n, h), 0.0), 60.0) * texture2D(uSpec, vUv).r * 0.16;
@@ -276,7 +277,7 @@ function Marker({ place, show, light }: { place: Place; show: { current: number 
         <ringGeometry args={[0.05, 0.062, 48]} />
       </mesh>
       <Html position={[0, 0, 0.02]} zIndexRange={[20, 0]} style={{ pointerEvents: "none" }}>
-        <div ref={label} className={`ml-7 -mt-3 whitespace-nowrap ${light ? "bg-[#f6f7f9]/90 px-3 py-2 text-[#14161b]" : "text-white"}`} style={{ opacity: 0, transition: "opacity .2s" }}>
+        <div ref={label} className={`ml-7 -mt-3 whitespace-nowrap ${light ? "bg-[#f1f5ff]/90 px-3 py-2 text-[#0c1230]" : "text-white"}`} style={{ opacity: 0, transition: "opacity .2s" }}>
           <p className="text-[15px] font-semibold leading-none tracking-[-0.01em]">{place.name}</p>
           <p className="mt-1.5 text-[13px] font-medium leading-[1.25] opacity-75 max-md:w-[8.5rem] max-md:whitespace-normal">{place.detail}</p>
         </div>

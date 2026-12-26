@@ -56,7 +56,7 @@ void main() {
   vColor = mix(deep, lit, clamp(lum * 1.15 + wave * 0.5, 0.0, 1.0));
   vAlpha = (0.30 + 0.70 * lum + 0.35 * wave) * mix(0.45, 1.0, k);
   if (uLight > 0.5) {
-    vColor = mix(vec3(0.42, 0.58, 0.95), vec3(0.03, 0.08, 0.32), smoothstep(0.16, 0.72, lum));
+    vColor = mix(vec3(0.16, 0.42, 1.0), vec3(0.015, 0.055, 0.36), smoothstep(0.16, 0.72, lum));
     vColor = mix(vColor, vec3(0.13, 0.36, 0.95), wave * 0.75);
     vAlpha = (0.62 + 0.38 * lum) * mix(0.5, 1.0, k);
   }

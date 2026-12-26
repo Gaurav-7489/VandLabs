@@ -5,7 +5,7 @@ import { flushSync } from "react-dom";
 
 const KEY = "vl-theme";
 const NIGHT = "#0b0c0f";
-const DAY = "#f6f7f9";
+const DAY = "#f1f5ff";
 
 /**
  * Runs in <head> before first paint so a saved day theme never flashes. The site is designed
