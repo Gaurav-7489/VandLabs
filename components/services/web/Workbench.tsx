@@ -10,7 +10,7 @@ const named = (w: number) => (w < 480 ? "On a phone" : w < 780 ? "On a tablet" :
 const FIELDS: { k: keyof Words; label: string; max: number }[] = [
   { k: "title", label: "Headline", max: 60 },
   { k: "line", label: "The line below it", max: 90 },
-  { k: "price", label: "A flat tyre, in dollars", max: 5 },
+  { k: "price", label: "A flat tire, in dollars", max: 5 },
 ];
 
 /** The small site again, to pull, to rewrite, and to compare with what it used to be. */
@@ -109,7 +109,7 @@ export function Workbench() {
                 <label key={String(t)}><input type="radio" name="bench-age" checked={old === v} onChange={() => setOld(v as boolean)} /><span>{t}</span></label>
               ))}
             </div>
-            <p>{old ? "Can you tell in three seconds what a new tyre costs?" : "The same workshop with the same facts. You know in three seconds what it does."}</p>
+            <p>{old ? "Can you tell in three seconds what a new tire costs?" : "The same workshop with the same facts. You know in three seconds what it does."}</p>
           </fieldset>
         </div>
         <p className="demo-label mt-10">Illustrative. Corner Bikes is made up.</p>

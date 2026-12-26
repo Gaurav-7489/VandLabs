@@ -81,7 +81,7 @@ export default function WorksPage() {
         <div className="container-x grid gap-6 pb-16 pt-32 md:pb-24 md:pt-52 lg:grid-cols-12">
           <SplitHeading as="h2" id="sites" className="t-section lg:col-span-7" text="Every business gets its own world." />
           <Reveal as="p" delay={0.12} className="t-lead text-mute lg:col-span-4 lg:col-start-9 lg:self-end">
-            Six websites, each in its own colours. They scroll as you do.
+            Six websites, each in its own colors. They scroll as you do.
           </Reveal>
         </div>
         <SiteStack />

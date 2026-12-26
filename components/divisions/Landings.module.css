@@ -1,0 +1,84 @@
+/* What Studio makes, where it ends up (Landings.tsx). */
+.land {
+  padding-block: clamp(5rem, 10vw, 10rem) clamp(3rem, 6vw, 6rem);
+}
+.rows {
+  --side: max(4.5vw, calc((100vw - 1600px) / 2 + 5rem));
+  display: grid;
+  gap: clamp(5rem, 11vw, 11rem);
+  margin-top: clamp(3rem, 6vw, 6rem);
+}
+.rows li {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1.75fr);
+  align-items: center;
+  gap: 5vw;
+  padding-left: var(--side);
+}
+.rows [data-side="left"] {
+  grid-template-columns: minmax(0, 1.75fr) minmax(0, 1fr);
+  padding: 0 var(--side) 0 0;
+}
+.rows [data-side="left"] .thing {
+  order: -1;
+}
+.words h3 {
+  max-width: 7ch;
+}
+.words p {
+  max-width: 24ch;
+  margin-block: 1.1rem 1.5rem;
+  color: var(--color-mute);
+}
+.thing {
+  position: relative;
+}
+.thing[data-thing="visual-branding"] {
+  overflow: hidden;
+  border-radius: 1.25rem 0 0 1.25rem;
+}
+.thing img {
+  width: 100%;
+  height: auto;
+  aspect-ratio: 1.16;
+  object-fit: cover;
+  object-position: 100% 50%;
+}
+.window {
+  aspect-ratio: 16 / 10;
+  overflow: hidden;
+  border-radius: 0 1.25rem 1.25rem 0;
+  box-shadow: 0 0 0 1px var(--color-line);
+}
+.tool {
+  padding-right: var(--side);
+}
+.note {
+  margin-top: 3rem;
+}
+@media (max-width: 767px) {
+  .rows {
+    --side: 1.25rem;
+  }
+  .rows li,
+  .rows [data-side="left"] {
+    grid-template-columns: 1fr;
+    gap: 1.75rem;
+    padding: 0 var(--side);
+  }
+  .rows [data-side="left"] .thing {
+    order: 0;
+  }
+  .thing[data-thing="visual-branding"] {
+    margin-right: calc(var(--side) * -1);
+  }
+  .thing[data-thing="web-design-development"] {
+    margin-left: calc(var(--side) * -1);
+  }
+  .window {
+    aspect-ratio: 10 / 17;
+  }
+  .tool {
+    padding: 0;
+  }
+}

@@ -1,0 +1,53 @@
+/* The way to the other half (OtherHalf.tsx). */
+.other {
+  padding-block: clamp(3rem, 6vw, 6rem) clamp(5rem, 10vw, 10rem);
+}
+.link {
+  position: relative;
+  display: flex;
+  align-items: center;
+  min-height: min(92svh, 56rem);
+}
+.picture {
+  position: absolute;
+  inset: 0 0 0 36%;
+  display: grid;
+  place-items: center;
+  -webkit-mask: radial-gradient(closest-side, #000 62%, transparent);
+  mask: radial-gradient(closest-side, #000 62%, transparent);
+}
+.picture img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  transition: scale 1.4s var(--ease-out);
+}
+.words {
+  position: relative;
+  display: grid;
+  gap: 2.25rem;
+  justify-items: start;
+  width: 100%;
+}
+@media (hover: hover) {
+  .link:hover img {
+    scale: 1.035;
+  }
+}
+@media (max-width: 767px) {
+  .link {
+    display: block;
+    min-height: 0;
+  }
+  .picture {
+    position: relative;
+    inset: auto;
+    height: 82vw;
+    margin-bottom: 1.5rem;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .picture img {
+    transition: none;
+  }
+}

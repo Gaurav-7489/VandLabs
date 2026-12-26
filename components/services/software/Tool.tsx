@@ -8,7 +8,7 @@ import styles from "./Tool.module.css";
    when an order moves. The opening scene builds it; the reader then uses it. Every name and number is invented. */
 
 export const COLUMNS = ["New", "In work", "Ready", "Sent"];
-const OTHERS = [["Mill Street Deli", "12 boxes", "Thursday"], ["Rosa’s Kitchen", "40 boxes", "Today"], ["Corner Bar", "8 boxes", "Thursday"], ["Harbour Canteen", "60 boxes", "Yesterday"]];
+const OTHERS = [["Mill Street Deli", "12 boxes", "Thursday"], ["Rosa’s Kitchen", "40 boxes", "Today"], ["Corner Bar", "8 boxes", "Thursday"], ["Harbor Canteen", "60 boxes", "Yesterday"]];
 const SHELF = 140, TAKEN = 24;
 
 /** One order. Everything on it is sized by its own width, so the same card can be large in the scene and small on the board. */

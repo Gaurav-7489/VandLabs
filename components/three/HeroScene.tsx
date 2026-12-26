@@ -176,7 +176,7 @@ export default function HeroScene({
       low={low}
       className="absolute inset-0"
       camera={{ position: [0, 0, 10.5], fov: 38 }}
-      label="Scattered points organising into the VandLabs mark inside a spherical lattice, with an orbit of moving points around it."
+      label="Scattered points organizing into the VandLabs mark inside a spherical lattice, with an orbit of moving points around it."
     >
       <Structure pointer={pointer} reduced={reduced} low={low} light={light} />
     </SceneCanvas>

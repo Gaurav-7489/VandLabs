@@ -1,0 +1,130 @@
+/* One sheet of paper, from blank to gone (StudioScene.tsx). Also used by the opening of Intelligence. */
+.track {
+  position: relative;
+  height: calc((var(--screens) + 1) * 100svh);
+}
+.stage {
+  --side: max(4.5vw, calc((100vw - 1600px) / 2 + 5rem));
+  position: sticky;
+  top: 0;
+  height: 100svh;
+  min-height: 340px;
+  overflow: hidden;
+  overflow: clip;
+}
+.canvas {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  opacity: 0;
+}
+/* a still picture where the scene can't run */
+.flat {
+  display: none;
+  position: absolute;
+  inset: 12svh 0 12svh 38%;
+}
+.flat img {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+}
+.stage[data-flat] .flat {
+  display: block;
+}
+.intro {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+}
+.steps {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
+.steps li {
+  position: absolute;
+  left: var(--side);
+  bottom: 13svh;
+  width: min(36vw, 38rem);
+  opacity: 0;
+}
+.steps h2 {
+  max-width: 10ch;
+}
+.steps p {
+  max-width: 28ch;
+  margin-top: 1.2rem;
+}
+@media (max-aspect-ratio: 1/1) {
+  .stage {
+    --side: 1.25rem;
+  }
+  .flat {
+    inset: 5rem 0 46svh;
+  }
+  .steps li {
+    right: var(--side);
+    bottom: 7rem;
+    width: auto;
+  }
+  .steps h2 {
+    max-width: 12ch;
+  }
+  .steps p {
+    max-width: 32ch;
+    margin-top: 0.7rem;
+  }
+}
+
+/* read as a page */
+@media (prefers-reduced-motion: reduce) {
+  .track,
+  .stage {
+    height: auto;
+  }
+  .stage {
+    position: relative;
+    overflow: visible;
+  }
+  .canvas {
+    display: none;
+  }
+  .flat {
+    display: block;
+    height: 76svh;
+    inset: 12svh 0 auto 38%;
+  }
+  .intro,
+  .steps,
+  .steps li {
+    position: relative;
+    left: auto;
+    right: auto;
+    bottom: auto;
+    width: auto;
+    opacity: 1;
+  }
+  .intro {
+    min-height: 100svh;
+  }
+  .steps {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(16rem, 1fr));
+    gap: 3rem;
+    padding: 4rem var(--side) 5rem;
+  }
+  .steps h2 {
+    max-width: none;
+    font-size: 2.25rem;
+  }
+}
+@media (prefers-reduced-motion: reduce) and (max-aspect-ratio: 1/1) {
+  .flat {
+    inset: 5rem 0 auto;
+    height: 46svh;
+  }
+}

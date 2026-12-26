@@ -16,10 +16,15 @@ const SEEN: Record<string, { works?: string[]; products?: [slug: string, why: st
 
 export function Proof({ s }: { s: Service }) {
   const seen = SEEN[s.slug];
+  return <Seen {...seen} title={seen.works ? "Where we have done this" : "See it in our own products"} />;
+}
+
+export function Seen({ title, works, products: own }: { title: string; works?: string[]; products?: [slug: string, why: string][] }) {
+  const seen = { works, products: own };
   return (
     <section aria-labelledby="projects" className={styles.proof}>
       <div className="container-x">
-        <SplitHeading as="h2" id="projects" className="t-section max-w-[14ch]" text={seen.works ? "Where we have done this" : "See it in our own products"} />
+        <div data-stop="0.62 1.1" data-stop-small="1.01 0.5"><SplitHeading as="h2" id="projects" className="t-section max-w-[14ch]" text={title} /></div>
       </div>
       <div className={styles.row} data-many={(seen.works ?? seen.products)!.length > 1 ? "" : undefined}>
         {seen.works?.map((slug) => {

@@ -31,7 +31,7 @@ export function Bike({ className }: { className?: string }) {
   );
 }
 
-const PRICES = [["Flat tyre", ""], ["New brakes", "29"], ["Full service", "79"]];
+const PRICES = [["Flat tire", ""], ["New brakes", "29"], ["Full service", "79"]];
 
 /**
  * A small website for a made-up bicycle workshop. It lays itself out by the width it is given.
@@ -58,7 +58,7 @@ export function MiniSite({ words = WORDS, layer, style }: { words?: Words; layer
           <span key={t} className={styles.price} data-tag={i ? undefined : "h2"}><b>{t}</b><b>${i ? p : words.price}</b></span>
         ))}
       </div>
-      <div className={styles.foot} data-tag="footer"><b>Open today until 18:00</b><b>12 Corner Street</b></div>
+      <div className={styles.foot} data-tag="footer"><b>Open today until 6 pm</b><b>12 Corner Street</b></div>
     </div>
   );
 }

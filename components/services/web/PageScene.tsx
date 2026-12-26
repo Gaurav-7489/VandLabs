@@ -8,7 +8,7 @@ import styles from "./PageScene.module.css";
 const SCREENS = 4.4;
 const LAYERS = [
   { layer: "plan", word: "Structure", line: "What comes first, second and third. Decided before anything is drawn." },
-  { layer: "look", word: "Design", line: "Colour, type and pictures that feel like the business behind them." },
+  { layer: "look", word: "Design", line: "Color, type and pictures that feel like the business behind them." },
   { layer: "words", word: "Content", line: "Few words, in the right place. Your own team can change them." },
   { layer: "code", word: "Engineering", line: "Clean code, so phones, search engines and screen readers all understand it." },
 ] as const;
