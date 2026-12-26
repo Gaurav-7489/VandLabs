@@ -57,7 +57,7 @@ void main() {
 }`;
 
 const NIGHT = { mark: ["#d9d9d9", "#8c8c8c", "#ffffff"], lattice: "#595959", orbit: "#bfbfbf" };
-const DAY = { mark: ["#1a1a1a", "#000000", "#4d4d4d"], lattice: "#a6a6a6", orbit: "#333333" };
+const DAY = { mark: ["#14161b", "#1d3f9e", "#0b1230"], lattice: "#6f92dc", orbit: "#1d3f9e" };
 const SIGNAL = "#f63131";
 
 function build(count: number, light: boolean) {
@@ -98,7 +98,7 @@ function build(count: number, light: boolean) {
     const d = 2.5 + r() * 5.5;
     from.set([Math.cos(a) * d * 1.4, (r() - 0.5) * 6, Math.sin(a) * d - 2], i * 3);
     col.set([c.r, c.g, c.b], i * 3);
-    const size = kind === 0 ? 0.9 + r() * 1.1 : kind === 1 ? 0.7 : 1.3 + r() * 0.8;
+    const size = (light ? 1.5 : 1) * (kind === 0 ? 0.9 + r() * 1.1 : kind === 1 ? 0.7 : 1.3 + r() * 0.8);
     meta.set([kind === 0 ? 0.15 + r() * 0.35 : r() * 0.45, size, kind, kind === 2 ? ((i - nMark - nLattice) / nOrbit) * Math.PI * 2 : r()], i * 4);
   }
   const g = new THREE.BufferGeometry();

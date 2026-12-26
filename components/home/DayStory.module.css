@@ -20,11 +20,13 @@
   --open: 0;
   --close: 0;
   --day: 0;
+  --dark: 1;
+  --type: #fff;
   --c: calc(1 - var(--open));
   position: absolute;
   inset: 0;
   overflow: hidden;
-  color: #fff;
+  color: var(--type);
   /* a capsule in the middle of the screen, growing to its edges; at the end it draws in as a card */
   clip-path: inset(
     calc(var(--c) * 42% + var(--close) * 5%)
@@ -58,6 +60,25 @@
   background:
     linear-gradient(to top, rgb(3 6 15 / 0.82), rgb(3 6 15 / 0.42) 26%, transparent 56%),
     linear-gradient(100deg, rgb(3 6 15 / 0.62), rgb(3 6 15 / 0.24) 34%, transparent 58%);
+}
+/* the white theme: its light hours are aired with white and set in ink; dawn, dusk and night stay night */
+.air {
+  display: none;
+}
+:global(html.light) .stage {
+  --type: color-mix(in srgb, #fff calc(var(--dark) * 100%), #14161b);
+}
+:global(html.light) .shade {
+  opacity: calc(var(--open) * var(--dark));
+}
+:global(html.light) .air {
+  position: absolute;
+  inset: 0;
+  display: block;
+  opacity: calc(var(--open) * (1 - var(--dark)));
+  background:
+    linear-gradient(to top, rgb(244 247 252 / 0.95), rgb(244 247 252 / 0.6) 28%, transparent 60%),
+    linear-gradient(100deg, rgb(244 247 252 / 0.92), rgb(244 247 252 / 0.6) 32%, transparent 60%);
 }
 .copy {
   position: absolute;
@@ -108,25 +129,25 @@
 .moments li > p:last-child {
   margin-top: 0.75rem;
   max-width: 34ch;
-  color: rgb(255 255 255 / 0.86);
+  color: color-mix(in srgb, var(--type) 88%, transparent);
 }
 .rail {
   position: relative;
   height: 2px;
   margin-top: 2rem;
-  background: rgb(255 255 255 / 0.28);
+  background: color-mix(in srgb, var(--type) 28%, transparent);
 }
 .rail span {
   position: absolute;
   inset: 0;
-  background: #fff;
+  background: var(--type);
   transform: scaleX(var(--day));
   transform-origin: 0 50%;
 }
 .note {
   margin-top: 0.9rem;
   font-size: 0.875rem;
-  color: rgb(255 255 255 / 0.72);
+  color: color-mix(in srgb, var(--type) 76%, transparent);
 }
 
 @media (max-width: 767px) {

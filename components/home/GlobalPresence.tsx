@@ -1,13 +1,19 @@
 "use client";
 
+import Image from "next/image";
 import { useEffect, useState } from "react";
+import styles from "./GlobalPresence.module.css";
 
 const ZONES = [
-  { place: "Newark, DE", zone: "America/New_York", note: "Studio" },
-  { place: "Kerala", zone: "Asia/Kolkata", note: "Client" },
+  { place: "Newark, Delaware", zone: "America/New_York", note: "Our studio" },
+  { place: "Kerala, India", zone: "Asia/Kolkata", note: "Our clients" },
 ];
 
-function Clock({ zone }: { zone: string }) {
+const HOURS = ["dawn", "morning", "noon", "dusk", "night"] as const;
+const lightAt = (hour: number) => (hour < 5 || hour >= 20 ? "night" : hour < 8 ? "dawn" : hour < 11 ? "morning" : hour < 17 ? "noon" : "dusk");
+
+/** One place, now: its local time over the same street in the light it has at this hour. */
+function Now({ zone, place, note, first }: { zone: string; place: string; note: string; first: boolean }) {
   const [now, setNow] = useState<Date | null>(null);
   useEffect(() => {
     // eslint-disable-next-line react-hooks/set-state-in-effect -- the clock only exists on the client
@@ -15,22 +21,28 @@ function Clock({ zone }: { zone: string }) {
     const id = window.setInterval(() => setNow(new Date()), 30_000);
     return () => window.clearInterval(id);
   }, []);
-  const t = now ? new Intl.DateTimeFormat("en-US", { hour: "2-digit", minute: "2-digit", hour12: false, timeZone: zone }).format(now) : "--:--";
+  const time = now ? new Intl.DateTimeFormat("en-US", { hour: "2-digit", minute: "2-digit", hourCycle: "h23", timeZone: zone }).format(now) : "--:--";
+  const hour = now ? lightAt(Number(time.slice(0, 2))) : null;
   return (
-    <time className="text-[clamp(2.75rem,1.6rem+3.4vw,5rem)] font-[560] leading-none tracking-[-0.055em] tabular-nums" suppressHydrationWarning>
-      {t}
-    </time>
+    <li className={styles.place}>
+      {HOURS.map((h) => (h === hour ? <Image key={h} src={`/images/day/${h}.webp`} alt="" fill loading="eager" sizes="(min-width: 768px) 65vw, 100vw" className={styles.street} style={{ objectPosition: first ? "38% 60%" : "72% 60%" }} /> : null))}
+      <div className={styles.words}>
+        <p className="text-[17px] font-medium">{place}</p>
+        <time className={styles.time} suppressHydrationWarning>{time}</time>
+        <p className="text-[15px] opacity-85">{note}, local time</p>
+      </div>
+    </li>
   );
 }
 
 /**
- * Follows the globe flight: the human side of working across time zones, the two local times,
- * and who you actually talk to.
+ * Follows the globe flight: the human side of working across time zones. The two places stand side by
+ * side in the light each has right now, and beside them, who you actually talk to.
  */
 export function GlobalPresence() {
   return (
-    <section data-scene="wave" data-ambient="0.8" aria-labelledby="presence-title" className="py-24 md:py-36">
-      <div className="container-x grid gap-10 lg:grid-cols-12 lg:gap-6">
+    <section data-scene="wave" data-ambient="0.8" aria-labelledby="presence-title" className="pt-24 md:pt-36">
+      <div className="container-x grid gap-10 lg:grid-cols-12 lg:items-end lg:gap-6">
         <div className="lg:col-span-6">
           <h2 id="presence-title" className="t-section" data-reveal>
             One team, two time zones.
@@ -40,30 +52,19 @@ export function GlobalPresence() {
             each day.
           </p>
         </div>
-
-        <div className="lg:col-span-5 lg:col-start-8">
-          <ul className="grid grid-cols-2 gap-x-8" data-reveal>
-            {ZONES.map((z) => (
-              <li key={z.zone} className="border-t border-line-2 pt-4">
-                <p className="t-eyebrow">
-                  {z.place}, {z.note.toLowerCase()}
-                </p>
-                <p className="mt-2">
-                  <Clock zone={z.zone} />
-                </p>
-                <p className="mt-1 text-[13px] text-mute">Local time</p>
-              </li>
-            ))}
-          </ul>
-
-          <div className="mt-12" data-reveal>
-            <p className="text-[20px] font-medium leading-snug tracking-[-0.02em]">You work directly with the people designing and building your project.</p>
-            <p className="mt-2 text-[17px] leading-[1.5] text-mute">
-              The team you speak to in the first conversation is the team that designs, builds and launches the work.
-            </p>
-          </div>
+        <div className="lg:col-span-5 lg:col-start-8" data-reveal>
+          <p className="text-[20px] font-medium leading-snug tracking-[-0.02em]">You work directly with the people designing and building your project.</p>
+          <p className="mt-2 text-[17px] leading-[1.5] text-mute">
+            The team you speak to in the first conversation is the team that designs, builds and launches the work.
+          </p>
         </div>
       </div>
+      <ul className={styles.places} data-reveal>
+        {ZONES.map((z, i) => (
+          <Now key={z.zone} {...z} first={i === 0} />
+        ))}
+      </ul>
+      <p className="container-x pt-4 text-[15px] text-soft">One illustrated street, in the light each place has at this hour.</p>
     </section>
   );
 }

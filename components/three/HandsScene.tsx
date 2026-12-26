@@ -7,7 +7,7 @@
  *
  * Every point is taken from the studio's own handshake picture (public/images/handshake.webp): bright
  * skin gives many points, black gives none. On a light page the same picture is drawn the way ink would
- * draw it: points gather in the shadows and along the edges, over a soft wash, and highlights stay paper.
+ * draw it: dark points gather in the shadows and along the edges, pale ones lie over the lit skin.
  * Scroll and time only drive uniforms, never React state.
  */
 
@@ -56,11 +56,11 @@ void main() {
   vColor = mix(deep, lit, clamp(lum * 1.15 + wave * 0.5, 0.0, 1.0));
   vAlpha = (0.30 + 0.70 * lum + 0.35 * wave) * mix(0.45, 1.0, k);
   if (uLight > 0.5) {
-    vColor = mix(vec3(0.26, 0.42, 0.82), vec3(0.055, 0.11, 0.36), lum);
+    vColor = mix(vec3(0.42, 0.58, 0.95), vec3(0.03, 0.08, 0.32), smoothstep(0.16, 0.72, lum));
     vColor = mix(vColor, vec3(0.13, 0.36, 0.95), wave * 0.75);
     vAlpha = (0.62 + 0.38 * lum) * mix(0.5, 1.0, k);
   }
-  gl_PointSize = uSize * mix(0.62 + lum * 0.75 + wave * 0.45, 0.56 + lum * 0.42 + wave * 0.3, uLight) * (7.0 / -mv.z);
+  gl_PointSize = uSize * mix(0.62 + lum * 0.75 + wave * 0.45, 0.64 + lum * 0.42 + wave * 0.3, uLight) * (7.0 / -mv.z);
 }`;
 
 const frag = /* glsl */ `
@@ -71,17 +71,6 @@ void main() {
   float a = smoothstep(0.5, 0.28, d) * vAlpha;
   if (a < 0.01) discard;
   gl_FragColor = vec4(vColor, a);
-}`;
-
-const washVert = /* glsl */ `varying vec2 vUv; void main() { vUv = uv; gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0); }`;
-const washFrag = /* glsl */ `
-uniform sampler2D uMap;
-uniform float uShow;
-varying vec2 vUv;
-void main() {
-  vec4 t = texture2D(uMap, vUv); // r: light on the hands, g: where they are
-  vec3 col = mix(vec3(0.40, 0.52, 0.84), vec3(0.90, 0.935, 0.99), smoothstep(0.0, 0.85, t.r));
-  gl_FragColor = vec4(col, t.g * 0.78 * uShow);
 }`;
 
 /** Two passes of a box blur, enough to tell "inside a hand" from "outside". */
@@ -120,27 +109,18 @@ function sample(img: HTMLImageElement, count: number, light: boolean) {
   for (let i = 0; i < lum.length; i++) lum[i] = Math.min(1, (px[i * 4] * 0.5 + px[i * 4 + 1] * 0.38 + px[i * 4 + 2] * 0.12) / 150);
   // how much of a point belongs at each pixel: light itself at night, shadow and outline by day
   let weight = lum;
-  let wash: THREE.DataTexture | null = null;
   if (light) {
     const near = blur(lum, w, h, 4);
     const soft = blur(lum, w, h, 1);
     weight = new Float32Array(lum.length);
-    const tex = new Uint8Array(lum.length * 4);
     for (let i = 0; i < lum.length; i++) {
       const inside = Math.min(1, Math.max(0, (near[i] - 0.05) / 0.12));
       const gx = (soft[i + 1] ?? 0) - (soft[i - 1] ?? 0);
       const gy = (soft[i + w] ?? 0) - (soft[i - w] ?? 0);
       const edge = Math.min(1, Math.hypot(gx, gy) * 2.8);
       const shade = 1 - Math.min(1, lum[i] / (near[i] + 0.22));
-      weight[i] = Math.min(1, inside * (Math.pow(shade, 1.3) * 0.95 + 0.1) + edge * 0.7);
-      const to = ((h - 1 - ((i / w) | 0)) * w + (i % w)) * 4;
-      tex[to] = lum[i] * 255;
-      tex[to + 1] = inside * 255;
-      tex[to + 3] = 255;
+      weight[i] = Math.min(1, inside * (Math.pow(shade, 1.15) * 0.9 + 0.2) + edge * 0.6);
     }
-    wash = new THREE.DataTexture(tex, w, h);
-    wash.minFilter = wash.magFilter = THREE.LinearFilter;
-    wash.needsUpdate = true;
   }
   const r = rng(23);
   const pos = new Float32Array(count * 3);
@@ -166,28 +146,27 @@ function sample(img: HTMLImageElement, count: number, light: boolean) {
   g.setAttribute("position", new THREE.BufferAttribute(pos.slice(0, i * 3), 3));
   g.setAttribute("aFrom", new THREE.BufferAttribute(from.slice(0, i * 3), 3));
   g.setAttribute("aMeta", new THREE.BufferAttribute(meta.slice(0, i * 4), 4));
-  return { points: g, wash, ratio: h / w };
+  return g;
 }
 
 function Hands({ progress, pointer, reduced, low, light }: { progress: ProgressRef; pointer: PointerRef; reduced: boolean; low: boolean; light: boolean }) {
-  const [drawn, setDrawn] = useState<NonNullable<ReturnType<typeof sample>> | null>(null);
+  const [drawn, setDrawn] = useState<THREE.BufferGeometry | null>(null);
   const root = useRef<THREE.Group>(null);
   const meet = useRef(0);
   const started = useRef(false);
 
   useEffect(() => {
-    let made: ReturnType<typeof sample> = null;
+    let made: THREE.BufferGeometry | null = null;
     const img = new Image();
     img.decoding = "async";
     img.onload = () => {
-      made = sample(img, low ? (light ? 14000 : 11000) : 30000, light);
+      made = sample(img, light ? (low ? 20000 : 52000) : low ? 11000 : 30000, light);
       setDrawn(made);
     };
     img.src = SRC;
     return () => {
       img.onload = null;
-      made?.points.dispose();
-      made?.wash?.dispose();
+      made?.dispose();
     };
   }, [low, light]);
 
@@ -204,11 +183,6 @@ function Hands({ progress, pointer, reduced, low, light }: { progress: ProgressR
     [light],
   );
   useEffect(() => () => material.dispose(), [material]);
-  const washMaterial = useMemo(
-    () => (drawn?.wash ? new THREE.ShaderMaterial({ vertexShader: washVert, fragmentShader: washFrag, transparent: true, depthWrite: false, uniforms: { uMap: { value: drawn.wash }, uShow: { value: 0 } } }) : null),
-    [drawn],
-  );
-  useEffect(() => () => washMaterial?.dispose(), [washMaterial]);
 
   useFrame((state, dt) => {
     const u = material.uniforms;
@@ -218,8 +192,6 @@ function Hands({ progress, pointer, reduced, low, light }: { progress: ProgressR
     if (!started.current) { started.current = true; meet.current = target; }
     meet.current = reduced ? 1 : damp(meet.current, target, 3.2, dt);
     u.uMeet.value = meet.current;
-    // the wash comes up only as the points close into hands
-    if (washMaterial) washMaterial.uniforms.uShow.value = THREE.MathUtils.smoothstep(meet.current, 0.7, 1);
     u.uTime.value = reduced ? 3 : state.clock.elapsedTime;
     u.uSize.value = state.viewport.dpr * (low ? 2.5 : 2.15) * Math.min(1.25, Math.max(0.8, state.size.height / 620));
     const g = root.current;
@@ -239,12 +211,7 @@ function Hands({ progress, pointer, reduced, low, light }: { progress: ProgressR
 
   return (
     <group ref={root}>
-      {drawn && washMaterial ? (
-        <mesh material={washMaterial} position={[0, 0.02 * WIDE * drawn.ratio, -0.12]}>
-          <planeGeometry args={[WIDE, WIDE * drawn.ratio]} />
-        </mesh>
-      ) : null}
-      {drawn ? <points geometry={drawn.points} material={material} frustumCulled={false} renderOrder={1} /> : null}
+      {drawn ? <points geometry={drawn} material={material} frustumCulled={false} /> : null}
     </group>
   );
 }

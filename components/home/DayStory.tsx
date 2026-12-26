@@ -57,7 +57,11 @@ export function DayStory() {
       const i = Math.floor(at);
       const f = at - i;
       el.style.setProperty("--day", day.toFixed(4));
-      el.style.setProperty("--dark", String(i === 1 || i === 2 ? 0 : 1));
+      // how dark the picture is now (by day, the words turn to ink over its light hours)
+      const dark = i === 0 ? 1 - smooth(0.62, 0.95, f) : i === 2 ? smooth(0.62, 0.95, f) : i === 1 ? 0 : 1;
+      el.style.setProperty("--dark", dark.toFixed(3));
+      if (dark > 0.5) el.dataset.night = "";
+      else delete el.dataset.night;
       layers.current.forEach((img, k) => {
         if (img && k) img.style.opacity = String(k <= i ? 1 : k === i + 1 ? smooth(0.62, 1, f) : 0);
       });
@@ -78,7 +82,7 @@ export function DayStory() {
   }, [near, progress]);
 
   return (
-    <section ref={view} data-scene="dust" data-ambient="0.5" data-pin data-film="1" aria-labelledby="day-title">
+    <section ref={view} data-scene="dust" data-ambient="0.5" data-pin aria-labelledby="day-title">
       <div ref={track} className={styles.track}>
         <div className={styles.screen}>
           <h2 id="day-title" className={`t-section ${styles.title}`}>{dayStory.title}</h2>
@@ -100,6 +104,7 @@ export function DayStory() {
               ))}
             </div>
             <div className={styles.shade} aria-hidden />
+            <div className={styles.air} aria-hidden />
             <div className={`container-x ${styles.copy}`}>
               <p ref={clock} className={styles.clock} aria-hidden>{MOMENTS[0].at}</p>
               <ol className={styles.moments}>

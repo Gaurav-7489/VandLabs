@@ -97,25 +97,22 @@
 :global(html:not(.light)) .light {
   mix-blend-mode: lighten;
 }
-/* by day each stands in its own dark room, side by side on the light page */
+/* by day there are other pictures, made for it: the same plane and tree in white rooms, standing on
+   the page itself with only their shadows */
+.day {
+  display: none;
+}
+:global(html.light) .night {
+  display: none;
+}
+:global(html.light) .day {
+  display: inline;
+}
 :global(html.light) .picture {
-  width: auto;
-  margin: 3.5rem 0 0;
-  overflow: hidden;
-  -webkit-mask-image: none;
-  mask-image: none;
-  background: #000;
-}
-:global(html.light) .copy {
-  margin-top: 0;
-  padding-top: 2rem;
-}
-:global(html.light) .stage {
-  gap: 0 1rem;
-  padding-inline: clamp(1.25rem, 4.5vw, 5rem);
-}
-:global(html.light) .side .copy {
-  padding-inline: 0;
+  -webkit-mask-image: linear-gradient(to right, transparent, #000 10%, #000 90%, transparent), linear-gradient(#000 86%, transparent);
+  mask-image: linear-gradient(to right, transparent, #000 10%, #000 90%, transparent), linear-gradient(#000 86%, transparent);
+  -webkit-mask-composite: source-in;
+  mask-composite: intersect;
 }
 
 /* pointing at one side leans the light toward it; both stay readable */
@@ -126,6 +123,12 @@
   }
   .stage:has(.side:hover) .side:not(:hover) .light {
     filter: brightness(0.5) saturate(0.7);
+  }
+  :global(html.light) .side:hover .light {
+    filter: none;
+  }
+  :global(html.light) .stage:has(.side:hover) .side:not(:hover) .light {
+    filter: opacity(0.55) saturate(0.6);
   }
 }
 @media (prefers-reduced-motion: reduce) {

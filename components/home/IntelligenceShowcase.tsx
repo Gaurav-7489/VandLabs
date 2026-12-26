@@ -31,7 +31,7 @@ export function IntelligencePreview() {
 
 export function IntelligenceShowcase() {
   return (
-    <section data-theme="night" data-scene="data" data-ambient="0.55" aria-labelledby="org-intelligence-title" className="py-24 md:py-36">
+    <section data-theme="night" data-scene="data" data-ambient="0.9" aria-labelledby="org-intelligence-title" className="py-24 md:py-36">
       <div className="container-x grid gap-x-6 gap-y-14 lg:grid-cols-12 lg:items-center">
         <div className="lg:col-span-6">
           <p className="flex items-center gap-2.5 text-[17px] text-mute">

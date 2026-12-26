@@ -40,9 +40,7 @@ export function Guide() {
         return r.height > 0 && r.top < h * 0.3 && r.bottom > h * 0.9;
       });
       setHeld(!!scene);
-      // the opening has a day version, so by day it only counts as dark once it has climbed into space
-      const root = document.documentElement;
-      setNight(!!scene?.dataset.film && (!root.classList.contains("light") || scene.dataset.intro === undefined || root.dataset.sky === "night"));
+      setNight(!!scene?.querySelector("[data-night]"));
     };
     const ask = () => { if (!raf) raf = requestAnimationFrame(read); };
     read();

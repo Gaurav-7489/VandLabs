@@ -61,7 +61,7 @@ void main() {
   col = mix(col, vec3(0.0020, 0.0024, 0.0040), uSpace);
   // the day version of the climb: a pale sky over the city, clear blue, then space
   vec3 pale = mix(vec3(0.86, 0.90, 0.97), vec3(0.74, 0.83, 0.97), smoothstep(-0.1, 0.6, h));
-  vec3 blue = mix(vec3(0.13, 0.30, 0.78), vec3(0.03, 0.10, 0.42), smoothstep(-0.3, 0.6, h));
+  vec3 blue = mix(vec3(0.42, 0.64, 1.0), vec3(0.16, 0.38, 0.95), smoothstep(-0.3, 0.6, h));
   col = mix(mix(col, blue, smoothstep(0.0, 0.5, uDay)), pale, smoothstep(0.4, 1.0, uDay));
   gl_FragColor = vec4(col, 1.0);
   #include <colorspace_fragment>
@@ -144,6 +144,7 @@ const earthFrag = /* glsl */ `
 uniform sampler2D uDay;
 uniform sampler2D uNight;
 uniform sampler2D uSpec;
+uniform float uLight;
 uniform vec3 uSun;
 varying vec2 vUv;
 varying vec3 vNormal;
@@ -163,12 +164,21 @@ void main() {
   // thin atmosphere at the limb
   float f = pow(1.0 - max(dot(n, v), 0.0), 3.0);
   col += mix(vec3(0.02, 0.04, 0.1), vec3(0.35, 0.6, 1.0), dayMix) * f * 0.9;
+  if (uLight > 0.5) {
+    // full daylight: no night side, softer oceans, and the air at the edge melts into the pale sky
+    vec3 land = pow(texture2D(uDay, vUv).rgb, vec3(0.62)) * vec3(0.92, 0.94, 0.84);
+    land = mix(land, vec3(0.05, 0.19, 0.60), texture2D(uSpec, vUv).r * 0.86);
+    col = land * (1.05 + 0.85 * smoothstep(-0.5, 0.9, d)) + vec3(0.015, 0.03, 0.06);
+    col += vec3(1.0) * pow(max(dot(n, h), 0.0), 60.0) * texture2D(uSpec, vUv).r * 0.16;
+    col = mix(col, vec3(0.62, 0.78, 1.0), clamp(pow(1.0 - max(dot(n, v), 0.0), 2.4) * 0.95, 0.0, 1.0));
+  }
   gl_FragColor = vec4(col, 1.0);
   #include <colorspace_fragment>
 }`;
 
 const cloudFrag = /* glsl */ `
 uniform sampler2D uClouds;
+uniform float uLight;
 uniform vec3 uSun;
 varying vec2 vUv;
 varying vec3 vNormal;
@@ -179,7 +189,9 @@ void main() {
   float a = texture2D(uClouds, vUv).r;
   float lit = 0.06 + max(d, 0.0) * 1.05;
   vec3 col = vec3(1.0, 0.97, 0.94) * lit;
-  gl_FragColor = vec4(col, smoothstep(0.08, 0.6, a) * (0.15 + 0.8 * smoothstep(-0.25, 0.2, d)));
+  float seen = smoothstep(0.08, 0.6, a) * (0.15 + 0.8 * smoothstep(-0.25, 0.2, d));
+  if (uLight > 0.5) { col = vec3(1.0) * (0.86 + 0.2 * max(d, 0.0)); seen = smoothstep(0.08, 0.6, a) * 0.88; }
+  gl_FragColor = vec4(col, seen);
   #include <colorspace_fragment>
 }`;
 
@@ -191,10 +203,11 @@ void main() {
 }`;
 
 const glowFrag = /* glsl */ `
+uniform float uLight;
 varying vec3 vN;
 void main() {
   float i = pow(max(0.0, 0.62 - dot(vN, vec3(0.0, 0.0, 1.0))), 5.0);
-  gl_FragColor = vec4(vec3(0.3, 0.58, 1.0) * i * 2.2, 1.0);
+  gl_FragColor = uLight > 0.5 ? vec4(0.42, 0.65, 1.0, min(0.5, i * 2.6)) : vec4(vec3(0.3, 0.58, 1.0) * i * 2.2, 1.0);
 }`;
 
 const arcVert = /* glsl */ `
@@ -207,16 +220,17 @@ void main() {
 const arcFrag = /* glsl */ `
 uniform float uDraw;
 uniform float uTime;
+uniform float uLight;
 varying float vT;
 void main() {
   if (vT > uDraw) discard;
   float head = fract(uTime * 0.28);
   float pulse = (1.0 - smoothstep(0.0, 0.12, abs(vT - head)));
   vec3 col = vec3(1.0, 0.22, 0.17) * (0.55 + pulse * 2.5);
-  gl_FragColor = vec4(col, 0.5 + pulse * 0.5);
+  gl_FragColor = vec4(uLight > 0.5 ? mix(vec3(0.80, 0.12, 0.11), vec3(1.0, 0.36, 0.30), pulse) : col, uLight > 0.5 ? 0.95 : 0.5 + pulse * 0.5);
 }`;
 
-function Marker({ place, show }: { place: Place; show: { current: number } }) {
+function Marker({ place, show, light }: { place: Place; show: { current: number }; light: boolean }) {
   const pos = useMemo(() => toVec3(place.lat, place.lon, R), [place.lat, place.lon]);
   const quat = useMemo(() => new THREE.Quaternion().setFromUnitVectors(new THREE.Vector3(0, 0, 1), pos.clone().normalize()), [pos]);
   const ring = useRef<THREE.Mesh>(null);
@@ -262,16 +276,16 @@ function Marker({ place, show }: { place: Place; show: { current: number } }) {
         <ringGeometry args={[0.05, 0.062, 48]} />
       </mesh>
       <Html position={[0, 0, 0.02]} zIndexRange={[20, 0]} style={{ pointerEvents: "none" }}>
-        <div ref={label} className="ml-7 -mt-3 whitespace-nowrap" style={{ opacity: 0, transition: "opacity .2s" }}>
-          <p className="text-[15px] font-semibold leading-none tracking-[-0.01em] text-white">{place.name}</p>
-          <p className="mt-1.5 text-[13px] font-medium leading-[1.25] text-white/75 max-md:w-[8.5rem] max-md:whitespace-normal">{place.detail}</p>
+        <div ref={label} className={`ml-7 -mt-3 whitespace-nowrap ${light ? "bg-[#f6f7f9]/90 px-3 py-2 text-[#14161b]" : "text-white"}`} style={{ opacity: 0, transition: "opacity .2s" }}>
+          <p className="text-[15px] font-semibold leading-none tracking-[-0.01em]">{place.name}</p>
+          <p className="mt-1.5 text-[13px] font-medium leading-[1.25] opacity-75 max-md:w-[8.5rem] max-md:whitespace-normal">{place.detail}</p>
         </div>
       </Html>
     </group>
   );
 }
 
-function Routes({ places, draw }: { places: Place[]; draw: { current: number } }) {
+function Routes({ places, draw, light }: { places: Place[]; draw: { current: number }; light: boolean }) {
   const hq = places.find((p) => p.hq) ?? places[0];
   const mat = useMemo(
     () =>
@@ -280,10 +294,10 @@ function Routes({ places, draw }: { places: Place[]; draw: { current: number } }
         fragmentShader: arcFrag,
         transparent: true,
         depthWrite: false,
-        blending: THREE.AdditiveBlending,
-        uniforms: { uDraw: { value: 0 }, uTime: { value: 0 } },
+        blending: light ? THREE.NormalBlending : THREE.AdditiveBlending,
+        uniforms: { uDraw: { value: 0 }, uTime: { value: 0 }, uLight: { value: light ? 1 : 0 } },
       }),
-    [],
+    [light],
   );
   const geos = useMemo(
     () =>
@@ -316,7 +330,7 @@ function Routes({ places, draw }: { places: Place[]; draw: { current: number } }
   );
 }
 
-function Earth({ places, show, draw, reduced, low }: { places: Place[]; show: { current: number }; draw: { current: number }; reduced: boolean; low: boolean }) {
+function Earth({ places, show, draw, reduced, low, light }: { light: boolean; places: Place[]; show: { current: number }; draw: { current: number }; reduced: boolean; low: boolean }) {
   const [day, night, spec, clouds] = useTexture([
     "/textures/earth-day.webp",
     "/textures/earth-night.webp",
@@ -327,17 +341,17 @@ function Earth({ places, show, draw, reduced, low }: { places: Place[]; show: { 
   day.anisotropy = 8;
 
   const earthMat = useMemo(
-    () => new THREE.ShaderMaterial({ vertexShader: earthVert, fragmentShader: earthFrag, uniforms: { uDay: { value: day }, uNight: { value: night }, uSpec: { value: spec }, uSun: { value: SUN } } }),
-    [day, night, spec],
+    () => new THREE.ShaderMaterial({ vertexShader: earthVert, fragmentShader: earthFrag, uniforms: { uDay: { value: day }, uNight: { value: night }, uSpec: { value: spec }, uLight: { value: light ? 1 : 0 }, uSun: { value: SUN } } }),
+    [day, night, spec, light],
   );
   const cloudMat = useMemo(
     () =>
-      new THREE.ShaderMaterial({ vertexShader: earthVert, fragmentShader: cloudFrag, transparent: true, depthWrite: false, uniforms: { uClouds: { value: clouds }, uSun: { value: SUN } } }),
-    [clouds],
+      new THREE.ShaderMaterial({ vertexShader: earthVert, fragmentShader: cloudFrag, transparent: true, depthWrite: false, uniforms: { uClouds: { value: clouds }, uLight: { value: light ? 1 : 0 }, uSun: { value: SUN } } }),
+    [clouds, light],
   );
   const glowMat = useMemo(
-    () => new THREE.ShaderMaterial({ vertexShader: glowVert, fragmentShader: glowFrag, side: THREE.BackSide, transparent: true, blending: THREE.AdditiveBlending, depthWrite: false }),
-    [],
+    () => new THREE.ShaderMaterial({ vertexShader: glowVert, fragmentShader: glowFrag, side: THREE.BackSide, transparent: true, blending: light ? THREE.NormalBlending : THREE.AdditiveBlending, depthWrite: false, uniforms: { uLight: { value: light ? 1 : 0 } } }),
+    [light],
   );
 
   const ready = useRef(false);
@@ -376,9 +390,9 @@ function Earth({ places, show, draw, reduced, low }: { places: Place[]; show: { 
         <mesh ref={cloudShell} material={cloudMat} scale={1.012}>
           <sphereGeometry args={[R, low ? 32 : 64, low ? 24 : 48]} />
         </mesh>
-        <Routes places={places} draw={draw} />
+        <Routes places={places} draw={draw} light={light} />
         {places.map((p) => (
-          <Marker key={p.name} place={p} show={show} />
+          <Marker key={p.name} place={p} show={show} light={light} />
         ))}
       </group>
       <mesh material={glowMat} scale={1.1}>
@@ -393,7 +407,7 @@ function Earth({ places, show, draw, reduced, low }: { places: Place[]; show: { 
 function Flight({ progress, near, pointer, places, reduced, low, compact, light }: { progress: ProgressRef; near: ProgressRef; pointer: PointerRef; places: Place[]; reduced: boolean; low: boolean; compact: boolean; light: boolean }) {
   const space = useRef(1);
   const leave = useRef(compact || reduced ? 1 : 0);
-  // 1 over the city by day, 0 in space and always at night
+  // by day the sky is pale (1), deepens to blue on the climb, and is pale again around the Earth; 0 at night
   const day = useRef(0);
   const show = useRef(0);
   const draw = useRef(0);
@@ -410,7 +424,7 @@ function Flight({ progress, near, pointer, places, reduced, low, compact, light 
 
     // hold over the city, then climb: the map falls away as the edge of the Earth comes up from below
     leave.current = smooth(0.27, 0.54, k);
-    day.current = light && !compact && !reduced ? 1 - smooth(0.31, 0.57, k) : 0;
+    day.current = light && !compact && !reduced ? 1 - 0.42 * smooth(0.3, 0.46, k) * (1 - smooth(0.5, 0.72, k)) : 0;
     show.current = smooth(0.6, 0.7, k);
     draw.current = smooth(0.62, 0.84, k);
 
@@ -423,10 +437,9 @@ function Flight({ progress, near, pointer, places, reduced, low, compact, light 
       const arrive = smooth(0.34, 0.66, k);
       const e = 1 - Math.pow(1 - arrive, 2);
       globe.current.position.y = THREE.MathUtils.lerp(-8.6, state.size.width < state.size.height ? 1.4 : 0, e);
-      globe.current.scale.setScalar(THREE.MathUtils.lerp(2.1, 1, e));
-      // wide screens: sit the globe right of centre so the caption has room on the left
-      const wide = state.size.width / state.size.height > 1.25;
-      globe.current.position.x = wide && !compact ? 1.9 : 0;
+      globe.current.scale.setScalar(THREE.MathUtils.lerp(2.3, state.size.width > state.size.height ? 1.14 : 1, e));
+      // nothing shares the screen with it now, so it has the middle
+      globe.current.position.x = 0;
       globe.current.visible = arrive > 0;
       globe.current.rotation.x = damp(globe.current.rotation.x, -(pointer.current?.y ?? 0) * 0.12, 2, dt);
       globe.current.rotation.y = damp(globe.current.rotation.y, (pointer.current?.x ?? 0) * 0.2, 2, dt);
@@ -437,7 +450,7 @@ function Flight({ progress, near, pointer, places, reduced, low, compact, light 
     const fit = Math.max(8.6, 2.55 / (Math.tan(THREE.MathUtils.degToRad(20)) * aspect));
     cam.position.z = THREE.MathUtils.lerp(7.6, fit, smooth(0.36, 0.7, k));
     cam.position.x = damp(cam.position.x, (pointer.current?.x ?? 0) * 0.25, 2, dt);
-    cam.lookAt(globe.current ? globe.current.position.x * 0.35 * smooth(0.45, 0.7, k) : 0, 0, 0);
+    cam.lookAt(0, 0, 0);
   });
 
   const cloud = light ? "#ffffff" : "#6f8ad0";
@@ -477,7 +490,7 @@ function Flight({ progress, near, pointer, places, reduced, low, compact, light 
 
       <group ref={globe} position-y={-8.6}>
         <Suspense fallback={null}>
-          <Earth places={places} show={show} draw={draw} reduced={reduced} low={low} />
+          <Earth places={places} show={show} draw={draw} reduced={reduced} low={low} light={light} />
         </Suspense>
       </group>
     </>

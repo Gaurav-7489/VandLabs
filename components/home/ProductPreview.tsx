@@ -17,12 +17,12 @@ function Layer({ on, px, children }: { on: boolean; px: number; children: ReactN
 /** Real product artwork and test-environment screenshots from the Automobile Engine repository. */
 export function ProductPreview({ compact = false, depth: withDepth = false }: { compact?: boolean; depth?: boolean }) {
   return (
-    <figure className={`group relative isolate overflow-hidden rounded-sm bg-[#121217] text-white ${compact ? "aspect-[5/4] sm:aspect-[16/11]" : "aspect-[5/4] sm:aspect-[16/10]"}`}>
-      <Image src="/images/automotive/cinema.webp" alt="" fill loading="eager" sizes="(min-width: 1024px) 55vw, 100vw" className="object-cover object-[50%_69%] opacity-95 transition-transform duration-1000 motion-safe:group-hover:scale-[1.035]" />
-      <div className="absolute inset-0 bg-gradient-to-b from-[#08122e]/75 via-transparent to-[#03060f]/70" aria-hidden />
+    <figure className={`group relative isolate overflow-hidden rounded-sm bg-[#121217] text-white product-room ${compact ? "aspect-[5/4] sm:aspect-[16/11]" : "aspect-[5/4] sm:aspect-[16/10]"}`}>
+      <Image src="/images/automotive/cinema.webp" alt="" fill loading="eager" sizes="(min-width: 1024px) 55vw, 100vw" className="product-scene object-cover object-[50%_69%] opacity-95 transition-transform duration-1000 motion-safe:group-hover:scale-[1.035]" />
+      <div className="product-air absolute inset-0 bg-gradient-to-b from-[#08122e]/75 via-transparent to-[#03060f]/70" aria-hidden />
       <div className="absolute inset-x-[6%] top-[7%] flex items-center gap-3">
-        <LogoMark className="h-5 w-auto text-white sm:h-6" />
-        <span className="text-[13px] font-medium tracking-[-0.01em] text-white sm:text-[15px]">VandLabs Automotive</span>
+        <LogoMark className="h-5 w-auto sm:h-6" />
+        <span className="text-[13px] font-medium tracking-[-0.01em] sm:text-[15px]">VandLabs Automotive</span>
       </div>
       <Layer on={withDepth} px={3}>
       <div className="absolute right-[5%] top-[18%] w-[80%] rounded-[5px] shadow-[0_20px_65px_#0009] transition-transform duration-700 motion-safe:group-hover:-translate-y-1 sm:top-[15%] sm:w-[71%]">
@@ -36,7 +36,7 @@ export function ProductPreview({ compact = false, depth: withDepth = false }: { 
         </div>
         </Layer>
       )}
-      <figcaption className="absolute inset-x-[6%] bottom-[5%] flex items-center justify-between gap-2 text-[12px] font-medium text-white/90 sm:text-[13px]">
+      <figcaption className="absolute inset-x-[6%] bottom-[5%] flex items-center justify-between gap-2 text-[12px] font-medium sm:text-[13px]">
         <span>Actual product screenshots</span><span>Demo data</span>
       </figcaption>
     </figure>

@@ -996,8 +996,8 @@ html.light {
     color-mix(in srgb, var(--color-ink) 100%, transparent) 92.0%
   );
 }
-/* The page picks up from the night above it with no edge: the page's own light comes in gradually. */
-html:not(.light) .from-night::before {
+/* The page picks up from the sky above it with no edge: the page's own light comes in gradually. */
+.from-night::before {
   content: "";
   position: absolute;
   inset: 0 0 auto;
@@ -1269,24 +1269,14 @@ html:not(.light) .from-night::before {
   color: var(--color-fg);
   transition: background-color var(--dur-ui) var(--ease-out), border-color var(--dur-ui) var(--ease-out);
 }
-/* over the opening: light on night, and on the page's own colours over the day version of the city */
+/* over the opening the bar has no surface of its own */
 .nav-bar[data-over] {
   background: transparent;
   border-color: transparent;
 }
-html:not(.light) .nav-bar[data-over],
-html[data-sky="night"] .nav-bar[data-over] {
-  --color-ink: #0b0c0f;
-  --color-ink-2: #14161a;
-  --color-ink-3: #1f2227;
-  --color-fg: #eef0f3;
-  --color-mute: #adb1ba;
-  --color-soft: #8b909a;
-  --color-line: rgb(255 255 255 / 0.11);
-  --color-line-2: rgb(255 255 255 / 0.25);
-  --color-accent: #f4403c;
-  --color-accent-ink: #0b0c0f;
-  --color-signal: #f4403c;
+/* by day, pale air behind it, so ink stays readable over a dark photograph */
+html.light .nav-bar[data-over] {
+  background: linear-gradient(rgb(240 244 251 / 0.96), rgb(240 244 251 / 0.86) 65%, rgb(240 244 251 / 0));
 }
 .nav-logo {
   transition: opacity 0.45s var(--ease-out);
@@ -1500,7 +1490,7 @@ html:is([data-welcome="loading"], [data-welcome="ready"], [data-welcome="leaving
 }
 @media (min-width: 1600px) { .vl-word { left: calc((100vw - 1600px) / 2 + 5rem); } }
 .vl-letter {
-  position: relative; display: inline-block; margin-right: -0.065em;
+  position: relative; transform-origin: 0 0; display: inline-block; margin-right: -0.065em;
   color: color-mix(in oklab, var(--color-fg) 9%, transparent);
   animation: vl-letter-in .9s calc(var(--i) * 45ms) var(--ease-out) both;
   transition: translate .7s var(--ease-out);
@@ -1542,15 +1532,18 @@ html[data-welcome="ready"] .vl-welcome-choices, html[data-welcome="leaving"] .vl
 .vl-welcome-theme { display: inline-flex; border: 1px solid var(--color-line-2); }
 .vl-welcome-theme button { min-height: 3rem; padding: 0 1.1rem; font-size: 1rem; font-weight: 500; letter-spacing: -.015em; color: var(--color-mute); }
 .vl-welcome-theme button[aria-pressed="true"] { background: var(--color-fg); color: var(--color-ink); }
-.vl-welcome-quiet { min-height: 3rem; font-size: 1rem; font-weight: 500; letter-spacing: -.015em; text-decoration: underline; text-decoration-color: var(--color-line-2); text-underline-offset: .35em; }
-.vl-welcome-quiet:hover { text-decoration-color: currentColor; }
 @keyframes vl-welcome-in { from { opacity: 0; translate: 0 .8rem; } }
-/* leaving: the blinds go up one after another and the water is behind them */
-html[data-welcome="leaving"] .vl-welcome { pointer-events: none; animation: vl-welcome-exit .55s .5s ease both; }
-html[data-welcome="leaving"] .vl-window { clip-path: inset(0 0 100% 0); transition: clip-path .6s calc(var(--i) * 38ms) var(--ease-in-out-quart); }
-html[data-welcome="leaving"] .vl-letter { color: transparent; transition: color .4s .2s; }
+/* leaving: solid colour rises through every letter while the ground clears to show the water, and the
+   letters travel to where the opening's wordmark stands (the travel is measured, see Welcome.tsx) */
+.vl-solid {
+  position: absolute; inset: -0.2em -0.12em; padding: 0.2em 0.12em; color: #fff; clip-path: inset(100% 0 0 0);
+}
+html.light .vl-solid { color: #14161b; }
+html[data-welcome="leaving"] .vl-solid { clip-path: inset(0); transition: clip-path .75s calc(var(--i) * 40ms) var(--ease-in-out-quart); }
+html[data-welcome="leaving"] .vl-letter { color: transparent; transition: color .3s; }
+html[data-welcome="leaving"] .vl-window { opacity: 0; transition: opacity .2s calc(.72s + var(--i) * 40ms); }
+html[data-welcome="leaving"] .vl-welcome { pointer-events: none; background-color: transparent; transition: background-color 1s .3s ease; }
 html[data-welcome="leaving"] .vl-welcome-foot { opacity: 0; translate: 0 1rem; }
-@keyframes vl-welcome-exit { to { opacity: 0; } }
 .vl-word br { display: none; }
 @media (max-width: 767px) {
   .vl-word br { display: inline; }
@@ -1568,6 +1561,9 @@ html[data-welcome="leaving"] .vl-welcome-foot { opacity: 0; translate: 0 1rem; }
 /* Studio / Intelligence hero visuals (components/sections/DivisionHeroVisual.tsx).
    Effects sit on the render in its own coordinates and only light what is already drawn. */
 /* at night the render's black floor melts into the page instead of ending at a box */
+/* by day the room has its own picture, standing on the page */
+html:not(.light) .dv-day, html.light .dv-frame { display: none; }
+html.light .dv-day { mask-image: linear-gradient(to right, transparent, #000 8%, #000 92%, transparent), linear-gradient(#000 86%, transparent); mask-composite: intersect; }
 html:not(.light) .dv-room {
   mask-image: linear-gradient(to right, transparent, #000 14%, #000 86%, transparent), linear-gradient(transparent, #000 12%, #000 86%, transparent);
   mask-composite: intersect;
@@ -1667,59 +1663,6 @@ html:not(.light) .dv-room {
   clip-path: inset(0 calc((1 - var(--open, 1)) * 5vw) 0 calc((1 - var(--open, 1)) * 5vw));
 }
 
-/* Sound (components/layout/Sound.tsx) */
-.sound-bars {
-  display: inline-flex;
-  height: 14px;
-  align-items: center;
-  gap: 2px;
-}
-.sound-bars i {
-  width: 2px;
-  height: 100%;
-  background: currentColor;
-  scale: 1 0.22;
-  transition: scale 0.4s var(--ease-out);
-}
-.sound-bars[data-on] i {
-  animation: sound-bar 1.3s ease-in-out infinite alternate;
-}
-.sound-bars[data-on] i:nth-child(2) { animation-duration: 0.9s; }
-.sound-bars[data-on] i:nth-child(3) { animation-duration: 1.6s; }
-.sound-bars[data-on] i:nth-child(4) { animation-duration: 1.1s; }
-@keyframes sound-bar {
-  from { scale: 1 0.2; }
-  to { scale: 1 1; }
-}
-.opening-sound {
-  position: absolute;
-  right: clamp(1.25rem, 4.5vw, 5rem);
-  bottom: clamp(2.5rem, 8svh, 5rem);
-  z-index: 5;
-  display: inline-flex;
-  min-height: 2.75rem;
-  align-items: center;
-  gap: 0.75rem;
-  color: inherit;
-  font-size: 1rem;
-  font-weight: 500;
-  letter-spacing: -0.015em;
-  opacity: 0;
-  visibility: hidden;
-  transition: opacity 0.5s var(--ease-out), visibility 0s 0.5s;
-}
-html[data-wordmark="large"] .opening-sound {
-  opacity: 1;
-  visibility: visible;
-  transition: opacity 0.9s 1.2s var(--ease-out), visibility 0s;
-}
-@media (prefers-reduced-motion: reduce) {
-  .sound-bars[data-on] i {
-    scale: 1 0.7;
-    animation: none;
-  }
-}
-
 /* One surface that changes tone (components/layout/ToneScope.tsx). The colours are registered, so they
    ease from one tone to the next as real colours everywhere they are used. */
 @property --color-ink { syntax: "<color>"; inherits: true; initial-value: #0b0c0f; }
@@ -1790,3 +1733,8 @@ html.theme-switching .tones {
     position: relative;
   }
 }
+
+/* The product picture by day: the same room in white, dark type (components/home/ProductPreview.tsx) */
+html.light .product-room { background: #e3e9f4; color: #14161b; }
+html.light .product-room > .product-scene { opacity: 0.32; filter: grayscale(1) brightness(1.5); }
+html.light .product-room > .product-air { background: linear-gradient(to bottom, rgb(240 244 251 / 0.9), rgb(214 225 246 / 0.55) 55%, rgb(240 244 251 / 0.9)); }

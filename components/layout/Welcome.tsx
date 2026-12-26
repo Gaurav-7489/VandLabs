@@ -2,7 +2,6 @@
 
 import { Fragment, useEffect, useRef, useState } from "react";
 import { usePathname } from "next/navigation";
-import { play } from "@/components/layout/Sound";
 import { changeTheme } from "@/components/layout/ThemeToggle";
 import { detectWebGL, useIsLight } from "@/lib/hooks";
 import { WELCOME_ASSETS, WELCOME_TIMEOUT } from "@/lib/welcome";
@@ -11,7 +10,7 @@ import { WELCOME_ASSETS, WELCOME_TIMEOUT } from "@/lib/welcome";
  * The welcome, once per visit. The name fills the screen as eight dark windows, and each window opens
  * onto a real part of the site the moment that part has arrived: the work, the streets of Newark, the
  * Earth, a day in one street. There is no counter; the word is the progress. Once every window is open
- * the visitor chooses night or day, with or without music. It never traps anyone: Escape or a scroll
+ * the visitor chooses night or day. It never traps anyone: Escape or a scroll
  * enters, and it enters by itself if left alone. Styles: .vl-welcome in globals.css.
  */
 const LETTERS: { letter: string; line: string; image: string; needs: string[] }[] = [
@@ -30,7 +29,44 @@ const READY = "Ready when you are.";
 const GAP = 330;
 /** and the time the last one is given before the choices arrive */
 const REST = 650;
-const LEAVE = 1050;
+const LEAVE = 1350;
+/** the letters' own travel into the wordmark, inside that */
+const TRAVEL = 1000;
+
+const boxOf = (node: Node, at: number) => {
+  const r = document.createRange();
+  r.setStart(node, at);
+  r.setEnd(node, at + 1);
+  return r.getBoundingClientRect();
+};
+
+/** Sends each letter from where it stands to its own place in the page's wordmark, measured, so the two
+    are the same word: nothing is swapped for anything. */
+function travel(overlay: HTMLElement) {
+  const target = document.querySelector("[data-wordmark-text]")?.firstChild;
+  if (!target) return;
+  overlay.querySelectorAll<HTMLElement>(".vl-letter").forEach((el, i) => {
+    const text = el.firstChild;
+    if (!text || i >= (target.textContent ?? "").length) return;
+    const from = boxOf(text, 0);
+    const to = boxOf(target, i);
+    const own = el.getBoundingClientRect();
+    const k = to.height / from.height;
+    // the letter turns about its own corner, so its text's offset inside the box scales with it
+    const x = to.left - own.left - (from.left - own.left) * k;
+    const y = to.top - own.top - (from.top - own.top) * k;
+    const lift = from.height * 0.13;
+    el.getAnimations().forEach((a) => a.finish());
+    el.animate(
+      [
+        { transform: "none", easing: "cubic-bezier(0.45, 0, 0.55, 1)" },
+        { transform: `translate(${x * 0.5}px, ${y * 0.5 - lift}px) scale(${1 + (k - 1) * 0.5})`, offset: 0.45, easing: "cubic-bezier(0.3, 0, 0.2, 1)" },
+        { transform: `translate(${x}px, ${y}px) scale(${k})` },
+      ],
+      { duration: TRAVEL - 280, delay: i * 40, fill: "forwards" },
+    );
+  });
+}
 /** how long the choices wait for an answer before the site opens quietly */
 const PATIENCE = 14000;
 
@@ -76,6 +112,11 @@ export function Welcome() {
     setReady(false);
 
     const release = () => {
+      // the page's wordmark is put in place first; only then does this one go
+      window.dispatchEvent(new Event("vl:landed"));
+      requestAnimationFrame(() => requestAnimationFrame(clear));
+    };
+    const clear = () => {
       delete root.dataset.welcome;
       others.forEach((el) => { el.inert = false; });
       setOpen(null);
@@ -84,6 +125,7 @@ export function Welcome() {
       if (root.dataset.welcome === "leaving" || !root.dataset.welcome) return;
       cancelAnimationFrame(frame);
       window.clearTimeout(auto);
+      travel(node);
       root.dataset.welcome = "leaving";
       hide = window.setTimeout(release, LEAVE);
     };
@@ -146,6 +188,7 @@ export function Welcome() {
             {l.letter}
             {/* the picture is only asked for once it is known to be here */}
             <span className="vl-window" style={open?.includes(i) ? { backgroundImage: `url(${l.image})` } : undefined}>{l.letter}</span>
+            <span className="vl-solid">{l.letter}</span>
           </span>
           </Fragment>
         ))}
@@ -157,8 +200,7 @@ export function Welcome() {
             <button type="button" aria-pressed={!light} onClick={theme(false)}>Night</button>
             <button type="button" aria-pressed={light} onClick={theme(true)}>Day</button>
           </div>
-          <button type="button" className="vl-welcome-quiet" onClick={() => enter.current()}>Enter quietly</button>
-          <button type="button" data-sound className="btn btn-primary vl-welcome-enter" onClick={() => { void play(); enter.current(); }}>Enter with music</button>
+          <button type="button" className="btn btn-primary vl-welcome-enter" onClick={() => enter.current()}>Enter</button>
         </div>
       </div>
       <div className="sr-only" role="progressbar" aria-label="Loading VandLabs" aria-valuemin={0} aria-valuemax={TOTAL} aria-valuenow={open?.length ?? 0} />

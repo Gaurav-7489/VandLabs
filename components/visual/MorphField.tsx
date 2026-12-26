@@ -359,7 +359,8 @@ export function MorphField({ shape, label, className = ""} : { shape: Shape; lab
         }
       }
 
-      const size = W < 520 ? 1.55 : W > 700 ? 2.25 : 1.95;
+      // ink on paper reads thinner than light on black, so by day the points are larger
+      const size = (W < 520 ? 1.55 : W > 700 ? 2.25 : 1.95) * (document.documentElement.classList.contains("light") ? 1.4 : 1);
       for (let i = 0; i < n; i++) {
         if (follow[i] !== current && (reduced || now / 1000 >= at[i])) follow[i] = current;
         SHAPES[follow[i]]!(i, n, t, o);
