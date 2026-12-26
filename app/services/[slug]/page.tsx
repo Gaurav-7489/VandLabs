@@ -13,6 +13,9 @@ import { Next } from "@/components/services/parts/Next";
 import { Parts } from "@/components/services/parts/Parts";
 import { Proof } from "@/components/services/parts/Proof";
 import { Questions } from "@/components/services/parts/Questions";
+import { ReadScene } from "@/components/services/ai/ReadScene";
+import { Signals } from "@/components/services/ai/Signals";
+import { YourTurn } from "@/components/services/ai/YourTurn";
 import { MoveOne } from "@/components/services/software/Tool";
 import { OrderScene } from "@/components/services/software/OrderScene";
 import { Talks } from "@/components/services/software/Talks";
@@ -23,6 +26,7 @@ import { Workbench } from "@/components/services/web/Workbench";
 /** What makes each page its own: the scene it opens with, the part to try, and the particles behind it. */
 const PAGES: Record<string, { Opening: ComponentType<{ children: ReactNode }>; Try: ComponentType; field?: FieldStyleName; tryName: string }> = {
   "web-design-development": { Opening: PageScene, Try: () => <><Workbench /><Measured /></>, field: "lines", tryName: "the part to try" },
+  "ai-automation": { Opening: ReadScene, Try: () => <><YourTurn /><Signals /></>, tryName: "your turn" },
   "custom-software": { Opening: OrderScene, Try: () => <><MoveOne /><Talks /></>, field: "trails", tryName: "the part to try" },
 };
 

@@ -28,8 +28,11 @@ export function Measured() {
       setF((v) => ({ ...v, moved }));
     });
     // a page on which nothing moved reports nothing
-    if (can.includes("layout-shift")) setF((v) => ({ ...v, moved: v.moved ?? 0 }));
-    return () => all.forEach((o) => o.disconnect());
+    const none = window.setTimeout(() => can.includes("layout-shift") && setF((v) => ({ ...v, moved: v.moved ?? 0 })));
+    return () => {
+      window.clearTimeout(none);
+      all.forEach((o) => o.disconnect());
+    };
   }, []);
 
   const facts: [string, string, string][] = [];
