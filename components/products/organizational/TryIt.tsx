@@ -132,15 +132,15 @@ export function TryIt() {
       <div className={`container-x ${styles.words}`}>
         <SplitHeading as="h2" id="try-title" className="t-display" text="Move a date." />
         <Reveal as="p" delay={0.12} className="t-lead">
-          A sheet with three rows. The rules answer here on this page, and nothing you change is sent anywhere.
+          Three rows of a sheet, and it is {long(0)}. The rules answer here on this page, and nothing you change is sent anywhere.
         </Reveal>
       </div>
       <div className={`container-x ${styles.desk}`}>
         <div ref={stage} className={styles.stage}>
           <div className={styles.scale} aria-hidden>
             <span className={styles.ahead} style={{ left: `${share(0) * 100}%`, width: `${(AHEAD / (TO - FROM)) * 100}%` }} />
-            <span className={styles.today} style={{ left: `${share(0) * 100}%` }}>Today</span>
-            <span className={styles.until} style={{ left: `${share(AHEAD) * 100}%` }}>In 14 days</span>
+            <span className={styles.today} style={{ left: `${share(0) * 100}%` }}>{short(0)}</span>
+            <span className={styles.until} style={{ left: `${share(AHEAD) * 100}%` }}>{AHEAD} days on</span>
           </div>
           <svg className={styles.strings} aria-hidden>
             {[1, 2].map((i) => <path key={i} ref={(e) => { strings.current[i] = e; }} data-state={blocked.includes(ROWS[i].key) ? "tight" : done[i] ? "done" : "loose"} />)}

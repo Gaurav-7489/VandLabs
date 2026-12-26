@@ -114,6 +114,7 @@ export function WorkRing({ lead, children }: { lead: Work; children: ReactNode }
 
     let held = false;
     const frame = (now: number) => {
+      if (!root.isConnected) return; // the reader has just left the page
       const dt = last ? Math.min((now - last) / 1000, 0.05) : 0.016;
       last = now;
       at = follow(at, target(), dt, 6, 0.45);
@@ -132,6 +133,7 @@ export function WorkRing({ lead, children }: { lead: Work; children: ReactNode }
     io.observe(root);
 
     const ro = new ResizeObserver(() => {
+      if (!root.isConnected) return;
       measure();
       draw();
     });

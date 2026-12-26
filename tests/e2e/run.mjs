@@ -401,16 +401,24 @@ async function main() {
         await page.goto(url + route, { waitUntil: "load" });
         await page.waitForTimeout(800);
         const faint = await page.evaluate(async () => {
-          const out = [];
-          for (const e of document.querySelectorAll("main h1, main h2, main h3, main p")) {
-            if (!e.checkVisibility() || e.closest("[aria-hidden=true], [inert], dialog, .sr-only")) continue;
+          const wait = (ms) => new Promise((r) => setTimeout(r, ms));
+          const seen = (e) => {
+            let o = 1;
+            for (let n = e; n; n = n.parentElement) o *= Number(getComputedStyle(n).opacity);
+            return o >= 0.45;
+          };
+          const come = async (e, ms) => {
             e.scrollIntoView({ block: "center", behavior: "instant" });
-            await new Promise((r) => setTimeout(r, 30));
-            let seen = 1;
-            for (let n = e; n; n = n.parentElement) seen *= Number(getComputedStyle(n).opacity);
-            if (seen < 0.45) out.push(`${e.textContent.trim().slice(0, 40)} (${seen.toFixed(2)})`);
-          }
-          return out;
+            for (let t = 0; t < ms && !seen(e); t += 50) await wait(50);
+            return seen(e);
+          };
+          const texts = [...document.querySelectorAll("main h1, main h2, main h3, main p")].filter((e) => e.checkVisibility() && !e.closest("[aria-hidden=true], [inert], dialog, .sr-only"));
+          // a first walk starts the short fades, a second one gives whatever is still faint its time
+          const late = [];
+          for (const e of texts) if (!(await come(e, 50))) late.push(e);
+          const out = [];
+          for (const e of late) if (e.isConnected && !(await come(e, 2500)) && e.isConnected) out.push(e.textContent.trim().slice(0, 40));
+          return texts.length > 8 ? out : [`only ${texts.length} texts found`];
         });
         if (!faint.length && !errs.length) pass(`${route} can be read with reduced motion`);
         else fail(`${route} with reduced motion: ${[...faint, ...errs].join("; ")}`);

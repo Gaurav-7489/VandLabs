@@ -764,7 +764,7 @@ export const callStand: Stand[] = [
 export const orgStory = {
   /** said while the camera is over the sheet */
   sheet: [
-    { title: "64 rows went in.", body: "One ordinary spreadsheet: what was promised to customers, and the tasks behind each promise." },
+    { title: "64 rows went in.", body: "One spreadsheet, as it was on 26 December: what was promised to customers, and the tasks behind each promise." },
     { title: "Four things came out.", body: "" },
     { title: "This was promised to a customer.", body: "It is due in five days. The last cell says what it is waiting for." },
     { title: "And this is what it waits for.", body: "A task that was due four days ago, 22 rows further down. It is still not done." },
