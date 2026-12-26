@@ -1,0 +1,233 @@
+/* A drawing that becomes a house that becomes a homepage (HouseScene.tsx). */
+.track {
+  position: relative;
+  height: calc((var(--screens) + 1) * 100svh);
+}
+.stage {
+  position: sticky;
+  top: 0;
+  height: 100svh;
+  min-height: 340px;
+  overflow: hidden;
+  overflow: clip;
+}
+.picture,
+.canvas {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+.plain {
+  display: none;
+  width: 100%;
+  height: auto;
+}
+.grid {
+  position: absolute;
+  inset: 0 0 auto;
+  display: grid;
+  grid-template-columns: repeat(12, 1fr);
+  gap: clamp(8px, 1.6vw, 24px);
+  opacity: 0;
+  pointer-events: none;
+}
+.grid span {
+  border-inline: 1px solid var(--color-accent);
+  background: rgb(from var(--color-accent) r g b / 0.08);
+}
+.site {
+  position: absolute;
+  left: 0;
+  top: 0;
+  opacity: 0;
+  transform-origin: 0 0;
+  pointer-events: none;
+}
+.over,
+.overTall {
+  object-fit: contain;
+  object-position: 0 0;
+}
+.overTall {
+  display: none;
+}
+.phone {
+  position: absolute;
+  left: 0;
+  top: 0;
+  width: auto;
+  max-width: none;
+  border-radius: 18px;
+  box-shadow: 0 0 0 5px #17181c, 0 40px 80px -24px rgb(0 0 0 / 0.7);
+  opacity: 0;
+}
+:global(html.light) .phone {
+  box-shadow: 0 0 0 5px #fff, 0 0 0 6px #c9d6f5, 0 40px 80px -24px rgb(20 44 130 / 0.5);
+}
+.intro {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+}
+.steps {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
+.step {
+  position: absolute;
+  inset: auto 0 0;
+  padding-bottom: clamp(1.75rem, 6svh, 4rem);
+  opacity: 0;
+}
+.step > div {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 1rem 3rem;
+}
+.step h2,
+.step p {
+  transform: translateY(calc(var(--y, 0) * 1px));
+}
+.step p {
+  max-width: 30ch;
+  margin-right: clamp(0px, 15vw, 15rem);
+  padding-bottom: 0.4rem;
+}
+/* the last step stands beside the finished homepage */
+@media (min-aspect-ratio: 1/1) {
+  .step:last-child {
+    inset: 0;
+    display: grid;
+    align-items: center;
+    padding: 0;
+  }
+  .step:last-child > div {
+    display: block;
+  }
+  .step:last-child p {
+    max-width: min(24vw, 22ch);
+    margin-top: 1.25rem;
+  }
+}
+@media (max-aspect-ratio: 1/1) {
+  .step > div {
+    display: block;
+  }
+  .grid {
+    gap: 0;
+  }
+  .grid span {
+    border-right: 0;
+  }
+  .step {
+    padding-bottom: 5rem;
+  }
+  .step p {
+    max-width: 30ch;
+    margin: 0.75rem 0 0;
+  }
+  .over {
+    display: none;
+  }
+  .overTall {
+    display: block;
+  }
+}
+
+/* read as a page */
+.track[data-state="plain"] {
+  height: auto;
+}
+.track[data-state="plain"] .stage {
+  position: relative;
+  height: auto;
+  padding-top: 6rem;
+}
+.track[data-state="plain"] :is(.canvas, .grid, .phone) {
+  display: none;
+}
+.track[data-state="plain"] :is(.intro, .steps, .picture, .site) {
+  position: static;
+  opacity: 1;
+}
+.track[data-state="plain"] .site {
+  display: none;
+}
+.track[data-state="plain"] .plain {
+  display: block;
+  margin-top: 3rem;
+}
+.track[data-state="plain"] .stage {
+  display: flex;
+  flex-direction: column;
+}
+.track[data-state="plain"] .intro {
+  order: -1;
+}
+.track[data-state="plain"] .step {
+  position: static;
+  display: block;
+  padding-block: 1.75rem;
+  opacity: 1;
+}
+@media (min-aspect-ratio: 1/1) {
+  .track[data-state="plain"] .step > div {
+    display: flex;
+  }
+  .track[data-state="plain"] .step p {
+    max-width: 30ch;
+    margin-top: 0;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .track,
+  .stage {
+    height: auto;
+  }
+  .stage {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    padding-top: 6rem;
+  }
+  .canvas,
+  .grid,
+  .site,
+  .phone {
+    display: none;
+  }
+  .plain {
+    display: block;
+    margin-top: 3rem;
+  }
+  .intro,
+  .steps,
+  .picture {
+    position: static;
+    height: auto;
+  }
+  .intro {
+    order: -1;
+  }
+  .step,
+  .step:last-child {
+    position: static;
+    display: block;
+    padding-block: 1.75rem;
+    opacity: 1;
+  }
+}
+@media (prefers-reduced-motion: reduce) and (min-aspect-ratio: 1/1) {
+  .step:last-child > div {
+    display: flex;
+  }
+  .step:last-child p {
+    max-width: 30ch;
+    margin-top: 0;
+  }
+}

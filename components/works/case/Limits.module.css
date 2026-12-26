@@ -1,0 +1,57 @@
+/* What they do and what they don't, on either side of one line (Limits.tsx). */
+.limits {
+  padding-block: clamp(6rem, 12vw, 12rem) clamp(3rem, 6vw, 6rem);
+  overflow-x: clip;
+}
+.sides {
+  position: relative;
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: clamp(2.5rem, 7vw, 8rem);
+  width: min(100% - 2 * clamp(1.25rem, 4.5vw, 5rem), 90rem);
+  margin: clamp(3rem, 6vw, 6rem) auto 0;
+}
+.line {
+  position: absolute;
+  inset: 0 auto 0 50%;
+  width: 3px;
+  margin-left: -1.5px;
+  background: var(--color-accent);
+  transform-origin: 50% 0;
+}
+.side:first-of-type {
+  text-align: right;
+}
+.side:first-of-type li {
+  justify-self: end;
+}
+.side ul {
+  display: grid;
+  margin-top: clamp(2rem, 4vw, 4rem);
+  row-gap: clamp(2.75rem, 6vw, 5.5rem);
+}
+/* the two lists take turns down the line */
+.side:last-of-type ul {
+  padding-top: clamp(3rem, 6.2vw, 5.75rem);
+}
+.side li {
+  width: fit-content;
+  max-width: 19ch;
+  font-size: clamp(1.25rem, 0.8rem + 1.55vw, 2.25rem);
+  font-weight: 540;
+  line-height: 1.12;
+  letter-spacing: -0.035em;
+  text-wrap: balance;
+  will-change: transform;
+}
+.side:last-of-type li {
+  color: var(--color-mute);
+}
+@media (max-width: 599px) {
+  .side h3 {
+    font-size: 1.375rem;
+  }
+  .sides {
+    gap: 2rem;
+  }
+}

@@ -1,0 +1,80 @@
+/* The next project, behind a door (NextProject.tsx). */
+.next {
+  position: relative;
+  margin-top: clamp(4rem, 9vw, 9rem);
+}
+.link {
+  display: block;
+}
+.door {
+  position: relative;
+  display: block;
+  height: 92svh;
+  min-height: 32rem;
+  overflow: hidden;
+}
+.scene {
+  position: absolute;
+  inset: 0;
+  display: block;
+  transform: scale(var(--push, 1));
+}
+.words {
+  position: absolute;
+  inset: auto 0 0;
+  display: block;
+  padding-bottom: clamp(2rem, 6svh, 4.5rem);
+}
+.words > * {
+  display: block;
+}
+.words h2 {
+  margin-block: 0.75rem 1.25rem;
+}
+.words :global(.arrow) {
+  display: inline-block;
+  transition: transform 0.4s var(--ease-out);
+}
+.link:hover .words :global(.arrow) {
+  transform: translate(0.2em, -0.2em);
+}
+/* a photograph is dark in both themes, so the words on it are light in both */
+.photo {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: 42% 40%;
+  filter: brightness(0.62);
+}
+.next:has(.photo) .words {
+  color: #fff;
+}
+/* SimplYes: their green, and their papers */
+.green {
+  position: absolute;
+  inset: 0;
+  display: block;
+  background: #0d2e26;
+}
+.green img {
+  position: absolute;
+  height: auto;
+  box-shadow: 0 30px 60px -20px rgb(0 0 0 / 0.5);
+  transition: transform 1.1s var(--ease-out);
+}
+.green img:nth-child(1) { width: 27%; right: 21%; top: 13%; rotate: -11deg; }
+.green img:nth-child(2) { width: 24%; right: 3%; top: 6%; rotate: 9deg; }
+.green img:nth-child(3) { width: 17%; right: 9%; top: 31%; rotate: 13deg; }
+.green img:nth-child(4) { width: 15%; right: 30%; top: 36%; rotate: -6deg; }
+.link:hover .green img:nth-child(odd) { transform: translateY(-3%) rotate(2deg); }
+.link:hover .green img:nth-child(even) { transform: translateY(-5%) rotate(-3deg); }
+.next:has(.green) .words {
+  color: #f6f9f5;
+}
+@media (max-aspect-ratio: 1/1) {
+  .green img:nth-child(1) { width: 62%; right: 34%; top: 9%; }
+  .green img:nth-child(2) { width: 54%; right: -8%; top: 5%; }
+  .green img:nth-child(3) { width: 38%; right: 4%; top: 24%; }
+  .green img:nth-child(4) { width: 34%; right: 50%; top: 27%; }
+}

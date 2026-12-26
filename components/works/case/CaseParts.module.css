@@ -1,0 +1,22 @@
+/* The visualisations of a case study slide past as the page is scrolled (CaseParts.tsx). */
+.strip {
+  display: flex;
+  gap: clamp(1rem, 2.4vw, 2.5rem);
+  width: max-content;
+  margin-top: clamp(3rem, 7vw, 6rem);
+  padding-inline: var(--side, clamp(1.25rem, 4.5vw, 5rem));
+}
+.strip img {
+  width: auto;
+  height: clamp(15rem, 34vw, 34rem);
+  border-radius: 4px;
+}
+.strip img[data-low] {
+  margin-top: clamp(2rem, 7vw, 7rem);
+}
+@media (prefers-reduced-motion: reduce) {
+  .strip {
+    width: auto;
+    overflow-x: auto;
+  }
+}

@@ -117,6 +117,7 @@ export async function loadHouse(canvas: HTMLCanvasElement) {
   gl.list("uPart", 4, PARTS);
   gl.list("uRows", 1, ROWS);
   const colours = () => {
+    gl.use();
     gl.set("uLine", ...themeColor("--color-fg"));
     gl.set("uMark", ...themeColor("--color-accent"));
   };
@@ -128,10 +129,12 @@ export async function loadHouse(canvas: HTMLCanvasElement) {
     size(width: number, height: number) {
       w = width;
       h = height;
+      gl.use();
       gl.size(Math.round(w * dpr), Math.round(h * dpr));
       gl.set("uRes", w * dpr, h * dpr);
     },
     draw({ rect, frame = [0, 0, w, h], round = 0, drawn, built, light, dim = 0, hem = [4000, 5000] }: HouseView) {
+      gl.use();
       gl.set("uRect", ...rect);
       gl.set("uFrame", ...(frame.map((v) => v * dpr) as [number, number, number, number]));
       gl.set("uRound", round * dpr);

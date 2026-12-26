@@ -8,16 +8,16 @@ import styles from "./GatherPapers.module.css";
 /* The papers of the client's own site: file, size, width on the pile, and where each one starts, as a share of
    the section's width and height, then its turn in depth and on the table. */
 const PAPERS = [
-  { src: "folder", w: 930, h: 717, on: 1.26, from: [0.96, 0.9], turn: [38, -20, 34] },
+  { src: "folder", w: 930, h: 715, on: 1.26, from: [0.96, 0.9], turn: [38, -20, 34] },
   { src: "certificate", w: 840, h: 594, on: 1.16, from: [0.64, 0.36], turn: [-30, 34, -26] },
   { src: "letter", w: 630, h: 891, on: 0.82, from: [0.5, 1.02], turn: [44, 18, 48] },
   { src: "declaration", w: 630, h: 891, on: 0.82, from: [1, 0.5], turn: [-24, -38, -52] },
-  { src: "envelope", w: 720, h: 465, on: 0.94, from: [0.98, 0.2], turn: [30, 40, 22] },
+  { src: "envelope", w: 720, h: 463, on: 0.94, from: [0.98, 0.2], turn: [30, 40, 22] },
   { src: "form", w: 630, h: 891, on: 0.82, from: [0.7, 1], turn: [-40, 22, -38] },
   { src: "note", w: 510, h: 510, on: 0.6, from: [0.8, 0.27], turn: [26, -44, 64] },
   { src: "card", w: 690, h: 435, on: 0.72, from: [0.57, 0.5], turn: [-32, 40, -30] },
   { src: "checklist", w: 630, h: 891, on: 0.82, from: [0.86, 0.72], turn: [36, 30, 28] },
-  { src: "passport", w: 510, h: 729, on: 0.56, from: [0.62, 0.74], turn: [-26, -34, -20] },
+  { src: "passport", w: 510, h: 726, on: 0.56, from: [0.62, 0.74], turn: [-26, -34, -20] },
 ] as const;
 
 /** Where each paper lies on the finished pile: across, along (share of a sheet's width) and turned a little. */

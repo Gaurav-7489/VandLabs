@@ -30,6 +30,10 @@ export function glPicture(canvas: HTMLCanvasElement, frag: string) {
   };
   let units = 0;
   return {
+    /** start of a frame: this program paints, even if the canvas has been given another one since */
+    use() {
+      gl.useProgram(program);
+    },
     set(name: string, ...v: number[]) {
       const f = [gl.uniform1f, gl.uniform2f, gl.uniform3f, gl.uniform4f][v.length - 1] as (p: WebGLUniformLocation, ...v: number[]) => void;
       f.call(gl, at(name), ...v);
@@ -59,8 +63,11 @@ export function glPicture(canvas: HTMLCanvasElement, frag: string) {
     draw() {
       gl.drawArrays(gl.TRIANGLES, 0, 3);
     },
+    /** gives the context back once the canvas has left the page */
     free() {
-      gl.getExtension("WEBGL_lose_context")?.loseContext();
+      window.setTimeout(() => {
+        if (!canvas.isConnected) gl.getExtension("WEBGL_lose_context")?.loseContext();
+      }, 1000);
     },
   };
 }

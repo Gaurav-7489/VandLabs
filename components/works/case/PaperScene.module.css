@@ -1,0 +1,212 @@
+/* Loose papers become one finished case on a homepage (PaperScene.tsx). */
+.track {
+  --side: max(4.5vw, calc((100vw - 1600px) / 2 + 5rem));
+  position: relative;
+  height: calc((var(--screens) + 1) * 100svh);
+}
+.stage {
+  position: sticky;
+  top: 0;
+  height: 100svh;
+  min-height: 340px;
+  overflow: hidden;
+  overflow: clip;
+}
+.stage:not([data-ready]) :is(.air, .names, .case, .site) {
+  visibility: hidden;
+}
+.air {
+  position: absolute;
+  inset: 0;
+  perspective: 1500px;
+  perspective-origin: 60% 40%;
+  pointer-events: none;
+  /* loose papers dissolve before they reach the menu */
+  mask-image: linear-gradient(rgb(0 0 0 / calc(1 - var(--loose, 1))) 4.5rem, #000 8.5rem);
+}
+.paper {
+  position: absolute;
+  left: 0;
+  top: 0;
+  border-radius: 0.35em;
+  box-shadow: 0 1.2em 2.4em -1em rgb(0 10 8 / 0.6), 0 0.1em 0.5em rgb(0 10 8 / 0.2);
+  will-change: transform;
+}
+.paper:is([data-kind="card"], [data-kind="passport"], [data-kind="folder"], [data-kind="envelope"]) {
+  border-radius: 1.1em;
+}
+:global(html.light) .paper {
+  box-shadow: 0 1.4em 2.6em -1em rgb(24 52 130 / 0.42), 0 0 0 1px rgb(24 52 130 / 0.1);
+}
+.paper img,
+.card img {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+.names {
+  pointer-events: none;
+}
+.names li {
+  position: absolute;
+  left: 0;
+  top: 0;
+  width: min(17vw, 40vw);
+  text-align: center;
+  font-size: clamp(1rem, 0.85rem + 0.4vw, 1.25rem);
+  font-weight: 560;
+  line-height: 1.2;
+  letter-spacing: -0.02em;
+  text-wrap: balance;
+  opacity: 0;
+}
+.case {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
+.case > * {
+  position: absolute;
+  left: 0;
+  top: 0;
+  max-width: none;
+  height: auto;
+  transform-origin: 0 0;
+  opacity: 0;
+}
+.card {
+  border-radius: 14px;
+  background: #fff;
+  box-shadow: 0 24px 50px -18px rgb(8 40 32 / 0.45), 0 2px 8px rgb(8 40 32 / 0.08);
+}
+.case > :global([data-piece="appt"]) {
+  border-radius: 14px;
+  box-shadow: 0 14px 28px -12px rgb(8 40 32 / 0.35);
+}
+.case > :global([data-piece="chip"]) {
+  border-radius: 99px;
+  box-shadow: 0 10px 22px -12px rgb(8 40 32 / 0.35);
+}
+.site {
+  position: absolute;
+  overflow: hidden;
+  opacity: 0;
+}
+.bare,
+.bareTall {
+  object-fit: cover;
+  object-position: 0 100%;
+}
+.bareTall {
+  display: none;
+}
+.intro {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+}
+.steps {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
+.step {
+  position: absolute;
+  left: var(--side);
+  bottom: clamp(1.75rem, 14svh, 9rem);
+  width: min(29vw, 27rem);
+  opacity: 0;
+}
+.step h2 {
+  font-size: clamp(2.875rem, 1rem + 5vw, 6.5rem);
+}
+.step p {
+  margin-top: 1.1rem;
+}
+.plain {
+  display: none;
+}
+@media (max-aspect-ratio: 1/1) {
+  .names li {
+    width: 42vw;
+    font-size: 1rem;
+  }
+  .step {
+    left: 1.25rem;
+    right: 1.25rem;
+    bottom: 5rem;
+    width: auto;
+    max-width: 24rem;
+  }
+  .step p {
+    margin-top: 0.6rem;
+  }
+  .bare {
+    display: none;
+  }
+  .bareTall {
+    display: block;
+  }
+}
+@media (min-width: 700px) and (max-aspect-ratio: 1/1) {
+  .step {
+    left: 2.25rem;
+    max-width: 34rem;
+  }
+}
+/* read as a page */
+@media (prefers-reduced-motion: reduce) {
+  .track,
+  .stage {
+    height: auto;
+  }
+  .stage {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    padding-top: 6rem;
+  }
+  .intro {
+    order: -1;
+    padding-bottom: 2rem;
+  }
+  .air,
+  .case,
+  .site {
+    display: none;
+  }
+  .intro,
+  .steps {
+    position: static;
+  }
+  .names {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(13rem, 1fr));
+    gap: 1rem 2rem;
+    padding: 1rem var(--side) 3rem;
+  }
+  .names li {
+    position: static;
+    width: auto;
+    text-align: left;
+    opacity: 1;
+  }
+  .stage:not([data-ready]) .names {
+    visibility: visible;
+  }
+  .step {
+    position: static;
+    width: auto;
+    max-width: 44rem;
+    padding: 1.5rem var(--side);
+    opacity: 1;
+  }
+  .plain {
+    display: block;
+    width: 100%;
+    height: auto;
+    margin-top: 2rem;
+  }
+}

@@ -1,0 +1,158 @@
+/* A website as an exploded drawing of a building (Floors.tsx). */
+.track {
+  --side: max(4.5vw, calc((100vw - 1600px) / 2 + 5rem));
+  position: relative;
+  height: calc((var(--screens) + 1) * 100svh);
+}
+.stage {
+  position: sticky;
+  top: 0;
+  height: 100svh;
+  min-height: 340px;
+  overflow: hidden;
+  overflow: clip;
+}
+.space {
+  position: absolute;
+  inset: 0;
+  perspective: 2400px;
+  perspective-origin: 40% 40%;
+  transform-style: preserve-3d;
+}
+.stage:not([data-ready]) .space {
+  visibility: hidden;
+}
+.floor {
+  position: absolute;
+  left: 0;
+  top: 0;
+  aspect-ratio: 1.6;
+  border-radius: 3px;
+  box-shadow: 0 0 0 1px rgb(157 189 255 / 0.28), 0 30px 50px -24px rgb(0 0 0 / 0.75);
+  will-change: transform;
+}
+:global(html.light) .floor {
+  box-shadow: 0 0 0 1px rgb(40 70 160 / 0.22), 0 30px 50px -24px rgb(30 58 150 / 0.45);
+}
+.floor img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  border-radius: inherit;
+}
+/* the edge of the floor that is being looked at */
+.floor::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  box-shadow: 0 0 0 2px var(--color-accent);
+  opacity: calc(var(--out, 0) * (1 - var(--out, 0)) * 4);
+}
+.head {
+  position: absolute;
+  inset: 0 0 auto;
+  padding-top: clamp(4.5rem, 9svh, 6.5rem);
+  pointer-events: none;
+}
+.head h2 {
+  max-width: 11ch;
+}
+.list {
+  display: none;
+}
+.words {
+  position: absolute;
+  right: var(--side);
+  bottom: clamp(1.5rem, 8svh, 5rem);
+  width: min(50vw, 94svh);
+}
+.word {
+  position: absolute;
+  inset: auto 0 0;
+  max-width: 46ch;
+  opacity: 0;
+}
+@media (min-aspect-ratio: 1/1) and (min-width: 900px) and (min-height: 600px) {
+  .list {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0 1.3rem;
+    max-width: 30vw;
+    margin-top: 1rem;
+    pointer-events: auto;
+  }
+  .list button {
+    padding-block: 0.4rem;
+    color: var(--color-mute);
+    font-size: 15px;
+    transition: color 0.25s;
+  }
+  .list button:hover,
+  .list button[aria-current] {
+    color: var(--color-fg);
+  }
+  .list button[aria-current] {
+    text-decoration: underline var(--color-accent) 2px;
+    text-underline-offset: 0.4em;
+  }
+}
+@media (max-aspect-ratio: 1/1) {
+  .head h2 {
+    display: none;
+  }
+  .words {
+    right: 1.25rem;
+    left: 1.25rem;
+    bottom: auto;
+    top: calc(84px + min(100vw - 40px, 60svh) * 0.625 + 1.25rem);
+    width: auto;
+  }
+  .word {
+    inset: 0 0 auto;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .track,
+  .stage {
+    height: auto;
+  }
+  .stage {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    gap: 2.5rem;
+    padding: 5rem var(--side);
+  }
+  .head,
+  .words,
+  .space {
+    position: static;
+    width: auto;
+    padding: 0;
+  }
+  .head {
+    order: -1;
+  }
+  .space {
+    display: grid;
+    gap: 1.5rem;
+    perspective: none;
+  }
+  .floor {
+    position: relative;
+    width: 100% !important;
+    transform: none !important;
+  }
+  .word {
+    position: static;
+    margin-top: 1.25rem;
+    opacity: 1 !important;
+    transform: none !important;
+  }
+}
+@media (prefers-reduced-motion: reduce) and (min-width: 900px) {
+  .space {
+    grid-template-columns: 1fr 1fr;
+  }
+}
