@@ -1,0 +1,232 @@
+/* Sixty orders that answer questions (Ask.tsx). */
+.ask {
+  padding-block: clamp(5rem, 10vw, 10rem);
+  overflow-x: clip;
+}
+.controls {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 1.25rem clamp(2rem, 4vw, 4.5rem);
+}
+.board {
+  margin-top: clamp(2.25rem, 4.5vw, 4.5rem);
+}
+@media (min-width: 1024px) {
+  .board {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1.75fr);
+    gap: 5vw;
+  }
+  .side {
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+  }
+  .controls {
+    flex-direction: column;
+    align-items: flex-start;
+  }
+  .controls legend {
+    width: 100%;
+    margin-bottom: 0.7rem;
+  }
+}
+.controls fieldset {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.6rem;
+}
+.controls legend {
+  float: left;
+  margin-right: 0.5rem;
+  font-size: 1.1875rem;
+  letter-spacing: -0.02em;
+  color: var(--color-mute);
+}
+.controls label {
+  position: relative;
+  cursor: pointer;
+}
+.controls input {
+  position: absolute;
+  inset: 0;
+  opacity: 0;
+  cursor: pointer;
+}
+.controls span {
+  display: block;
+  padding: 0.65rem 1.25rem 0.7rem;
+  border-radius: 99px;
+  background: var(--color-ink-3);
+  font-size: 1.0625rem;
+  font-weight: 560;
+  letter-spacing: -0.02em;
+  transition: background-color 0.3s, color 0.3s;
+}
+.controls :checked + span {
+  background: var(--color-fg);
+  color: var(--color-ink);
+}
+.controls :focus-visible + span {
+  outline: 2px solid var(--color-accent);
+  outline-offset: 3px;
+}
+@media (hover: hover) {
+  .controls label:hover input:not(:checked) + span {
+    background: var(--color-line-2);
+  }
+}
+.answer {
+  max-width: 24ch;
+  min-height: 4.4em;
+  margin-top: clamp(2rem, 3vw, 3rem);
+  font-size: clamp(1.625rem, 1.1rem + 1.6vw, 2.75rem);
+  font-weight: 560;
+  line-height: 1.08;
+  letter-spacing: -0.045em;
+  color: var(--color-mute);
+}
+.answer b {
+  font-weight: inherit;
+  color: var(--color-fg);
+}
+.desk {
+  position: relative;
+  border-bottom: 1px solid var(--color-line-2);
+}
+.desk canvas {
+  display: block;
+  width: 100%;
+  height: min(64svh, 38rem);
+  touch-action: pan-y;
+}
+.desk ul {
+  display: grid;
+  grid-template-columns: repeat(var(--n), 1fr);
+  position: absolute;
+  inset: 0 0 auto;
+  height: 100%;
+  pointer-events: none;
+}
+.desk li {
+  position: relative;
+  text-align: center;
+  letter-spacing: -0.025em;
+}
+.desk li b {
+  position: absolute;
+  inset: 0 0 auto;
+  font-size: clamp(1.25rem, 0.9rem + 1vw, 2rem);
+  font-weight: 580;
+  line-height: 1;
+  letter-spacing: -0.045em;
+  transform: translateY(calc(var(--y) - 130%));
+  transition: transform 0.8s var(--ease-out);
+}
+.desk li span i {
+  font-style: normal;
+}
+.desk li b i {
+  font-size: 0.72em;
+  font-style: normal;
+  font-weight: 480;
+  letter-spacing: -0.02em;
+  color: var(--color-soft);
+}
+.desk li span {
+  position: absolute;
+  inset: calc(100% + 0.8rem) 0 auto;
+  font-size: clamp(0.9375rem, 0.75rem + 0.5vw, 1.1875rem);
+  color: var(--color-mute);
+}
+.tip {
+  position: absolute;
+  z-index: 3;
+  width: max-content;
+  max-width: 17rem;
+  padding: 0.7rem 0.95rem 0.8rem;
+  border-radius: 0.7rem;
+  background: var(--color-fg);
+  color: var(--color-ink);
+  font-size: 0.9375rem;
+  line-height: 1.35;
+  pointer-events: none;
+  transform: translate(-50%, calc(-100% - 0.8rem));
+}
+.tip b {
+  display: block;
+  font-weight: 640;
+}
+.foot {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 1.5rem 3rem;
+  margin-top: 5.25rem;
+}
+.foot summary {
+  width: fit-content;
+  font-size: 1.0625rem;
+  text-decoration: underline;
+  text-underline-offset: 0.25em;
+  cursor: pointer;
+}
+.foot table {
+  margin-top: 1rem;
+  font-size: 1.0625rem;
+  border-collapse: collapse;
+}
+.foot th,
+.foot td {
+  padding: 0.5rem 2rem 0.5rem 0;
+  border-bottom: 1px solid var(--color-line);
+  text-align: left;
+  font-weight: 480;
+}
+.foot thead {
+  color: var(--color-mute);
+}
+.foot td {
+  font-variant-numeric: tabular-nums;
+}
+@media (max-width: 767px) {
+  .controls span {
+    padding: 0.55rem 0.95rem 0.6rem;
+    font-size: 1rem;
+  }
+  .controls legend {
+    font-size: 1rem;
+  }
+  .answer {
+    max-width: none;
+    min-height: 3.3em;
+    margin-top: 1.5rem;
+  }
+  .desk canvas {
+    height: 44svh;
+  }
+  .desk {
+    margin-inline: -0.35rem;
+  }
+  .desk li span i {
+    display: none;
+  }
+  .desk li b i {
+    display: block;
+    margin-top: 0.15rem;
+    font-size: 0.8125rem;
+  }
+  .desk li b {
+    transform: translateY(calc(var(--y) - 125%));
+  }
+  .tip {
+    display: none;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .desk li b {
+    transition: none;
+  }
+}
