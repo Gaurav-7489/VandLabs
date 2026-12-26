@@ -2,6 +2,7 @@
 
 import { useEffect, useRef } from "react";
 import type { Paper } from "@/components/paper/paper";
+import { detectWebGL } from "@/lib/hooks";
 import { clamp, mix } from "@/lib/scene";
 import styles from "./Lost.module.css";
 
@@ -68,7 +69,7 @@ export function LostPlane() {
     room.addEventListener("pointermove", move, { passive: true });
     room.addEventListener("pointerdown", move, { passive: true });
     room.addEventListener("focusin", focus);
-    import("@/components/paper/paper").then((k) => {
+    if (detectWebGL()) import("@/components/paper/paper").then((k) => {
       if (off) return;
       const p = k.makePaper(cv, night());
       if (!p) return;

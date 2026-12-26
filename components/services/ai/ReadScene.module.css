@@ -231,13 +231,13 @@
 }
 @media (max-aspect-ratio: 1/1) {
   .stage {
-    --side: 1.25rem;
+    --side: max(1.25rem, 4.5vw);
   }
   .inbox {
     left: var(--side);
     width: auto;
-    height: 54svh;
-    mask-image: linear-gradient(transparent 15svh, #000 23svh, #000 38svh, transparent 53svh);
+    height: var(--to, 54svh);
+    mask-image: linear-gradient(transparent calc(var(--from, 15svh) + 0.25rem), #000 calc(var(--from, 15svh) + 2rem), #000 calc(var(--to, 54svh) - 4rem), transparent calc(var(--to, 54svh) - 0.75rem));
   }
   .strip {
     gap: 0.8rem;

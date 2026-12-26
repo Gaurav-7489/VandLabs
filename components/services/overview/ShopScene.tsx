@@ -4,7 +4,7 @@ import Link from "next/link";
 import { useEffect, useRef, type ReactNode } from "react";
 import { getService } from "@/lib/content";
 import { frames } from "@/lib/frames";
-import { fade, glideTo, playScene, span } from "@/lib/scene";
+import { fade, glideTo, lineEnd, playScene, span } from "@/lib/scene";
 import styles from "./ShopScene.module.css";
 
 const SCREENS = 6.7;
@@ -31,7 +31,7 @@ export function ShopScene({ children }: { children: ReactNode }) {
     const g = cv.getContext("2d")!;
     const [intro] = view.querySelectorAll<HTMLElement>("[data-intro]"), steps = Array.from(view.querySelectorAll<HTMLElement>("[data-step]"));
     const names = Array.from(view.querySelectorAll<HTMLElement>("[data-name]")), row = view.querySelector<HTMLElement>("[data-names]")!;
-    let w = 1, h = 1, wide = true, u = 0, painted = -1, late = true, on = 0;
+    let w = 1, h = 1, wide = true, end = 0, u = 0, painted = -1, late = true, on = 0;
     const small = window.innerWidth < window.innerHeight && window.innerWidth < 900;
     const load = () => {
       const theme = document.documentElement.classList.contains("light") ? "day" : "night";
@@ -45,6 +45,7 @@ export function ShopScene({ children }: { children: ReactNode }) {
       w = width;
       h = height;
       wide = w > h;
+      end = lineEnd(view, view.querySelectorAll<HTMLElement>("[data-step] h2"));
       const ratio = Math.min(window.devicePixelRatio || 1, 2);
       cv.width = Math.round(w * ratio);
       cv.height = Math.round(h * ratio);
@@ -56,8 +57,10 @@ export function ShopScene({ children }: { children: ReactNode }) {
       let t = 0;
       for (let k = 0; k < 5; k++) t += span(u, from(k), from(k) + 0.82);
       if (late || t !== painted || on < 1) {
-        // the frame is 10 by 9, with the shop in its middle
-        const size = wide ? Math.min(w * 0.7, h * 1.13) : Math.min(w * 1.16, h * 0.56), x = wide ? w * 0.685 - size / 2 : w / 2 - size * 0.49, y = (wide ? h * 0.485 : h * 0.33) - size * 0.45;
+        // the frame is 10 by 9, with the shop in its middle and, later, the website at its left edge
+        const size = wide ? Math.min(w * 0.7, h * 1.13) : Math.min(w * 1.16, h * 0.56);
+        const mid = Math.max(w * 0.685, Math.min(end + 36 + size * 0.48, w - size * 0.43));
+        const x = wide ? mid - size / 2 : w / 2 - size * 0.49, y = (wide ? h * 0.485 : h * 0.33) - size * 0.45;
         const lift = (1 - on) * h * 0.05;
         if (film.paint(g, t / 5, x, y + lift, size, size * 0.9)) on = Math.min(1, on + (1 - on) * Math.min(1, dt * 5) + 0.002);
         cv.style.opacity = on.toFixed(3);

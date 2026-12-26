@@ -106,6 +106,42 @@
   pointer-events: auto;
 }
 
+/* on a wide screen the ring fills the lower half, so the line of text stands in the free corner at the top */
+@media (min-aspect-ratio: 1/1) {
+  .title > div {
+    position: relative;
+  }
+  .title h1 {
+    top: calc(-7svh - 1.5rem);
+    font-size: min(10.4vw, 19svh, 12.5rem);
+  }
+  .title p {
+    position: absolute;
+    top: 6.85rem;
+    right: clamp(1.25rem, 4.5vw, 5rem);
+  }
+}
+/* a phone on its side */
+@media (max-height: 520px) and (min-aspect-ratio: 1/1) {
+  .stage {
+    min-height: 320px;
+  }
+  .title > div {
+    padding-block: 4.25rem 1rem;
+  }
+  .title h1 {
+    top: -7svh;
+    font-size: min(10.4vw, 16svh);
+  }
+  .title p {
+    top: 4.2rem;
+    max-width: calc(100vw - 12rem);
+    font-size: 0.875rem;
+    text-align: right;
+    text-wrap: balance;
+  }
+}
+
 @media (prefers-reduced-motion: reduce) {
   .track {
     height: auto;

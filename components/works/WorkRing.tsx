@@ -56,7 +56,7 @@ export function WorkRing({ lead, children }: { lead: Work; children: ReactNode }
       drop = vh * (narrow ? 0.27 : 0.3);
       // where the line of text reaches under the front screen, the screen stays above it
       const text = title.current!.querySelector("p")!, near = PERSPECTIVE / (PERSPECTIVE + R * 0.12);
-      if (text.offsetLeft + text.offsetWidth > vw / 2 - (w / 2) * near - 8)
+      if (text.offsetTop > vh / 2 && text.offsetLeft + text.offsetWidth > vw / 2 - (w / 2) * near - 8)
         drop = Math.min(drop, (text.offsetTop - 14 - vh / 2) / near - w * 0.3125 - vh * 0.045);
       full = Math.max(vw / w, vh / (w * 0.625));
       st.style.setProperty("--w", `${w}px`);

@@ -5,3 +5,9 @@
   margin-inline: auto;
   fill: var(--color-accent);
 }
+@media (min-aspect-ratio: 1/1) {
+  .mark {
+    width: 56%; /* beside the title */
+    margin-inline: auto 5%;
+  }
+}

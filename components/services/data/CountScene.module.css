@@ -71,9 +71,14 @@
   left: var(--side);
   bottom: 2.25rem;
 }
+@media (max-height: 520px) and (min-aspect-ratio: 1/1) {
+  .label {
+    bottom: 0.75rem;
+  }
+}
 @media (max-aspect-ratio: 1/1) {
   .stage {
-    --side: 1.25rem;
+    --side: max(1.25rem, 4.5vw);
   }
   .steps li {
     right: var(--side);

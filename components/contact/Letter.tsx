@@ -4,6 +4,7 @@ import Link from "next/link";
 import { useEffect, useRef, useState, type ChangeEvent, type FormEvent, type ReactNode } from "react";
 import { BUDGET_OPTIONS, SERVICE_BY_SLUG, SERVICE_OPTIONS, type FieldErrors } from "@/lib/contact-schema";
 import { site } from "@/lib/content";
+import { detectWebGL } from "@/lib/hooks";
 import { readSaid } from "@/lib/said";
 import { Creases } from "./Creases";
 import { Signature } from "./Signature";
@@ -40,7 +41,7 @@ function Sheet({ onDelivered }: { onDelivered: (reference: string | null, sheet:
   // The sheet comes in as a paper plane, unless the page was slow: then it just appears.
   useEffect(() => {
     const el = sheet.current!, show = () => { el.dataset.post = ""; };
-    if (still() || Number(getComputedStyle(el).opacity) > 0) { show(); return; }
+    if (still() || Number(getComputedStyle(el).opacity) > 0 || !detectWebGL()) { show(); return; }
     el.dataset.post = "wait";
     let off = false;
     const late = window.setTimeout(() => { off = true; show(); }, 1600);
@@ -168,7 +169,7 @@ export function Letter() {
   const delivered = async (reference: string | null, sheet: HTMLFormElement) => {
     const box = place.current!;
     box.style.minHeight = `${box.offsetHeight}px`;
-    if (still()) { setSent({ reference, flies: false }); return; }
+    if (still() || !detectWebGL()) { setSent({ reference, flies: false }); return; }
     const leave = () => setSent({ reference, flies: true });
     try {
       const k = await import("./post");

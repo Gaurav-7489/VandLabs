@@ -185,6 +185,10 @@
 }
 /* on a phone the page stays in view while the tools below it are used */
 @media (max-width: 767px) {
+  .bench > :first-child {
+    position: relative; /* the title lies above what the page covers while it stands still */
+    z-index: 3;
+  }
   .desk {
     position: sticky;
     top: 4.75rem;

@@ -116,7 +116,7 @@
   position: absolute;
   left: var(--side);
   bottom: clamp(1.75rem, 14svh, 9rem);
-  width: min(29vw, 27rem);
+  width: min(29vw, 23rem);
   opacity: 0;
 }
 .step h2 {
@@ -128,14 +128,20 @@
 .plain {
   display: none;
 }
+@media (max-height: 520px) and (min-aspect-ratio: 1/1) {
+  .names li {
+    width: 19vw;
+    font-size: 0.875rem;
+  }
+}
 @media (max-aspect-ratio: 1/1) {
   .names li {
     width: 42vw;
     font-size: 1rem;
   }
   .step {
-    left: 1.25rem;
-    right: 1.25rem;
+    left: max(1.25rem, 4.5vw);
+    right: max(1.25rem, 4.5vw);
     bottom: 5rem;
     width: auto;
     max-width: 24rem;

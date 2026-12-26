@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useRef, type ReactNode } from "react";
-import { fade, mix, playScene, span } from "@/lib/scene";
+import { fade, heights, lineEnd, mix, playScene, span } from "@/lib/scene";
 import { PIP } from "./prints";
 import { makeRoom, type Frame, type Room, type Show } from "./room";
 import styles from "./BrandScene.module.css";
@@ -19,10 +19,16 @@ const STEPS = [
 const TURN = [0, 6, 1, 1, 2, 2, 2, 3, 7, 4, 5];
 const DONE: Show = { hurried: () => 0, color: () => 1, mark: () => 1, type: () => 1 };
 
-const frame = (w: number, h: number, u: number): Frame =>
+type Text = { crumbs: number; title: number; words: number; end: number };
+/* on a wide screen the things move over while the title stands there, so that it ends before the box */
+const left = (w: number, h: number, end: number) => {
+  const wide = Math.min(w * 0.6, h * 0.89); // how wide the things are
+  return Math.max(0.375, Math.min((2 * (end + 36 + wide * 0.31)) / w - 0.975, 0.975 - (wide * 0.9) / w));
+};
+const frame = (w: number, h: number, u: number, at: Text): Frame =>
   w > h
-    ? { box: [0.375, 0.085, 0.975, 0.965], edge: [0, 0, 0, 0.1], near: mix(1.05, 1, span(u, 0, 4)) }
-    : { box: [0.03, 0.115, 0.97, 0.6], edge: [0, 0, 0, 0.07], near: mix(1.04, 1, span(u, 0, 4)) };
+    ? { box: [mix(left(w, h, at.end), 0.375, span(u, 0.1, 0.5)), 0.085, 0.975, 0.965], edge: [0, 0, 0, 0.1], near: mix(1.05, 1, span(u, 0, 4)) }
+    : { box: [0.03, mix(Math.max(0.115, (at.crumbs + 10) / h), 0.115, span(u, 0.1, 0.5)), 0.97, Math.min(0.6, (mix(at.title, at.words, span(u, 0.1, 0.5)) - 10) / h)], edge: [0, 0, 0, 0.07], near: mix(1.04, 1, span(u, 0, 4)) };
 
 /** Everything one small shop prints, on one table: first made by eight people in a hurry, then as one. */
 export function BrandScene({ children }: { children: ReactNode }) {
@@ -35,19 +41,21 @@ export function BrandScene({ children }: { children: ReactNode }) {
     if (!el || !view || !cv) return;
     const still = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
     const [intro] = view.querySelectorAll<HTMLElement>("[data-intro]"), steps = Array.from(view.querySelectorAll<HTMLElement>("[data-step]"));
+    const label = view.querySelector<HTMLElement>("[data-label]")!;
     const night = () => !document.documentElement.classList.contains("light");
-    let room: Room | null = null, off = false, w = 1, h = 1, was = -1, on = 0;
+    let room: Room | null = null, off = false, w = 1, h = 1, was = -1, on = 0, at: Text = { crumbs: 0, title: 1, words: 1, end: 0 };
 
     const paint = (u: number) => {
       if (!room) return;
       const come = (a: number, each: number, long: number) => (i: number) => span(u, a + TURN[i] * each, a + TURN[i] * each + long);
       const slap = come(0.34, 0.055, 0.14), wash = come(1.3, 0.035, 0.32);
       const show: Show = still ? DONE : { hurried: (i) => slap(i) + wash(i), color: come(2.62, 0.045, 0.36), mark: come(1.96, 0.05, 0.16), type: come(3.4, 0.045, 0.26) };
-      room.draw(show, frame(w, h, still ? 9 : u), still ? 1 : on * mix(0.75, 1, span(u, 2.6, 3.2)));
+      room.draw(show, frame(w, h, still ? 9 : u, at), still ? 1 : on * mix(0.75, 1, span(u, 2.6, 3.2)));
     };
     const words = (u: number) => {
       const out = span(u, 0.14, 0.42);
       fade(intro, 1 - out);
+      label.style.opacity = span(u, 0.45, 0.65).toFixed(3); // nothing is made up while the things are blank
       intro.style.transform = `translateY(${(-out * h * 0.08).toFixed(1)}px)`;
       steps.forEach((n, i) => {
         const [a, b] = STEPS[i].at, come = span(u, a, a + 0.14), go = span(u, b, b + 0.13);
@@ -59,6 +67,7 @@ export function BrandScene({ children }: { children: ReactNode }) {
       w = width;
       h = height;
       was = -1;
+      at = still ? { crumbs: 0, title: h, words: h, end: 0 } : { ...heights(view), end: lineEnd(view, view.querySelectorAll<HTMLElement>("h1")) };
       room?.size(w, h);
       if (still) paint(0);
     };
@@ -106,7 +115,7 @@ export function BrandScene({ children }: { children: ReactNode }) {
             <li key={s.head} data-step><h2 className="t-display">{s.head}</h2><p className="t-lead">{s.line}</p></li>
           ))}
         </ol>
-        <p className={`demo-label ${styles.label}`}>Illustrative. The shop is made up.</p>
+        <p data-label className={`demo-label ${styles.label}`}>Illustrative. The shop is made up.</p>
       </div>
     </section>
   );

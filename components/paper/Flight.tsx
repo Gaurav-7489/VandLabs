@@ -2,6 +2,7 @@
 
 import { useEffect, useRef, type ReactNode } from "react";
 import { follow } from "@/lib/follow";
+import { detectWebGL } from "@/lib/hooks";
 import { clamp, span } from "@/lib/scene";
 import type { Paper } from "./paper";
 import styles from "./Flight.module.css";
@@ -88,7 +89,7 @@ export function Flight({ children, from = [0.9, 0], to = [0.5, 1] }: { children:
 
     const load = () => {
       asked = true;
-      import("./paper").then((k) => {
+      if (detectWebGL()) import("./paper").then((k) => {
         if (off) return;
         const p = k.makePaper(cv, night());
         if (!p) return;

@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useRef, type ReactNode } from "react";
-import { fade, mix, playScene, span } from "@/lib/scene";
+import { fade, heights, mix, playScene, span } from "@/lib/scene";
 import { makeMarbles } from "./marbles";
 import { DAYS, ORDERS, count } from "./orders";
 import styles from "./CountScene.module.css";
@@ -45,7 +45,7 @@ export function CountScene({ children }: { children: ReactNode }) {
     const M = makeMarbles(cv, N), g = M.ctx, face = getComputedStyle(view).fontFamily;
     let w = 1, h = 1, wide = true, clock = 0, now = "", line = "";
     type Rect = [number, number, number, number];
-    let R = 10, P = 25, cells: [number, number][] = [], hulls: Rect[] = [], core: Rect = [0, 0, 0, 0], base = 0, colX: number[] = [], rDay = 10;
+    let R = 10, P = 25, cells: [number, number][] = [], hulls: Rect[] = [], core: Rect = [0, 0, 0, 0], air = [0, 1], base = 0, colX: number[] = [], rDay = 10;
 
     const measure = (width: number, height: number) => {
       w = width;
@@ -72,7 +72,9 @@ export function CountScene({ children }: { children: ReactNode }) {
       // the week
       const left = still ? 0.04 * w : wide ? w * 0.42 : 20, right = still ? 0.96 * w : wide ? w * 0.955 : w - 20, slot = (right - left) / 7, top = Math.max(...BY_DAY);
       rDay = Math.min((h * (wide ? 0.62 : 0.42)) / (top * 2.12), (slot * 0.8) / 2, 30);
-      base = h * (still ? 0.86 : wide ? 0.8 : 0.555);
+      const at = heights(view);
+      air = wide || still ? [h * 0.12, h * 0.95] : [at.crumbs + 14, at.title - 14];
+      base = wide || still ? h * (still ? 0.86 : 0.8) : Math.min(h * 0.555, (at.each[5] ?? h) - 48);
       colX = DAYS.map((_, d) => left + slot * (d + 0.5));
       days.forEach((n, d) => {
         n.style.transform = `translate(${colX[d].toFixed(1)}px,${(base + 14).toFixed(1)}px) translateX(-50%)`;
@@ -86,8 +88,8 @@ export function CountScene({ children }: { children: ReactNode }) {
     const place = (i: number, k: number): [number, number, number, number, number] => {
       const G = group(i);
       if (k < 0) {
-        const x = wide ? mix(0.44, 0.98, rand(i, 1)) : mix(0.02, 0.98, rand(i, 1)), y = wide ? mix(0.12, 0.95, rand(i, 2)) : mix(0.13, 0.52, rand(i, 2));
-        return [w * x + Math.sin(clock * 0.24 + i) * R * 1.4, h * y + Math.cos(clock * 0.2 + i * 1.7) * R * 1.4, R * mix(0.75, 1.5, rand(i, 3)), rand(i, 4) < 0.3 ? 1 : 0, 1];
+        const x = wide ? mix(0.44, 0.98, rand(i, 1)) : mix(0.02, 0.98, rand(i, 1)), y = mix(air[0], air[1], rand(i, 2));
+        return [w * x + Math.sin(clock * 0.24 + i) * R * 1.4, y + Math.cos(clock * 0.2 + i * 1.7) * R * 1.4, R * mix(0.75, 1.5, rand(i, 3)), rand(i, 4) < 0.3 ? 1 : 0, 1];
       }
       if (k < 3) {
         const lit = k === 0 || (k === 1 ? ORDERS[i].paid : ORDERS[i].left), team = ranked.filter((j) => (k === 0 || (k === 1 ? ORDERS[j].paid : ORDERS[j].left)) === lit), at = team.indexOf(i);

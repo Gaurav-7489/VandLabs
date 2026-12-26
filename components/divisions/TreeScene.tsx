@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useRef, type ReactNode } from "react";
+import { detectWebGL } from "@/lib/hooks";
 import { clamp, fade, mix, playScene, span } from "@/lib/scene";
 import type { Spot, Tree } from "./tree";
 import styles from "./StudioScene.module.css";
@@ -92,7 +93,8 @@ export function TreeScene({ children, picture }: { children: ReactNode; picture:
       cv.style.opacity = "1";
     };
 
-    import("./tree").then((k) => {
+    if (!detectWebGL()) box.dataset.flat = "1";
+    else import("./tree").then((k) => {
       if (off) return;
       const made = k.makeTree(cv, night(), { leaves: LEAVES.map(([, x, y]) => [x, y]), records: CARDS.map(([, kind, x, y]) => [kind, x, y]) });
       if (!made) { box.dataset.flat = "1"; return; }

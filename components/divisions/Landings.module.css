@@ -58,7 +58,7 @@
 }
 @media (max-width: 767px) {
   .rows {
-    --side: 1.25rem;
+    --side: max(1.25rem, 4.5vw);
   }
   .rows li,
   .rows [data-side="left"] {

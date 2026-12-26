@@ -2,6 +2,7 @@
 
 import { useEffect, useRef, type ReactNode } from "react";
 import { MARK_BOX, MARK_POLYS } from "@/lib/mark";
+import { detectWebGL } from "@/lib/hooks";
 import { fade, mix, playScene, span } from "@/lib/scene";
 import styles from "@/components/divisions/StudioScene.module.css";
 import own from "./PiecesScene.module.css";
@@ -70,7 +71,8 @@ export function PiecesScene({ children }: { children: ReactNode }) {
       cv.style.opacity = begin.toFixed(3);
     };
 
-    import("./pieces").then((k) => {
+    if (!detectWebGL()) box.dataset.flat = "1";
+    else import("./pieces").then((k) => {
       if (off) return;
       const made = k.makePieces(cv);
       if (!made) { box.dataset.flat = "1"; return; }

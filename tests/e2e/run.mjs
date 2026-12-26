@@ -42,6 +42,9 @@ const ROUTES = [
   "/terms",
 ];
 
+/** Pages that open with a scene: every one has to work without WebGL, and to be readable without motion. */
+const SCENES = ROUTES.filter((r) => r !== "/").concat("/a-page-that-is-not-there");
+
 const VIEWPORTS = [
   { name: "desktop", width: 1440, height: 900 },
   { name: "mobile", width: 390, height: 844, isMobile: true, hasTouch: true },
@@ -211,6 +214,65 @@ async function checkProducts(browser, url) {
   await ctx.close();
 }
 
+/** The parts of the service pages a visitor can try, and the way from there into the first message. */
+async function checkServices(browser, url) {
+  const ctx = await browser.newContext({ viewport: { width: 1440, height: 900 } });
+  const page = await ctx.newPage();
+  const errors = [];
+  page.on("pageerror", (e) => errors.push(e.message));
+  const open = async (slug) => {
+    await page.goto(`${url}/services/${slug}`, { waitUntil: "load" });
+    await jump(page, "#try", 0.3);
+    return page.locator("#try");
+  };
+
+  let part = await open("web-design-development");
+  await part.getByRole("slider", { name: "Width" }).fill("400");
+  await part.getByRole("img", { name: /400 pixels wide/ }).waitFor();
+  await part.getByRole("textbox").first().fill("We fix it by Friday");
+  await part.getByRole("img", { name: /We fix it by Friday/ }).waitFor();
+  await part.getByRole("radio", { name: "As it was" }).check();
+  await part.getByRole("img", { name: /old website/ }).waitFor();
+  pass("the sample page can be pulled, rewritten and compared with the old one");
+
+  part = await open("custom-software");
+  for (const step of ["Put it in work", "The boxes are ready", "Send them"]) await part.getByRole("button", { name: step }).click();
+  await part.getByText("Nobody typed anything.").waitFor();
+  pass("moving one card does the rest");
+
+  part = await open("ai-automation");
+  for (let i = 0; i < 4; i++) await part.locator("article:not([aria-hidden=true]) button").first().click();
+  await part.getByText(/That is how long you just took/).waitFor();
+  pass("four prepared answers wait for a yes");
+
+  part = await open("data-intelligence");
+  const answer = part.locator("p[aria-live]");
+  const before = await answer.textContent();
+  const paid = part.getByRole("checkbox", { name: "are paid" });
+  await paid.setChecked(!(await paid.isChecked()));
+  await page.waitForFunction((t) => document.querySelector("#try p[aria-live]").textContent !== t, before);
+  pass("a changed question changes the answer");
+
+  part = await open("visual-branding");
+  await part.getByLabel("Your business").fill("Lantern");
+  await part.getByText(/is easy to read: a contrast of/).waitFor();
+  await part.locator('[role="img"][aria-label*="Lantern"], [role="img"][aria-label*="one mark"]').first().waitFor();
+  pass("a name is put on every piece");
+
+  await jump(page, "#familiar", -0.1);
+  const marks = page.locator("#familiar label");
+  await marks.nth(0).click();
+  await marks.nth(2).click();
+  await page.locator("#familiar").getByRole("link", { name: "Tell us about it" }).click();
+  await page.waitForURL(/\/contact\?service=visual-branding&said=0\.2/);
+  await page.waitForFunction(() => document.querySelector('[name="message"]')?.value.startsWith("This sounds like us:"));
+  const begun = await page.evaluate(() => [document.querySelector('[name="service"]').value, document.querySelector('[name="message"]').value.split("\n– ").length - 1]);
+  if (begun[0] && begun[1] === 2) pass("what was marked becomes the start of the message");
+  else fail(`the message begins with ${JSON.stringify(begun)}`);
+  if (errors.length) fail(`service pages: ${[...new Set(errors)].join("; ")}`);
+  await ctx.close();
+}
+
 async function checkLinks(url) {
   const seen = new Set();
   const res = await fetch(url + "/");
@@ -257,7 +319,7 @@ async function main() {
       else fail(`redirect ${from} expected → ${to}, got ${r.status} ${loc}`);
     }
     const nf = await fetch(url + "/does-not-exist");
-    if (nf.status === 404 && (await nf.text()).includes("part of the system")) pass("custom 404");
+    if (nf.status === 404 && (await nf.text()).includes("This page isn’t here")) pass("custom 404");
     else fail(`custom 404 status ${nf.status}`);
     for (const p of ["/sitemap.xml", "/robots.txt", "/opengraph-image"]) {
       const r = await fetch(url + p);
@@ -315,6 +377,9 @@ async function main() {
     console.log("\nProduct pages");
     await checkProducts(browser, url);
 
+    console.log("\nService pages");
+    await checkServices(browser, url);
+
     console.log("\nContact form");
     {
       const ctx = await browser.newContext({ viewport: { width: 1440, height: 900 } });
@@ -336,6 +401,16 @@ async function main() {
       if (success) fail("success shown although delivery is not configured");
       else pass("no false success when email delivery is unavailable");
       await page.screenshot({ path: path.join(SHOTS, "contact-unavailable.png") });
+      // a delivery that does succeed: only the page's own answer to it is looked at here
+      await page.route("**/api/contact", (r) => r.fulfill({ json: { ok: true, reference: "a1b2c3d4" } }));
+      await page.getByRole("button", { name: /send (your )?enquiry/i }).click();
+      await page.getByRole("status").getByText("Your message was delivered").waitFor();
+      const thanks = await page.evaluate(() => document.activeElement?.textContent);
+      if (thanks === "It’s on its way." && (await page.getByText("Reference a1b2c3d4").count())) pass("a delivered message is confirmed, with the focus on the confirmation");
+      else fail(`after delivery the focus is on: ${thanks}`);
+      await page.getByRole("button", { name: "Write another letter" }).click();
+      await page.waitForFunction(() => document.querySelector('[name="message"]')?.value === "");
+      pass("another letter starts empty");
       await ctx.close();
     }
     {
@@ -373,7 +448,7 @@ async function main() {
       if (canvases === 0 && text?.includes("Building systems") && !errs.length) pass("home renders fully with vector fallback");
       else fail(`no-WebGL: canvases=${canvases} errors=${errs.join("; ")}`);
       await page.screenshot({ path: path.join(SHOTS, "desktop-home-nowebgl.png") });
-      for (const route of ["/products", "/products/automotive-intelligence", "/products/organizational-intelligence", "/products/sales-buddy"]) {
+      for (const route of SCENES) {
         errs.length = 0;
         await page.goto(url + route, { waitUntil: "load" });
         await page.waitForTimeout(1500);
@@ -395,8 +470,8 @@ async function main() {
       const lenis = await page.evaluate(() => document.documentElement.classList.contains("lenis"));
       if (!lenis && !errs.length) pass("smooth scrolling disabled, no errors");
       else fail(`reduced motion: lenis=${lenis} errors=${errs.join("; ")}`);
-      // every heading and paragraph of the product pages can be read without a scene playing
-      for (const route of ["/products", "/products/automotive-intelligence", "/products/organizational-intelligence", "/products/sales-buddy"]) {
+      // every heading and paragraph can be read without a scene playing
+      for (const route of SCENES) {
         errs.length = 0;
         await page.goto(url + route, { waitUntil: "load" });
         await page.waitForTimeout(800);
@@ -418,7 +493,7 @@ async function main() {
           for (const e of texts) if (!(await come(e, 50))) late.push(e);
           const out = [];
           for (const e of late) if (e.isConnected && !(await come(e, 2500)) && e.isConnected) out.push(e.textContent.trim().slice(0, 40));
-          return texts.length > 8 ? out : [`only ${texts.length} texts found`];
+          return texts.length > 1 ? out : [`only ${texts.length} texts found`];
         });
         if (!faint.length && !errs.length) pass(`${route} can be read with reduced motion`);
         else fail(`${route} with reduced motion: ${[...faint, ...errs].join("; ")}`);

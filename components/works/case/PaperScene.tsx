@@ -2,7 +2,7 @@
 
 import Image from "next/image";
 import { useEffect, useRef, type ReactNode } from "react";
-import { clamp, fade, mix, playScene, span } from "@/lib/scene";
+import { clamp, fade, lineEnd, mix, playScene, span } from "@/lib/scene";
 import styles from "./PaperScene.module.css";
 
 const SCREENS = 4.2;
@@ -55,7 +55,7 @@ export function PaperScene({ children }: { children: ReactNode }) {
     const [intro] = all("[data-intro]"), [site] = all("[data-site]");
     const [booklet] = all("[data-piece=booklet]"), [card] = all("[data-piece=card]"), [appt] = all("[data-piece=appt]"), [chip] = all("[data-piece=chip]");
     const rows = card.querySelector<HTMLElement>("img")!;
-    let w = 1, h = 1, wide = true, S = 1, clock = 0;
+    let w = 1, h = 1, wide = true, S = 1, beside = 0, clock = 0;
     let near = { x: 0, y: 0 };
     const lean = { x: 0, y: 0 };
     const look = (e: PointerEvent) => { near = { x: e.clientX / w - 0.5, y: e.clientY / h - 0.5 }; };
@@ -68,7 +68,8 @@ export function PaperScene({ children }: { children: ReactNode }) {
         w = width;
         h = height;
         wide = w > h;
-        S = wide ? Math.min(w * 0.135, h * 0.235) : Math.min(w * 0.27, h * 0.125);
+        S = wide ? Math.min(w * 0.135, h * 0.235, (h * 0.43 - 46) / 1.83) : Math.min(w * 0.27, h * 0.125);
+        beside = lineEnd(view, steps[2].querySelectorAll<HTMLElement>("h2, p")) + Math.min(56, w * 0.03);
         papers.forEach((n, i) => {
           n.style.width = `${(S * PAPERS[i].size).toFixed(1)}px`;
           n.style.fontSize = `${(S / 25).toFixed(2)}px`;
@@ -87,7 +88,7 @@ export function PaperScene({ children }: { children: ReactNode }) {
         const cx = wide ? w * 0.72 : w * 0.56, cy = wide ? h * 0.47 : h * 0.34;
         const s = wide ? SITE.wide : SITE.tall;
         const side = Math.max(w * 0.045, (w - 1600) / 2 + 80);
-        const fw = wide ? Math.min(w * 0.58, h * 1.16) : Math.min(w - 40, h * 0.36), k = fw / s.w, fh = s.h * k;
+        const fw = wide ? Math.min(w * 0.58, h * 1.16, w - side - beside) : Math.min(w - 40, h * 0.36), k = fw / s.w, fh = s.h * k;
         const fx = wide ? w - side - fw : (w - fw) / 2, fy = wide ? (h - fh) / 2 + 20 : 82;
         const home = span(u, 2.85, 3.4);
         const spot = (p: readonly number[], x: number, y: number, width: number) => {

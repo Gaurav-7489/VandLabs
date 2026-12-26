@@ -326,8 +326,8 @@
 }
 @media (max-aspect-ratio: 1/1) {
   .says > * {
-    left: 1.25rem;
-    right: 1.25rem;
+    left: max(1.25rem, 4.5vw);
+    right: max(1.25rem, 4.5vw);
     bottom: 6.5rem;
   }
   .says > :last-child {

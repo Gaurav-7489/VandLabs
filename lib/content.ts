@@ -354,14 +354,14 @@ export const works: Work[] = [
     services: ["Website Design", "CMS Architecture"],
     serviceSlugs: ["web-design-development"],
     summary:
-      "Bhoomi Builders is a premium construction and real estate company focused on delivering high-quality residential and commercial developments. VandLabs crafted a modern digital presence that reflects the company's commitment to quality, transparency, and architectural excellence while establishing a strong foundation for future growth.",
+      "Bhoomi Builders is a premium construction and real estate company focused on delivering high-quality residential and commercial developments. VandLabs crafted a modern digital presence that reflects the company’s commitment to quality, transparency, and architectural excellence while establishing a strong foundation for future growth.",
     challenge: [
       "The construction industry often relies on outdated websites that fail to communicate credibility, craftsmanship, or the quality of completed projects. Bhoomi Builders required a digital experience that could build trust instantly while showcasing their portfolio in a structured and engaging manner.",
       "The challenge was to simplify complex project information without losing the premium perception expected from a modern construction company.",
     ],
     solution: [
       "VandLabs designed a clean, architecture-inspired digital experience focused on clarity, confidence, and visual storytelling.",
-      "Every section was carefully structured to guide visitors through the company's expertise, completed projects, and core values. A scalable CMS enables the Bhoomi Builders team to publish new developments, update project information, and manage content efficiently as the business expands.",
+      "Every section was carefully structured to guide visitors through the company’s expertise, completed projects, and core values. A scalable CMS enables the Bhoomi Builders team to publish new developments, update project information, and manage content efficiently as the business expands.",
     ],
     technologies: ["Website design system", "Content management system", "Responsive front-end"],
     outcomes: [],
@@ -429,7 +429,7 @@ export type Testimonial = { quote: string; name: string; role: string; company: 
 export const testimonials: Testimonial[] = [
   {
     quote:
-      "VandLabs didn't just redesign our interface; they reconstructed our entire brand logic. The transition from a static presence to a high-fidelity digital ecosystem has fundamentally accelerated our user engagement.",
+      "VandLabs didn’t just redesign our interface; they reconstructed our entire brand logic. The transition from a static presence to a high-fidelity digital ecosystem has fundamentally accelerated our user engagement.",
     name: "Vishnu K Salim",
     role: "Managing Partner",
     company: "Bhoomi Builders",
@@ -515,9 +515,9 @@ export const manifesto = [
 export const principles = [
   "Every project starts with listening. The screens come later.",
   "Behind every polished interface are hundreds of small decisions no one will ever notice.",
-  "Our process isn't built around speed. It's built around getting it right.",
+  "Our process isn’t built around speed. It’s built around getting it right.",
   "We believe businesses grow faster when people understand them instantly.",
-  "Technology changes quickly. Clear thinking doesn't.",
+  "Technology changes quickly. Clear thinking doesn’t.",
 ];
 
 /**
@@ -554,10 +554,10 @@ export const automotive = {
   problemHeading: "What slows an automotive business down.",
   line: "An operating platform for automotive businesses.",
   follow: "Follow one car from the gate to the handover.",
-  cover: ["automotive/screen-cars", 1600, 1000, "The dealership's cars, with price, cost and days in stock."] as ProductPicture,
+  cover: ["automotive/screen-cars", 1600, 1000, "The dealership’s cars, with price, cost and days in stock."] as ProductPicture,
   single: false,
   summary:
-    "Automotive Intelligence brings a dealership's inventory, enquiries, sales pipeline and follow-ups into one system, so nothing falls between the cracks and managers can see how the business is doing without assembling a report.",
+    "Automotive Intelligence brings a dealership’s inventory, enquiries, sales pipeline and follow-ups into one system, so nothing falls between the cracks and managers can see how the business is doing without assembling a report.",
   problems: [
     { title: "Fragmented inventory", body: "Vehicles tracked across spreadsheets, listing sites and memory." },
     { title: "Disconnected enquiries", body: "Leads arriving by phone, website, marketplaces and messaging, each in a different place." },
@@ -702,11 +702,11 @@ export const callStory: { who: "aria" | "you"; text: string }[] = [
   { who: "you", text: "Yes, go ahead. What is this about?" },
   { who: "aria", text: "Thank you! We help businesses like Mehta Motors save time with simple software. How do you manage your customer enquiries and follow-ups today?" },
   { who: "you", text: "Mostly Excel and WhatsApp. Honestly, we miss a lot of follow-ups." },
-  { who: "aria", text: "That's very common. Our Enquiry desk can help: One place for stock, enquiries and follow-ups, with WhatsApp built in. Would a short demo with our team be useful? I can do Monday 28 Dec, 4:00 PM or Tuesday 29 Dec, 11:00 AM." },
+  { who: "aria", text: "That’s very common. Our Enquiry desk can help: One place for stock, enquiries and follow-ups, with WhatsApp built in. Would a short demo with our team be useful? I can do Monday 28 Dec, 4:00 PM or Tuesday 29 Dec, 11:00 AM." },
   { who: "you", text: "Sounds useful. But how much will it cost?" },
   { who: "aria", text: "Enquiry desk starts from Rs 60,000. The exact cost depends on what you need, so our team gives a proper quote in the meeting. Would Monday 28 Dec, 4:00 PM or Tuesday 29 Dec, 11:00 AM work?" },
   { who: "you", text: "Okay, the first slot works for me." },
-  { who: "aria", text: "Done! I've booked Monday 28 Dec, 4:00 PM with our team. You'll get a confirmation on WhatsApp. Thank you, Rajesh!" },
+  { who: "aria", text: "Done! I’ve booked Monday 28 Dec, 4:00 PM with our team. You’ll get a confirmation on WhatsApp. Thank you, Rajesh!" },
 ];
 /** what she has understood after each of his answers */
 export const callLearned: ProductPicture[] = [
@@ -733,14 +733,14 @@ export const callHard: { from: string; ask: string; answer: string; why: string;
   {
     from: "You ask",
     ask: "Can I get a discount?",
-    answer: "I don't know that yet. My team would confirm it in the meeting.",
+    answer: "I don’t know that yet. My team would confirm it in the meeting.",
     why: "The brochure says nothing about it, so neither does she.",
-    picture: ["sales-buddy/card-ask-unknown", 900, 741, "Question: can I get a discount? Aria: I don't know that yet. My team would confirm it in the meeting."],
+    picture: ["sales-buddy/card-ask-unknown", 900, 741, "Question: can I get a discount? Aria: I don’t know that yet. My team would confirm it in the meeting."],
   },
   {
     from: "Somebody else, on a call",
     ask: "I’m not interested.",
-    answer: "Understood, sorry for the disturbance. We won't call you again. Have a good day!",
+    answer: "Understood, sorry for the disturbance. We won’t call you again. Have a good day!",
     why: "The number goes on the do-not-call list at that moment. She checks the list before every call.",
     picture: ["sales-buddy/card-dnc", 900, 706, "Do-not-call list: Aria never calls these numbers. One number, said not interested on a call."],
   },
@@ -992,7 +992,7 @@ export const projects: Project[] = [
     name: "Mypharma Laboratories",
     kind: "Websites",
     state: "Redesign of mypharma.org.in",
-    line: "A dermatology company's catalogue, made as clear as its formulations.",
+    line: "A dermatology company’s catalogue, made as clear as its formulations.",
     about: "A ground-up redesign for a Kerala dermatology company. Two product lines, prescription and cosmeceutical, are searchable by range, with a route for doctors, distributors and applicants.",
     made: ["React", "Vite", "Motion"],
     live: "https://mypharma-phi.vercel.app",
@@ -1071,7 +1071,7 @@ export const projects: Project[] = [
     made: ["Next.js", "PostgreSQL", "Tauri desktop app"],
     href: "/products/automotive-intelligence",
     image: "/images/products/automotive/screen-cars-dark.webp",
-    alt: "A dealership's cars with price, landed cost and days in stock, showing sample data",
+    alt: "A dealership’s cars with price, landed cost and days in stock, showing sample data",
   },
   {
     slug: "sales-buddy",
@@ -1116,7 +1116,7 @@ export const projects: Project[] = [
     kind: "Products",
     state: "Web app",
     line: "Meet people nearby, with one account for social life and optional dating.",
-    about: "Discovery, plans, matches and chat. Face and area checks are optional signals of trust, and nobody ever sees another person's exact position.",
+    about: "Discovery, plans, matches and chat. Face and area checks are optional signals of trust, and nobody ever sees another person’s exact position.",
     made: ["Next.js", "Supabase", "MediaPipe"],
     live: "https://extroverts.in",
     image: shot("extrovert"),

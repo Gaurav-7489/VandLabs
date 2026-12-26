@@ -1202,6 +1202,32 @@ html.light {
   letter-spacing: -0.018em;
   text-wrap: pretty;
 }
+/* A scene holds the window still, so what does not fit is never seen: on low, wide windows (a phone on its
+   side, a small laptop) its titles leave room for the words and the button below them. */
+@media (max-height: 700px) and (min-aspect-ratio: 1/1) and (prefers-reduced-motion: no-preference) {
+  [data-pin] [data-intro] .t-display,
+  [data-pin] [data-step] .t-display,
+  [data-pin] [data-say] .t-display,
+  [data-pin] [data-say].t-display {
+    font-size: min(11.5svh, 5.4vw);
+  }
+}
+@media (max-height: 520px) and (min-aspect-ratio: 1/1) and (prefers-reduced-motion: no-preference) {
+  [data-pin] [data-intro] > :first-child {
+    padding-top: 4.25rem;
+  }
+  [data-pin] [data-intro] > :last-child {
+    padding-bottom: 1rem;
+  }
+  [data-pin] :is([data-intro], [data-step], [data-say]) .t-lead {
+    margin-top: 0.8rem;
+    font-size: 1.0625rem;
+    line-height: 1.32;
+  }
+  [data-pin] [data-intro] .btn-row {
+    margin-top: 1rem;
+  }
+}
 .t-body {
   font-size: clamp(1rem, 0.96rem + 0.15vw, 1.0625rem);
   line-height: 1.6;

@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useRef, useState, type CSSProperties, type ReactNode } from "react";
-import { fade, mix, playScene, span } from "@/lib/scene";
+import { fade, heights, mix, playScene, span } from "@/lib/scene";
 import { Hand } from "./Hand";
 import { Board, Follow, OrderCard } from "./Tool";
 import styles from "./OrderScene.module.css";
@@ -48,6 +48,7 @@ export function OrderScene({ children }: { children: ReactNode }) {
       return [x, y];
     };
     let w = 1, h = 1, k = 1, wide = true, px = 0, py = 0, mx = 0, my = 0, was = 0;
+    let lay: Pose[] = PILE.wide;
     let sizes: number[][] = [], facts: number[][][] = [], aims: number[][] = [], R = 1, C = [0, 0], T = [0, 0, 1], slot = [0, 0, 1];
     const look = (e: PointerEvent) => { mx = e.clientX / w - 0.5; my = e.clientY / h - 0.5; };
     if (window.matchMedia("(hover: hover)").matches) view.addEventListener("pointermove", look, { passive: true });
@@ -60,12 +61,20 @@ export function OrderScene({ children }: { children: ReactNode }) {
         wide = w > h;
         k = wide ? Math.min(w / 1440, h / 860) : Math.min(w / 390, h / 780, 1.7);
         sizes = things.map((t) => [t.offsetWidth, t.offsetHeight]);
+        lay = wide ? PILE.wide : PILE.tall;
+        const at = heights(view);
+        if (!wide) {
+          // the pile lies free between the breadcrumbs and the title
+          const reach = lay.map(([, y, s], i) => [y * h - sizes[i][1] * s * k * 0.54, y * h + sizes[i][1] * s * k * 0.54]);
+          const top = Math.min(...reach.map((r) => r[0])), end = Math.max(...reach.map((r) => r[1])), fit = Math.min(1, (at.title - at.crumbs - 12) / (end - top));
+          lay = lay.map(([x, y, s, r]) => [x, ((at.title + at.crumbs) / 2 + (y * h - (top + end) / 2) * fit) / h, s * fit, r]);
+        }
         facts = things.map((t) => Array.from(t.querySelectorAll<HTMLElement>("[data-fact]")).map((b) => spot(b, t)));
         R = (wide ? 400 : 270) * k;
         record.style.width = `${R}px`;
         aims = fields.map((f) => spot(f, record));
         C = wide ? [w * 0.67, h * 0.45] : [w * 0.5, h * 0.36];
-        const tw = tool.offsetWidth, th = tool.offsetHeight, ts = Math.min(1, (h * (wide ? 0.82 : 0.6)) / th);
+        const tw = tool.offsetWidth, th = tool.offsetHeight, ts = Math.min(1, (wide ? h * 0.82 : Math.min(h * 0.6, at.each[2] - h * 0.07 - 14)) / th);
         T = wide ? [w * 0.955 - tw * ts, (h - th * ts) / 2, ts] : [(w - tw * ts) / 2, h * 0.07, ts];
         const [sx, sy] = spot(red, tool);
         slot = [T[0] + sx * ts, T[1] + sy * ts, (red.offsetWidth * ts) / R];
@@ -82,9 +91,9 @@ export function OrderScene({ children }: { children: ReactNode }) {
         const road = span(u, 0.3, FROM), ring = span(u, FROM + 5 * EACH - 0.2, FROM + 5 * EACH + 0.18), gone = span(u, 2.95, 3.25);
         let p = 0;
         for (let i = 1; i < 5; i++) p += span(u, FROM + i * EACH - 0.2, FROM + i * EACH);
-        const gap = w * (wide ? 0.42 : 0.98), pile = wide ? PILE.wide : PILE.tall, near = wide ? NEAR.wide : NEAR.tall;
+        const gap = w * (wide ? 0.42 : 0.98), near = wide ? NEAR.wide : NEAR.tall;
         const poses = things.map((n, i) => {
-          const d = i - p, far = Math.min(1, Math.abs(d)), [ax, ay, as, ar] = pile[i], [rx, ry, rs, rr] = RING[i];
+          const d = i - p, far = Math.min(1, Math.abs(d)), [ax, ay, as, ar] = lay[i], [rx, ry, rs, rr] = RING[i];
           const deep = 0.6 + (i % 3) * 0.45;
           let x = mix(w * ax - px * 26 * deep, w * (wide ? 0.68 : 0.5) + d * gap, road);
           let y = mix(h * ay - py * 20 * deep, h * (wide ? 0.42 : 0.355) + (i % 2 ? 1 : -1) * h * 0.06 * far, road);

@@ -67,8 +67,8 @@
 }
 @media (max-aspect-ratio: 1/1) {
   .step {
-    left: 1.25rem;
-    right: 1.25rem;
+    left: max(1.25rem, 4.5vw);
+    right: max(1.25rem, 4.5vw);
     bottom: 6.5rem;
     width: auto;
     max-width: 30rem;
@@ -129,5 +129,11 @@
   }
   .step h2 {
     font-size: 2.5rem;
+  }
+}
+@media (prefers-reduced-motion: reduce) and (max-width: 520px) {
+  .group {
+    height: 40rem;
+    max-width: 24.5rem;
   }
 }

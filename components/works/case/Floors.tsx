@@ -27,6 +27,7 @@ export function Floors() {
     const el = track.current, view = stage.current;
     if (!el || !view) return;
     const floors = Array.from(view.querySelectorAll<HTMLElement>("[data-floor]"));
+    const head = view.querySelector<HTMLElement>("[data-head]")!;
     const words = Array.from(view.querySelectorAll<HTMLElement>("[data-word]"));
     let w = 1, h = 1, size = 1, big = 1, from = { x: 0, y: 0 }, to = { x: 0, y: 0 }, open = 0;
     let spin = { x: 0, y: 0 };
@@ -41,9 +42,12 @@ export function Floors() {
         w = width;
         h = height;
         const wide = w > h;
-        size = wide ? Math.min(w * 0.27, h * 0.5) : Math.min(w * 0.62, h * 0.32);
+        // on an upright screen the building stands below the words; it is 1.22 times as high as a page is wide
+        const below = words[0].parentElement!.offsetTop + Math.max(...words.map((n) => n.offsetHeight));
+        const top = head.offsetTop + head.offsetHeight; // on a wide one, below the heading; there it is 1.44 times as high
+        size = wide ? Math.min(w * 0.27, h * 0.5, (h - top - 22) / 1.44) : Math.min(w * 0.62, h * 0.32, (h - below - 26) / 1.22);
         big = (wide ? Math.min(w * 0.5, h * 0.94) : Math.min(w - 40, h * 0.6)) / size;
-        from = wide ? { x: w * 0.235, y: h * 0.63 } : { x: w * 0.5, y: h * 0.76 };
+        from = wide ? { x: w * 0.235, y: Math.max(h * 0.63, top + 10 + size * 0.72) } : { x: w * 0.5, y: Math.min(h - size * 0.61 - 10, Math.max(h * 0.76, below + 16 + size * 0.61)) };
         to = wide ? { x: w - Math.max(w * 0.045, (w - 1600) / 2 + 80) - (size * big) / 2, y: h * 0.44 } : { x: w * 0.5, y: 84 + (size * big * 0.625) / 2 };
         floors.forEach((f) => { f.style.width = `${size}px`; });
       },
@@ -98,7 +102,7 @@ export function Floors() {
             </div>
           ))}
         </div>
-        <div className={`container-x ${styles.head}`}>
+        <div data-head className={`container-x ${styles.head}`}>
           <h2 id="floors-title" className="t-h2">Their site, floor by floor</h2>
           <ol className={styles.list}>
             {FLOORS.map((f, i) => (

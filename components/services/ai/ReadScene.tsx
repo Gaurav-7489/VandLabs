@@ -1,7 +1,7 @@
 "use client";
 
 import { Fragment, useEffect, useRef, useState, type ReactNode } from "react";
-import { clamp, fade, mix, playScene, span } from "@/lib/scene";
+import { clamp, fade, heights, mix, playScene, span } from "@/lib/scene";
 import styles from "./ReadScene.module.css";
 
 const SCREENS = 4.5;
@@ -70,6 +70,9 @@ export function ReadScene({ children }: { children: ReactNode }) {
         w = width;
         h = height;
         wide = w > h;
+        const at = heights(view);
+        box.style.setProperty("--from", `${at.crumbs}px`);
+        box.style.setProperty("--to", `${at.title}px`);
         word = read.map(spot);
         a = keys.map(spot);
         s = KEYS.map((_, i) => spot(sorted.find((n) => n.dataset.s === String(i))!));

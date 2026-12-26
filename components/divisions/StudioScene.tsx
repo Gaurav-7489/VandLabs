@@ -3,6 +3,7 @@
 import { useEffect, useRef, type ReactNode } from "react";
 import { MARK_BOX, MARK_POLYS } from "@/lib/mark";
 import { principles } from "@/lib/content";
+import { detectWebGL } from "@/lib/hooks";
 import { clamp, fade, mix, playScene, span } from "@/lib/scene";
 import type { Paper } from "@/components/paper/paper";
 import styles from "./StudioScene.module.css";
@@ -128,7 +129,8 @@ export function StudioScene({ children, picture }: { children: ReactNode; pictur
       paper.draw();
     };
 
-    import("@/components/paper/paper").then(async (k) => {
+    if (!detectWebGL()) view.dataset.flat = "1";
+    else import("@/components/paper/paper").then(async (k) => {
       await document.fonts.load(`600 40px ${getComputedStyle(document.body).fontFamily}`).catch(() => []);
       if (off) return;
       const made = k.makePaper(cv, night());

@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useRef, type ReactNode } from "react";
-import { fade, mix, playScene, span } from "@/lib/scene";
+import { fade, heights, lineEnd, mix, playScene, span } from "@/lib/scene";
 import { MiniSite } from "./MiniSite";
 import styles from "./PageScene.module.css";
 
@@ -23,7 +23,7 @@ export function PageScene({ children }: { children: ReactNode }) {
     if (!el || !view || window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
     const all = (q: string) => Array.from(view.querySelectorAll<HTMLElement>(q));
     const [intro] = all("[data-intro]"), [group] = all("[data-group]"), planes = all("[data-plane]"), steps = all("[data-step]"), [whole] = all("[data-whole]");
-    let w = 1, h = 1, wide = true, W = 1, H = 1, k0 = 1, turn = 0, near = 0, lean = 0;
+    let w = 1, h = 1, wide = true, W = 1, H = 1, k0 = 1, k1 = 1, cx1 = 0, cy1 = 0, turn = 0, near = 0, lean = 0;
     const look = (e: PointerEvent) => { near = e.clientX / w - 0.5; };
     if (window.matchMedia("(hover: hover)").matches) view.addEventListener("pointermove", look, { passive: true });
     const stop = playScene({
@@ -37,6 +37,12 @@ export function PageScene({ children }: { children: ReactNode }) {
         W = wide ? 1240 : 390;
         H = wide ? 775 : 640;
         k0 = wide ? Math.min(w * 0.455, h * 0.98) / W : Math.min((w * 0.66) / W, (h * 0.45) / H);
+        const at = heights(view);
+        // while the title stands there, only the space beside it, or above it, is free
+        const from = lineEnd(view, view.querySelectorAll<HTMLElement>("h1")) + Math.min(44, w * 0.025), free = w - 12 - from;
+        k1 = wide ? Math.min(k0, free / W / 1.02) : Math.min(k0, (at.title - at.crumbs - 16) / H / 1.05);
+        cx1 = Math.max(w * 0.735, from + W * k1 * 0.47);
+        cy1 = (at.title + at.crumbs) / 2;
         group.style.width = `${W}px`;
         group.style.height = `${H}px`;
       },
@@ -46,9 +52,10 @@ export function PageScene({ children }: { children: ReactNode }) {
         turn += dt * 26;
         const apart = span(u, 0.35, 0.95) * (1 - span(u, 3.35, 3.95));
         const end = span(u, 3.4, 4.05);
+        const began = span(u, 0.1, 0.5); // the title has gone, so there is room
         const gap = W * (wide ? 0.27 : 0.36);
-        const cx = wide ? mix(w * 0.735, w * 0.5, end) : w * 0.5, cy = wide ? h * mix(0.52, 0.5, end) : h * mix(0.355, 0.44, end);
-        const grow = wide ? mix(k0 * mix(1, 0.84, apart), Math.min((w * 0.82) / W, (h * 0.8) / H), end) : mix(k0 * mix(1, 0.86, apart), Math.min((w * 0.8) / W, (h * 0.68) / H), end);
+        const cx = wide ? mix(mix(cx1, w * 0.735, began), w * 0.5, end) : w * 0.5, cy = wide ? h * mix(0.52, 0.5, end) : mix(mix(cy1, h * 0.355, began), h * 0.44, end);
+        const grow = wide ? mix(mix(k1, k0, began) * mix(1, 0.84, apart), Math.min((w * 0.82) / W, (h * 0.8) / H), end) : mix(mix(k1, k0, began) * mix(1, 0.86, apart), Math.min((w * 0.8) / W, (h * 0.68) / H), end);
         const ry = mix(mix(-17, -42, apart), 0, end) + lean * 9 * (1 - end), rx = mix(mix(7, 9, apart), 0, end);
         group.style.transform = `translate(${(cx - W / 2).toFixed(1)}px,${(cy - H / 2).toFixed(1)}px) scale3d(${grow.toFixed(4)},${grow.toFixed(4)},${grow.toFixed(4)}) rotateX(${rx.toFixed(2)}deg) rotateY(${ry.toFixed(2)}deg)`;
         group.style.setProperty("--turn", turn.toFixed(1));

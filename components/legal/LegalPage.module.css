@@ -138,8 +138,31 @@
     height: calc(100svh - 9.5rem);
     min-height: 32rem;
   }
+  .picture {
+    container-type: size;
+  }
+  .sheet {
+    --high: min(44svh, 27rem, 95cqh);
+  }
+  .sign {
+    font-size: min(62svh, 34vw, 40rem, 108cqh);
+  }
   .text {
     padding-top: 3.6rem;
+  }
+}
+@media (min-width: 1024px) and (max-height: 760px) {
+  .page {
+    padding-top: 5.5rem;
+  }
+  .side {
+    top: 5.5rem;
+    gap: 1.25rem;
+    height: calc(100svh - 7rem);
+    min-height: 26rem;
+  }
+  .side h1 {
+    font-size: min(13svh, 6vw);
   }
 }
 @media (max-width: 1023px) {

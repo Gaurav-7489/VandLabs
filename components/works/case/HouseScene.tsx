@@ -5,7 +5,7 @@ import { useEffect, useRef, useState, type ReactNode } from "react";
 import { SharedCover } from "@/components/motion/PageTransition";
 import { useIsLight } from "@/lib/hooks";
 import { loadHouse, type House } from "@/lib/house";
-import { clamp, ease, fade, mix, playScene, span } from "@/lib/scene";
+import { clamp, ease, fade, heights, mix, playScene, span } from "@/lib/scene";
 import styles from "./HouseScene.module.css";
 
 /** how many screens of scrolling the scene takes */
@@ -45,7 +45,7 @@ export function HouseScene({ children }: { children: ReactNode }) {
 
     const begin = (h: House) => {
       house.current = h;
-      let w = 1, vh = 1, wide = true, clock = 0, drawn = 0;
+      let w = 1, vh = 1, wide = true, clock = 0, drawn = 0, words = 1, clean = 1, beside = 1;
       stop = playScene({
         track: el,
         view,
@@ -53,6 +53,11 @@ export function HouseScene({ children }: { children: ReactNode }) {
           w = width;
           vh = height;
           wide = w > vh;
+          const at = heights(view);
+          words = at.each[3]; // the site stands above the last of them
+          clean = Math.min(at.lead, ...at.each.slice(0, 3)) - 8; // from here down there is only the page behind the words
+          const keys = steps[3].querySelector("p")!.getBoundingClientRect(); // and beside it
+          beside = keys.right - view.getBoundingClientRect().left + 28;
           h.size(w, vh);
         },
         draw: (at, dt) => {
@@ -62,7 +67,7 @@ export function HouseScene({ children }: { children: ReactNode }) {
 
           // the house: its foot stays where it is while the view leans in and walks along
           const base = Math.max(wide ? w / 2000 : 0, (vh * (wide ? 0.8 : 0.66)) / 1044);
-          const foot = (wide ? 794 : 800) * base;
+          const foot = Math.min((wide ? 794 : 800) * base, clean - vh * 0.06);
           const lean = span(u, 0.35, 0.95) - span(u, 1.2, 2);
           const k0 = base * (1 + 0.2 * lean);
           const walk = wide ? mix(1000, 840, lean) : mix(mix(1180, 838, span(u, 0.2, 1)), mix(640, 838, span(u, 1.9, 2.6)), span(u, 1.2, 1.9));
@@ -70,10 +75,11 @@ export function HouseScene({ children }: { children: ReactNode }) {
 
           // the homepage: a window with the same picture in it
           const s = wide ? SITE.wide : SITE.tall;
-          const fw = wide ? Math.min(w * 0.56, vh * 1.14) : Math.min(vh * 0.27, w * 0.72), fh = (fw * s.h) / s.w;
           const side = Math.max(w * 0.045, (w - 1600) / 2 + 80);
+          const fw = wide ? Math.min(w * 0.56, vh * 1.14, (w - side - beside) / 1.14) : Math.min(vh * 0.27, w * 0.72, ((words - 90) * s.w) / s.h), fh = (fw * s.h) / s.w;
           const fx = wide ? w - side - fw : (w - fw) / 2, fy = wide ? (vh - fh) / 2 + 20 : 76;
           const t = span(u, 2.98, 3.62);
+          const hem = Math.min(1010, 800 + (clean - foot) / k0);
           const frame: [number, number, number, number] = [fx * t, fy * t, mix(w, fw, t), mix(vh, fh, t)];
           const k = mix(k0, (s.k * fw) / s.w, t), l = mix(x0, s.x, t), top = mix(y0, 0, t);
           h.draw({
@@ -84,7 +90,7 @@ export function HouseScene({ children }: { children: ReactNode }) {
             built: 0.17 * span(u, 0.42, 0.98) + 0.55 * span(u, 1.16, 2.02) + 0.28 * span(u, 2.06, 2.62),
             light: span(u, 2.36, 2.96),
             dim: span(u, 3.3, 3.6),
-            hem: [mix(800, 1300, span(u, 2.95, 3.35)), mix(1010, 1600, span(u, 2.95, 3.35))],
+            hem: [mix(800, 1300, span(u, 2.95, 3.35)), mix(hem, 1600, span(u, 2.95, 3.35))],
           });
 
           const gone = span(u, 0.08, 0.5);

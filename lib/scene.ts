@@ -15,6 +15,32 @@ export function fade(el: HTMLElement, opacity: number) {
   el.style.pointerEvents = opacity > 0.4 ? "" : "none";
 }
 
+/**
+ * A picture shares the view with the words. In px from the top: where the breadcrumbs end, where the title and the
+ * text below it begin, and where the highest of the later words begins.
+ */
+export function heights(view: HTMLElement) {
+  const top = (n: HTMLElement) => {
+    let y = 0;
+    for (let p: HTMLElement | null = n; p && p !== view; p = p.offsetParent as HTMLElement | null) y += p.offsetTop;
+    return y;
+  };
+  const crumbs = view.querySelector<HTMLElement>("[data-intro] nav"), title = view.querySelector<HTMLElement>("h1"), lead = view.querySelector<HTMLElement>("[data-intro] .t-lead");
+  const words = Array.from(view.querySelectorAll<HTMLElement>("[data-step], [data-say]"), top);
+  return { crumbs: crumbs ? top(crumbs) + crumbs.offsetHeight : 0, title: title ? top(title) : view.clientHeight / 2, lead: lead ? top(lead) : view.clientHeight, words: Math.min(view.clientHeight, ...words), each: words };
+}
+
+/** And in px from its left: where the longest line of these texts ends. */
+export function lineEnd(view: HTMLElement, texts: Iterable<HTMLElement>) {
+  const line = document.createRange();
+  let end = 0;
+  for (const text of texts) {
+    line.selectNodeContents(text);
+    end = Math.max(end, line.getBoundingClientRect().right);
+  }
+  return end - view.getBoundingClientRect().left;
+}
+
 type Scene = {
   /** the tall block that is scrolled through */
   track: HTMLElement;

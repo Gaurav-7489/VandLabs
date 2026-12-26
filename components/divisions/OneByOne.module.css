@@ -103,7 +103,7 @@
 }
 @media (max-aspect-ratio: 1/1) {
   .stage {
-    --side: 1.25rem;
+    --side: max(1.25rem, 4.5vw);
   }
   .field {
     inset: 5.25rem var(--side) auto;
