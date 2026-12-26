@@ -34,7 +34,7 @@ export function Methodology() {
   }, [progress, stageRef]);
 
   return (
-    <section aria-labelledby="method-title" className="theme-dark pb-20 pt-14 md:pb-32 md:pt-20">
+    <section aria-labelledby="method-title" className="pb-20 pt-14 md:pb-32 md:pt-20">
       <div className="overflow-hidden">
         <Marquee
           className="mb-14 text-[clamp(4rem,13vw,12rem)] font-semibold uppercase leading-[0.9] tracking-[-0.055em] md:mb-20"
@@ -61,7 +61,7 @@ export function Methodology() {
               <li
                 key={s.index}
                 className={`relative border-t border-line py-8 transition-opacity duration-700 lg:flex lg:min-h-[62svh] lg:flex-col lg:py-10 ${
-                  i === active ? "is-active" : "lg:opacity-40"
+                  i === active ? "is-active" : "lg:opacity-75"
                 }`}
                 data-reveal
               >
@@ -87,7 +87,7 @@ export function Methodology() {
                 )}
                 <div className="absolute inset-x-0 top-0 flex justify-between p-4 md:p-5">
                   <p className="label text-[#a3a19b]">
-                    <span className="text-[#f4f2ed]">{steps[active].index}</span> / {steps[active].title}
+                    <span className="text-fg">{steps[active].index}</span> / {steps[active].title}
                   </p>
                   <p className="label text-accent">{steps[active].state}</p>
                 </div>

@@ -3,8 +3,8 @@
 import { useEffect, useRef } from "react";
 
 /**
- * A statement whose words darken one by one as it scrolls through the viewport.
- * The first `lead` words start dark. Without JS (or with reduced motion) all words are dark.
+ * A statement whose words brighten one by one as it scrolls through the viewport.
+ * The first `lead` words start bright. Without JS (or with reduced motion) all words are bright.
  */
 export function WordReveal({ text, lead = 0, className = "" }: { text: string; lead?: number; className?: string }) {
   const ref = useRef<HTMLParagraphElement>(null);
@@ -25,7 +25,7 @@ export function WordReveal({ text, lead = 0, className = "" }: { text: string; l
         spans.forEach((s, i) => {
           const on = i < n;
           s.style.color = on ? "var(--color-fg)" : "var(--color-soft)";
-          s.style.opacity = on ? "1" : i < n + 3 ? "0.75" : "0.45";
+          s.style.opacity = on ? "1" : i < n + 3 ? "0.88" : "0.72";
         });
         last = n;
       }

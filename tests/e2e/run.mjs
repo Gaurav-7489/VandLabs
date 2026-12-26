@@ -192,6 +192,21 @@ async function main() {
       else fail(`home HTML missing ${needle}`);
     }
 
+    console.log("\nTablet layout");
+    {
+      const page = await browser.newPage({ viewport: { width: 1024, height: 768 }, reducedMotion: "reduce" });
+      await page.goto(url + "/contact");
+      const controlsFit = await page.locator("header .btn, form button[type=submit]").evaluateAll((controls) =>
+        controls.length >= 2 && controls.every((el) => {
+          const box = el.getBoundingClientRect();
+          return box.width > 0 && box.left >= 0 && box.right <= window.innerWidth && el.scrollWidth <= el.clientWidth + 1;
+        }),
+      );
+      if (controlsFit) pass("navigation and contact actions fit at 1024px");
+      else fail("clipped navigation or contact action at 1024px");
+      await page.close();
+    }
+
     console.log("\nNavigation menu");
     {
       const ctx = await browser.newContext({ viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true });

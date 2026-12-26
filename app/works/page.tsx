@@ -15,7 +15,7 @@ export const metadata = pageMetadata({
 export default function WorksPage() {
   return (
     <>
-      <PageHero
+      <PageHero tone="work"
         label="Selected work"
         title="Systems built for real businesses."
         intro="Every project begins with how the business operates. These are the engagements we can share publicly, documented without inflated numbers."

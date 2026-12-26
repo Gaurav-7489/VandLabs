@@ -1,9 +1,8 @@
 # VandLabs: website
 
 The VandLabs website, built from scratch in Next.js. It replaces the previous Framer site at www.vandlabs.com.
-It is a light, editorial site (Inter and Fragment Mono, one orange accent) with real-time WebGL scenes shown in dark stage panels. Every page works without WebGL, without JavaScript
-for reading, and with reduced motion.
-
+Geist and IBM Plex Mono sit on a navy base. Each chapter introduces its own light and accent colour.
+The hero uses nested metal frames with a matching SVG for reduced motion and browsers without WebGL.
 ## Stack
 
 - **Next.js 16** (App Router), **React 19**, **TypeScript**
@@ -64,7 +63,7 @@ docs/                    CONTENT-AUDIT.md, DEPLOYMENT.md
 
 ## Editing content
 
-All copy lives in `lib/content.ts`.
+Shared content lives in `lib/content.ts`.
 
 - **Case studies:** add an entry to `works`. Set `published: false` to show "Case study in preparation" and
   keep the page out of search indexing. Put images in `public/images/work/` as WebP at 1600px max width.
@@ -74,11 +73,11 @@ All copy lives in `lib/content.ts`.
 
 ## 3D and performance
 
-The homepage has three scenes: the intelligence core (chapters 01–02), the capability environments (03) and
-the evolving system (06). Each capability page reuses its own environment.
+The homepage uses a rotating frame sculpture and an evolving process scene. Service pages have
+dedicated environments. The capabilities accordion uses lightweight vector drawings.
 
-- Scenes load through `next/dynamic` with `ssr: false`. They mount only when WebGL is available and the scene
-  is near the viewport. Rendering stops (`frameloop: "never"`) when a scene is off-screen or the tab is hidden.
+- Scenes load through `next/dynamic` with `ssr: false` after WebGL detection. The scene gate tracks
+  intersection and tab visibility to pause continuous rendering when the scene is hidden.
 - **Adaptive quality:** `AdaptiveDpr`, a `PerformanceMonitor` that lowers the DPR when frames drop, and a "low"
   mode on small screens or low-core and low-memory devices. Low mode uses fewer instances and particles, no
   post-processing and no MSAA.

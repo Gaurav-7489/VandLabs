@@ -6,7 +6,7 @@ import { SectionHead } from "@/components/ui/SectionHead";
 function StudioComposition() {
   return (
     <svg viewBox="0 0 600 440" className="h-full w-full" aria-hidden>
-      <g stroke="#141414" strokeOpacity=".12">
+      <g stroke="#f4f7ff" strokeOpacity=".12">
         {Array.from({ length: 13 }, (_, i) => (
           <line key={`v${i}`} x1={i * 50} y1="0" x2={i * 50} y2="440" />
         ))}
@@ -14,7 +14,7 @@ function StudioComposition() {
           <line key={`h${i}`} x1="0" y1={i * 55} x2="600" y2={i * 55} />
         ))}
       </g>
-      <g fill="none" stroke="#141414" strokeWidth="1.2">
+      <g fill="none" stroke="#f4f7ff" strokeWidth="1.2">
         <circle className="draw" style={{ ["--len" as string]: 1100 }} cx="300" cy="220" r="170" />
         <rect className="draw" style={{ ["--len" as string]: 1000, ["--d" as string]: "200ms" }} x="180" y="100" width="240" height="240" />
         <line className="draw" style={{ ["--len" as string]: 500, ["--d" as string]: "350ms" }} x1="130" y1="390" x2="470" y2="50" />
@@ -22,10 +22,10 @@ function StudioComposition() {
         <circle className="draw" style={{ ["--len" as string]: 400, ["--d" as string]: "600ms" }} cx="300" cy="220" r="60" />
       </g>
       <g className="spin-slow">
-        <circle cx="300" cy="220" r="205" fill="none" stroke="#ff650f" strokeWidth="1" strokeDasharray="2 10" />
+        <circle cx="300" cy="220" r="205" fill="none" stroke="var(--color-accent)" strokeWidth="1" strokeDasharray="2 10" />
       </g>
-      <rect x="292" y="212" width="16" height="16" fill="#ff650f" />
-      <text x="24" y="412" fontFamily="var(--font-display)" fontWeight="600" fontSize="72" letterSpacing="-4" fill="#141414">
+      <rect x="292" y="212" width="16" height="16" fill="var(--color-accent)" />
+      <text x="24" y="412" fontFamily="var(--font-display)" fontWeight="600" fontSize="72" letterSpacing="-4" fill="#f4f7ff">
         Aa
       </text>
       <g fontFamily="var(--font-code)" fontSize="10" letterSpacing="1" fill="#686864">
@@ -67,13 +67,13 @@ function IntelligenceComposition() {
           />
         ))}
       </g>
-      <g stroke="#ff650f" strokeWidth="1.5" fill="none">
+      <g stroke="var(--color-accent)" strokeWidth="1.5" fill="none">
         <polyline className="flow" points="80,90 130,220 300,220 390,340 540,360" />
         <polyline className="flow" points="520,70 470,230 300,220 230,370" style={{ animationDelay: "-0.8s" }} />
       </g>
       {nodes.map(([x, y], i) => (
         <g key={i}>
-          <rect x={x - 5} y={y - 5} width="10" height="10" fill={i === 5 ? "#ff650f" : "#111111"} stroke="#f4f2ed" strokeOpacity=".7" />
+          <rect x={x - 5} y={y - 5} width="10" height="10" fill={i === 5 ? "var(--color-accent)" : "#070d1c"} stroke="#f4f2ed" strokeOpacity=".7" />
           <rect className="blink" style={{ ["--d" as string]: `${i * 230}ms` }} x={x + 9} y={y - 2} width={14 + (i % 4) * 6} height="4" fill="#f4f2ed" fillOpacity=".5" />
         </g>
       ))}
@@ -112,7 +112,7 @@ export function Divisions() {
               <Link
                 key={d.key}
                 href={d.href}
-                className={`group relative flex flex-col border border-line ${dark ? "theme-dark lg:-ml-px lg:mt-24" : "bg-ink-2"}`}
+                className={`group relative flex flex-col border border-line ${dark ? "surface-intelligence lg:-ml-px" : "surface-studio"}`}
                 data-reveal
                 style={{ ["--reveal-delay" as string]: `${i * 120}ms` }}
               >
