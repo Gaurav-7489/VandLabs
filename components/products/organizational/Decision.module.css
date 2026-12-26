@@ -1,0 +1,207 @@
+/* The thread from a finding to the finished job (Decision.tsx). */
+.decision {
+  position: relative;
+  overflow: clip;
+  padding-block: 12svh 6svh;
+}
+.thread {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+  pointer-events: none;
+}
+.thread path {
+  fill: none;
+  stroke: var(--color-accent);
+  stroke-width: 3;
+  stroke-linecap: round;
+}
+.thread .shade {
+  stroke: #000;
+  stroke-width: 4;
+  opacity: 0.4;
+  translate: 5px 7px;
+}
+:global(html.light) .thread .shade {
+  stroke: #3a5cb8;
+  opacity: 0.22;
+}
+.station {
+  position: relative;
+  display: grid;
+  gap: 2.25rem;
+  align-items: center;
+  padding-block: 3.5rem;
+}
+.words {
+  display: grid;
+  gap: 1.25rem;
+}
+.words h2 {
+  max-width: 11ch;
+}
+.words p {
+  max-width: 34ch;
+}
+.cards {
+  display: grid;
+  gap: 2.75rem;
+}
+.card {
+  width: 100%;
+  max-width: 31.25rem;
+}
+.card figcaption {
+  margin-bottom: 0.7rem;
+  font-size: 1.0625rem;
+  font-weight: 560;
+  letter-spacing: -0.014em;
+}
+.face {
+  position: relative;
+  border-radius: 14px;
+  background: #1a211f;
+  box-shadow: var(--shadow-lift);
+  transition: opacity 0.9s var(--ease-out), transform 1.2s var(--ease-out);
+}
+:global(html.light) .face {
+  background: #fff;
+}
+.face img {
+  width: 100%;
+  height: auto;
+  border-radius: 14px;
+}
+:global(html.js) .card:not([data-on]) .face {
+  opacity: 0.32;
+  transform: perspective(1200px) rotateX(16deg) translateY(28px) scale(0.965);
+}
+/* laid over the picture's own button */
+.yes {
+  position: absolute;
+  left: 4.6%;
+  top: 70.4%;
+  width: 24.4%;
+  height: 21%;
+  border-radius: 8px;
+  cursor: pointer;
+}
+.yes::before {
+  content: "";
+  position: absolute;
+  inset: -6px;
+  border: 2px solid var(--color-accent);
+  border-radius: 13px;
+}
+.card[data-on] .yes:not(:disabled)::before {
+  animation: ask 1.9s 0.6s var(--ease-out) infinite;
+}
+.yes:hover::before,
+.yes:focus-visible::before {
+  inset: -9px;
+  animation: none;
+}
+.yes:disabled {
+  cursor: default;
+}
+.yes:disabled::before {
+  inset: -3px;
+  border-color: transparent;
+  background: rgb(0 0 0 / 0.24);
+  transition: background-color 0.4s;
+}
+@keyframes ask {
+  from {
+    scale: 1;
+    opacity: 1;
+  }
+  70%,
+  to {
+    scale: 1.16 1.42;
+    opacity: 0;
+  }
+}
+
+@media (min-width: 900px) {
+  .station {
+    grid-template-columns: repeat(12, minmax(0, 1fr));
+    min-height: 92svh;
+    padding-block: 5rem;
+  }
+  .words {
+    grid-column: 1 / 7;
+    grid-row: 1;
+  }
+  .cards {
+    grid-column: 7 / 13;
+    grid-row: 1;
+    justify-items: center;
+  }
+  /* the request comes down on the right, and goes over to the one who may say yes */
+  .approve .words,
+  .approve .cards {
+    display: contents;
+  }
+  .approve {
+    grid-template-rows: auto auto;
+    align-content: center;
+    row-gap: clamp(4rem, 11svh, 7rem);
+  }
+  .approve .words h2 {
+    grid-column: 1 / 8;
+    grid-row: 1;
+    max-width: 11ch;
+  }
+  .approve .words p {
+    grid-column: 7 / 13;
+    grid-row: 2;
+    justify-self: center;
+    width: 100%;
+    max-width: min(31.25rem, 34ch);
+  }
+  .approve .card:first-child {
+    grid-column: 7 / 13;
+    grid-row: 1;
+    align-self: end;
+    justify-self: center;
+  }
+  .approve .card:last-child {
+    grid-column: 1 / 6;
+    grid-row: 2;
+    justify-self: start;
+  }
+  .happens .words {
+    grid-column: 7 / 13;
+  }
+  .happens .cards {
+    grid-column: 1 / 6;
+    justify-items: start;
+  }
+  .offer .card {
+    max-width: min(27rem, 66svh);
+  }
+}
+@media (max-width: 899px) {
+  .decision {
+    padding-block: 5rem 3rem;
+  }
+  .station {
+    padding-block: 2.5rem 3rem;
+  }
+  .card:nth-child(even) {
+    justify-self: end;
+  }
+  .card {
+    width: 94%;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .face,
+  :global(html.js) .card:not([data-on]) .face {
+    opacity: 1;
+    transform: none;
+    transition: none;
+  }
+}

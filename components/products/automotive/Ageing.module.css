@@ -1,0 +1,284 @@
+/* The car nobody bought, dragged through its days (Ageing.tsx). */
+.sky {
+  position: relative;
+  overflow: hidden;
+  padding-block: clamp(6rem, 15svh, 10rem) clamp(5rem, 11svh, 8rem);
+  background: linear-gradient(transparent, rgb(8 18 46 / 0.75) 24%, #0a1a44 68%, transparent);
+}
+:global(html.light) .sky {
+  background: linear-gradient(transparent, #cfe0ff 20%, #a9c6ff 52%, #e2ecff 80%, transparent);
+}
+.moon {
+  position: absolute;
+  right: max(6vw, calc((100vw - 1600px) / 2 + 6rem));
+  top: clamp(5.5rem, 15svh, 10rem);
+  width: clamp(120px, 21vw, 330px);
+  overflow: visible;
+}
+.dim {
+  fill: rgb(157 189 255 / 0.06);
+}
+:global(html.light) .dim {
+  fill: rgb(255 255 255 / 0.16);
+}
+:global(html.light) .moon {
+  mix-blend-mode: screen;
+  filter: contrast(1.55) brightness(0.86);
+}
+.words {
+  position: relative;
+  display: grid;
+  gap: 1.25rem;
+}
+.words h2 {
+  max-width: 9ch;
+}
+.words p {
+  max-width: 36ch;
+}
+
+/* ---------- the road through the days */
+.stage {
+  --car: clamp(168px, 25vw, 390px);
+  position: relative;
+  margin-top: clamp(1.5rem, 4svh, 3rem);
+}
+.card {
+  position: relative;
+  z-index: 2;
+  width: min(100%, 25rem);
+  margin-bottom: 1.25rem;
+  padding: 1.35rem 1.5rem 1.45rem;
+  border-radius: 14px;
+  background: var(--color-ink-2);
+  box-shadow: var(--shadow-lift);
+}
+:global(html.light) .card {
+  background: #fff;
+}
+.days {
+  font-size: 1.1875rem;
+  font-weight: 560;
+  letter-spacing: -0.025em;
+}
+.days b {
+  display: inline-block;
+  min-width: 1.35ch;
+  font-size: clamp(3rem, 2.4rem + 2vw, 4.5rem);
+  font-weight: 560;
+  font-variant-numeric: tabular-nums;
+  line-height: 0.95;
+  letter-spacing: -0.055em;
+}
+.band {
+  max-width: 24ch;
+  margin-top: 0.35rem;
+  color: var(--color-mute);
+  font-size: 1rem;
+}
+.prompts {
+  display: grid;
+  align-content: start;
+  gap: 1rem;
+  min-height: 9.4rem;
+  margin-top: 1rem;
+  padding-top: 1rem;
+  border-top: 1px solid var(--color-line);
+}
+.prompt {
+  animation: arrive 0.5s var(--ease-out);
+}
+.prompt h3 {
+  font-size: 1.375rem;
+  font-weight: 560;
+  letter-spacing: -0.03em;
+}
+.prompt p {
+  margin-top: 0.15rem;
+  font-size: 1.0625rem;
+  line-height: 1.35;
+}
+.prompt li {
+  margin-top: 0.3rem;
+  color: var(--color-mute);
+  font-size: 1rem;
+  line-height: 1.35;
+}
+@keyframes arrive {
+  from {
+    opacity: 0;
+    translate: 0 0.6rem;
+  }
+}
+.lane {
+  position: relative;
+  height: calc(var(--car) * 0.314 + 1.6rem);
+}
+.road {
+  position: absolute;
+  inset: auto -50vw 0;
+  height: calc(var(--car) * 0.1257);
+  background: url("/images/products/automotive/road-night.webp") 0 0 / calc(var(--car) * 1.0176) 100% repeat-x;
+  translate: 0 calc(var(--car) * 0.1257 - 1.6rem - var(--car) * 0.0192);
+}
+.car {
+  position: absolute;
+  left: 0;
+  bottom: 1.6rem;
+  width: var(--car);
+  aspect-ratio: 2610 / 820;
+  background: url("/images/products/automotive/car-night-s.webp") 0 0 / 100% 100%;
+  pointer-events: none;
+}
+.rear,
+.front {
+  position: absolute;
+  aspect-ratio: 1;
+  translate: -50% -50%;
+  background-size: 100% 100%;
+}
+.rear {
+  left: 20.92%;
+  top: 75.37%;
+  width: 12.11%;
+  background-image: url("/images/products/automotive/rim-rear-night.webp");
+}
+.front {
+  left: 85.75%;
+  top: 74.15%;
+  width: 11.95%;
+  background-image: url("/images/products/automotive/rim-front-night.webp");
+}
+:global(html.light) .road { background-image: url("/images/products/automotive/road-day.webp"); }
+:global(html.light) .car { background-image: url("/images/products/automotive/car-day-s.webp"); }
+:global(html.light) .rear { background-image: url("/images/products/automotive/rim-rear-day.webp"); }
+:global(html.light) .front { background-image: url("/images/products/automotive/rim-front-day.webp"); }
+/* the range is the car: its handle is as wide as the car and moves exactly with it */
+.range {
+  position: absolute;
+  inset: 0;
+  z-index: 3;
+  width: 100%;
+  height: 100%;
+  margin: 0;
+  appearance: none;
+  background: none;
+  opacity: 0;
+  cursor: grab;
+  touch-action: pan-y;
+}
+.range:active {
+  cursor: grabbing;
+}
+.range::-webkit-slider-runnable-track {
+  height: 100%;
+}
+.range::-webkit-slider-thumb {
+  appearance: none;
+  width: var(--car);
+  height: 100%;
+}
+.range::-moz-range-thumb {
+  width: var(--car);
+  height: 100%;
+  border: 0;
+  border-radius: 0;
+}
+.range:focus-visible ~ .car {
+  outline: 2px solid var(--color-accent);
+  outline-offset: 6px;
+}
+/* one mark a day, counted at the car's nose */
+.ruler {
+  position: relative;
+  height: 3.2rem;
+  margin: calc(var(--car) * 0.09 + 0.35rem) 0 0 var(--car);
+  background: linear-gradient(90deg, var(--color-mute) 1px, transparent 1px) 0 0 / calc(100% / 120) 9px repeat-x;
+}
+.past {
+  position: absolute;
+  inset: 0 0 auto;
+  height: 3px;
+  background: var(--color-accent);
+  transform-origin: 0 0;
+}
+.mark {
+  position: absolute;
+  top: 0;
+  padding-top: 1.35rem;
+  color: var(--color-mute);
+  font-size: 1rem;
+  font-variant-numeric: tabular-nums;
+  line-height: 1;
+  translate: -100% 0;
+}
+.mark::before {
+  content: "";
+  position: absolute;
+  right: 0;
+  top: 0;
+  width: 1px;
+  height: 1.1rem;
+  background: var(--color-fg);
+}
+
+.controls {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.35rem 2.25rem;
+  margin-top: 1.25rem;
+}
+.note {
+  margin-top: 1.25rem;
+  color: var(--color-mute);
+  font-size: 1.0625rem;
+}
+@media (min-width: 900px) {
+  .sky {
+    padding-block: clamp(4rem, 8.5svh, 7rem) clamp(4rem, 8svh, 7rem);
+  }
+  .stage {
+    margin-top: 1.75rem;
+  }
+  .words p {
+    max-width: 48ch;
+  }
+  /* low and wide, so that the words, the car and the road are seen together */
+  .card {
+    display: grid;
+    grid-template-columns: 13.5rem minmax(0, 1fr);
+    column-gap: 1.75rem;
+    width: min(100%, 38.5rem);
+    margin-bottom: 1rem;
+    padding: 1.3rem 1.6rem 1.35rem;
+  }
+  .days,
+  .band {
+    grid-column: 1;
+  }
+  .days {
+    align-self: end;
+  }
+  .band {
+    align-self: start;
+  }
+  .prompts {
+    grid-column: 2;
+    grid-row: 1 / span 2;
+    min-height: 9.2rem;
+    margin: 0;
+    padding: 0 0 0 1.75rem;
+    border: 0;
+    border-left: 1px solid var(--color-line);
+  }
+}
+@media (max-width: 899px) {
+  .words h2 {
+    max-width: 8ch;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .prompt {
+    animation: none;
+  }
+}

@@ -36,7 +36,7 @@ export function WorkRing({ lead, children }: { lead: Work; children: ReactNode }
   const title = useRef<HTMLDivElement>(null);
   const first = useRef<HTMLDivElement>(null);
   const story = useRef<HTMLDivElement>(null);
-  const cards = useRef<(HTMLButtonElement | null)[]>([]);
+  const cards = useRef<(HTMLElement | null)[]>([]);
   const moved = useRef(false);
   /** brings a screen to the front when it is reached with the keyboard */
   const aim = useRef<(i: number) => void>(() => {});
@@ -54,6 +54,10 @@ export function WorkRing({ lead, children }: { lead: Work; children: ReactNode }
       w = narrow ? Math.min(vw * 0.6, 300) : Math.min(vw * 0.27, vh * 0.52, 460);
       R = ((w * N) / (Math.PI * 2)) * 1.1;
       drop = vh * (narrow ? 0.27 : 0.3);
+      // where the line of text reaches under the front screen, the screen stays above it
+      const text = title.current!.querySelector("p")!, near = PERSPECTIVE / (PERSPECTIVE + R * 0.12);
+      if (text.offsetLeft + text.offsetWidth > vw / 2 - (w / 2) * near - 8)
+        drop = Math.min(drop, (text.offsetTop - 14 - vh / 2) / near - w * 0.3125 - vh * 0.045);
       full = Math.max(vw / w, vh / (w * 0.625));
       st.style.setProperty("--w", `${w}px`);
       lead0.style.width = `${w * full}px`;
@@ -199,21 +203,20 @@ export function WorkRing({ lead, children }: { lead: Work; children: ReactNode }
         <div ref={title} className={styles.title}>
           {children}
         </div>
-        {RING.map((p, i) => (
-          <button
-            key={p.slug}
-            ref={(el) => {
-              cards.current[i] = el;
-            }}
-            type="button"
-            className={styles.card}
-            aria-label={`${p.name}. ${p.line}`}
-            onClick={(e) => pick(e, p.slug)}
-            onFocus={(e) => e.currentTarget.matches(":focus-visible") && aim.current(i)}
-          >
-            <Image src={p.image} alt="" width={1600} height={1000} sizes="(min-width: 768px) 460px, 60vw" loading="eager" draggable={false} />
-          </button>
-        ))}
+        {RING.map((p, i) => {
+          const card = {
+            ref: (el: HTMLElement | null) => { cards.current[i] = el; },
+            className: styles.card,
+            "aria-label": `${p.name}. ${p.line}`,
+            onFocus: (e: React.FocusEvent) => { if (e.currentTarget.matches(":focus-visible")) aim.current(i); },
+          };
+          const screen = <Image src={p.image} alt="" width={1600} height={1000} sizes="(min-width: 768px) 460px, 60vw" loading="eager" draggable={false} />;
+          return p.href ? (
+            <Link key={p.slug} {...card} href={p.href} onClick={(e) => pick(e)} draggable={false}>{screen}</Link>
+          ) : (
+            <button key={p.slug} {...card} type="button" onClick={(e) => pick(e, p.slug)}>{screen}</button>
+          );
+        })}
         <div ref={first} className={styles.first}>
           <Link href={`/works/${lead.slug}`} className={styles.cover} aria-label={`${lead.title} case study`} onClick={(e) => pick(e)} draggable={false}>
             {lead.cover ? (

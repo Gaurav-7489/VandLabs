@@ -64,5 +64,7 @@ on screen are sample data. Each entry's `state` says what it is: redesign, previ
   do not say whether each one was commissioned, so the page does not call them clients.
 - **Confirm the college projects** (AI HR, SkillBridge AI, AI Study Planner, TalkWise) may be shown.
 - **Live links** come from the repositories' homepage fields and were not opened.
+- **Our own products** (Automotive Intelligence, VandLabs Intelligence, Sales Buddy) open their product page. Where
+  their pictures come from, and what is not claimed, is in [PRODUCT-VISUALS.md](PRODUCT-VISUALS.md).
 - **Left out:** forks, private repositories, personal pages and portfolios, starter templates with no work in them,
   internship exercises, and earlier versions of projects already shown.

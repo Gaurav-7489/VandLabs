@@ -4,7 +4,7 @@ import { OpenProject } from "@/components/works/ProjectSheet";
 import styles from "./ProductDesk.module.css";
 
 const get = (s: string) => projects.find((p) => p.slug === s)!;
-/** Laid out by weight: our own two products lead, the rest stand around them. */
+/** Laid out by weight: our own product leads, the rest stand around it. */
 const DESK = [
   { p: get("sales-buddy"), at: "a", phone: false },
   { p: get("extrovert"), at: "b", phone: true },

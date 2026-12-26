@@ -112,6 +112,12 @@ html.light [data-theme="graphite"] {
   background-color: rgb(12 18 48 / 0.045);
 }
 
+/* Pictures made for one theme. The other one is lazy and has no box, so it is never downloaded. */
+html.light .by-night,
+html:not(.light) .by-day {
+  display: none;
+}
+
 main,
 footer {
   position: relative;

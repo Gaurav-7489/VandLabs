@@ -1,0 +1,332 @@
+/* The six screens on a telephone dial (Dial.tsx). --d is the dial, --w the width of the screen beside it. */
+.section {
+  --side: max(clamp(1.25rem, 4.5vw, 5rem), calc((100vw - 1600px) / 2 + 5rem));
+  --d: min(70svh, 43vw, 46rem);
+  --w: min(100vw - var(--side) * 2 - var(--d) * 0.83 - 6.6rem, (100svh - 19rem) * 1.6);
+  position: relative;
+}
+/* where the skip button says what it skips; on a phone it would cover her face */
+.pin {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
+.track {
+  height: 100svh;
+}
+.view {
+  position: relative;
+  height: 100svh;
+  overflow: clip;
+}
+:global(html.js) .track {
+  height: 330svh;
+}
+:global(html.js) .view {
+  position: sticky;
+  top: 0;
+}
+.title {
+  position: absolute;
+  left: var(--side);
+  top: max(8.5svh, 1.5rem);
+}
+.dial {
+  position: absolute;
+  left: calc(var(--side) - var(--d) * 0.18);
+  top: calc(57% - var(--d) / 2);
+  width: var(--d);
+  aspect-ratio: 1;
+  border-radius: 50%;
+  cursor: grab;
+  touch-action: pan-y;
+  user-select: none;
+}
+.dial:active {
+  cursor: grabbing;
+}
+.plate,
+.hub {
+  position: absolute;
+  inset: 0;
+  border-radius: 50%;
+  background: radial-gradient(110% 110% at 30% 16%, #4a66e0, #2438a0 34%, #101c5a 72%, #0a1240);
+  box-shadow:
+    inset 0 calc(var(--d) * 0.006) calc(var(--d) * 0.012) rgb(200 216 255 / 0.55),
+    inset 0 calc(var(--d) * -0.02) calc(var(--d) * 0.05) rgb(0 0 20 / 0.6),
+    0 calc(var(--d) * 0.07) calc(var(--d) * 0.14) calc(var(--d) * -0.05) rgb(0 4 30 / 0.9);
+}
+:global(html.light) .plate {
+  box-shadow:
+    inset 0 calc(var(--d) * 0.006) calc(var(--d) * 0.012) rgb(200 216 255 / 0.55),
+    inset 0 calc(var(--d) * -0.02) calc(var(--d) * 0.05) rgb(0 0 20 / 0.6),
+    0 calc(var(--d) * 0.07) calc(var(--d) * 0.14) calc(var(--d) * -0.05) rgb(30 60 170 / 0.75);
+}
+.hub {
+  inset: 28.5%;
+  background: radial-gradient(110% 110% at 34% 14%, #5f7cf4, #2c44b8 46%, #14226c);
+  box-shadow:
+    inset 0 calc(var(--d) * 0.005) calc(var(--d) * 0.01) rgb(214 226 255 / 0.6),
+    0 calc(var(--d) * 0.012) calc(var(--d) * 0.03) rgb(0 2 24 / 0.75);
+}
+.hole {
+  position: absolute;
+  left: 39.6%;
+  top: 39.6%;
+  width: 20.8%;
+  aspect-ratio: 1;
+  overflow: hidden;
+  border-radius: 50%;
+  background: #fdf6e6;
+  cursor: pointer;
+  /* round the dial, and upright all the same; --stop is where the reader's screen is */
+  transform: rotate(calc(var(--stop, 0deg) + var(--a) + var(--turn, 0deg))) translateX(calc(var(--d) * 0.363)) rotate(calc(0deg - var(--stop, 0deg) - var(--a) - var(--turn, 0deg)));
+}
+.hole img {
+  position: absolute;
+  left: calc(50% - var(--x) * var(--z) * 1.6%);
+  top: calc(50% - var(--y) * var(--z) * 1%);
+  width: calc(var(--z) * 160%);
+  max-width: none;
+  height: auto;
+}
+.hole::after {
+  content: "";
+  position: absolute;
+  inset: -1px;
+  border-radius: 50%;
+  background: rgb(8 14 56 / 0.62);
+  box-shadow:
+    inset 0 calc(var(--d) * 0.012) calc(var(--d) * 0.024) rgb(0 2 30 / 0.85),
+    inset 0 calc(var(--d) * -0.003) 0 rgb(190 208 255 / 0.4);
+  transition: background-color 0.45s;
+}
+.hole[data-on]::after,
+.hole:hover::after {
+  background: rgb(8 14 56 / 0);
+}
+.hole:focus-visible {
+  outline: 3px solid #ffc93c;
+  outline-offset: 3px;
+}
+.aria {
+  position: absolute;
+  inset: 17.5%;
+  top: 14.5%;
+  height: 65%;
+  pointer-events: none;
+  opacity: 0;
+  transform: scale(0.7);
+  transition: opacity 0.6s, transform 1.1s var(--ease-out);
+}
+.aria[data-here] {
+  opacity: 1;
+  transform: none;
+}
+.canvas {
+  width: 100%;
+  height: 100%;
+}
+.flat {
+  width: 66%;
+  margin: 18% auto 0;
+}
+/* the yellow stop, where a finger would end */
+.stop {
+  position: absolute;
+  left: 95.4%;
+  top: 47.4%;
+  width: 7%;
+  height: 5.2%;
+  border-radius: 99px 30% 30% 99px;
+  background: linear-gradient(#ffd866, #ffc93c 40%, #e0a21a);
+  box-shadow: 0 calc(var(--d) * 0.01) calc(var(--d) * 0.02) rgb(0 0 20 / 0.5), inset 0 1px 1px rgb(255 255 255 / 0.7);
+}
+.cord {
+  position: absolute;
+  left: 101%;
+  top: calc(50% - 21px);
+  width: 6.6rem;
+  height: 42px;
+  overflow: visible;
+  transform-origin: 50% 50%;
+}
+.cord path {
+  fill: none;
+  stroke: #ffc93c;
+  stroke-width: 3.4;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  vector-effect: non-scaling-stroke;
+}
+
+/* ---------- the screen */
+.panel {
+  position: absolute;
+  left: calc(var(--side) + var(--d) * 0.83 + 6.6rem);
+  top: calc(57% - var(--w) * 0.3125);
+  width: var(--w);
+}
+.names {
+  position: absolute;
+  bottom: calc(100% + 0.6rem);
+  left: 0;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0 1.5rem;
+  width: 100%;
+}
+.names button {
+  min-height: 40px;
+  color: var(--color-mute);
+  font-size: 1.0625rem;
+  cursor: pointer;
+  background: linear-gradient(var(--color-accent), var(--color-accent)) 0 calc(100% - 6px) / 0 2px no-repeat;
+  transition: background-size 0.45s var(--ease-out), color 0.3s;
+}
+.names button:hover,
+.names [data-on] {
+  color: var(--color-fg);
+}
+.names [data-on] {
+  background-size: 100% 2px;
+}
+.shots {
+  position: relative;
+  aspect-ratio: 1.6;
+}
+.shots > div {
+  position: absolute;
+  inset: 0;
+  opacity: 0;
+  transform: translateX(7%) scale(0.965);
+  transition: opacity 0.3s, transform 0.5s var(--ease-out);
+}
+.shots > [data-on] {
+  opacity: 1;
+  transform: none;
+  animation: out 0.75s var(--ease-out);
+  transition-duration: 0.45s;
+}
+/* it comes along the cord */
+@keyframes out {
+  from {
+    opacity: 0;
+    transform: translateX(-9%) scale(0.9);
+  }
+}
+.shot {
+  display: block;
+  width: 100%;
+  overflow: hidden;
+  border-radius: 12px;
+  box-shadow: var(--shadow-lift);
+  cursor: zoom-in;
+}
+.shot span {
+  display: block;
+}
+.shot img {
+  width: 100%;
+  height: auto;
+}
+.text {
+  margin-top: 1.1rem;
+  font-size: clamp(1.125rem, 1rem + 0.45vw, 1.5rem);
+  line-height: 1.35;
+  letter-spacing: -0.02em;
+}
+.text h3 {
+  display: none;
+}
+.text > div {
+  animation: say 0.6s backwards;
+}
+@keyframes say {
+  from {
+    opacity: 0;
+  }
+}
+
+@media (max-height: 699px) and (min-aspect-ratio: 23/20) {
+  .section {
+    --w: min(100vw - var(--side) * 2 - var(--d) * 0.83 - 6.6rem, (100svh - 15rem) * 1.6);
+  }
+  .title {
+    font-size: clamp(1.75rem, 9svh, 4rem);
+  }
+  .names {
+    display: none;
+  }
+  .text {
+    margin-top: 0.7rem;
+    font-size: 1.0625rem;
+  }
+  .text h3 {
+    display: block;
+    font-weight: 560;
+  }
+}
+@media (max-height: 479px) and (min-aspect-ratio: 23/20) {
+  .section {
+    --w: min(100vw - var(--side) * 2 - var(--d) * 0.83 - 6.6rem, (100svh - 11rem) * 1.6);
+  }
+}
+@media (max-width: 899px) and (max-aspect-ratio: 23/20) {
+  .section {
+    --d: min(92vw, 56svh);
+    --w: min(100vw - 2.5rem, 34svh * 1.6);
+  }
+  .title {
+    top: 8svh;
+    right: 1.25rem;
+  }
+  .panel {
+    left: calc(50vw - var(--w) / 2);
+    top: calc(8svh + 5.4rem);
+  }
+  .names,
+  .cord,
+  .pin {
+    display: none;
+  }
+  .text {
+    margin-top: 0.8rem;
+    font-size: 1.0625rem;
+  }
+  .text h3 {
+    display: block;
+    font-size: 1.375rem;
+    font-weight: 560;
+    letter-spacing: -0.03em;
+  }
+  /* the dial comes up from below, and stops at the top */
+  .dial {
+    --stop: -90deg;
+    left: calc(50% - var(--d) / 2);
+    top: calc(100% - var(--d) * 0.53);
+  }
+  .stop {
+    left: 47.4%;
+    top: -2.4%;
+    width: 5.2%;
+    height: 7%;
+    border-radius: 30% 30% 99px 99px;
+    background: linear-gradient(90deg, #ffd866, #ffc93c 40%, #e0a21a);
+  }
+}
+/* the dial stands still and is used by hand */
+@media (prefers-reduced-motion: reduce) {
+  :global(html.js) .track {
+    height: 100svh;
+  }
+  .shots > [data-on],
+  .text > div {
+    animation: none;
+  }
+  .shots > div,
+  .hole::after,
+  .aria {
+    transition: none;
+  }
+}

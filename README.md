@@ -27,7 +27,7 @@ npm run dev                  # http://localhost:3000
 | `npm run build` / `npm start` | Production build and server |
 | `npm run typecheck` | `tsc --noEmit` |
 | `npm run lint` | ESLint (Next core-web-vitals and TypeScript rules) |
-| `npm test` | Unit tests for contact validation and rate limiting (`node --test`) |
+| `npm test` | Unit tests for contact validation, rate limiting, the products' rules and their pictures (`node --test`) |
 | `npm run test:e2e` | Browser tests against the production build (see below) |
 | `npm run check` | typecheck, lint, unit tests and build |
 
@@ -39,6 +39,7 @@ Chromium (`npm i -D playwright && npx playwright install chromium` if you don't 
 - every route at desktop and mobile size: status, a single `h1`, console errors, failed requests, horizontal overflow, broken images and links without a destination
 - that all internal links resolve, plus legacy redirects, the custom 404, `sitemap.xml`, `robots.txt`, the OG image and JSON-LD
 - the full-screen menu: dialog role, Escape to close, and navigation
+- the product pages: every way in, and the parts a visitor can try
 - the contact form: server validation messages, honeypot, minimum fill time, rate limiting, and **no success message unless delivery succeeds**
 - the home page with WebGL disabled, and with reduced motion
 
@@ -53,13 +54,16 @@ app/                     routes (App Router); every page's text is server-render
 components/
   layout/                Nav (floating bar and full-screen menu), Footer, SmoothScroll, RevealObserver
   sections/              homepage chapters 01–09 and shared page sections
+  products/              /products and one folder for each product's own page
   three/                 WebGL scenes, plus gate.ts (when to mount and render)
   ui/                    Logo, PageHero, SectionHead, Schematics (vector fallbacks)
 lib/
   content.ts             the single source of truth for copy, services, work and testimonials
   contact-schema.ts      zod schema and spam checks, shared by the client and the server
   rate-limit.ts hooks.ts seo.tsx
-docs/                    CONTENT-AUDIT.md, DEPLOYMENT.md
+  scene.ts               playScene: one scroll scene that eases, sleeps off screen and respects reduced motion
+  products-*.ts          the three products' own rules, for the parts a visitor can try
+docs/                    CONTENT-AUDIT.md, DEPLOYMENT.md, PRODUCT-VISUALS.md (sources of every product picture)
 ```
 
 ## Editing content

@@ -1,0 +1,57 @@
+/* The car, cut out of its photograph (Car.tsx). It fills a box of 2610 by 820. */
+.car {
+  position: absolute;
+  inset: 0;
+  background: url("/images/products/automotive/car-night.webp") 0 0 / 100% 100% no-repeat;
+}
+:global(html.light) .car { background-image: url("/images/products/automotive/car-day.webp"); }
+@media (max-width: 767px) {
+  .car { background-image: url("/images/products/automotive/car-night-s.webp"); }
+  :global(html.light) .car { background-image: url("/images/products/automotive/car-day-s.webp"); }
+}
+/* the headlights reach along the road at night */
+.beam {
+  position: absolute;
+  left: 96%;
+  top: 20%;
+  width: 80%;
+  height: 90%;
+  background: conic-gradient(from 82deg at 0 32%, transparent, rgb(255 240 206 / 0.3) 7deg, rgb(255 240 206 / 0.2) 15deg, transparent 27deg);
+  mask-image: radial-gradient(100% 120% at 0 32%, #000 8%, rgb(0 0 0 / 0.4) 45%, transparent 92%);
+  mix-blend-mode: screen;
+}
+:global(html.light) .beam {
+  display: none;
+}
+/* wheels: centre and size as shares of the car's picture */
+.rear,
+.front {
+  position: absolute;
+  aspect-ratio: 1;
+  translate: -50% -50%;
+}
+.rear {
+  left: 20.92%;
+  top: 75.37%;
+  width: 12.11%;
+}
+.front {
+  left: 85.75%;
+  top: 74.15%;
+  width: 11.95%;
+}
+.rear i,
+.front i {
+  position: absolute;
+  inset: 0;
+  background-size: 100% 100%;
+  will-change: transform;
+}
+.rear i { background-image: url("/images/products/automotive/rim-rear-night.webp"); }
+.front i { background-image: url("/images/products/automotive/rim-front-night.webp"); }
+.rear i[data-spin] { background-image: url("/images/products/automotive/spin-rear-night.webp"); opacity: 0; }
+.front i[data-spin] { background-image: url("/images/products/automotive/spin-front-night.webp"); opacity: 0; }
+:global(html.light) .rear i { background-image: url("/images/products/automotive/rim-rear-day.webp"); }
+:global(html.light) .front i { background-image: url("/images/products/automotive/rim-front-day.webp"); }
+:global(html.light) .rear i[data-spin] { background-image: url("/images/products/automotive/spin-rear-day.webp"); }
+:global(html.light) .front i[data-spin] { background-image: url("/images/products/automotive/spin-front-day.webp"); }

@@ -1,5 +1,8 @@
 # Automotive Intelligence visual sources
 
+For the pictures on the product pages see [PRODUCT-VISUALS.md](PRODUCT-VISUALS.md). The ones below are an earlier
+version of the product and are used on the home page and at the top of the Work page's software section.
+
 From VandLabs’ own Automobile Engine repository at commit `e7e5a71209f1d9390cedb5aea9d2280befba735f`: https://github.com/Gaurav-7489/automobile_engine_used_cars.
 
 | Website asset | Repository source |

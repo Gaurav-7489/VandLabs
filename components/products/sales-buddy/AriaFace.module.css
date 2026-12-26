@@ -1,0 +1,26 @@
+.face {
+  display: block;
+  overflow: visible;
+}
+.antenna {
+  transform-origin: 60px 26px;
+  animation: bob 2.4s ease-in-out infinite;
+}
+.eyes {
+  transform-origin: 60px 58px;
+  animation: blink 4s infinite;
+}
+@keyframes bob {
+  0%, 100% { transform: rotate(-6deg); }
+  50% { transform: rotate(6deg); }
+}
+@keyframes blink {
+  0%, 94%, 100% { transform: scaleY(1); }
+  97% { transform: scaleY(0.1); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .antenna,
+  .eyes {
+    animation: none;
+  }
+}

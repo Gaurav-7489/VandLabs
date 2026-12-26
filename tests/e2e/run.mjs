@@ -32,7 +32,11 @@ const ROUTES = [
   "/works",
   "/works/bhoomi-builders",
   "/works/simplyes",
-  "/products", "/products/automotive-intelligence", "/services/custom-software",
+  "/products",
+  "/products/automotive-intelligence",
+  "/products/organizational-intelligence",
+  "/products/sales-buddy",
+  "/services/custom-software",
   "/contact",
   "/privacy",
   "/terms",
@@ -130,6 +134,81 @@ async function checkPage(page, url, route, vp) {
   page.off("console", onConsole);
   page.off("pageerror", onError);
   page.off("response", onResponse);
+}
+
+/** Puts `selector` at the top of the window, plus `screens` further down, without the glide. */
+const jump = (page, selector, screens = 0) =>
+  page.evaluate(([s, n]) => {
+    const y = document.querySelector(s).getBoundingClientRect().top + window.scrollY + n * window.innerHeight;
+    if (window.__lenis) window.__lenis.scrollTo(y, { immediate: true, force: true });
+    else window.scrollTo(0, y);
+  }, [selector, screens]);
+
+/** The three product pages and their overview, used the way a visitor would. */
+async function checkProducts(browser, url) {
+  const ctx = await browser.newContext({ viewport: { width: 1440, height: 900 } });
+  const page = await ctx.newPage();
+  const errors = [];
+  page.on("pageerror", (e) => errors.push(e.message));
+  const settled = (f, arg) => page.waitForFunction(f, arg, { timeout: 20_000 });
+
+  await page.goto(url + "/products", { waitUntil: "load" });
+  const names = page.getByRole("navigation", { name: "Our products" }).getByRole("link");
+  const hrefs = await names.evaluateAll((a) => a.map((e) => e.getAttribute("href")));
+  if (hrefs.join() === "/products/automotive-intelligence,/products/organizational-intelligence,/products/sales-buddy") pass("the overview leads to all three products");
+  else fail(`overview links: ${hrefs.join()}`);
+  await settled(() => [...document.querySelectorAll('nav[aria-label="Our products"] a')].every((a) => Number(getComputedStyle(a).opacity) > 0.95));
+  await jump(page, "main", 1.6);
+  await settled(() => document.querySelector("section[data-at]")?.dataset.at === "0");
+  pass("scrolling comes up close to the first product");
+
+  await page.goto(url + "/products/automotive-intelligence", { waitUntil: "load" });
+  await jump(page, "#ageing");
+  const days = page.getByRole("slider", { name: "Days in stock" });
+  await days.fill("20");
+  await page.locator("#ageing").getByRole("heading", { name: "Nothing to do" }).waitFor();
+  await days.fill("45");
+  await page.locator("#ageing").getByRole("heading", { name: "Review price" }).waitFor();
+  pass("the car ages by the product's rules");
+  await jump(page, "#rooms", 0.75);
+  await page.locator('button:has([data-room="cars"])').click();
+  const room = page.getByRole("dialog");
+  await room.waitFor({ state: "visible" });
+  const first = await room.getByRole("heading").textContent();
+  await page.keyboard.press("ArrowRight");
+  await settled((n) => document.querySelector("#walk-name")?.textContent !== n, first);
+  await page.keyboard.press("Escape");
+  await room.waitFor({ state: "hidden" });
+  pass("a screen opens, turns to the next one and closes");
+
+  await page.goto(url + "/products/organizational-intelligence", { waitUntil: "load" });
+  await jump(page, 'button[aria-label="Approve, as Noah"]', -0.6);
+  await page.getByRole("button", { name: "Approve, as Noah" }).click();
+  await page.getByText("Noah said yes").waitFor();
+  pass("nothing goes on before it is approved");
+
+  await page.goto(url + "/products/sales-buddy", { waitUntil: "load" });
+  await jump(page, "#talk");
+  const log = page.getByRole("log");
+  const say = async (text, answer) => {
+    await page.getByLabel("Say something to Aria").fill(text);
+    await page.keyboard.press("Enter");
+    await log.getByText(answer).first().waitFor();
+    await settled(() => !document.querySelector('[role="log"]').textContent.includes("Aria is listening"));
+  };
+  await say("How much is it?", /starts from Rs/);
+  await say("The first one works", /Booked: /);
+  pass("Aria answers and books a meeting");
+  await page.getByRole("button", { name: "Start again" }).click();
+  await say("Please don't call me again", /won’t call this number again/);
+  pass("Aria stops when she is asked to");
+  if (errors.length) fail(`product pages: ${[...new Set(errors)].join("; ")}`);
+
+  await page.goto(url + "/works", { waitUntil: "load" });
+  await page.locator("#everything").getByRole("link", { name: /Sales Buddy/ }).first().click();
+  await page.waitForURL(url + "/products/sales-buddy");
+  pass("a product in the list of work opens its page");
+  await ctx.close();
 }
 
 async function checkLinks(url) {
@@ -233,6 +312,9 @@ async function main() {
       await ctx.close();
     }
 
+    console.log("\nProduct pages");
+    await checkProducts(browser, url);
+
     console.log("\nContact form");
     {
       const ctx = await browser.newContext({ viewport: { width: 1440, height: 900 } });
@@ -291,6 +373,14 @@ async function main() {
       if (canvases === 0 && text?.includes("Building systems") && !errs.length) pass("home renders fully with vector fallback");
       else fail(`no-WebGL: canvases=${canvases} errors=${errs.join("; ")}`);
       await page.screenshot({ path: path.join(SHOTS, "desktop-home-nowebgl.png") });
+      for (const route of ["/products", "/products/automotive-intelligence", "/products/organizational-intelligence", "/products/sales-buddy"]) {
+        errs.length = 0;
+        await page.goto(url + route, { waitUntil: "load" });
+        await page.waitForTimeout(1500);
+        const drawn = await page.locator("h1").isVisible();
+        if (drawn && !errs.length) pass(`${route} opens without WebGL`);
+        else fail(`${route} without WebGL: ${errs.join("; ")}`);
+      }
       await b2.close();
     }
 
@@ -305,6 +395,26 @@ async function main() {
       const lenis = await page.evaluate(() => document.documentElement.classList.contains("lenis"));
       if (!lenis && !errs.length) pass("smooth scrolling disabled, no errors");
       else fail(`reduced motion: lenis=${lenis} errors=${errs.join("; ")}`);
+      // every heading and paragraph of the product pages can be read without a scene playing
+      for (const route of ["/products", "/products/automotive-intelligence", "/products/organizational-intelligence", "/products/sales-buddy"]) {
+        errs.length = 0;
+        await page.goto(url + route, { waitUntil: "load" });
+        await page.waitForTimeout(800);
+        const faint = await page.evaluate(async () => {
+          const out = [];
+          for (const e of document.querySelectorAll("main h1, main h2, main h3, main p")) {
+            if (!e.checkVisibility() || e.closest("[aria-hidden=true], [inert], dialog, .sr-only")) continue;
+            e.scrollIntoView({ block: "center", behavior: "instant" });
+            await new Promise((r) => setTimeout(r, 30));
+            let seen = 1;
+            for (let n = e; n; n = n.parentElement) seen *= Number(getComputedStyle(n).opacity);
+            if (seen < 0.45) out.push(`${e.textContent.trim().slice(0, 40)} (${seen.toFixed(2)})`);
+          }
+          return out;
+        });
+        if (!faint.length && !errs.length) pass(`${route} can be read with reduced motion`);
+        else fail(`${route} with reduced motion: ${[...faint, ...errs].join("; ")}`);
+      }
       await ctx.close();
     }
   } finally {

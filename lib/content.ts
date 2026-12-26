@@ -538,7 +538,11 @@ export const getWork = (slug: string) => works.find((w) => w.slug === slug);
 /* ------------------------------------------------------------------ */
 /* Product information follows the source repositories; no customer usage or results are claimed. */
 
+/* `problems` and `capabilities` are the products in plain lists. The product pages tell them as stories instead. */
 export type ProductCapability = { title: string; body: string };
+
+/** A picture of a product: [file under /images/products, width, height, what it shows]. */
+type ProductPicture = readonly [src: string, w: number, h: number, alt: string];
 
 export const automotive = {
   slug: "automotive-intelligence",
@@ -549,6 +553,9 @@ export const automotive = {
   url: "https://vandlabs-automobile-intelligence.vercel.app/login",
   problemHeading: "What slows an automotive business down.",
   line: "An operating platform for automotive businesses.",
+  follow: "Follow one car from the gate to the handover.",
+  cover: ["automotive/screen-cars", 1600, 1000, "The dealership's cars, with price, cost and days in stock."] as ProductPicture,
+  single: false,
   summary:
     "Automotive Intelligence brings a dealership's inventory, enquiries, sales pipeline and follow-ups into one system, so nothing falls between the cracks and managers can see how the business is doing without assembling a report.",
   problems: [
@@ -569,6 +576,82 @@ export const automotive = {
   ] as ProductCapability[],
 };
 
+export type CarStop = { id: string; day: number; tick: string; title: string; body: string; pictures: ProductPicture[] };
+
+/**
+ * One car through the product, from the day it arrives to the day it is sold. Every picture is the
+ * product's own screen with sample data, and every figure on it was worked out by the product.
+ */
+export const carStory: CarStop[] = [
+  {
+    id: "arrives", day: 1, tick: "arrives", title: "It arrives.",
+    body: "One record is opened: what was paid, what to ask, how long it has been here. It says for itself what is still missing.",
+    pictures: [["automotive/card-record", 900, 649, "Stock record: asking price 38.5 lakh rupees, landed cost 32.7 lakh, 0 days in stock. Attention: cost evidence incomplete, no photo."]],
+  },
+  {
+    id: "checked", day: 2, tick: "checked", title: "Someone checks it.",
+    body: "The brake pads are worn. An owner or manager has to approve the report before the car can go on sale.",
+    pictures: [["automotive/card-inspect", 900, 1282, "Inspection by Dev Kumar: overall condition good, front brake pads worn, estimated repairs 22,500 rupees, with buttons to approve or reject."]],
+  },
+  {
+    id: "costs", day: 3, tick: "costed", title: "Every rupee is added.",
+    body: "Transport, fees, pads, polish. The real cost of the car stands next to what is left at the asking price.",
+    pictures: [["automotive/card-ledger", 900, 1156, "Stock ledger: acquisition 32,40,000, transport 18,000, refurbishment 30,500, fees 9,500, landed cost 32,98,000 rupees."]],
+  },
+  {
+    id: "on-sale", day: 4, tick: "on sale", title: "It goes on sale.",
+    body: "The same record is now a page that buyers can open. Nobody types it twice.",
+    pictures: [["automotive/card-listing", 900, 1073, "Public listing: 2017 BMW 4 Series, 38.50 lakh rupees, 38,200 km, petrol, automatic."]],
+  },
+  {
+    id: "people", day: 6, tick: "people ask", title: "People ask.",
+    body: "A website form, a message, a phone call, a listing site. They all stand in one list, each with someone to call them.",
+    pictures: [
+      ["automotive/card-lead-1", 900, 390, "New enquiry from Meera V. through the website, assigned to Nisha Pai."],
+      ["automotive/card-lead-2", 900, 390, "New enquiry from Aarav N. through WhatsApp, assigned to Dev Kumar."],
+      ["automotive/card-lead-3", 900, 390, "New enquiry from Zoya H. by phone, assigned to Nisha Pai."],
+      ["automotive/card-lead-4", 900, 390, "New enquiry from Nikhil W. through CarDekho, assigned to Dev Kumar."],
+    ],
+  },
+  {
+    id: "drive", day: 10, tick: "test drive", title: "One of them drives it.",
+    body: "The first message, the call and the test drive stay together, in the order they happened.",
+    pictures: [["automotive/card-drive", 900, 1072, "Timeline for one buyer: website enquiry, automatic task to call within 15 minutes, call connected, test drive booked for 12 December at 11:00."]],
+  },
+  {
+    id: "price", day: 12, tick: "agreed", title: "They agree.",
+    body: "The lowest price comes from the real cost. Going below it needs a manager. The booking money is written down as it arrives.",
+    pictures: [["automotive/card-deal", 900, 1089, "Negotiation: asking 38,50,000, approved minimum 33,63,960, agreed 37,50,000 rupees, booking of 1,00,000 received by UPI."]],
+  },
+  {
+    id: "sold", day: 16, tick: "sold", title: "Sold.",
+    body: "₹4.40 lakh is left after everything, worked out from the same record that was opened on the first day.",
+    pictures: [["automotive/card-sold", 900, 612, "Sale S-1011, BMW 4 Series: sale 37.5 lakh, landed 33.0 lakh, gross 4.52 lakh, direct costs 0.12 lakh, realised profit 4.40 lakh rupees."]],
+  },
+];
+
+/** A room of a product: one of its screens, with a name and a line about it. */
+export type Room = { id: string; name: string; line: string; picture: ProductPicture };
+
+/** The dealership's building. The screens show sample data; the names and lines follow the product's own. */
+export const carRooms: Room[] = [
+  { id: "desk", name: "The morning", line: "What needs someone today, before anything else.", picture: ["automotive/screen-desk", 1600, 1000, "Home screen: good afternoon, 13 things need you today, 11 cars on sale, 12 customers waiting for a call or reply."] },
+  { id: "cars", name: "Cars", line: "Every car, from the day it is bought to the day it is sold.", picture: ["automotive/screen-cars", 1600, 1000, "Your cars: a wall of cars with price, landed cost and days in stock."] },
+  { id: "customers", name: "Customers", line: "Every enquiry, who is following it up, and what happens next.", picture: ["automotive/screen-customers", 1600, 1000, "Customers in columns: new, contacted, qualified, appointment, visited."] },
+  { id: "money", name: "Money", line: "What is tied up in cars, and what each sale really left.", picture: ["automotive/screen-money", 1600, 1000, "Money: capital in stock, estimated gross, realised profit and days to sale, with charts by age and by month."] },
+  { id: "reports", name: "Reports", line: "Stock, sales and enquiries for any period, counted the same way every time.", picture: ["automotive/screen-reports", 1600, 1000, "Reports for July to December 2026: 23 cars acquired, 10 sales, profit and qualified enquiries."] },
+  { id: "showroom", name: "The showroom", line: "The public side, where buyers look. It reads the same records.", picture: ["automotive/screen-showroom", 1600, 1000, "Public showroom: search by brand, model and budget above a row of cars for sale."] },
+  { id: "waiting", name: "Waiting too long", line: "How long each car has stood, and the money it ties up. Suggestions only.", picture: ["automotive/screen-waiting", 1600, 1000, "Stock ageing: cars grouped from 0 to 30 days up to over 90 days, with a review prompt for each."] },
+  { id: "follow", name: "Follow-ups", line: "Rules that turn an enquiry into a task for a person. Nothing is sent to customers.", picture: ["automotive/screen-follow", 1600, 1000, "Automatic follow-ups: call every new enquiry, ask how the test drive went, have a manager check the offer."] },
+];
+/** Rooms whose light is off: built, and waiting for an account that only the dealership can open. */
+export const carDarkRooms = [
+  { name: "Messages", line: "WhatsApp and Instagram in one inbox. Needs the dealership’s own accounts." },
+  { name: "Ads", line: "Promote a car straight from its record. Needs the dealership’s ad accounts." },
+  { name: "Market prices", line: "Needs a licensed data provider. Until then it stays empty and does not guess." },
+];
+export const carPlanned = { name: "A written summary by AI", line: "Planned. Not built yet." };
+
 export const organizationalIntelligence = {
   slug: "organizational-intelligence",
   name: "VandLabs Intelligence",
@@ -577,6 +660,9 @@ export const organizationalIntelligence = {
   statusNote: "Frontend deployed on Vercel. The evidence-to-outcome workflow is implemented and tested locally; the backend is not hosted and this is not production-ready.",
   url: "https://vandlabs-intelligence.vercel.app/",
   line: "Organizational intelligence above existing business systems.",
+  follow: "Follow one row from a spreadsheet to a finished job.",
+  cover: ["organizational/screen-overview", 1600, 1000, "Overview with four findings, each linked to its evidence."] as ProductPicture,
+  single: false,
   problemHeading: "From scattered records to accountable decisions.",
   summary: "An organizational intelligence platform that turns existing business records into evidence-backed insights, decisions, approved actions and verified outcomes.",
   problems: [
@@ -594,7 +680,235 @@ export const organizationalIntelligence = {
   ] as ProductCapability[],
 };
 
-export const products = [automotive, organizationalIntelligence];
+export const salesBuddy = {
+  slug: "sales-buddy",
+  name: "Sales Buddy",
+  short: "Sales Buddy",
+  status: "Works in demo mode",
+  statusNote: "Demo calls, the brochure reader, bookings and message drafts work today without internet. Calls over a real phone line need a telephone provider’s account, and the freer answers need a language model’s key.",
+  url: "https://salesai-vert.vercel.app",
+  line: "A voice agent that reads your brochure, holds the sales call and books the meeting.",
+  follow: "Follow one call from hello to a booked meeting.",
+  cover: ["sales-buddy/screen-booked", 1600, 1000, "Sales Buddy after a call: score 85, three problems, one worry, and a meeting booked for Monday."] as ProductPicture,
+  single: true,
+  summary: "An AI caller for small companies. It learns from the brochure, says that it is an AI, answers only what the brochure answers, books a meeting and leaves the follow-up message for a person to send.",
+};
+
+export const products = [automotive, organizationalIntelligence, salesBuddy];
+
+/** One call, word for word as the product held it in demo mode with a made-up company. */
+export const callStory: { who: "aria" | "you"; text: string }[] = [
+  { who: "aria", text: "Hi Rajesh, this is Aria, an AI assistant calling on behalf of Northwind. This call may be recorded. Do you have two minutes?" },
+  { who: "you", text: "Yes, go ahead. What is this about?" },
+  { who: "aria", text: "Thank you! We help businesses like Mehta Motors save time with simple software. How do you manage your customer enquiries and follow-ups today?" },
+  { who: "you", text: "Mostly Excel and WhatsApp. Honestly, we miss a lot of follow-ups." },
+  { who: "aria", text: "That's very common. Our Enquiry desk can help: One place for stock, enquiries and follow-ups, with WhatsApp built in. Would a short demo with our team be useful? I can do Monday 28 Dec, 4:00 PM or Tuesday 29 Dec, 11:00 AM." },
+  { who: "you", text: "Sounds useful. But how much will it cost?" },
+  { who: "aria", text: "Enquiry desk starts from Rs 60,000. The exact cost depends on what you need, so our team gives a proper quote in the meeting. Would Monday 28 Dec, 4:00 PM or Tuesday 29 Dec, 11:00 AM work?" },
+  { who: "you", text: "Okay, the first slot works for me." },
+  { who: "aria", text: "Done! I've booked Monday 28 Dec, 4:00 PM with our team. You'll get a confirmation on WhatsApp. Thank you, Rajesh!" },
+];
+/** what she has understood after each of his answers */
+export const callLearned: ProductPicture[] = [
+  ["sales-buddy/card-learned-1", 900, 773, "What Aria learned: 10 out of 100, just started."],
+  ["sales-buddy/card-learned-2", 900, 773, "What Aria learned: 16 out of 100, getting to know them."],
+  ["sales-buddy/card-learned-3", 900, 1012, "What Aria learned: 38 out of 100. Problems: manages data in Excel, handles enquiries on WhatsApp, leads and follow-ups get missed."],
+  ["sales-buddy/card-learned-4", 900, 1047, "What Aria learned: 36 out of 100. The same three problems, and one worry: price."],
+  ["sales-buddy/card-learned-5", 900, 1047, "What Aria learned: 85 out of 100, super interested. Three problems, one worry: price."],
+];
+export const callBrochure = { page: 2, title: "Pricing", lines: ["Enquiry desk starts from Rs 60,000.", "Booking page starts from Rs 25,000.", "Billing helper starts from Rs 40,000.", "Live reports starts from Rs 35,000."] };
+export const callAfter = {
+  meeting: ["sales-buddy/card-meeting", 900, 552, "Meeting booked! Monday 28 Dec, 4:00 PM. Demo: Enquiry desk."] as ProductPicture,
+  message: ["sales-buddy/card-message", 900, 822, "To Rajesh Mehta on WhatsApp: a drafted message confirming the meeting, with the buttons send on WhatsApp and skip."] as ProductPicture,
+};
+/** What she says when it gets difficult. The answers are the product's own. */
+export const callHard: { from: string; ask: string; answer: string; why: string; picture: ProductPicture }[] = [
+  {
+    from: "You ask",
+    ask: "Will it work on my phone?",
+    answer: "Yes, it works on phones, tablets and computers.",
+    why: "It is in the brochure, so she says it. The company also sees on which page she found it.",
+    picture: ["sales-buddy/card-ask-known", 900, 808, "Question: will it work on my phone? Aria: yes, it works on phones, tablets and computers. Found in Northwind_brochure.pdf, page 2."],
+  },
+  {
+    from: "You ask",
+    ask: "Can I get a discount?",
+    answer: "I don't know that yet. My team would confirm it in the meeting.",
+    why: "The brochure says nothing about it, so neither does she.",
+    picture: ["sales-buddy/card-ask-unknown", 900, 741, "Question: can I get a discount? Aria: I don't know that yet. My team would confirm it in the meeting."],
+  },
+  {
+    from: "Somebody else, on a call",
+    ask: "I’m not interested.",
+    answer: "Understood, sorry for the disturbance. We won't call you again. Have a good day!",
+    why: "The number goes on the do-not-call list at that moment. She checks the list before every call.",
+    picture: ["sales-buddy/card-dnc", 900, 706, "Do-not-call list: Aria never calls these numbers. One number, said not interested on a call."],
+  },
+];
+/** The six screens, clockwise on the dial. spot: the piece that shows in the hole, x and y in percent, and how much closer. */
+export const callRooms: (Room & { spot: [number, number, number] })[] = [
+  { id: "call", name: "The call", spot: [50, 38, 4.2], line: "Her words, his words, and what she makes of them.", picture: ["sales-buddy/screen-call", 1600, 1000, "The call screen during a demo call, with the transcript in the middle and what Aria learned on the right."] },
+  { id: "brain", name: "What she knows", spot: [28, 43, 3], line: "Drop in a brochure. She reads it and shows what she took from it.", picture: ["sales-buddy/screen-brain", 1600, 1000, "Brain: a place to drop PDFs, the four services she found with their prices, and a field to ask her a question."] },
+  { id: "leads", name: "Customers", spot: [38, 40, 3.4], line: "Everyone she may call, with a score and where things stand.", picture: ["sales-buddy/screen-leads", 1600, 1000, "Leads: seven sample customers with status, score and a call button; one is marked do not call."] },
+  { id: "booked", name: "After the call", spot: [88, 82, 4], line: "The meeting is in the book, and she is pleased with herself.", picture: ["sales-buddy/screen-booked", 1600, 1000, "The call screen after the call: a meeting is booked for Monday at four."] },
+  { id: "meetings", name: "Meetings", spot: [13, 43, 4], line: "The bookings, the messages to check, and the hours she may offer.", picture: ["sales-buddy/screen-meetings", 1600, 1000, "Meetings: two bookings, message drafts waiting to be sent, and the free times."] },
+  { id: "results", name: "Results", spot: [17, 58, 3.6], line: "What came of the calls, and what calling would cost.", picture: ["sales-buddy/screen-results", 1600, 1000, "Results: six sample calls, two meetings, the pipeline, the top worries and a cost calculator."] },
+];
+export const callStand: Stand[] = [
+  { kind: "solid", title: "Works today", body: "Demo calls, talking to her in the browser, reading PDFs, bookings, message drafts and the do-not-call list. All of it also works without internet." },
+  { kind: "dashed", title: "Needs an account", body: "Calls over a real phone line need a telephone provider, and freer answers need a language model. A company brings its own keys for both." },
+  { kind: "dotted", title: "Needs a permission", body: "Promotional calls are regulated. In India, for example, a company has to register before it may make them." },
+];
+
+/** One row of a made-up company's spreadsheet, from the promise in it to the finished work. */
+export const orgStory = {
+  /** said while the camera is over the sheet */
+  sheet: [
+    { title: "64 rows went in.", body: "One ordinary spreadsheet: what was promised to customers, and the tasks behind each promise." },
+    { title: "Four things came out.", body: "" },
+    { title: "This was promised to a customer.", body: "It is due in five days. The last cell says what it is waiting for." },
+    { title: "And this is what it waits for.", body: "A task that was due four days ago, 22 rows further down. It is still not done." },
+    { title: "It says so in one sentence.", body: "With the rows it comes from. These are fixed rules, not a guess: the same sheet always gives the same answer." },
+  ],
+  /** the rows that light up: [row in the sheet, what is wrong with it] */
+  lit: [
+    { row: 2, name: "Deliver Acme integration", why: ["Waits for a task that is late"] },
+    { row: 9, name: "Legacy migration", why: ["Three days late", "Nobody owns it"] },
+    { row: 13, name: "Fire safety certificates", why: ["Nobody owns it"] },
+  ],
+  observation: ["organizational/card-observation", 895, 543, "Observation: commitment 'Deliver Acme integration' is due 2026-12-31, 5 days from 2026-12-26, but depends on 'Finish API adapter', overdue since 2026-12-22. Sources: csv row 2 and csv row 24."] as ProductPicture,
+  /** the thread, after the sheet */
+  thread: [
+    {
+      id: "offer", title: "It offers a way out.", body: "It suggests the next step. It also says what a spreadsheet can’t tell it.",
+      pictures: [{ picture: ["organizational/card-options", 895, 1087, "Alternatives and recommendation: take no action, or create a follow-up task (recommended). Risks and uncertainty: based on the uploaded data only; undeclared dependencies are not detected."] as ProductPicture }],
+    },
+    {
+      id: "approve", title: "Nobody approves their own idea.", body: "Mia proposed it, so Mia has no button to press. Noah has to say yes.",
+      pictures: [
+        { who: "What Mia sees", picture: ["organizational/card-locked", 895, 298, "Actions: you proposed this decision, so someone else must approve it."] as ProductPicture },
+        { who: "What Noah sees", picture: ["organizational/card-approve", 895, 478, "Actions: a comment field and the buttons approve, defer and reject."] as ProductPicture },
+      ],
+    },
+    {
+      id: "happens", title: "Only then does something happen.", body: "The task is created once. Then it is read back, to check that it is really there.",
+      pictures: [
+        { picture: ["organizational/card-execute", 895, 298, "Actions: execute approved action."] as ProductPicture },
+        { picture: ["organizational/card-verified", 895, 340, "History: approved, execution succeeded, verified, with a link to the task."] as ProductPicture },
+      ],
+    },
+    {
+      id: "remembers", title: "And it remembers how it went.", body: "What came of it is written next to the decision, and next to the two rows that started it.",
+      pictures: [{ picture: ["organizational/card-history", 895, 512, "History: approved, executed, verified. Outcome: improved. Adapter finished. Delivery is back on track."] as ProductPicture }],
+    },
+  ],
+};
+
+export const orgRooms: Room[] = [
+  { id: "knowledge", name: "What goes in", line: "PDF, Word, Excel, CSV and text files. Every record keeps a pointer to its row or page.", picture: ["organizational/screen-knowledge", 1600, 1000, "Knowledge: a place to drop files, and team-plan.csv with 22 commitments and 42 tasks."] },
+  { id: "overview", name: "Overview", line: "What is due, what is at risk, and what waits for a yes.", picture: ["organizational/screen-overview", 1600, 1000, "Overview: two high and two medium risks, six commitments due soon, and the upcoming ones by date."] },
+  { id: "insight", name: "Findings", line: "Each with the rows it came from, and with what it can’t know.", picture: ["organizational/screen-insight", 1600, 1000, "Insights: four findings, one opened to show its evidence, its uncertainty and a suggested next step."] },
+  { id: "approve", name: "A decision", line: "The question, the options, and who has to agree.", picture: ["organizational/screen-approve", 1600, 1000, "Decision awaiting approval: observation, alternatives, and the four steps that follow."] },
+  { id: "tasks", name: "Tasks", line: "The ones from the sheet, and the ones a decision created.", picture: ["organizational/screen-tasks", 1600, 1000, "Tasks: the follow-up created by the decision stands first, then the tasks imported from the sheet."] },
+  { id: "outcome", name: "What came of it", line: "The same page, after the work was done.", picture: ["organizational/screen-outcome", 1600, 1000, "The decision with its outcome measured."] },
+];
+
+/** Where a product stands: finished work is a solid line, the rest is not. */
+export type Stand = { kind: "solid" | "dashed" | "dotted"; title: string; body: string };
+export const orgStand: Stand[] = [
+  { kind: "solid", title: "Built and tested", body: "Reading files, finding risks with their evidence, decisions with a second person’s approval, tasks and outcomes. Each company’s data is kept apart, and people see what their role allows." },
+  { kind: "dashed", title: "Not online yet", body: "The interface is published, but the part that does the work is not hosted yet. Until it is, no company can sign in." },
+  { kind: "dotted", title: "Not built", body: "Reading scanned paper, and direct connections to the systems a company already uses." },
+];
+
+/* ------------------------------------------------------------------ The page with all three products */
+
+const room = (rooms: { id: string; picture: ProductPicture }[], id: string) => rooms.find((r) => r.id === id)!.picture;
+
+/** One line runs through that page: it is a road for a car, then a row of a spreadsheet, then a voice. */
+export const oneLine = {
+  title: "Software of our own.",
+  lead: "Three products we design and build ourselves. Each one follows a single thing from start to finish.",
+  /** the row, as it stands in the sample sheet */
+  row: { cells: ["2", "Deliver Acme integration", "31 Dec"], waits: "waits for T-1", done: "T-1 is done", alt: "Row 2 of a spreadsheet: Deliver Acme integration, due 31 December, waits for task T-1" },
+  things: [
+    {
+      slug: automotive.slug, name: automotive.short, thing: "One car", link: "Follow the car", single: false,
+      body: "For car dealers. One car, from the gate to the handover, with every price, person and date on the way.",
+      views: [
+        { name: "The cars", picture: room(carRooms, "cars") },
+        { name: "The customers", picture: room(carRooms, "customers") },
+        { name: "The money", picture: room(carRooms, "money") },
+      ],
+    },
+    {
+      slug: organizationalIntelligence.slug, name: organizationalIntelligence.short, thing: "One row", link: "Follow the row", single: false,
+      body: "For companies that promise a lot to many people. One row of a spreadsheet, from the warning to the finished job.",
+      views: [
+        { name: "What goes in", picture: room(orgRooms, "knowledge") },
+        { name: "What it finds", picture: room(orgRooms, "insight") },
+        { name: "What came of it", picture: room(orgRooms, "outcome") },
+      ],
+    },
+    {
+      slug: salesBuddy.slug, name: salesBuddy.short, thing: "One call", link: "Follow the call", single: true,
+      body: "For small companies that phone their customers. One call, from hello to a booked meeting.",
+      views: [
+        { name: "The call", picture: room(callRooms, "call") },
+        { name: "What she knows", picture: room(callRooms, "brain") },
+        { name: "The meetings", picture: room(callRooms, "meetings") },
+      ],
+    },
+  ],
+};
+
+/**
+ * A real piece of a product that proves a rule. `cut` is the part of the picture that is shown, from and
+ * to in percent of its height (`cutS` on a phone); `mark` is what gets underlined: from, to and height.
+ */
+export type Proof = {
+  by: string;
+  line: string;
+  single?: boolean;
+  picture: ProductPicture;
+  cut: readonly [number, number];
+  cutS?: readonly [number, number];
+  mark: readonly (readonly [from: number, to: number, y: number])[];
+};
+
+export const productRules: { title: string; proofs: Proof[] }[] = [
+  {
+    title: "A person decides.",
+    proofs: [
+      { by: automotive.short, line: "The inspection waits for a manager.", picture: ["automotive/card-inspect", 900, 1282, "A finished inspection with a decision note and two buttons, Approve and Reject."], cut: [66, 100], cutS: [83.9, 100], mark: [[4.6, 29, 98]] },
+      { by: organizationalIntelligence.short, line: "Nobody approves their own idea.", picture: ["organizational/card-locked", 895, 298, "Actions: you proposed this decision, so someone else must approve it."], cut: [0, 100], mark: [[62.6, 88.2, 67], [4.8, 34.4, 85]] },
+      { by: salesBuddy.short, line: "The message waits for somebody to send it.", single: true, picture: ["sales-buddy/card-message", 900, 822, "A message to Rajesh Mehta with two buttons, Send on WhatsApp and Skip."], cut: [46, 100], cutS: [76, 100], mark: [[5.6, 66.6, 97.2]] },
+    ],
+  },
+  {
+    title: "It shows where it got it.",
+    proofs: [
+      { by: automotive.short, line: "A figure says how it is worked out.", picture: ["automotive/card-definitions", 900, 800, "Landed cost: acquisition, transport, inspection, refurbishment and purchase fees. Holding and selling costs are separate."], cut: [30.5, 62.5], mark: [[6.2, 70, 47.1], [6.2, 59.6, 54]] },
+      { by: organizationalIntelligence.short, line: "A warning names its row.", picture: ["organizational/card-ev-1", 810, 207, "Commitment: Deliver Acme integration, with its source, csv row 2."], cut: [0, 100], mark: [[4.2, 37.4, 83]] },
+      { by: salesBuddy.short, line: "An answer names its page.", single: true, picture: ["sales-buddy/card-ask-known", 900, 808, "Will it work on my phone? Yes, it works on phones, tablets and computers. Found in Northwind_brochure.pdf, page 2."], cut: [33.5, 94], cutS: [54.4, 93], mark: [[11.2, 83.6, 88.4]] },
+    ],
+  },
+  {
+    title: "It says when it does not know.",
+    proofs: [
+      { by: automotive.short, line: "No market data, so no market prices.", picture: ["automotive/card-market", 900, 848, "Setup required: market data is not connected. Nothing here is estimated or simulated."], cut: [6, 76], cutS: [46.6, 76], mark: [[44.4, 91.4, 60], [8.1, 31.8, 66.9]] },
+      { by: organizationalIntelligence.short, line: "It names what it can’t see.", picture: ["organizational/card-options", 895, 1087, "Risks and uncertainty: based on the uploaded data only. The file may be out of date, and undeclared dependencies are not detected."], cut: [61, 86.4], mark: [[4.8, 85.2, 84.8]] },
+      { by: salesBuddy.short, line: "She does not make up a discount.", single: true, picture: ["sales-buddy/card-ask-unknown", 900, 741, "Can I get a discount? I don’t know that yet. My team would confirm it in the meeting."], cut: [36.5, 94], cutS: [59.4, 94], mark: [[11.2, 52.4, 78.8]] },
+    ],
+  },
+];
+
+/** Where each of the three stands, in the order of the page. */
+export const productStand: Stand[] = [
+  { kind: "solid", title: automotive.short, body: "The web platform is online, with a sample dealership in it. Messages, adverts and market prices need accounts with other companies." },
+  { kind: "dotted", title: organizationalIntelligence.short, body: "In development. The whole way from a spreadsheet to a finished job works on our own machines. It is not online for customers yet." },
+  { kind: "dashed", title: salesBuddy.short, body: "Works today in demo mode, also without internet. Calls over a real phone line need a telephone provider’s account." },
+];
 
 /* ------------------------------------------------------------------ Projects on the Work page */
 
@@ -756,8 +1070,8 @@ export const projects: Project[] = [
     about: "Our own product for dealerships.",
     made: ["Next.js", "PostgreSQL", "Tauri desktop app"],
     href: "/products/automotive-intelligence",
-    image: shot("automotive"),
-    alt: "Dealer command centre with stock, landed capital, ageing and inventory movement, showing sample data",
+    image: "/images/products/automotive/screen-cars-dark.webp",
+    alt: "A dealership's cars with price, landed cost and days in stock, showing sample data",
   },
   {
     slug: "sales-buddy",
@@ -767,9 +1081,9 @@ export const projects: Project[] = [
     line: "A voice agent that reads your brochure, holds the sales call and books the meeting.",
     about: "It answers only from the documents you give it, says that it is an AI, checks calling hours and the do-not-call list, and hands the lead over with a transcript. It speaks English, Hinglish and Hindi.",
     made: ["Python", "Speech", "Twilio or Plivo"],
-    live: "https://salesai-vert.vercel.app",
-    image: shot("sales-buddy"),
-    alt: "Sales Buddy call screen: the agent has booked a meeting with a sample customer",
+    href: "/products/sales-buddy",
+    image: "/images/products/sales-buddy/screen-booked.webp",
+    alt: "Sales Buddy after a call: the agent has booked a meeting with a sample customer",
   },
   {
     slug: "aiswarya-billing",
@@ -831,8 +1145,8 @@ export const projects: Project[] = [
     about: "Our own platform.",
     made: ["React", "Python", "PostgreSQL"],
     href: "/products/organizational-intelligence",
-    image: "/images/divisions/intelligence-tree.webp",
-    alt: "A tree of glowing circuit traces growing out of a processor",
+    image: "/images/products/organizational/screen-overview-dark.webp",
+    alt: "Overview of a sample company: four risks, the commitments that are due next, and decisions waiting for approval",
   },
   {
     slug: "vluce",

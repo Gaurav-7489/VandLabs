@@ -3,8 +3,10 @@
 import { useEffect, useRef, useState } from "react";
 import styles from "./Guide.module.css";
 
+export type Stop = { at: string; name: string };
+
 /** The stops of the homepage, in order: where each starts, and what to call it. */
-const STOPS = [
+const HOME: Stop[] = [
   { at: "[aria-labelledby=hero-title]", name: "the studio" },
   { at: "#work", name: "our work" },
   { at: "[aria-labelledby=divisions-title]", name: "Studio and Intelligence" },
@@ -18,12 +20,12 @@ const STOPS = [
 
 /**
  * The way past any scene. A small arrow waits in the margin; inside the scenes that hold still while the
- * page scrolls it opens up and says what it skips to. Short distances glide; long ones cross behind a
+ * page scrolls it opens up and says what it skips to (in a "quiet" one it stays an arrow on a phone). Short distances glide; long ones cross behind a
  * quick fade, so nothing whips past.
  */
-export function Guide() {
+export function Guide({ stops = HOME }: { stops?: Stop[] }) {
   const [next, setNext] = useState(-1);
-  const [held, setHeld] = useState(false);
+  const [held, setHeld] = useState<string>();
   const [night, setNight] = useState(false);
   const veil = useRef<HTMLDivElement>(null);
   const busy = useRef(false);
@@ -33,13 +35,13 @@ export function Guide() {
     const read = () => {
       raf = 0;
       const h = window.innerHeight;
-      const i = STOPS.findIndex((s) => (document.querySelector(s.at)?.getBoundingClientRect().top ?? -1) > h * 0.4);
+      const i = stops.findIndex((s) => (document.querySelector(s.at)?.getBoundingClientRect().top ?? -1) > h * 0.4);
       setNext(window.scrollY < h * 0.12 ? -1 : i);
       const scene = Array.from(document.querySelectorAll<HTMLElement>("[data-pin]")).find((el) => {
         const r = el.getBoundingClientRect();
         return r.height > 0 && r.top < h * 0.3 && r.bottom > h * 0.9;
       });
-      setHeld(!!scene);
+      setHeld(scene ? scene.dataset.pin : undefined);
       setNight(!!scene?.querySelector("[data-night]"));
     };
     const ask = () => { if (!raf) raf = requestAnimationFrame(read); };
@@ -53,10 +55,10 @@ export function Guide() {
       window.removeEventListener("vl:tone", ask);
       window.removeEventListener("resize", ask);
     };
-  }, []);
+  }, [stops]);
 
   const go = () => {
-    const el = document.querySelector(STOPS[next]?.at ?? "");
+    const el = document.querySelector(stops[next]?.at ?? "");
     if (!el || busy.current) return;
     const y = el.getBoundingClientRect().top + window.scrollY;
     const lenis = (window as unknown as { __lenis?: { scrollTo: (y: number, o?: object) => void } }).__lenis;
@@ -78,11 +80,11 @@ export function Guide() {
     }, 280);
   };
 
-  const name = STOPS[next]?.name;
+  const name = stops[next]?.name;
   return (
     <>
       <div ref={veil} className={styles.veil} aria-hidden />
-      <button type="button" onClick={go} className={styles.guide} data-shown={name ? "" : undefined} data-held={held ? "" : undefined} data-night={night ? "" : undefined} tabIndex={name ? 0 : -1} aria-hidden={name ? undefined : true} aria-label={`Skip to ${name ?? "the next section"}`}>
+      <button type="button" onClick={go} className={styles.guide} data-shown={name ? "" : undefined} data-held={held} data-night={night ? "" : undefined} tabIndex={name ? 0 : -1} aria-hidden={name ? undefined : true} aria-label={`Skip to ${name ?? "the next section"}`}>
         <span className={styles.words}><span>Skip to {name}</span></span>
         <svg viewBox="0 0 16 16" aria-hidden><path d="M8 2.5v11M3.5 9 8 13.5 12.5 9" /></svg>
       </button>

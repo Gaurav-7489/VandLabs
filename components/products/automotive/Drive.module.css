@@ -1,0 +1,403 @@
+/* One car, from the gate to the handover (Drive.tsx). Everything is placed from the car's own photograph. */
+.track {
+  --side: max(4.5vw, calc((100vw - 1600px) / 2 + 5rem));
+  position: relative;
+  height: calc((var(--screens) + 1) * 100svh);
+}
+.stage {
+  position: sticky;
+  top: 0;
+  height: 100svh;
+  min-height: 340px;
+  overflow: hidden;
+  overflow: clip;
+}
+.view {
+  position: absolute;
+  inset: 0;
+}
+
+/* ---------- where it is */
+.place {
+  position: absolute;
+  inset: 6svh -9vw calc(100% - var(--horizon, 80%));
+  visibility: hidden;
+  background-position: 50% 100%;
+  background-size: cover;
+  mask-image: linear-gradient(transparent, rgb(0 0 0 / 0.5) 34%, #000 72%);
+}
+.view[data-warm] .workshop { background-image: url("/images/products/automotive/place-workshop-night.webp"); }
+.view[data-warm] .city { background-image: url("/images/products/automotive/place-city-night.webp"); }
+.view[data-warm] .pass { background-image: url("/images/products/automotive/place-road-night.webp"); }
+.view[data-warm] .dawn { background-image: url("/images/products/automotive/place-dawn-night.webp"); }
+:global(html.light) .view[data-warm] .workshop { background-image: url("/images/products/automotive/place-workshop-day.webp"); }
+:global(html.light) .view[data-warm] .city { background-image: url("/images/products/automotive/place-city-day.webp"); }
+:global(html.light) .view[data-warm] .pass { background-image: url("/images/products/automotive/place-road-day.webp"); }
+:global(html.light) .view[data-warm] .dawn { background-image: url("/images/products/automotive/place-dawn-day.webp"); }
+.street,
+.road,
+.car {
+  position: absolute;
+  left: 0;
+  top: 0;
+  transform-origin: 0 0;
+  will-change: transform;
+}
+.street {
+  z-index: 1;
+  visibility: hidden;
+  background: url("/images/products/automotive/street-night.webp") 0 0 / 100% 100% no-repeat;
+}
+/* the page's own colour behind the words */
+.veil {
+  position: absolute;
+  inset: 0;
+  z-index: 2;
+  opacity: 0;
+  background: linear-gradient(100deg, var(--color-ink) 6%, rgb(from var(--color-ink) r g b / 0.72) 32%, rgb(from var(--color-ink) r g b / 0) 62%);
+  mask-image: linear-gradient(#000 46%, transparent 76%);
+}
+.road {
+  z-index: 3;
+  background: url("/images/products/automotive/road-night.webp") 0 0 repeat-x;
+}
+.car {
+  z-index: 5;
+  visibility: hidden;
+}
+:global(html.light) .street { background-image: url("/images/products/automotive/street-day.webp"); }
+:global(html.light) .road { background-image: url("/images/products/automotive/road-day.webp"); }
+@media (max-width: 767px) {
+  .street { background-image: url("/images/products/automotive/street-night-s.webp"); }
+  :global(html.light) .street { background-image: url("/images/products/automotive/street-day-s.webp"); }
+}
+.view[data-ready] .car {
+  visibility: visible;
+}
+/* ---------- the opening words, under the road */
+.words {
+  position: absolute;
+  inset: auto 0 0;
+  z-index: 7;
+}
+.title {
+  margin-top: 0.25rem;
+  font-size: clamp(2rem, min(8.05vw, 17svh), 8.4rem);
+  font-weight: 560;
+  line-height: 0.92;
+  letter-spacing: -0.058em;
+}
+
+/* ---------- what is said at each stop */
+.stops {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
+.copy {
+  position: absolute;
+  left: var(--side);
+  top: max(64px, 13.5svh);
+  z-index: 6;
+  width: min(44vw, 660px);
+  opacity: 0;
+}
+.day {
+  margin-bottom: 0.7rem;
+  color: var(--color-accent);
+  font-size: clamp(1.0625rem, 0.95rem + 0.5vw, 1.5rem);
+  font-weight: 560;
+  letter-spacing: -0.025em;
+}
+.body {
+  margin-top: 1.1rem;
+  max-width: 34ch;
+  font-size: clamp(1.0625rem, 0.92rem + 0.55vw, 1.4375rem);
+  line-height: 1.38;
+  letter-spacing: -0.016em;
+}
+.board {
+  position: absolute;
+  left: 0;
+  top: 0;
+  z-index: 4;
+  transform: translate3d(200vw, 0, 0);
+  will-change: transform;
+}
+.card {
+  position: relative;
+  z-index: 1;
+  display: block;
+  overflow: hidden;
+  max-height: var(--room);
+  border-radius: 24px;
+  box-shadow: 0 34px 70px -30px rgb(0 0 0 / 0.85), 0 0 0 1px rgb(255 255 255 / 0.07);
+}
+:global(html.light) .card {
+  box-shadow: 0 34px 60px -30px rgb(16 32 90 / 0.55), 0 0 0 1px rgb(12 18 48 / 0.07);
+}
+.card img {
+  width: 100%;
+  height: auto;
+  max-width: none;
+  transform: translateY(var(--pan, 0));
+}
+.board[data-many] .card {
+  --in: clamp(0, var(--here, 0) * 4.4 - var(--m), 1);
+  margin-top: calc(min(var(--m), 1) * var(--gap, 10px));
+  opacity: var(--in);
+  transform: translate(calc((var(--m) - 1.5) * -11px), calc((1 - var(--in)) * -46px)) rotate(calc((1 - var(--in)) * 5deg));
+}
+/* it stands on two posts at the kerb */
+.legs {
+  position: absolute;
+  inset: calc(100% - 24px) 17% auto;
+  height: calc(var(--legs) + 24px);
+  border-inline: 7px solid #23272f;
+}
+:global(html.light) .legs {
+  border-color: #4d587c;
+}
+.board[data-riding] .legs {
+  display: none;
+}
+/* a painted kerb stone for the day */
+.stone {
+  position: absolute;
+  left: 0;
+  top: 0;
+  z-index: 4;
+  display: none;
+  aspect-ratio: 0.62;
+  flex-direction: column;
+  overflow: hidden;
+  border-radius: 999px 999px 3px 3px;
+  background: linear-gradient(90deg, #aeb6c9, #dfe4ef 40%, #9aa3b8);
+  color: #0b0c0f;
+  line-height: 1;
+  text-align: center;
+  container-type: size;
+  transform: translate3d(200vw, 0, 0);
+  will-change: transform;
+}
+.view[data-stones="1"] ~ .stops .stone {
+  display: flex;
+}
+.stone b {
+  display: grid;
+  height: 46%;
+  place-items: end center;
+  padding-bottom: 6cqh;
+  background: linear-gradient(90deg, #a8110f, #ee3a35 42%, #96100e);
+  color: #fff;
+  font-size: 15.5cqh;
+  font-weight: 560;
+  letter-spacing: -0.02em;
+}
+.stone i {
+  display: grid;
+  flex: 1;
+  place-items: center;
+  font-size: 34cqh;
+  font-style: normal;
+  font-weight: 600;
+  letter-spacing: -0.05em;
+}
+:global(html.light) .stone {
+  background: linear-gradient(90deg, #dde3f0, #fff 42%, #ccd4e6);
+}
+
+/* ---------- the days */
+.ticks {
+  position: absolute;
+  inset: auto calc(var(--side) + 9.5rem) max(8px, 1.8svh) var(--side);
+  z-index: 8;
+  display: flex;
+  opacity: 0;
+}
+.ticks::before,
+.ticks::after {
+  content: "";
+  position: absolute;
+  top: 0;
+  height: 1px;
+  background: var(--color-line-2);
+}
+.ticks::before {
+  inset-inline: 0;
+}
+.ticks::after {
+  left: 0;
+  width: calc(var(--at, 0) * (100% - 100% / 8) + 1.1rem);
+  height: 2px;
+  background: var(--color-accent);
+}
+.ticks button {
+  flex: 1;
+  min-height: 44px;
+  padding: 0.5rem 0 0;
+  color: var(--color-mute);
+  font-size: 0.9375rem;
+  line-height: 1.2;
+  letter-spacing: -0.012em;
+  text-align: left;
+  white-space: nowrap;
+  cursor: pointer;
+  transition: color var(--dur-hover);
+}
+.ticks button:hover,
+.ticks button[aria-current] {
+  color: var(--color-fg);
+}
+@media (max-width: 1239px) {
+  .label span {
+    display: none;
+  }
+}
+/* low, wide windows: smaller words, so that the car stays clear of them */
+@media (max-height: 699px) and (min-aspect-ratio: 23/20) {
+  .copy {
+    top: max(44px, 8.5svh);
+    width: 50vw;
+  }
+  .copy h2 {
+    font-size: clamp(1.75rem, 8.4svh, 3.5rem);
+  }
+  .day {
+    margin-bottom: 0.25rem;
+    font-size: 1.0625rem;
+  }
+  .body {
+    margin-top: 0.5rem;
+    max-width: 50ch;
+    font-size: 1.0625rem;
+    line-height: 1.34;
+  }
+}
+/* one column: the title over the road, the lead under it; later the words over the board */
+@media (max-width: 899px) and (max-aspect-ratio: 23/20) {
+  .words {
+    top: 0;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+  }
+  .words > :first-child {
+    padding-top: 4.75rem;
+  }
+  .title {
+    font-size: min(17.6vw, 17svh);
+  }
+  .title span {
+    display: block;
+  }
+  .copy {
+    top: 72px;
+    left: 1.25rem;
+    right: 1.25rem;
+    width: auto;
+  }
+  .copy h2 {
+    font-size: clamp(2.25rem, 9.6vw, 3.75rem);
+  }
+  .day {
+    margin-bottom: 0.25rem;
+  }
+  .body {
+    margin-top: 0.5rem;
+    max-width: 40ch;
+    line-height: 1.34;
+  }
+  .veil {
+    background: linear-gradient(var(--color-ink) 14%, rgb(from var(--color-ink) r g b / 0.7) 40%, transparent 62%);
+    mask-image: none;
+  }
+  .place {
+    inset-block-start: 14svh;
+  }
+  /* only the line; the day is written above */
+  .ticks {
+    inset: auto 11.5rem 0.75rem 1.25rem;
+  }
+  .ticks button {
+    position: relative;
+    min-height: 34px;
+  }
+  .ticks button::before {
+    content: "";
+    position: absolute;
+    left: 0;
+    top: 0;
+    width: 1px;
+    height: 7px;
+    background: var(--color-mute);
+  }
+  .label {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+  }
+}
+
+/* ---------- read as a plain sequence */
+@media (prefers-reduced-motion: reduce) {
+  .track,
+  .stage {
+    height: auto;
+  }
+  .stage {
+    position: relative;
+    overflow: clip;
+  }
+  .view {
+    position: relative;
+    height: 100svh;
+    min-height: 540px;
+  }
+  .place,
+  .veil,
+  .ticks,
+  .legs,
+  .view[data-stones] ~ .stops .stone {
+    display: none;
+  }
+  .stops {
+    position: static;
+    display: grid;
+    gap: 5rem;
+    padding: 5rem var(--side) 0;
+  }
+  .stops li {
+    display: grid;
+    gap: 1.75rem;
+    align-items: center;
+  }
+  .copy,
+  .board {
+    position: static;
+    width: auto;
+    opacity: 1;
+    transform: none;
+  }
+  .board {
+    max-width: 430px;
+  }
+  .card {
+    max-height: none;
+  }
+  .board[data-many] .card {
+    margin-top: 0;
+    opacity: 1;
+    transform: none;
+  }
+  .board[data-many] .card + .card {
+    margin-top: 0.75rem;
+  }
+  @media (min-width: 900px) {
+    .stops li {
+      grid-template-columns: 1.2fr 1fr;
+    }
+  }
+}

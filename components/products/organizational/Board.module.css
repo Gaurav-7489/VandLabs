@@ -1,0 +1,190 @@
+/* The wall the screens are pinned to (Board.tsx). */
+.board {
+  position: relative;
+  padding-block: clamp(4rem, 11svh, 8rem) 0;
+}
+.board::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background:
+    radial-gradient(90% 60% at 68% 30%, rgb(60 96 200 / 0.34), transparent 75%),
+    url("/images/products/organizational/linen.webp") 0 0 / 256px 256px,
+    #161c2b;
+  background-blend-mode: normal, multiply, normal;
+  mask-image: linear-gradient(transparent, #000 24%, #000 84%, transparent);
+}
+:global(html.light) .board::before {
+  background:
+    radial-gradient(75% 55% at 66% 24%, rgb(255 255 255 / 0.9), transparent 80%),
+    url("/images/products/organizational/linen.webp") 0 0 / 256px 256px,
+    #9fbcff;
+  background-blend-mode: normal, multiply, normal;
+}
+.head {
+  position: relative;
+  display: grid;
+  gap: 1.25rem;
+}
+.head p {
+  max-width: 40ch;
+}
+.wall {
+  position: relative;
+  max-width: 1720px;
+  margin-inline: auto;
+}
+.string {
+  position: absolute;
+  inset: 0;
+  z-index: 2;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+  pointer-events: none;
+}
+.string path {
+  fill: none;
+  stroke: var(--color-accent);
+  stroke-width: 2.5;
+  stroke-linecap: round;
+}
+.string .shade {
+  stroke: #02040a;
+  stroke-width: 3;
+  opacity: 0.5;
+  translate: 5px 9px;
+}
+:global(html.light) .string .shade {
+  stroke: #2f4f9e;
+  opacity: 0.3;
+}
+.prints {
+  position: relative;
+}
+.prints li {
+  position: relative;
+}
+.print {
+  display: block;
+  width: 100%;
+  padding: 0.6rem 0.6rem 1rem;
+  background: #262c3a;
+  box-shadow: 0 2px 5px rgb(0 0 0 / 0.5), 0 34px 60px -24px #000;
+  text-align: left;
+  transform: rotate(var(--r));
+  transform-origin: 50% 14px;
+  transition: transform 0.7s var(--ease-out), box-shadow 0.7s var(--ease-out);
+  cursor: pointer;
+}
+:global(html.light) .print {
+  background: #fff;
+  box-shadow: 0 2px 5px rgb(40 70 160 / 0.22), 0 34px 60px -24px rgb(36 64 150 / 0.6);
+}
+.print:hover,
+.print:focus-visible {
+  transform: rotate(calc(var(--r) * 0.2)) translateY(4px) scale(1.025);
+}
+.picture {
+  display: block;
+  overflow: hidden;
+}
+.picture img {
+  width: 100%;
+  height: auto;
+}
+.name {
+  display: block;
+  margin: 0.85rem 0.35rem 0;
+  font-size: 1.25rem;
+  font-weight: 560;
+  letter-spacing: -0.026em;
+}
+.line {
+  display: block;
+  margin: 0.15rem 0.35rem 0;
+  color: var(--color-mute);
+  font-size: 1rem;
+  line-height: 1.35;
+}
+.pin {
+  position: absolute;
+  left: 50%;
+  top: 6px;
+  z-index: 3;
+  width: 17px;
+  height: 17px;
+  border-radius: 50%;
+  background: radial-gradient(circle at 34% 28%, #ff9c96 0 9%, var(--color-accent) 34%, #7d0c10 100%);
+  box-shadow: 5px 8px 6px -1px rgb(0 0 0 / 0.5);
+  translate: -50% 0;
+}
+:global(html.light) .pin {
+  box-shadow: 5px 8px 6px -1px rgb(30 50 120 / 0.42);
+}
+/* a print is pinned up when the string gets to it, and swings a little on its pin */
+:global(html.js) .prints li:not([data-on]) :is(.print, .pin) {
+  opacity: 0;
+}
+.prints li[data-on] .print {
+  animation: hang 2.4s var(--ease-out) backwards;
+}
+.prints li[data-on] .pin {
+  animation: press 0.5s var(--ease-out) backwards;
+}
+@keyframes hang {
+  0% { opacity: 0; transform: rotate(calc(var(--r) + 9deg)) scale(1.07); }
+  16% { opacity: 1; transform: rotate(calc(var(--r) - 4deg)); }
+  36% { transform: rotate(calc(var(--r) + 2.4deg)); }
+  58% { transform: rotate(calc(var(--r) - 1.2deg)); }
+  80% { transform: rotate(calc(var(--r) + 0.5deg)); }
+  100% { transform: rotate(var(--r)); }
+}
+@keyframes press {
+  0% { opacity: 0; transform: translate(9px, -18px) scale(1.7); }
+}
+@media (min-width: 900px) {
+  .wall {
+    height: min(65vw, 1140px);
+    margin-top: 2rem;
+  }
+  .prints {
+    height: 100%;
+  }
+  .prints li {
+    position: absolute;
+    width: 29%;
+  }
+  .prints .knowledge { --r: -2.4deg; left: 4%; top: 9%; }
+  .prints .overview { --r: 1.3deg; left: 36%; top: 4%; }
+  .prints .insight { --r: -1.1deg; left: 67.5%; top: 10%; }
+  .prints .approve { --r: 2deg; left: 66%; top: 52%; }
+  .prints .tasks { --r: -1.7deg; left: 34.5%; top: 48%; }
+  .prints .outcome { --r: 1.5deg; left: 3%; top: 53%; }
+}
+@media (max-width: 899px) {
+  .wall {
+    padding: 3.5rem 1.25rem 2rem;
+  }
+  .prints {
+    display: grid;
+    gap: 2.25rem;
+  }
+  .prints li {
+    width: min(88%, 30rem);
+  }
+  .prints li:nth-child(even) {
+    justify-self: end;
+  }
+  .prints .knowledge { --r: -2deg; }
+  .prints .overview { --r: 1.5deg; }
+  .prints .insight { --r: -1.2deg; }
+  .prints .approve { --r: 2deg; }
+  .prints .tasks { --r: -1.6deg; }
+  .prints .outcome { --r: 1.2deg; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .prints li[data-on] :is(.print, .pin) {
+    animation: none;
+  }
+}

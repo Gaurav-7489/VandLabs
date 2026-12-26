@@ -53,13 +53,17 @@ export type SceneCanvasProps = {
   children: ReactNode;
   className?: string;
   label: string;
+  /** The canvas itself is moved and scaled by its page: measure its own size, not the scaled one. */
+  carried?: boolean;
+  /** How bright colours are brought to the screen. The default is filmic. */
+  tone?: THREE.ToneMapping;
 };
 
 /**
  * Shared canvas: adaptive DPR, performance-based degradation, paused off-screen.
  * The canvas is decorative; the meaning of each scene is described in surrounding text.
  */
-export function SceneCanvas({ active, reduced, low, camera, children, className, label }: SceneCanvasProps) {
+export function SceneCanvas({ active, reduced, low, camera, children, className, label, carried, tone = THREE.ACESFilmicToneMapping }: SceneCanvasProps) {
   const [dpr, setDpr] = useState<[number, number]>(low ? [1, 1.25] : [1, 1.75]);
   return (
     <div className={className} role="img" aria-label={label}>
@@ -68,11 +72,12 @@ export function SceneCanvas({ active, reduced, low, camera, children, className,
         gl={{ antialias: !low, alpha: true, powerPreference: "high-performance", stencil: false }}
         camera={{ position: camera?.position ?? [0, 0, 9], fov: camera?.fov ?? 35, near: 0.1, far: 100 }}
         onCreated={({ gl }) => {
-          gl.toneMapping = THREE.ACESFilmicToneMapping;
+          gl.toneMapping = tone;
           gl.toneMappingExposure = 1.05;
           gl.setClearColor(0x000000, 0);
         }}
         frameloop={reduced ? "demand" : "always"}
+        resize={carried ? { offsetSize: true, scroll: false } : undefined}
       >
         <LoopController active={active} reduced={reduced} />
         <PerformanceMonitor onDecline={() => setDpr([0.75, 1])} onIncline={() => setDpr(low ? [1, 1.25] : [1, 1.75])} />

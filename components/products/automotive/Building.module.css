@@ -1,0 +1,255 @@
+/* The building with the lit windows (Building.tsx). */
+.building {
+  position: relative;
+  overflow: clip;
+}
+.head {
+  display: grid;
+  gap: 1.5rem;
+  padding-block: clamp(5rem, 14svh, 9rem) clamp(2.5rem, 7svh, 4.5rem);
+}
+.head p {
+  max-width: 30ch;
+}
+.wall {
+  --street: max(128vw, 1180px);
+  position: relative;
+  padding-top: clamp(3rem, 6vw, 5.5rem);
+  background:
+    linear-gradient(rgb(4 6 14 / 0.62), rgb(4 6 14 / 0.12) 45%, transparent 80%),
+    url("/images/products/automotive/brick.webp") 50% 0 / 504px 275px;
+  background-color: #20264b;
+  background-blend-mode: normal, multiply;
+}
+:global(html.light) .wall {
+  background-image: linear-gradient(rgb(233 240 255 / 0.66), rgb(233 240 255 / 0.2) 46%, transparent 82%), url("/images/products/automotive/brick.webp");
+  background-color: #a19fbb;
+}
+/* the edge of the roof */
+.wall::before {
+  content: "";
+  position: absolute;
+  inset: 0 0 auto;
+  height: 16px;
+  background: linear-gradient(#3a4270, #1b2040);
+  box-shadow: 0 14px 26px -8px rgb(0 0 0 / 0.6);
+}
+:global(html.light) .wall::before {
+  background: linear-gradient(#fff, #c3cbe4);
+  box-shadow: 0 14px 24px -10px rgb(20 30 80 / 0.5);
+}
+.floors {
+  position: relative;
+  z-index: 1;
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 2.5rem 1.1rem;
+}
+.desk,
+.showroom,
+.follow {
+  grid-column: 1 / -1;
+}
+.room {
+  display: block;
+  width: 100%;
+  text-align: left;
+  cursor: pointer;
+}
+.frame {
+  position: relative;
+  display: block;
+  padding: clamp(5px, 0.62vw, 10px);
+  background: linear-gradient(160deg, #2b2f3b, #0d0f15 40%, #1a1d26);
+  box-shadow: 0 1px 0 rgb(255 255 255 / 0.1) inset, 0 22px 34px -18px rgb(0 0 0 / 0.75);
+}
+/* the sill */
+.frame::after {
+  content: "";
+  position: absolute;
+  inset: 100% -1.4% auto;
+  height: clamp(6px, 0.72vw, 11px);
+  background: linear-gradient(#4b5383, #242a50);
+  box-shadow: 0 14px 16px -6px rgb(0 0 0 / 0.55);
+}
+:global(html.light) .frame::after {
+  background: linear-gradient(#f2f5ff, #a5a9c6);
+}
+.glass {
+  position: relative;
+  display: block;
+  overflow: hidden;
+  aspect-ratio: 1.68;
+  background: #05070c;
+}
+.glass > span {
+  position: absolute;
+  inset: -2.4% 0 auto;
+  display: block;
+  transition: scale 0.9s var(--ease-out);
+}
+.glass img {
+  width: 100%;
+  height: auto;
+}
+/* the thickness of the wall falls as a shadow on the glass */
+.glass::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  box-shadow: inset 0 10px 18px -8px rgb(0 0 0 / 0.55), inset 7px 0 14px -8px rgb(0 0 0 / 0.4);
+  pointer-events: none;
+}
+.room:hover .glass > span {
+  scale: 1.035;
+}
+.room .frame::before {
+  content: "";
+  position: absolute;
+  inset: 4%;
+  z-index: -1;
+  background: #ffcf87;
+  filter: blur(46px);
+  opacity: 0;
+  transition: opacity 1.2s 0.2s;
+}
+.room {
+  isolation: isolate;
+}
+.frame[data-lit]::before {
+  opacity: 0.55;
+}
+.room:hover .frame[data-lit]::before {
+  opacity: 0.85;
+}
+:global(html.light) .room .frame::before {
+  background: #fff;
+}
+/* the light comes on like a tube: twice weak, then for good */
+:global(html.js) .room .glass > span {
+  opacity: 0.08;
+}
+:global(html.js) .frame[data-lit] .glass > span {
+  opacity: 1;
+  animation: tube 1.15s linear;
+}
+@keyframes tube {
+  0% { opacity: 0.08; }
+  14% { opacity: 0.5; }
+  30% { opacity: 0.2; }
+  62% { opacity: 0.72; }
+  100% { opacity: 1; }
+}
+.name,
+.line {
+  display: block;
+  color: #e6eaf6;
+}
+:global(html.light) :is(.name, .line) {
+  color: #0c1230;
+}
+.name {
+  margin-top: clamp(1.3rem, 2.1vw, 2rem);
+  font-size: clamp(1.25rem, 1rem + 1.1vw, 2.125rem);
+  font-weight: 560;
+  line-height: 1.08;
+  letter-spacing: -0.035em;
+  text-wrap: balance;
+}
+.line {
+  margin-top: 0.4rem;
+  max-width: 34ch;
+  font-size: clamp(1rem, 0.96rem + 0.18vw, 1.125rem);
+  line-height: 1.36;
+}
+/* nobody is in yet */
+.off .glass {
+  background:
+    linear-gradient(115deg, transparent 38%, rgb(157 189 255 / 0.13) 39% 47%, transparent 48% 52%, rgb(157 189 255 / 0.08) 53% 56%, transparent 57%),
+    linear-gradient(#0b1024, #05070f);
+}
+:global(html.light) .off .glass {
+  background:
+    linear-gradient(115deg, transparent 38%, rgb(255 255 255 / 0.3) 39% 47%, transparent 48% 52%, rgb(255 255 255 / 0.18) 53% 56%, transparent 57%),
+    linear-gradient(#4a5788, #27305a);
+}
+/* drawn on the wall, not built */
+.chalk {
+  display: block;
+  aspect-ratio: 1.6;
+  border: 2.5px dashed rgb(230 234 246 / 0.75);
+}
+:global(html.light) .chalk {
+  border-color: #fff;
+}
+
+/* ---------- street level, from the photograph */
+.street {
+  position: relative;
+  left: calc(50vw - 0.294 * var(--street));
+  width: var(--street);
+  aspect-ratio: 5400 / 2118;
+  margin-top: calc(var(--street) * -0.055);
+  background: url("/images/products/automotive/street-night.webp") 0 0 / 100% 100%;
+}
+:global(html.light) .street {
+  background-image: url("/images/products/automotive/street-day.webp");
+}
+.door {
+  position: absolute;
+  left: 29.4%;
+  top: 66%;
+  translate: -50% -50%;
+}
+.road {
+  position: relative;
+  height: calc(var(--street) * 0.0607);
+  margin-top: calc(var(--street) * -0.003);
+  background: url("/images/products/automotive/road-night.webp") 0 0 / calc(var(--street) * 0.4919) 100% repeat-x, linear-gradient(transparent 40%, var(--color-ink) 96%);
+}
+.wall::after {
+  content: "";
+  position: absolute;
+  inset: auto 0 0;
+  height: calc(var(--street) * 0.055);
+  background: var(--color-ink);
+}
+.road {
+  z-index: 1;
+}
+:global(html.light) .road {
+  background-image: url("/images/products/automotive/road-day.webp"), none;
+}
+@media (min-width: 900px) {
+  .floors {
+    grid-template-columns: repeat(12, minmax(0, 1fr));
+    gap: clamp(3rem, 4.6vw, 5rem) clamp(1.5rem, 2.3vw, 2.5rem);
+    align-items: end;
+  }
+  .desk,
+  .showroom {
+    grid-column: span 7;
+  }
+  .cars,
+  .follow {
+    grid-column: span 5;
+  }
+  .customers,
+  .money,
+  .reports {
+    grid-column: span 4;
+  }
+  .off {
+    grid-column: span 3;
+    align-self: start;
+  }
+  .street {
+    left: -10vw;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  :global(html.js) .room .glass > span {
+    opacity: 1;
+    animation: none;
+  }
+}

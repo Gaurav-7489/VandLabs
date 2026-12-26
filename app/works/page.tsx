@@ -22,18 +22,20 @@ export const metadata = pageMetadata({
   ownImage: true,
 });
 
-/** A case study at full width: the picture opens, its name crosses the edge, the story stands beside. */
-function Case({ w, className = "" }: { w: Work; className?: string }) {
+/**
+ * A case study at full width: the picture opens, its name crosses the edge, the story stands beside.
+ * `again`: this case is already on the page, so its picture is not the one that travels to the case study.
+ */
+function Case({ w, className = "", again = false }: { w: Work; className?: string; again?: boolean }) {
+  const cover = w.cover ? (
+    <span className="block aspect-[4/3] overflow-hidden bg-ink-3 md:aspect-auto md:h-[92svh]" data-grow>
+      <Image src={w.cover.src} alt={w.cover.alt} width={w.cover.width} height={w.cover.height} sizes="(min-width: 768px) 100vw, 160vw" style={{ objectPosition: w.focus }} data-zoom className="h-full w-full object-cover" />
+    </span>
+  ) : null;
   return (
     <article className={className}>
       <Link href={`/works/${w.slug}`} className="block" aria-label={`${w.title} case study`}>
-        {w.cover ? (
-          <SharedCover slug={w.slug}>
-            <span className="block aspect-[4/5] overflow-hidden bg-ink-3 md:aspect-auto md:h-[92svh]" data-grow>
-              <Image src={w.cover.src} alt={w.cover.alt} width={w.cover.width} height={w.cover.height} sizes="(min-width: 768px) 100vw, 160vw" style={{ objectPosition: w.focus }} data-zoom className="h-full w-full object-cover" />
-            </span>
-          </SharedCover>
-        ) : null}
+        {cover && !again ? <SharedCover slug={w.slug}>{cover}</SharedCover> : cover}
       </Link>
       <div className="container-x mt-8 grid gap-x-6 gap-y-6 md:mt-12 lg:grid-cols-12">
         <h2 className="t-display lg:col-span-6">{w.title}</h2>
@@ -58,7 +60,7 @@ export default function WorksPage() {
       <WorkRing lead={lead}>
         <div className="container-x flex h-full flex-col pb-6 pt-24 md:pb-10 md:pt-28">
           <Breadcrumbs items={[{ label: "Work", href: "/works" }]} />
-          <h1 className="t-hero my-auto text-center hero-in md:relative md:-top-[7svh]">
+          <h1 className="t-hero relative -top-[2.5svh] my-auto text-center hero-in md:-top-[7svh]">
             Work you
             <br />
             can open.
@@ -69,7 +71,7 @@ export default function WorksPage() {
         </div>
       </WorkRing>
       {/* with reduced motion the ring stays at rest, so its case study is told here */}
-      <Case w={lead} className="hidden pt-16 motion-reduce:block" />
+      <Case w={lead} again className="hidden pt-16 motion-reduce:block" />
 
       {others.map((w) => (
         <Case key={w.slug} w={w} className="pt-28 md:pt-44" />

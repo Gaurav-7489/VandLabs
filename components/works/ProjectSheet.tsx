@@ -1,6 +1,7 @@
 "use client";
 
 import Image from "next/image";
+import Link from "next/link";
 import { createContext, useCallback, useContext, useEffect, useRef, useState, type ReactNode } from "react";
 import type Lenis from "lenis";
 import { projects } from "@/lib/content";
@@ -111,9 +112,11 @@ export function ProjectSheetProvider({ children }: { children: ReactNode }) {
   );
 }
 
-/** A button that opens a project. */
+/** Opens a project in the sheet, or its own page if it has one. */
 export function OpenProject({ slug, className, children, label }: { slug: string; className?: string; children: ReactNode; label?: string }) {
   const open = useOpenProject();
+  const href = projects.find((p) => p.slug === slug)?.href;
+  if (href) return <Link href={href} className={className} aria-label={label}>{children}</Link>;
   return (
     <button type="button" className={className} aria-label={label} onClick={() => open(slug)}>
       {children}

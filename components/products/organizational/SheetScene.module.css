@@ -1,0 +1,360 @@
+/* The sheet that is read from above (SheetScene.tsx). */
+.track {
+  --side: max(4.5vw, calc((100vw - 1600px) / 2 + 5rem));
+  position: relative;
+  height: calc((var(--screens) + 1) * 100svh);
+}
+.stage {
+  position: sticky;
+  top: 0;
+  height: 100svh;
+  min-height: 340px;
+  overflow: hidden;
+  overflow: clip;
+}
+.space {
+  position: absolute;
+  inset: 0;
+  perspective: 1300px;
+  perspective-origin: 50% 30%;
+}
+.plane {
+  --cols: 46px 124px 66px 330px 164px 152px 128px 136px 118px;
+  position: absolute;
+  left: 0;
+  top: 0;
+  width: max-content;
+  transform-origin: 0 0;
+  will-change: transform;
+  font-family: var(--font-mono);
+  font-size: 15px;
+  letter-spacing: -0.02em;
+  visibility: hidden;
+}
+.stage[data-ready] .plane {
+  visibility: visible;
+}
+.base {
+  background: #0f1218;
+  box-shadow: 0 0 0 1px rgb(157 189 255 / 0.2), 0 60px 120px -40px #000;
+  will-change: opacity;
+}
+:global(html.light) .base {
+  background: #fff;
+  box-shadow: 0 0 0 1px #c3d3f7, 0 60px 120px -40px rgb(40 70 160 / 0.45);
+}
+.row {
+  display: grid;
+  grid-template-columns: var(--cols);
+  height: 34px;
+  border-bottom: 1px solid rgb(157 189 255 / 0.13);
+  color: #b9c2d6;
+  line-height: 33px;
+}
+.row > * {
+  overflow: hidden;
+  padding-inline: 10px;
+  border-right: 1px solid rgb(157 189 255 / 0.1);
+  white-space: nowrap;
+}
+.row i {
+  color: #7f8aa3;
+  font-style: normal;
+  text-align: right;
+}
+:global(html.light) .row,
+:global(html.light) .row > * {
+  border-color: #d9e4fd;
+}
+:global(html.light) .row {
+  color: #29335f;
+}
+:global(html.light) .row i {
+  color: #6b78a6;
+}
+.heading {
+  background: #171c27;
+  color: #eef0f3;
+  font-weight: 500;
+}
+:global(html.light) .heading {
+  background: #e0eaff;
+  color: #0c1230;
+}
+.lit {
+  position: absolute;
+  left: 0;
+  top: calc((var(--n) - 1) * 34px);
+  height: 34px;
+  border: 0;
+  background: #242a3a;
+  color: #fff;
+  opacity: 0;
+  box-shadow: inset 5px 0 0 var(--color-accent), 0 10px 30px -6px rgb(0 0 0 / 0.8), 0 0 0 1px rgb(157 189 255 / 0.28);
+}
+:global(html.light) .lit {
+  background: #fff;
+  color: #0c1230;
+  box-shadow: inset 5px 0 0 var(--color-accent), 0 12px 26px -6px rgb(30 55 140 / 0.4), 0 0 0 1px #a9c1f7;
+}
+.lit[data-row="2"] { --n: 2; }
+.lit[data-row="9"] { --n: 9; }
+.lit[data-row="13"] { --n: 13; }
+.lit[data-row="24"] { --n: 24; }
+/* the cell that matters is marked by hand */
+.lit[data-row="2"] [data-cell="waits"],
+.late [data-cell="due"] {
+  background: linear-gradient(90deg, var(--color-accent), var(--color-accent)) 0 0 / calc(var(--mark, 0) * 100%) 100% no-repeat;
+  color: color-mix(in srgb, #fff calc(var(--mark, 0) * 100%), currentColor);
+}
+.thread {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+}
+.thread path {
+  fill: none;
+  stroke: var(--color-accent);
+  stroke-width: 3;
+  stroke-linecap: round;
+}
+
+/* the field fades out before it reaches the words */
+.horizon {
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(var(--color-ink) var(--line, 44%), rgb(from var(--color-ink) r g b / 0.72) calc(var(--line, 44%) + 6%), transparent calc(var(--line, 44%) + 26%));
+}
+.veil {
+  position: absolute;
+  inset: 0;
+  opacity: 0;
+  background: linear-gradient(var(--color-ink) 10%, rgb(from var(--color-ink) r g b / 0.9) 33%, transparent 50%);
+}
+.wires {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+}
+.wires path {
+  fill: none;
+  stroke: var(--color-accent);
+  stroke-width: 2;
+  stroke-dasharray: 1;
+}
+.words {
+  position: absolute;
+  inset: 0 0 auto;
+}
+.title {
+  margin-top: 0.25rem;
+  font-size: clamp(2rem, min(8.05vw, 17svh), 8.4rem);
+  font-weight: 560;
+  line-height: 0.93;
+  letter-spacing: -0.058em;
+}
+.copies {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
+.copy {
+  position: absolute;
+  left: var(--side);
+  top: max(64px, 13.5svh);
+  max-width: min(56vw, 860px);
+  opacity: 0;
+}
+.copy:nth-child(-n + 2),
+.copy:last-child {
+  max-width: min(33vw, 520px);
+}
+.copy p {
+  margin-top: 1.1rem;
+  max-width: 40ch;
+  font-size: clamp(1.0625rem, 0.92rem + 0.55vw, 1.4375rem);
+  line-height: 1.38;
+  letter-spacing: -0.016em;
+}
+.notes {
+  display: grid;
+  justify-items: start;
+  gap: 1.35rem;
+  margin-top: clamp(1.5rem, 5svh, 3rem);
+}
+.notes li {
+  font-size: clamp(1.0625rem, 0.95rem + 0.45vw, 1.3125rem);
+  line-height: 1.32;
+  letter-spacing: -0.016em;
+}
+.notes b {
+  display: block;
+  font-weight: 600;
+}
+.notes span {
+  display: block;
+  color: var(--color-mute);
+}
+.card {
+  position: absolute;
+  right: max(6vw, calc((100vw - 1600px) / 2 + 7rem));
+  top: 34svh;
+  width: min(44vw, 34rem, 66svh);
+  opacity: 0;
+}
+.card img {
+  width: 100%;
+  height: auto;
+  border-radius: 14px;
+  box-shadow: var(--shadow-lift);
+}
+/* the thread leaves the card and the scene */
+.end {
+  position: absolute;
+  left: 50%;
+  top: 100%;
+  z-index: -1;
+  width: 3px;
+  height: 100svh;
+  background: var(--color-accent);
+  translate: -50% 0;
+}
+@media (max-height: 699px) and (min-aspect-ratio: 23/20) {
+  .copy {
+    top: max(44px, 8.5svh);
+  }
+  .copy h2 {
+    font-size: clamp(1.75rem, 8svh, 3.5rem);
+  }
+  .copy p {
+    margin-top: 0.5rem;
+    font-size: 1.0625rem;
+  }
+  .card {
+    top: 27svh;
+    width: min(44vw, 34rem, 92svh);
+  }
+}
+@media (max-width: 899px) {
+  .plane {
+    --cols: 34px 250px 118px 108px 112px 76px;
+    font-size: 14px;
+  }
+  .row [data-cell="type"],
+  .row [data-cell="id"],
+  .row [data-cell="customer"] {
+    display: none;
+  }
+}
+@media (max-height: 479px) and (min-aspect-ratio: 23/20) {
+  .copy {
+    top: 20px;
+  }
+  .copy p {
+    margin-top: 0.3rem;
+    font-size: 1rem;
+  }
+  .notes {
+    gap: 0.6rem;
+    margin-top: 0.8rem;
+  }
+  .notes li {
+    font-size: 1rem;
+    line-height: 1.25;
+  }
+  .card {
+    top: 34svh;
+  }
+}
+@media (max-width: 899px) and (max-aspect-ratio: 23/20) {
+  .title {
+    font-size: min(14.4vw, 17svh);
+  }
+  .title span {
+    display: block;
+  }
+  .copy,
+  .copy:nth-child(-n + 2),
+  .copy:last-child {
+    left: 1.25rem;
+    right: 1.25rem;
+    top: 72px;
+    max-width: 40rem;
+  }
+  .copy h2 {
+    font-size: clamp(2.125rem, 9.2vw, 3.75rem);
+  }
+  .copy p {
+    margin-top: 0.6rem;
+  }
+  .notes {
+    grid-template-columns: repeat(auto-fit, minmax(9.5rem, 1fr));
+    gap: 0.75rem 1rem;
+    margin-top: 0.9rem;
+  }
+  .notes li {
+    font-size: 1rem;
+  }
+  .veil {
+    background: linear-gradient(var(--color-ink) 26%, rgb(from var(--color-ink) r g b / 0.86) 40%, transparent 56%);
+  }
+  .card {
+    right: 1.25rem;
+    left: 1.25rem;
+    top: 50svh;
+    width: auto;
+    max-width: 30rem;
+    margin-inline: auto;
+  }
+}
+/* read as a plain sequence */
+@media (prefers-reduced-motion: reduce) {
+  .track,
+  .stage {
+    height: auto;
+  }
+  .stage {
+    position: relative;
+    min-height: 0;
+    padding-bottom: 4rem;
+  }
+  .words {
+    position: relative;
+    min-height: 100svh;
+  }
+  .space {
+    height: 100svh;
+    overflow: hidden;
+  }
+  .horizon {
+    height: 100svh;
+  }
+  .veil,
+  .wires,
+  .end {
+    display: none;
+  }
+  .copies {
+    position: static;
+    display: grid;
+    gap: 3.5rem;
+    padding: 4rem var(--side);
+  }
+  .copy,
+  .card {
+    position: static;
+    opacity: 1 !important;
+    transform: none !important;
+    max-width: 44rem !important;
+  }
+  .notes li {
+    opacity: 1 !important;
+  }
+  .card {
+    margin-left: var(--side);
+  }
+}

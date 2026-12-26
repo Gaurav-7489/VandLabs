@@ -1,0 +1,91 @@
+import { follow } from "@/lib/follow";
+
+export const clamp = (v: number, a = 0, b = 1) => Math.min(b, Math.max(a, v));
+export const ease = (v: number) => {
+  const x = clamp(v);
+  return x * x * (3 - 2 * x);
+};
+/** 0 to 1, eased, while v goes from a to b. */
+export const span = (v: number, a: number, b: number) => ease((v - a) / (b - a));
+export const mix = (a: number, b: number, t: number) => a + (b - a) * t;
+
+/** Shows a part of a scene more or less. What can't be seen can't be clicked, but it can still be read out and reached by keyboard. */
+export function fade(el: HTMLElement, opacity: number) {
+  el.style.opacity = String(opacity);
+  el.style.pointerEvents = opacity > 0.4 ? "" : "none";
+}
+
+type Scene = {
+  /** the tall block that is scrolled through */
+  track: HTMLElement;
+  /** the view that holds still inside it */
+  view: HTMLElement;
+  measure: (width: number, height: number) => void;
+  /** at: 0 to 1 through the track. dt: seconds since the last frame, 0 for a redraw. */
+  draw: (at: number, dt: number) => void;
+  rate?: number;
+  /** the most of the scene, per second, that a hard flick may play */
+  top?: number;
+  /** what else is measured, so that a late font is noticed */
+  watch?: Element[];
+};
+
+/**
+ * Plays one scroll scene. The position eases toward the scroll and never faster than `top`, so a flick
+ * is seen as a quick scene and not as a cut. It sleeps off screen. With reduced motion the scene is
+ * drawn once, at its beginning, and the page lays the rest out as a plain sequence.
+ */
+export function playScene({ track, view, measure, draw, rate = 6, top = 0.3, watch = [] }: Scene) {
+  const still = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+  let vh = 1;
+  let raf = 0;
+  let last = 0;
+  const target = () => {
+    const r = track.getBoundingClientRect();
+    return clamp(-r.top / Math.max(1, r.height - vh));
+  };
+  const size = () => {
+    vh = view.clientHeight;
+    measure(view.clientWidth, vh);
+  };
+  size();
+  let at = still ? 0 : target();
+  draw(at, 0);
+  view.dataset.ready = "1";
+
+  const frame = (now: number) => {
+    if (!track.isConnected) return; // the reader has just left the page
+    const dt = last ? Math.min((now - last) / 1000, 0.05) : 0.016;
+    last = now;
+    at = follow(at, target(), dt, rate, top);
+    draw(at, dt);
+    raf = requestAnimationFrame(frame);
+  };
+  const io = new IntersectionObserver(([e]) => {
+    cancelAnimationFrame(raf);
+    last = 0;
+    if (e.isIntersecting && !still) raf = requestAnimationFrame(frame);
+  });
+  io.observe(track);
+  const ro = new ResizeObserver(() => {
+    if (!track.isConnected) return;
+    size();
+    draw(at, 0);
+  });
+  [view, ...watch].forEach((e) => ro.observe(e));
+  return () => {
+    cancelAnimationFrame(raf);
+    io.disconnect();
+    ro.disconnect();
+  };
+}
+
+type Lenis = { scrollTo: (y: number, o?: object) => void };
+/** Glides to a share of a track (0 to 1), or to an element. */
+export function glideTo(el: HTMLElement, share = 0) {
+  const r = el.getBoundingClientRect();
+  const y = r.top + window.scrollY + share * Math.max(0, r.height - window.innerHeight);
+  const lenis = (window as unknown as { __lenis?: Lenis }).__lenis;
+  if (lenis) lenis.scrollTo(y, { duration: 1.4 });
+  else window.scrollTo({ top: y, behavior: window.matchMedia("(prefers-reduced-motion: reduce)").matches ? "instant" : "smooth" });
+}
