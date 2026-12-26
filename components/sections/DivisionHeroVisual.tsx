@@ -106,7 +106,7 @@ export function DivisionHeroVisual({ division }: { division: Division }) {
         frame.current = el;
         gateRef.current = el;
       }}
-      className="[perspective:1200px]"
+      className="dv-room [perspective:1200px]"
       onPointerMove={onMove}
       onPointerLeave={onLeave}
     >

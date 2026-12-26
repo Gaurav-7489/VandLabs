@@ -46,6 +46,7 @@ uniform float uForm;     // 0..1 liquid to composition
 uniform float uData;     // 0..1 composition to network
 uniform float uExit;     // 0..1 through the network
 uniform float uReady;
+uniform float uLight;    // 1 for the day version: pale water, ink instead of light
 uniform vec2 uCentre;    // where the composition sits
 uniform float uSpan;     // how far it reaches
 uniform sampler2D uText;
@@ -112,6 +113,12 @@ void main() {
   col += vec3(0.10, 0.28, 0.80) * slope * 0.55;
   col += vec3(0.52, 0.72, 1.0) * spec * 0.34;
   col *= mix(1.0, 0.34, smoothstep(0.45, 1.25, length(p * vec2(0.72, 1.0))));
+  if (uLight > 0.5) {
+    col = mix(vec3(0.70, 0.79, 0.95), vec3(0.965, 0.977, 0.998), smoothstep(0.30, 0.98, diffuse));
+    col = mix(col, vec3(0.42, 0.59, 0.94), smoothstep(0.55, 0.95, h) * (1.0 - diffuse) * 0.9);
+    col += vec3(1.0) * spec * 0.35;
+    col = mix(col, vec3(0.933, 0.949, 0.980), clamp(smoothstep(0.35, 1.15, length(p * vec2(0.72, 1.0))) * 0.75 + 0.45 * uForm + 0.3 * uData, 0.0, 1.0));
+  } else
   // the water goes still and dark as the work takes the stage
   col *= 1.0 - 0.52 * uForm - 0.26 * uData;
 
@@ -151,7 +158,11 @@ void main() {
         float keep = step(gone * 1.05, hash(floor(r / cell) + id));
         float dot_ = (1.0 - smoothstep(-px, px, length(r - at) - cell * 0.62 * sqrt(luma))) * keep;
         vec3 points = mix(vec3(0.16, 0.38, 1.0), vec3(0.78, 0.88, 1.0), luma) * dot_;
-        plate = mix(photo * 0.86, points, scatter);
+        if (uLight > 0.5) {
+          dot_ = (1.0 - smoothstep(-px, px, length(r - at) - cell * 0.66 * sqrt(1.0 - luma * 0.85))) * keep;
+          points = mix(col, mix(vec3(0.07, 0.17, 0.56), vec3(0.40, 0.56, 0.95), luma), dot_);
+        }
+        plate = mix(photo * mix(0.86, 1.0, uLight), points, scatter);
         cover = inside * mix(1.0, 0.75 * (1.0 - gone), scatter);
         glow = dot_ * scatter * inside;
       }
@@ -159,7 +170,7 @@ void main() {
     // the surface still catches light over a plate that has not quite come up
     plate += vec3(0.45, 0.66, 1.0) * spec * under * 0.6;
     col = mix(col, plate, cover);
-    col += vec3(0.16, 0.36, 1.0) * glow * 0.5 * (1.0 - cover);
+    col += vec3(0.16, 0.36, 1.0) * glow * 0.5 * (1.0 - cover) * (1.0 - uLight);
   }
 
   /* ---- Intelligence: what is left links up ---- */
@@ -188,7 +199,10 @@ void main() {
       }
     }
     vec3 light = vec3(0.20, 0.42, 1.0) * lines * 0.42 + vec3(0.72, 0.84, 1.0) * nodes + vec3(0.62, 0.80, 1.0) * pulses * 0.95;
-    col += light * reach * web;
+    if (uLight > 0.5) {
+      col = mix(col, vec3(0.30, 0.48, 0.90), clamp(lines * 0.55 * reach * web, 0.0, 1.0));
+      col = mix(col, vec3(0.06, 0.15, 0.52), clamp((nodes + pulses) * reach * web, 0.0, 1.0));
+    } else col += light * reach * web;
   }
 
   /* ---- the wordmark ---- */
@@ -199,6 +213,7 @@ void main() {
     float edge = 0.5 * sink;
     float body = mix(m, smoothstep(edge * 0.55, edge * 0.55 + 0.4, m), sink) * smoothstep(0.02, 0.55, uRise);
     vec3 metal = mix(vec3(0.24, 0.46, 1.0) * (0.35 + 1.1 * diffuse) + spec * 0.9, vec3(1.0), smoothstep(0.45, 1.0, uRise));
+    if (uLight > 0.5) metal = mix(vec3(0.16, 0.36, 0.86) * (0.6 + 0.6 * diffuse), vec3(0.078, 0.086, 0.106), smoothstep(0.35, 1.0, uRise));
     col = mix(col, metal, body * uWord);
   }
 
@@ -207,7 +222,7 @@ void main() {
   outColor = vec4(max(col, 0.0), 1.0);
 }`;
 
-const UNIFORMS = ["uRes", "uTime", "uPointer", "uRise", "uWord", "uForm", "uData", "uExit", "uReady", "uCentre", "uSpan", "uText", "uAtlas"] as const;
+const UNIFORMS = ["uRes", "uTime", "uPointer", "uRise", "uWord", "uForm", "uData", "uExit", "uReady", "uLight", "uCentre", "uSpan", "uText", "uAtlas"] as const;
 
 function compile(gl: WebGL2RenderingContext, type: number, src: string) {
   const s = gl.createShader(type)!;
@@ -429,6 +444,7 @@ export function LiquidIntro({ progress, active, low, webgl }: { progress: RefObj
       gl.uniform1f(u.uData, smooth(0.41, 0.63, eased));
       gl.uniform1f(u.uExit, smooth(0.82, 1, eased));
       gl.uniform1f(u.uReady, ready);
+      gl.uniform1f(u.uLight, html.classList.contains("light") ? 1 : 0);
       gl.uniform2f(u.uCentre, tall ? 0.05 : (el.width / el.height) * 0.24, tall ? 0.34 : 0.03);
       gl.uniform1f(u.uSpan, tall ? 0.7 : 0.82);
       gl.drawArrays(gl.TRIANGLES, 0, 3);
@@ -451,7 +467,7 @@ export function LiquidIntro({ progress, active, low, webgl }: { progress: RefObj
   }, [active, low, progress]);
 
   return (
-    <div ref={root} data-stage="0" className={`${styles.root} pointer-events-none absolute inset-0 z-[3] overflow-hidden text-white`} aria-hidden>
+    <div ref={root} data-stage="0" className={`${styles.root} pointer-events-none absolute inset-0 z-[3] overflow-hidden`} aria-hidden>
       {webgl ? <canvas ref={canvas} className="absolute inset-0 size-full" /> : null}
       <div className={styles.shade} />
       <div className={styles.words}>

@@ -131,6 +131,7 @@ const lineFrag = /* glsl */ `
 uniform float uGrow;
 uniform float uTime;
 uniform float uFade;
+uniform float uLight;
 varying vec4 vMeta;
 varying float vR;
 void main() {
@@ -153,12 +154,22 @@ void main() {
     shown = smoothstep(0.0, 0.01, smoothstep(0.55, 1.0, uGrow) - vMeta.z / vMeta.w);
     lead = 0.0; a = 1.0;
   }
+  if (uLight > 0.5) {
+    if (cls < 0.5) col = vec3(0.09, 0.20, 0.58);
+    else if (cls < 1.5) col = vec3(0.17, 0.36, 0.84);
+    else if (cls < 2.5) col = vec3(0.42, 0.58, 0.93);
+    else if (cls < 3.5) { col = vec3(0.55, 0.66, 0.88); a = 0.85; }
+    else if (cls < 4.5) { col = vec3(0.52, 0.55, 0.64); a = 0.7; }
+    else if (cls < 5.5) col = vec3(0.48, 0.71, 0.97);
+    else col = vec3(0.80, 0.14, 0.12);
+  }
   // traffic: light moving along the main roads
   if (cls < 2.5) {
     float lane = fract(vMeta.z / 1500.0 - uTime * (0.075 - 0.016 * cls) + vMeta.w * 0.013);
-    col += vec3(0.75, 0.86, 1.0) * exp(-pow((lane - 0.5) * 17.0, 2.0)) * 0.95;
+    float car = exp(-pow((lane - 0.5) * 17.0, 2.0)) * 0.95;
+    col = uLight > 0.5 ? mix(col, vec3(0.03, 0.08, 0.30), car) : col + vec3(0.75, 0.86, 1.0) * car;
   }
-  col += vec3(0.5, 0.7, 1.0) * lead;
+  col += vec3(0.5, 0.7, 1.0) * lead * (1.0 - uLight);
   float far = 1.0 - smoothstep(4600.0, 8600.0, vR);
   gl_FragColor = vec4(col, a * edge * shown * far * uFade);
   if (gl_FragColor.a < 0.004) discard;
@@ -166,8 +177,8 @@ void main() {
 
 const flatVert = /* glsl */ `varying float vR; void main() { vR = length(position.xy); gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0); }`;
 const flatFrag = /* glsl */ `
-uniform float uGrow; uniform float uFade; varying float vR;
-void main() { gl_FragColor = vec4(0.035, 0.11, 0.36, 0.85 * smoothstep(uGrow * 10500.0, uGrow * 10500.0 - 1500.0, vR) * (1.0 - smoothstep(4600.0, 8600.0, vR)) * uFade); }`;
+uniform float uGrow; uniform float uFade; uniform float uLight; varying float vR;
+void main() { gl_FragColor = vec4(mix(vec3(0.035, 0.11, 0.36), vec3(0.60, 0.78, 0.98), uLight), 0.85 * smoothstep(uGrow * 10500.0, uGrow * 10500.0 - 1500.0, vR) * (1.0 - smoothstep(4600.0, 8600.0, vR)) * uFade); }`;
 
 const blockVert = /* glsl */ `
 uniform float uGrow;
@@ -182,10 +193,11 @@ void main() {
   gl_Position = projectionMatrix * modelViewMatrix * vec4(p, 1.0);
 }`;
 const blockFrag = /* glsl */ `
-uniform float uGrow; uniform float uFade; varying float vLit; varying float vC;
+uniform float uGrow; uniform float uFade; uniform float uLight; varying float vLit; varying float vC;
 void main() {
   float shown = smoothstep(uGrow * 10500.0 - 500.0, uGrow * 10500.0 - 1500.0, vC);
   vec3 col = mix(vec3(0.016, 0.034, 0.100), vec3(0.120, 0.200, 0.430), vLit);
+  col = mix(col, mix(vec3(0.66, 0.74, 0.90), vec3(0.985, 0.99, 1.0), vLit), uLight);
   gl_FragColor = vec4(col, 0.94 * shown * uFade * (1.0 - smoothstep(1800.0, 2350.0, vC)));
   if (gl_FragColor.a < 0.01) discard;
 }`;
@@ -194,7 +206,7 @@ void main() {
  * near: whether the opening has reached the map (it then draws itself, on time, once).
  * leave: 0 over the city, 1 gone: the camera has climbed away.
  */
-export function NewarkMap({ near, leave, pointer, low }: { near: RefObject<number>; leave: RefObject<number>; pointer: RefObject<{ x: number; y: number }>; low: boolean }) {
+export function NewarkMap({ near, leave, pointer, low, light }: { near: RefObject<number>; leave: RefObject<number>; pointer: RefObject<{ x: number; y: number }>; low: boolean; light: boolean }) {
   const [data, setData] = useState<Data | null>(null);
   const root = useRef<THREE.Group>(null);
   const turn = useRef<THREE.Group>(null);
@@ -210,7 +222,7 @@ export function NewarkMap({ near, leave, pointer, low }: { near: RefObject<numbe
     return () => { live = false; };
   }, []);
 
-  const uniforms = useMemo(() => ({ uGrow: { value: 0 }, uTime: { value: 0 }, uFade: { value: 1 } }), []);
+  const uniforms = useMemo(() => ({ uGrow: { value: 0 }, uTime: { value: 0 }, uFade: { value: 1 }, uLight: { value: 0 } }), []);
   const parts = useMemo(() => {
     if (!data) return null;
     const make = (vertexShader: string, fragmentShader: string, depth = false) =>
@@ -237,6 +249,7 @@ export function NewarkMap({ near, leave, pointer, low }: { near: RefObject<numbe
     grow.current = arrived ? Math.min(1, grow.current + step / 3.4) : Math.max(0, grow.current - step / 0.9);
     const e = 1 - Math.pow(1 - grow.current, 2);
      
+    uniforms.uLight.value = light ? 1 : 0;
     uniforms.uGrow.value = e;
     uniforms.uTime.value = state.clock.elapsedTime;
     uniforms.uFade.value = 1 - smooth(0.7, 1, out);
@@ -268,10 +281,10 @@ export function NewarkMap({ near, leave, pointer, low }: { near: RefObject<numbe
           <Html key={l.text} position={[l.at[0], l.at[1], l.city ? 10 : 120]} zIndexRange={[20, 0]} style={{ pointerEvents: "none" }}>
             <span
               ref={(el) => { labels.current[i] = el; }}
-              className={`absolute bottom-0 left-0 items-center gap-2 whitespace-nowrap text-[13px] font-medium leading-none tracking-[-0.01em] text-white [text-shadow:0_0_8px_#03060f,0_0_3px_#03060f] ${l.wide ? "hidden lg:flex" : "flex"}`}
+              className={`absolute bottom-0 left-0 items-center gap-2 whitespace-nowrap text-[13px] font-medium leading-none tracking-[-0.01em] ${light ? "text-[#14161b] [text-shadow:0_0_8px_#eef2fa,0_0_3px_#eef2fa,0_0_2px_#eef2fa]" : "text-white [text-shadow:0_0_8px_#03060f,0_0_3px_#03060f]"} ${l.wide ? "hidden lg:flex" : "flex"}`}
               style={{ opacity: 0, transition: "opacity .25s" }}
             >
-              <span className={`size-1.5 shrink-0 rounded-full ${l.city ? "bg-signal" : "bg-white"}`} />
+              <span className={`size-1.5 shrink-0 rounded-full ${l.city ? "bg-signal" : light ? "bg-[#14161b]" : "bg-white"}`} />
               {l.text}
             </span>
           </Html>

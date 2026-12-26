@@ -39,7 +39,9 @@ export function Nav() {
       const y = window.scrollY;
       setScrolled(y > 24);
       const intro = document.querySelector("[data-intro]");
-      setOver(!!intro && intro.getBoundingClientRect().bottom > 72);
+      // by day the opening ends in a sunrise: the bar is given its surface back while that is still dark
+      const dawn = document.querySelector<HTMLElement>("[data-daybreak]")?.offsetHeight ?? 0;
+      setOver(!!intro && intro.getBoundingClientRect().bottom - dawn > 72);
       if (y > 480 && y > lastY.current + 6) {
         setHidden(true);
         setExpertise(false);

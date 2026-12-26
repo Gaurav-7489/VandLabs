@@ -42,7 +42,7 @@ export function DayStory() {
       raf = requestAnimationFrame(loop);
       const dt = Math.min(0.1, (now - then) / 1000);
       then = now;
-      p += ((progress.current ?? 0) - p) * (1 - Math.exp(-dt * 7));
+      p += ((progress.current ?? 0) - p) * (1 - Math.exp(-dt * 12));
       if (Math.abs(p - last) < 0.00005) return;
       last = p;
       const el = stage.current;
@@ -78,7 +78,7 @@ export function DayStory() {
   }, [near, progress]);
 
   return (
-    <section ref={view} data-scene="dust" data-ambient="0.5" data-pin aria-labelledby="day-title">
+    <section ref={view} data-scene="dust" data-ambient="0.5" data-pin data-film="1" aria-labelledby="day-title">
       <div ref={track} className={styles.track}>
         <div className={styles.screen}>
           <h2 id="day-title" className={`t-section ${styles.title}`}>{dayStory.title}</h2>

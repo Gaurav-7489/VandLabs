@@ -56,7 +56,7 @@ export function Hero() {
   }, []);
 
   return (
-    <section data-theme="night" data-scene="dust" data-ambient="0.9" aria-labelledby="hero-title" className="relative overflow-hidden">
+    <section data-theme="night" data-scene="dust" data-ambient="0.9" aria-labelledby="hero-title" className="from-night relative overflow-hidden">
       <div
         ref={gateRef}
         className="absolute inset-x-0 top-[9svh] h-[50svh] lg:left-[30%] lg:right-[-6%] lg:top-[1svh] lg:h-[72svh]"
@@ -69,10 +69,12 @@ export function Hero() {
       </div>
 
       <div className="container-x pointer-events-none relative z-[2] flex min-h-[100svh] flex-col justify-end pb-6 pt-[54svh] [&_a]:pointer-events-auto">
+        <div data-leave>
         <h1 id="hero-title" className="t-hero -ml-[0.04em]">
           <span className="block" data-reveal>Building systems</span>{" "}
           <span className="block text-accent" data-reveal style={{ ["--reveal-delay" as string]: "90ms" }}>that think.</span>
         </h1>
+        </div>
         <div className="mt-8 flex flex-col gap-7 lg:mt-[-5.6rem] lg:ml-auto lg:w-[38%] xl:w-[34rem]">
           <p className="t-lead max-w-[34ch]" data-reveal style={{ ["--reveal-delay" as string]: "180ms" }}>
             We design brands, build software and automate business operations with AI.

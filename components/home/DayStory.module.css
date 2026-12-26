@@ -1,7 +1,7 @@
 /* One day in one street (components/home/DayStory.tsx).
    --open 0..1 capsule to full screen, --close 0..1 back to a card, --day 0..1 through the day. */
 .track {
-  height: 780svh;
+  height: 440svh;
 }
 .screen {
   position: sticky;
@@ -131,7 +131,10 @@
 
 @media (max-width: 767px) {
   .track {
-    height: 600svh;
+    height: 400svh;
+  }
+  .copy {
+    padding-bottom: 5.25rem;
   }
   .picture {
     transform-origin: 50% 62%;

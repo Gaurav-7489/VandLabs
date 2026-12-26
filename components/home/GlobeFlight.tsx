@@ -3,14 +3,14 @@
 import dynamic from "next/dynamic";
 import { Component, useEffect, useMemo, useRef, useState, type ReactNode, type RefObject } from "react";
 import { reach } from "@/lib/content";
-import { useScrollProgress } from "@/lib/hooks";
+import { useIsLight, useScrollProgress } from "@/lib/hooks";
 import { usePointer, useSceneGate } from "@/components/three/gate";
 import { APPROACH, LiquidIntro } from "@/components/home/LiquidIntro";
 import { OpeningSound } from "@/components/layout/Sound";
 import styles from "./GlobeFlight.module.css";
 
-// The whole section, its pinned screen included, is 720svh (560svh on phones; .track in the module), so
-// each scene holds for most of a screen of scrolling before the next one begins.
+// The whole section, its pinned screen included, is 480svh (400svh on phones; .track in the module), so
+// every scene is held long enough to be read, and Guide offers a way past all of them.
 // This is the share of the scrolling that belongs to the opening; the rest is the city and the flight.
 const INTRO_END = 0.36;
 
@@ -30,7 +30,7 @@ const smooth = (a: number, b: number, v: number) => {
 };
 
 function FlightBackdrop() {
-  return <div className="absolute inset-0 bg-black" aria-hidden>
+  return <div className="absolute inset-0 bg-[#0b0c0f]" aria-hidden>
     <div className="absolute inset-0 bg-[url(/map/newark-poster.webp)] bg-cover bg-center" style={{ opacity: "var(--flight-sky, 0)" }} />
     <div className="absolute inset-0 bg-[radial-gradient(ellipse_at_70%_45%,#22272e,transparent_65%)]" />
     <div className="absolute inset-0 bg-[url(/textures/earth-poster.webp)] bg-contain bg-center bg-no-repeat" style={{
@@ -63,12 +63,20 @@ export function GlobeFlight() {
   const introProgress = useMemo(() => slice(scroll, 0, INTRO_END), [scroll]);
   const progress = useMemo(() => (opening ? slice(scroll, INTRO_END, 1) : scroll), [scroll, opening]);
   const pointer = usePointer();
+  const light = useIsLight();
   const captions = useRef<HTMLDivElement>(null);
   // 1 once the opening has thinned enough for the city behind it to start drawing itself
   const near = useRef(0);
   // two full-screen scenes never draw at once: the city sleeps while the liquid covers it, once it has
   // drawn a first frame (which is also what the first-visit welcome waits for)
   const [awake, setAwake] = useState(true);
+
+  // the navigation, captions and shades over the scene follow the sky: see data-sky in the styles
+  useEffect(() => {
+    const html = document.documentElement;
+    if (gate.reduced || gate.fallback) html.dataset.sky = "night";
+    return () => { delete html.dataset.sky; };
+  }, [gate.reduced, gate.fallback]);
 
   useEffect(() => {
     if (gate.reduced) {
@@ -95,6 +103,10 @@ export function GlobeFlight() {
       // the sky caption arrives as the opening leaves; the globe caption as the Earth comes into frame
       const intro = opening ? (introProgress.current ?? 0) : 1;
       captions.current?.setAttribute("data-caption", intro < 0.95 ? "none" : p < 0.34 ? "sky" : p < 0.58 ? "none" : "globe");
+      if (!gate.fallback) {
+        if (p > 0.44) document.documentElement.dataset.sky = "night";
+        else delete document.documentElement.dataset.sky;
+      }
       const backdrop = gateRef.current;
       const rise = smooth(0.36, 0.68, p);
       if (backdrop) {
@@ -107,18 +119,18 @@ export function GlobeFlight() {
     };
     raf = requestAnimationFrame(loop);
     return () => cancelAnimationFrame(raf);
-  }, [gate.active, gate.reduced, gateRef, introProgress, progress, scroll, opening]);
+  }, [gate.active, gate.reduced, gate.fallback, gateRef, introProgress, progress, scroll, opening]);
 
   return (
-    <section aria-labelledby="flight-title" data-ambient="0" data-intro data-pin className="theme-dark relative">
+    <section aria-labelledby="flight-title" data-ambient="0" data-intro data-pin data-film="1" className="theme-dark relative">
       <div
         ref={trackRef}
         className={`${styles.track} relative`}
       >
-        <div ref={gateRef} className="sticky top-0 h-[100svh] overflow-hidden bg-black">
+        <div ref={gateRef} className={`sticky top-0 h-[100svh] overflow-hidden ${styles.screen}`}>
           {gate.mount && !gate.reduced ? (
             <FlightBoundary>
-              <GlobeScene progress={progress} near={near} pointer={pointer} places={reach} active={gate.active && awake} reduced={gate.reduced} low={gate.low} />
+              <GlobeScene progress={progress} near={near} pointer={pointer} places={reach} active={gate.active && awake} reduced={gate.reduced} low={gate.low} light={light} />
             </FlightBoundary>
           ) : <FlightBackdrop />}
 
@@ -129,22 +141,22 @@ export function GlobeFlight() {
           </p>
 
           {/* the flight dissolves into the black page below, and a soft vignette keeps captions readable */}
-          <div className="fade-down pointer-events-none absolute inset-x-0 bottom-0 z-[1] h-[34%]" aria-hidden />
+          <div className={`${styles.edge} fade-down pointer-events-none absolute inset-x-0 bottom-0 z-[1] h-[34%]`} aria-hidden />
           <div className={`${styles.shade} pointer-events-none absolute inset-0 z-[1]`} aria-hidden />
-          <div className="vignette-eased pointer-events-none absolute inset-0" aria-hidden />
+          <div className={`${styles.edge} vignette-eased pointer-events-none absolute inset-0`} aria-hidden />
 
-          <OpeningSound />
+          <div className={styles.sky}><OpeningSound /></div>
 
-          <div className="container-x pointer-events-none relative z-[4] flex h-full flex-col pb-12 pt-28 text-white md:pb-16">
+          <div className="container-x pointer-events-none relative z-[4] flex h-full flex-col pb-[5.25rem] pt-28 text-white md:pb-16">
             <div ref={captions} data-caption="none" className={styles.captions}>
               <div className={`${styles.caption} ${styles.sky}`}>
-                <p className={`t-eyebrow !text-white/80 ${styles.fade}`}>Our studio</p>
+                <p className={`t-eyebrow !text-current/80 ${styles.fade}`}>Our studio</p>
                 <p className="t-display mt-5">
                   <span className={styles.line}><span>Based in Newark,</span></span>
                   <span className={styles.line}><span>Delaware<span className="text-signal">.</span></span></span>
                 </p>
-                <p className={`mt-5 text-[13px] text-white/60 ${styles.fade} ${styles.credit}`}>
-                  Map data © <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener noreferrer" className="underline underline-offset-4 hover:text-white">OpenStreetMap contributors</a>, Overture Maps
+                <p className={`mt-5 text-[13px] text-current/70 ${styles.fade} ${styles.credit}`}>
+                  Map data © <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener noreferrer" className="underline underline-offset-4 hover:opacity-70">OpenStreetMap contributors</a>, Overture Maps
                 </p>
               </div>
 
@@ -171,7 +183,7 @@ export function GlobeFlight() {
         </div>
       </div>
       {/* by day, the page below is white: the night over the Earth breaks into morning on the way there */}
-      <div className={styles.daybreak} aria-hidden />
+      <div className={styles.daybreak} data-daybreak aria-hidden />
     </section>
   );
 }

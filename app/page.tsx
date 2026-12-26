@@ -11,6 +11,7 @@ import { GlobalPresence } from "@/components/home/GlobalPresence";
 import { Testimonials } from "@/components/home/Testimonials";
 import { Contact } from "@/components/home/Contact";
 import { DayStory } from "@/components/home/DayStory";
+import { Guide } from "@/components/home/Guide";
 import { ToneScope } from "@/components/layout/ToneScope";
 
 /* Homepage: the opening flight, then one continuous surface that changes tone under its sections. */
@@ -32,6 +33,7 @@ export default function HomePage() {
         <Testimonials />
         <Contact />
       </ToneScope>
+      <Guide />
     </>
   );
 }

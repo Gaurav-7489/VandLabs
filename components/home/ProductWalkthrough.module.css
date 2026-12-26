@@ -21,6 +21,20 @@
     linear-gradient(to right, transparent 50%, rgb(3 6 15 / 0.75) 85%);
 }
 
+/* by day the same room is flooded with light */
+:global(html.light) .scenery {
+  opacity: 0.4;
+  filter: grayscale(0.6);
+}
+:global(html.light) .dusk {
+  background:
+    linear-gradient(to top, #eceff5, rgb(236 239 245 / 0.62) 55%, rgb(246 247 249 / 0.9)),
+    linear-gradient(to right, transparent 45%, rgb(236 239 245 / 0.8) 85%);
+}
+:global(html.light) .glass {
+  box-shadow: 0 0 0 1px rgb(20 22 27 / 0.1), 0 40px 70px -34px rgb(20 40 90 / 0.4);
+}
+
 .layout {
   display: grid;
   gap: 2rem;

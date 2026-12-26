@@ -93,6 +93,31 @@
   88%, 100% { stroke-dashoffset: -1.02; opacity: 0; }
 }
 
+/* by night the renders' black floor is the page itself */
+:global(html:not(.light)) .light {
+  mix-blend-mode: lighten;
+}
+/* by day each stands in its own dark room, side by side on the light page */
+:global(html.light) .picture {
+  width: auto;
+  margin: 3.5rem 0 0;
+  overflow: hidden;
+  -webkit-mask-image: none;
+  mask-image: none;
+  background: #000;
+}
+:global(html.light) .copy {
+  margin-top: 0;
+  padding-top: 2rem;
+}
+:global(html.light) .stage {
+  gap: 0 1rem;
+  padding-inline: clamp(1.25rem, 4.5vw, 5rem);
+}
+:global(html.light) .side .copy {
+  padding-inline: 0;
+}
+
 /* pointing at one side leans the light toward it; both stay readable */
 @media (hover: hover) and (pointer: fine) and (min-width: 768px) {
   .side:hover .light {

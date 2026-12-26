@@ -3,7 +3,6 @@
 import { useEffect, useRef } from "react";
 import { useInView } from "@/lib/hooks";
 import { rng, sampleMark } from "@/lib/mark";
-import { CITY, EARTH } from "./places";
 
 /**
  * One drawing made of points that rebuilds itself into whatever is being explained. The same points
@@ -18,10 +17,8 @@ import { CITY, EARTH } from "./places";
  *   signal    an unclear signal with a pattern in it               (process: understand)
  *   blueprint a structure drawn on construction lines              (process: design)
  *   growth    the working system extending into a network          (process: scale)
- *   city      the streets of Newark, from map data                (the welcome)
- *   earth     the turning Earth, with the studio marked in red     (the welcome)
  */
-export type Shape = "mark" | "frames" | "modules" | "agents" | "order" | "signal" | "blueprint" | "growth" | "city" | "earth";
+export type Shape = "mark" | "frames" | "modules" | "agents" | "order" | "signal" | "blueprint" | "growth";
 /** c: 0 text colour, 1 sapphire, 2 signal red */
 type Out = { x: number; y: number; s: number; a: number; c: 0 | 1 | 2 };
 type Pt = [number, number];
@@ -94,7 +91,7 @@ const GROWTH: Line[] = CORE.map((p, i) => [p[0], p[1], CORE[(i + 1) % 6][0], COR
 }
 
 type Draw = (i: number, n: number, t: number, o: Out) => void;
-const SHAPES: Record<Exclude<Shape, "city" | "earth">, Draw> & Partial<Record<Shape, Draw>> = {
+const SHAPES: Record<Shape, Draw> = {
   mark(i, n, t, o) {
     const m = MARK[i % MARK.length];
     // a few strays keep circling, as if one more stroke were being tried
@@ -271,33 +268,9 @@ const SHAPES: Record<Exclude<Shape, "city" | "earth">, Draw> & Partial<Record<Sh
   },
 };
 
-SHAPES.city = (i, n, t, o) => {
-  const p = CITY[Math.floor((i * CITY.length) / n)];
-  o.x = p.x; o.y = p.y;
-  // light travels out along the streets
-  const w = Math.exp(-Math.pow((Math.hypot(p.x, p.y) - frac(t * 0.22) * 1.5) * 6, 2));
-  o.s = 1.05 + w * 0.9; o.a = Math.min(1, p.a * 0.85 + w * 0.3); o.c = p.c;
-};
-
-SHAPES.earth = (i, n, t, o) => {
-  const p = EARTH[Math.floor((i * EARTH.length) / n)];
-  const studio = i % 90 === 0;
-  const lat = studio ? 0.692 + 0.02 * Math.sin(i) : p.lat;
-  const lon = (studio ? -1.322 + 0.02 * Math.cos(i) : p.lon) + 1.1 + Math.sin(t * 0.3) * 0.5;
-  const z = Math.cos(lat) * Math.cos(lon);
-  const y = Math.sin(lat);
-  const tilt = 0.35;
-  o.x = Math.cos(lat) * Math.sin(lon) * 0.62;
-  o.y = -(y * Math.cos(tilt) - z * Math.sin(tilt)) * 0.62;
-  const front = y * Math.sin(tilt) + z * Math.cos(tilt) > 0;
-  o.a = studio ? (front ? 1 : 0) : front ? (p.land ? 1 : 0.34) : 0.07;
-  o.s = studio ? 2 : p.land && front ? 1.5 : 0.8;
-  o.c = studio ? 2 : p.land ? 0 : 1;
-};
-
 const LINES: Partial<Record<Shape, Line[]>> = { modules: WIRES, agents: NET, growth: GROWTH };
 
-export function MorphField({ shape, label, className = "", dense = false }: { shape: Shape; label: string; className?: string; dense?: boolean }) {
+export function MorphField({ shape, label, className = ""} : { shape: Shape; label: string; className?: string }) {
   const [box, near] = useInView<HTMLDivElement>("80px");
   const canvas = useRef<HTMLCanvasElement>(null);
   const want = useRef(shape);
@@ -313,7 +286,7 @@ export function MorphField({ shape, label, className = "", dense = false }: { sh
     const ctx = el?.getContext("2d");
     if (!near || !el || !ctx) return;
     const reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-    const modest = !dense && (navigator.hardwareConcurrency ?? 8) <= 4;
+    const modest = (navigator.hardwareConcurrency ?? 8) <= 4;
     let W = 0, H = 0, n = 0, unit = 1;
     let colours = ["#fff", "#7fa8ff", "#f63131"];
     let x = new Float32Array(0), y = x, vx = x, vy = x, a = x, s = x, at = x;
@@ -331,7 +304,7 @@ export function MorphField({ shape, label, className = "", dense = false }: { sh
       el.height = Math.round(H * dpr);
       ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
       unit = Math.min(W / 2.16, H / 1.32);
-      const next = dense ? (W < 520 ? 1000 : 2800) : W < 520 ? 620 : modest ? 1000 : W > 700 ? 2100 : 1300;
+      const next = W < 520 ? 620 : modest ? 1000 : W > 700 ? 2100 : 1300;
       const cs = getComputedStyle(el);
       const light = document.documentElement.classList.contains("light");
       colours = [cs.color, light ? "#2b5fdc" : "#7fa8ff", cs.getPropertyValue("--color-signal").trim() || "#f63131"];
@@ -438,7 +411,7 @@ export function MorphField({ shape, label, className = "", dense = false }: { sh
       themeWatch.disconnect();
       window.removeEventListener("pointermove", onMove);
     };
-  }, [near, dense]);
+  }, [near]);
 
   return (
     <div ref={box} data-flat className={`relative ${className}`} role="img" aria-label={label}>

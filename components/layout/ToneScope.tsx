@@ -3,10 +3,9 @@
 import { useEffect, useRef, type ReactNode } from "react";
 
 /**
- * One surface under a run of sections. A section does not paint its own block of colour; it names a tone
- * (data-tone="paper" or "dark"), and as it takes over the screen the whole surface, type, lines and
- * accents included, turns to that tone together. So the page never shows a hard edge between two
- * sections. Sections without a tone use the page's own colours. Styles: .tones in globals.css.
+ * One surface under a run of sections. A section does not paint its own block of colour; it asks for a
+ * step (data-tone="paper"), and as it takes over the screen the whole surface eases there, within the
+ * theme. So the page never shows a hard edge between two sections. Styles: .tones in globals.css.
  */
 export function ToneScope({ children }: { children: ReactNode }) {
   const ref = useRef<HTMLDivElement>(null);
@@ -19,7 +18,6 @@ export function ToneScope({ children }: { children: ReactNode }) {
       raf = 0;
       const line = window.innerHeight * 0.58;
       let tone = "";
-      // the innermost band on the line wins: a dark article may close a light section
       for (const b of bands) {
         const r = b.getBoundingClientRect();
         if (r.top <= line && r.bottom > line) tone = b.dataset.tone ?? "";

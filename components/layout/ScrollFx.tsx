@@ -12,6 +12,9 @@ import { ScrollTrigger } from "gsap/ScrollTrigger";
  *   data-settle           a panel tips up out of depth and comes to rest as it enters
  *   data-open             a light band opens to the full width as it enters (--open 0 to 1)
  *   data-drift="-8"       slides horizontally by N% across the viewport
+ *   data-leave            a screen sinks back and fades as the next one covers it
+ *   data-grow             a picture opens from a narrower crop to its full frame
+ *   data-words            the words of a passage come up to full strength as it is read
  */
 export function ScrollFx() {
   const pathname = usePathname();
@@ -43,6 +46,15 @@ export function ScrollFx() {
       gsap.utils.toArray<HTMLElement>("[data-drift]").forEach((el) => {
         const amt = parseFloat(el.dataset.drift || "-8");
         gsap.fromTo(el, { xPercent: 0 }, { xPercent: amt, ease: "none", scrollTrigger: { trigger: el, start: "top bottom", end: "bottom top", scrub: true } });
+      });
+      gsap.utils.toArray<HTMLElement>("[data-leave]").forEach((el) => {
+        gsap.fromTo(el, { yPercent: 0, opacity: 1 }, { yPercent: 14, opacity: 0.15, ease: "none", scrollTrigger: { trigger: el, start: "bottom 72%", end: "bottom top", scrub: true } });
+      });
+      gsap.utils.toArray<HTMLElement>("[data-grow]").forEach((el) => {
+        gsap.fromTo(el, { clipPath: "inset(8% 12% 8% 12%)" }, { clipPath: "inset(0% 0% 0% 0%)", ease: "none", scrollTrigger: { trigger: el, start: "top 96%", end: "top 32%", scrub: true } });
+      });
+      gsap.utils.toArray<HTMLElement>("[data-words]").forEach((el) => {
+        gsap.fromTo(el.querySelectorAll("[data-w]"), { opacity: 0.22 }, { opacity: 1, ease: "none", stagger: 0.12, scrollTrigger: { trigger: el, start: "top 82%", end: "top 28%", scrub: true } });
       });
     });
     const id = window.setTimeout(() => ScrollTrigger.refresh(), 400);

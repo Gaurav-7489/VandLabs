@@ -13,13 +13,13 @@ const SIDES = [
 const PATH = "M352 262 C 430 300, 470 356, 560 322 S 690 150, 772 214";
 
 /**
- * Screen 3. Two environments in one dark space. Studio's plane and Intelligence's tree share the floor
+ * Screen 3. Two environments side by side. Studio's plane and Intelligence's tree share the floor
  * they stand on, and a line of light carries what one makes into what the other runs. Pointing at a side
  * turns the light toward it.
  */
 export function Divisions() {
   return (
-    <section data-tone="dark" data-scene="structure" data-ambient="0.55" aria-labelledby="divisions-title" className={styles.section}>
+    <section data-scene="structure" data-ambient="0.55" aria-labelledby="divisions-title" className={styles.section}>
       <div className="container-x relative z-[2] pt-24 md:pt-32">
         <div className="grid gap-6 lg:grid-cols-12">
           <SplitHeading as="h2" id="divisions-title" className="t-section lg:col-span-7" text="Design meets intelligence." />

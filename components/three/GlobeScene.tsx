@@ -40,6 +40,7 @@ void main() {
 
 const skyFrag = /* glsl */ `
 uniform float uSpace;
+uniform float uDay;
 uniform vec3 uSun;
 varying vec3 vDir;
 void main() {
@@ -57,12 +58,16 @@ void main() {
   float s = max(dot(d, normalize(uSun)), 0.0);
   col += vec3(1.0, 0.93, 0.82) * pow(s, 220.0) * 2.0;
   col += vec3(0.85, 0.88, 1.0) * pow(s, 8.0) * 0.22;
-  col = mix(col, vec3(0.0, 0.0, 0.008), uSpace);
+  col = mix(col, vec3(0.0020, 0.0024, 0.0040), uSpace);
+  // the day version of the climb: a pale sky over the city, clear blue, then space
+  vec3 pale = mix(vec3(0.86, 0.90, 0.97), vec3(0.74, 0.83, 0.97), smoothstep(-0.1, 0.6, h));
+  vec3 blue = mix(vec3(0.13, 0.30, 0.78), vec3(0.03, 0.10, 0.42), smoothstep(-0.3, 0.6, h));
+  col = mix(mix(col, blue, smoothstep(0.0, 0.5, uDay)), pale, smoothstep(0.4, 1.0, uDay));
   gl_FragColor = vec4(col, 1.0);
   #include <colorspace_fragment>
 }`;
 
-function SkyDome({ space }: { space: { current: number } }) {
+function SkyDome({ space, day }: { space: { current: number }; day: { current: number } }) {
   const mat = useMemo(
     () =>
       new THREE.ShaderMaterial({
@@ -70,12 +75,13 @@ function SkyDome({ space }: { space: { current: number } }) {
         fragmentShader: skyFrag,
         side: THREE.BackSide,
         depthWrite: false,
-        uniforms: { uSpace: { value: 0 }, uSun: { value: new THREE.Vector3(0.35, 0.04, -1) } },
+        uniforms: { uSpace: { value: 0 }, uDay: { value: 0 }, uSun: { value: new THREE.Vector3(0.35, 0.04, -1) } },
       }),
     [],
   );
   useFrame(() => {
     mat.uniforms.uSpace.value = space.current;
+    mat.uniforms.uDay.value = day.current;
   });
   return (
     <mesh material={mat} renderOrder={-1}>
@@ -94,7 +100,7 @@ function seeded(seed: number) {
   };
 }
 
-function Stars({ space }: { space: { current: number } }) {
+function Stars({ space, day }: { space: { current: number }; day: { current: number } }) {
   const geo = useMemo(() => {
     const n = 1800;
     const pos = new Float32Array(n * 3);
@@ -115,7 +121,7 @@ function Stars({ space }: { space: { current: number } }) {
     [],
   );
   useFrame(() => {
-    mat.opacity = space.current * 0.85;
+    mat.opacity = space.current * 0.85 * (1 - Math.min(1, day.current * 2.2));
   });
   return <points geometry={geo} material={mat} />;
 }
@@ -384,9 +390,11 @@ function Earth({ places, show, draw, reduced, low }: { places: Place[]; show: { 
 
 /* ---------------------------------------------------------------- choreography */
 
-function Flight({ progress, near, pointer, places, reduced, low, compact }: { progress: ProgressRef; near: ProgressRef; pointer: PointerRef; places: Place[]; reduced: boolean; low: boolean; compact: boolean }) {
+function Flight({ progress, near, pointer, places, reduced, low, compact, light }: { progress: ProgressRef; near: ProgressRef; pointer: PointerRef; places: Place[]; reduced: boolean; low: boolean; compact: boolean; light: boolean }) {
   const space = useRef(1);
   const leave = useRef(compact || reduced ? 1 : 0);
+  // 1 over the city by day, 0 in space and always at night
+  const day = useRef(0);
   const show = useRef(0);
   const draw = useRef(0);
   // the compact globe starts where the flight ends: already in space, with the Earth in frame
@@ -402,6 +410,7 @@ function Flight({ progress, near, pointer, places, reduced, low, compact }: { pr
 
     // hold over the city, then climb: the map falls away as the edge of the Earth comes up from below
     leave.current = smooth(0.27, 0.54, k);
+    day.current = light && !compact && !reduced ? 1 - smooth(0.31, 0.57, k) : 0;
     show.current = smooth(0.6, 0.7, k);
     draw.current = smooth(0.62, 0.84, k);
 
@@ -431,16 +440,17 @@ function Flight({ progress, near, pointer, places, reduced, low, compact }: { pr
     cam.lookAt(globe.current ? globe.current.position.x * 0.35 * smooth(0.45, 0.7, k) : 0, 0, 0);
   });
 
+  const cloud = light ? "#ffffff" : "#6f8ad0";
   return (
     <>
-      <SkyDome space={space} />
-      <Stars space={space} />
+      <SkyDome space={space} day={day} />
+      <Stars space={space} day={day} />
 
       {/* fallback for any pixel the sky dome does not cover */}
       <color attach="background" args={["#03060f"]} />
 
       {/* moonlight for the cloud layer, from behind the viewer so the faces we see are lit */}
-      <ambientLight intensity={0.5} color="#5f7fd0" />
+      <ambientLight intensity={light ? 2.1 : 0.5} color={light ? "#dbe6ff" : "#5f7fd0"} />
       <directionalLight position={[5, 4, 8]} intensity={0.9} color="#8fa9ea" />
       <directionalLight position={[-6, 2, 4]} intensity={0.7} color="#8fb0ff" />
 
@@ -450,20 +460,20 @@ function Flight({ progress, near, pointer, places, reduced, low, compact }: { pr
         <Suspense fallback={null}>
         <Clouds material={THREE.MeshLambertMaterial} texture="/textures/cloud.png" limit={low ? 160 : 300}>
           {/* the sea of cloud, horizon to foreground */}
-          <Cloud seed={1} segments={low ? 26 : 50} bounds={[40, 1.2, 12]} volume={10} position={[0, -4.2, -10]} color="#6f8ad0" fade={80} speed={0.05} />
-          <Cloud seed={4} segments={low ? 10 : 18} bounds={[16, 0.8, 4]} volume={6} position={[0, -3.6, 1]} color="#6f8ad0" fade={40} speed={0.07} />
+          <Cloud seed={1} segments={low ? 26 : 50} bounds={[40, 1.2, 12]} volume={10} position={[0, -4.2, -10]} color={cloud} fade={80} speed={0.05} />
+          <Cloud seed={4} segments={low ? 10 : 18} bounds={[16, 0.8, 4]} volume={6} position={[0, -3.6, 1]} color={cloud} fade={40} speed={0.07} />
           {/* towers on the horizon, lit by the low sun */}
-          <Cloud seed={2} segments={low ? 8 : 14} bounds={[6, 2.4, 2]} volume={7} position={[-12, -1.6, -24]} color="#6f8ad0" fade={80} speed={0.04} />
-          <Cloud seed={3} segments={low ? 8 : 14} bounds={[8, 2.6, 2]} volume={8} position={[14, -1.4, -26]} color="#6f8ad0" fade={80} speed={0.04} />
+          <Cloud seed={2} segments={low ? 8 : 14} bounds={[6, 2.4, 2]} volume={7} position={[-12, -1.6, -24]} color={cloud} fade={80} speed={0.04} />
+          <Cloud seed={3} segments={low ? 8 : 14} bounds={[8, 2.6, 2]} volume={8} position={[14, -1.4, -26]} color={cloud} fade={80} speed={0.04} />
           {/* a thin ceiling the camera climbs through */}
-          <Cloud seed={5} segments={low ? 10 : 18} bounds={[24, 0.5, 10]} volume={6} position={[0, 5.4, -2]} color="#6f8ad0" fade={40} speed={0.06} opacity={0.7} />
-          <Cloud seed={6} segments={low ? 5 : 8} bounds={[4, 0.6, 1.5]} volume={3} position={[-5.5, 2.4, 2]} color="#6f8ad0" fade={20} speed={0.1} opacity={0.6} />
+          <Cloud seed={5} segments={low ? 10 : 18} bounds={[24, 0.5, 10]} volume={6} position={[0, 5.4, -2]} color={cloud} fade={40} speed={0.06} opacity={0.7} />
+          <Cloud seed={6} segments={low ? 5 : 8} bounds={[4, 0.6, 1.5]} volume={3} position={[-5.5, 2.4, 2]} color={cloud} fade={20} speed={0.1} opacity={0.6} />
         </Clouds>
         </Suspense>
       </group>
       )}
 
-      {!compact && !reduced && <NewarkMap near={near} leave={leave} pointer={pointer} low={low} />}
+      {!compact && !reduced && <NewarkMap near={near} leave={leave} pointer={pointer} low={low} light={light} />}
 
       <group ref={globe} position-y={-8.6}>
         <Suspense fallback={null}>
@@ -483,11 +493,13 @@ type Props = {
   active: boolean;
   reduced: boolean;
   low: boolean;
+  /** the day version of the city and the climb */
+  light?: boolean;
   /** a framed globe already in space (no sky, no clouds, no flight) */
   compact?: boolean;
 };
 
-export default function GlobeScene({ progress, near, pointer, places, active, reduced, low, compact = false }: Props) {
+export default function GlobeScene({ progress, near, pointer, places, active, reduced, low, compact = false, light = false }: Props) {
   return (
     <SceneCanvas
       active={active}
@@ -498,7 +510,7 @@ export default function GlobeScene({ progress, near, pointer, places, active, re
       label={compact ? "The Earth turning, with a route from the VandLabs studio in Newark, Delaware, to each client location." : "A map of Newark, Delaware, drawn street by street. The view climbs from the city up into space, where the Earth turns with a route from the VandLabs studio in Newark, Delaware, to each client location."}
     >
       <Suspense fallback={null}>
-        <Flight progress={progress} near={near} pointer={pointer} places={places} reduced={reduced} low={low} compact={compact} />
+        <Flight progress={progress} near={near} pointer={pointer} places={places} reduced={reduced} low={low} compact={compact} light={light} />
       </Suspense>
     </SceneCanvas>
   );
