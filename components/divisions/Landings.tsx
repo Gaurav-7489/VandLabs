@@ -7,21 +7,14 @@ import { Reveal, SplitHeading } from "@/components/motion";
 import { MiniSite } from "@/components/services/web/MiniSite";
 import { Board } from "@/components/services/software/Tool";
 import { divisions, getService } from "@/lib/content";
+import { onWay } from "@/lib/scene";
 import styles from "./Landings.module.css";
 
 /** The board from Custom Software, one step further each time it has come higher up the screen. */
 function Working() {
   const box = useRef<HTMLDivElement>(null);
   const [step, setStep] = useState(0);
-  useEffect(() => {
-    const el = box.current!, run = () => {
-      const r = el.getBoundingClientRect(), at = 1 - (r.top + r.height * 0.4) / window.innerHeight;
-      setStep(Math.max(0, Math.min(3, Math.floor((at - 0.18) / 0.15))));
-    };
-    run();
-    window.addEventListener("scroll", run, { passive: true });
-    return () => window.removeEventListener("scroll", run);
-  }, []);
+  useEffect(() => onWay([box.current!], (_, at) => setStep(Math.max(0, Math.min(3, Math.floor((at - 0.16) / 0.15)))), 0.3), []);
   return <div ref={box} className={styles.tool}><Board step={step} /></div>;
 }
 

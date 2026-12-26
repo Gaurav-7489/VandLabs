@@ -89,3 +89,32 @@ export function glideTo(el: HTMLElement, share = 0) {
   if (lenis) lenis.scrollTo(y, { duration: 1.4 });
   else window.scrollTo({ top: y, behavior: window.matchMedia("(prefers-reduced-motion: reduce)").matches ? "instant" : "smooth" });
 }
+
+/**
+ * Tells each element, while it is near the screen, how far its middle has come up: 0 at the lower edge of
+ * the window, 1 at the upper one. With reduced motion each is told once that it has arrived.
+ */
+export function onWay(els: HTMLElement[], tell: (el: HTMLElement, at: number, i: number) => void, arrived = 0.62) {
+  if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
+    els.forEach((el, i) => tell(el, arrived, i));
+    return () => {};
+  }
+  let raf = 0;
+  const run = () => {
+    raf = 0;
+    const vh = window.innerHeight;
+    els.forEach((el, i) => {
+      const r = el.getBoundingClientRect();
+      if (r.top < vh * 1.2 && r.bottom > -vh * 0.2) tell(el, 1 - (r.top + r.height / 2) / vh, i);
+    });
+  };
+  const ask = () => { if (!raf) raf = requestAnimationFrame(run); };
+  run();
+  window.addEventListener("scroll", ask, { passive: true });
+  window.addEventListener("resize", ask);
+  return () => {
+    cancelAnimationFrame(raf);
+    window.removeEventListener("scroll", ask);
+    window.removeEventListener("resize", ask);
+  };
+}

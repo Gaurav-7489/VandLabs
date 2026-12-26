@@ -1,0 +1,7 @@
+/* The mark, where the room can't be shown (PiecesScene.tsx). */
+.mark {
+  width: 72%;
+  height: 100%;
+  margin-inline: auto;
+  fill: var(--color-accent);
+}

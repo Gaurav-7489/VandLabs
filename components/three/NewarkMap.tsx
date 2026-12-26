@@ -12,9 +12,10 @@ import { useEffect, useMemo, useRef, useState, type RefObject } from "react";
 import { useFrame } from "@react-three/fiber";
 import { Html } from "@react-three/drei";
 import * as THREE from "three";
+import { MAP_DATA } from "@/lib/map";
 import { damp, smooth } from "./shared";
 
-export const MAP_DATA = "/map/newark.json";
+export { MAP_DATA };
 type Data = { roads: number[][][]; water: number[][]; creeks: number[][]; limits: number[]; buildings: number[][] };
 
 const STEP = 2;

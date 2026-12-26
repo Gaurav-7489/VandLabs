@@ -1,0 +1,61 @@
+/* Newark, drawn flat from real data (TownMap.tsx). */
+.town {
+  --road: #aebbe4;
+  --house: #2a3352;
+  --water: #1d3a86;
+  position: relative;
+  height: min(108svh, 70rem);
+  min-height: 34rem;
+  overflow: hidden;
+  overflow: clip;
+}
+:global(html.light) .town {
+  --road: #2b3f8f;
+  --house: #bccbf4;
+  --water: #9dbaff;
+}
+.town canvas {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  -webkit-mask: linear-gradient(transparent, #000 16% 82%, transparent), linear-gradient(90deg, transparent 22%, #000 56%);
+  -webkit-mask-composite: source-in;
+  mask: linear-gradient(transparent, #000 16% 82%, transparent), linear-gradient(90deg, transparent 22%, #000 56%);
+  mask-composite: intersect;
+}
+.words {
+  position: relative;
+  display: grid;
+  align-content: center;
+  gap: 1.5rem;
+  height: 100%;
+}
+.words p {
+  max-width: 26ch;
+}
+.credit {
+  position: absolute;
+  right: max(4.5vw, calc((100vw - 1600px) / 2 + 5rem));
+  bottom: 1.25rem;
+  font-size: 0.8125rem;
+  color: var(--color-mute);
+}
+.credit a {
+  text-decoration: underline;
+  text-underline-offset: 4px;
+}
+@media (max-aspect-ratio: 1/1) {
+  .town canvas {
+    -webkit-mask: linear-gradient(transparent, #000 8% 52%, transparent 72%);
+    mask: linear-gradient(transparent, #000 8% 52%, transparent 72%);
+  }
+  .words {
+    align-content: end;
+    padding-bottom: 4.5rem;
+  }
+  .credit {
+    right: auto;
+    left: 1.25rem;
+  }
+}

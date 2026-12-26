@@ -3,7 +3,7 @@
 import { useEffect, useRef } from "react";
 import { Reveal, SplitHeading } from "@/components/motion";
 import { divisions } from "@/lib/content";
-import { mix, span } from "@/lib/scene";
+import { mix, onWay, span } from "@/lib/scene";
 import styles from "./Knots.module.css";
 
 const W = 1200, H = 240, MID = 128, N = 360;
@@ -59,28 +59,15 @@ export function Knots() {
   const list = useRef<HTMLUListElement>(null);
 
   useEffect(() => {
-    const all = Array.from(list.current!.children).map((li, i) => ({ li: li as HTMLElement, line: li.querySelector<SVGPathElement>("[data-line]")!, tip: li.querySelector<HTMLElement>("[data-tip]"), was: -1, ...KNOTS[i] }));
-    const still = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-    let raf = 0;
-    const run = () => {
-      raf = 0;
-      const vh = window.innerHeight;
-      all.forEach((n) => {
-        const r = n.li.getBoundingClientRect();
-        if (!still && (r.top > vh * 1.1 || r.bottom < -vh * 0.1)) return;
-        const k = still ? 1 : span(1 - (r.top + r.height * 0.45) / vh, 0.2, 0.62);
-        if (Math.abs(k - n.was) < 0.0005) return;
-        n.was = k;
-        n.line.setAttribute("d", n.draw(k));
-        n.li.style.setProperty("--done", k.toFixed(3));
-        if (n.tip) { const [x, y] = chartAt(mix(0.46, 1, k)); n.tip.style.left = `${(x / W) * 100}%`; n.tip.style.top = `${(y / H) * 100}%`; n.tip.toggleAttribute("data-now", k > 0.96); }
-      });
-    };
-    const ask = () => { if (!raf) raf = requestAnimationFrame(run); };
-    run();
-    window.addEventListener("scroll", ask, { passive: true });
-    window.addEventListener("resize", ask);
-    return () => { cancelAnimationFrame(raf); window.removeEventListener("scroll", ask); window.removeEventListener("resize", ask); };
+    const all = Array.from(list.current!.children) as HTMLElement[], was: number[] = [];
+    return onWay(all, (li, at, i) => {
+      const k = span(at, 0.18, 0.58), tip = li.querySelector<HTMLElement>("[data-tip]");
+      if (Math.abs(k - was[i]) < 0.0005) return;
+      was[i] = k;
+      li.querySelector("[data-line]")!.setAttribute("d", KNOTS[i].draw(k));
+      li.style.setProperty("--done", k.toFixed(3));
+      if (tip) { const [x, y] = chartAt(mix(0.46, 1, k)); tip.style.left = `${(x / W) * 100}%`; tip.style.top = `${(y / H) * 100}%`; tip.toggleAttribute("data-now", k > 0.96); }
+    });
   }, []);
 
   return (

@@ -2,7 +2,7 @@
 
 import { useEffect, useRef } from "react";
 import { SplitHeading } from "@/components/motion";
-import { span } from "@/lib/scene";
+import { onWay, span } from "@/lib/scene";
 import styles from "./Letters.module.css";
 
 const LETTERS = [
@@ -16,25 +16,7 @@ const LETTERS = [
 export function Letters() {
   const list = useRef<HTMLUListElement>(null);
 
-  useEffect(() => {
-    const all = Array.from(list.current!.children) as HTMLElement[];
-    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
-    let raf = 0;
-    const run = () => {
-      raf = 0;
-      const vh = window.innerHeight;
-      all.forEach((n) => {
-        const r = n.getBoundingClientRect();
-        if (r.top > vh * 1.2 || r.bottom < -vh * 0.2) return;
-        n.style.setProperty("--open", span(1 - (r.top + r.height * 0.5) / vh, 0.12, 0.42).toFixed(4));
-      });
-    };
-    const ask = () => { if (!raf) raf = requestAnimationFrame(run); };
-    run();
-    window.addEventListener("scroll", ask, { passive: true });
-    window.addEventListener("resize", ask);
-    return () => { cancelAnimationFrame(raf); window.removeEventListener("scroll", ask); window.removeEventListener("resize", ask); };
-  }, []);
+  useEffect(() => onWay(Array.from(list.current!.children) as HTMLElement[], (n, at) => n.style.setProperty("--open", span(at, 0.12, 0.42).toFixed(4))), []);
 
   return (
     <section id="letters" aria-labelledby="letters-title" className={styles.letters}>
