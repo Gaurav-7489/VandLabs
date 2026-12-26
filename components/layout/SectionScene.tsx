@@ -453,12 +453,14 @@ export function SectionScene() {
     let px = new Float32Array(0), py = px, vx = px, vy = px, pa = px, ps = px, pc = px, shown = px, switchAt = px;
     let follow: Key[] = [];
     const o: Out = { x: 0, y: 0, s: 1, a: 1, c: 0 };
+    let ink = 1; // on white a point needs more body than a light on black
     let fg = "#fff", blue = "#9dbdff", accent = "#f63131";
     const colours = () => {
       const cs = getComputedStyle(document.documentElement);
       const light = document.documentElement.classList.contains("light");
-      fg = light ? "#1b2c52" : "#e9efff";
-      blue = light ? "#2b5fdc" : "#7fa8ff";
+      ink = light ? 1.55 : 1;
+      fg = light ? "#12297d" : "#e9efff";
+      blue = light ? "#1a55f5" : "#7fa8ff";
       accent = cs.getPropertyValue("--color-accent").trim() || accent;
     };
     const setup = () => {
@@ -606,15 +608,15 @@ export function SectionScene() {
           ctx.stroke();
         }
       };
-      link(LINKS, 0.26 * web);
-      link(EDGES, 0.14 * layers);
+      link(LINKS, 0.26 * ink * web);
+      link(EDGES, 0.14 * ink * layers);
 
-      const unit = isWide(key) ? 1.9 : 2;
+      const unit = (isWide(key) ? 1.9 : 2) * ink;
       const tint = key === "intelligence" || isWide(key) ? blue : accent;
       for (let pass = 0; pass < 2; pass++) {
         ctx.fillStyle = pass === 0 ? fg : tint;
         for (let i = 0; i < n; i++) {
-          const a = pa[i] * (pass === 0 ? 1 - pc[i] : pc[i]) * shown[i] * intensity * 0.85;
+          const a = pa[i] * (pass === 0 ? 1 - pc[i] : pc[i]) * shown[i] * intensity * 0.85 * ink;
           if (a < 0.015) continue;
           const s = ps[i] * unit;
           ctx.globalAlpha = Math.min(1, a);

@@ -13,9 +13,9 @@ export function Testimonials() {
             const work = works.find((w) => w.client === t.company && w.published);
             return (
               <Item as="figure" y={40} key={t.name} className={i ? "lg:pt-24" : ""}>
-                <blockquote className="hang text-[clamp(1.5rem,1.1rem+1.35vw,2.625rem)] font-[500] leading-[1.18] tracking-[-0.035em]">
+                <blockquote data-words className="hang text-[clamp(1.5rem,1.1rem+1.35vw,2.625rem)] font-[500] leading-[1.18] tracking-[-0.035em]">
                   <span className="text-accent">“</span>
-                  {t.quote}
+                  {t.quote.split(" ").map((w, k) => <span key={k} data-w>{k ? " " : ""}{w}</span>)}
                   <span className="text-accent">”</span>
                 </blockquote>
                 <figcaption className="mt-8 flex flex-wrap items-end justify-between gap-4 border-t border-line pt-5">

@@ -29,24 +29,8 @@ export function SmoothScroll() {
     const touchOnly = window.matchMedia("(hover: none) and (pointer: coarse)").matches;
     if (reduce || touchOnly) return;
 
-    // a long, soft follow: each wheel step carries on gliding rather than arriving
-    const lenis: Lenis = new Lenis({
-      lerp: 0.075,
-      wheelMultiplier: 0.8,
-      smoothWheel: true,
-      syncTouch: false,
-      // A speed limit. A hard flick asks for several screens at once; the page only ever runs a set
-      // distance ahead of itself, so no scene is thrown past. Pinned scenes are held closer.
-      virtualScroll: (data) => {
-        if (data.event.type !== "wheel") return true;
-        const mid = document.elementFromPoint(window.innerWidth / 2, window.innerHeight / 2);
-        const room = window.innerHeight * (mid?.closest("[data-pin]") ? 0.2 : 0.42);
-        const ahead = lenis.targetScroll - lenis.animatedScroll;
-        const next = Math.max(-room, Math.min(room, ahead + data.deltaY));
-        data.deltaY = next - ahead;
-        return true;
-      },
-    });
+    // the page goes exactly as far as the wheel asks; each step glides to rest instead of stopping
+    const lenis = new Lenis({ lerp: 0.085, wheelMultiplier: 1, smoothWheel: true, syncTouch: false });
     (window as unknown as { __lenis?: Lenis }).__lenis = lenis;
     lenis.on("scroll", ScrollTrigger.update);
     const tick = (time: number) => lenis.raf(time * 1000);

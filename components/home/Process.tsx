@@ -38,7 +38,7 @@ export function Process() {
   }, []);
 
   return (
-    <section data-theme="night" data-scene="network" data-ambient="0.3" aria-labelledby="process-title" className="py-24 md:py-36">
+    <section data-theme="night" data-scene="network" data-ambient="0.55" aria-labelledby="process-title" className="py-24 md:py-36">
       <div className="container-x">
         <div className="grid gap-6 lg:grid-cols-12">
           <SplitHeading as="h2" id="process-title" className="t-section lg:col-span-7" text="From problem to product." />

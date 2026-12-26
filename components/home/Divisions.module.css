@@ -93,6 +93,28 @@
   88%, 100% { stroke-dashoffset: -1.02; opacity: 0; }
 }
 
+/* by night the renders' black floor is the page itself */
+:global(html:not(.light)) .light {
+  mix-blend-mode: lighten;
+}
+/* by day there are other pictures, made for it: the same plane and tree in white rooms, standing on
+   the page itself with only their shadows */
+.day {
+  display: none;
+}
+:global(html.light) .night {
+  display: none;
+}
+:global(html.light) .day {
+  display: inline;
+}
+:global(html.light) .picture {
+  -webkit-mask-image: linear-gradient(to right, transparent, #000 10%, #000 90%, transparent), linear-gradient(#000 86%, transparent);
+  mask-image: linear-gradient(to right, transparent, #000 10%, #000 90%, transparent), linear-gradient(#000 86%, transparent);
+  -webkit-mask-composite: source-in;
+  mask-composite: intersect;
+}
+
 /* pointing at one side leans the light toward it; both stay readable */
 @media (hover: hover) and (pointer: fine) and (min-width: 768px) {
   .side:hover .light {
@@ -102,9 +124,19 @@
   .stage:has(.side:hover) .side:not(:hover) .light {
     filter: brightness(0.5) saturate(0.7);
   }
+  :global(html.light) .side:hover .light {
+    filter: none;
+  }
+  :global(html.light) .stage:has(.side:hover) .side:not(:hover) .light {
+    filter: opacity(0.55) saturate(0.6);
+  }
 }
 @media (prefers-reduced-motion: reduce) {
   .signal {
     display: none;
   }
+}
+
+:global(html.light) .day img {
+  filter: saturate(1.2) contrast(1.04);
 }

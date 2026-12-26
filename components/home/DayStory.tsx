@@ -3,6 +3,7 @@
 import { useEffect, useRef } from "react";
 import { dayStory } from "@/lib/content";
 import { useInView, useScrollProgress } from "@/lib/hooks";
+import { follow } from "@/lib/follow";
 import styles from "./DayStory.module.css";
 
 const clamp = (v: number) => Math.min(1, Math.max(0, v));
@@ -42,7 +43,7 @@ export function DayStory() {
       raf = requestAnimationFrame(loop);
       const dt = Math.min(0.1, (now - then) / 1000);
       then = now;
-      p += ((progress.current ?? 0) - p) * (1 - Math.exp(-dt * 7));
+      p = follow(p, progress.current ?? 0, dt, 6, 0.3);
       if (Math.abs(p - last) < 0.00005) return;
       last = p;
       const el = stage.current;
@@ -57,7 +58,15 @@ export function DayStory() {
       const i = Math.floor(at);
       const f = at - i;
       el.style.setProperty("--day", day.toFixed(4));
-      el.style.setProperty("--dark", String(i === 1 || i === 2 ? 0 : 1));
+      // how dark the picture is now (by day, the words turn to ink over its light hours)
+      const dark = i === 0 ? 1 - smooth(0.62, 0.95, f) : i === 2 ? smooth(0.62, 0.95, f) : i === 1 ? 0 : 1;
+      el.style.setProperty("--dark", dark.toFixed(3));
+      if (dark > 0.5 !== "night" in el.dataset) {
+        if (dark > 0.5) el.dataset.night = "";
+        else delete el.dataset.night;
+        // the picture can change after the scroll has stopped: tell the skip control
+        window.dispatchEvent(new Event("vl:tone"));
+      }
       layers.current.forEach((img, k) => {
         if (img && k) img.style.opacity = String(k <= i ? 1 : k === i + 1 ? smooth(0.62, 1, f) : 0);
       });
@@ -100,6 +109,7 @@ export function DayStory() {
               ))}
             </div>
             <div className={styles.shade} aria-hidden />
+            <div className={styles.air} aria-hidden />
             <div className={`container-x ${styles.copy}`}>
               <p ref={clock} className={styles.clock} aria-hidden>{MOMENTS[0].at}</p>
               <ol className={styles.moments}>

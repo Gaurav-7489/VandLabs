@@ -1,0 +1,119 @@
+.track {
+  position: relative;
+  height: 420svh;
+}
+.stage {
+  position: sticky;
+  top: 0;
+  height: 100svh;
+  min-height: 560px;
+  overflow: hidden;
+  touch-action: pan-y;
+  cursor: grab;
+  user-select: none;
+}
+.stage[data-drag] {
+  cursor: grabbing;
+}
+.stage[data-full="1"] {
+  cursor: default;
+}
+/* the light the ring stands in */
+.floor {
+  position: absolute;
+  left: 50%;
+  top: 72%;
+  width: 120vw;
+  height: 70svh;
+  transform: translate(-50%, -50%);
+  background: radial-gradient(closest-side, rgb(58 104 255 / 0.2), transparent);
+  pointer-events: none;
+}
+:global(html.light) .floor {
+  background: radial-gradient(closest-side, rgb(38 98 255 / 0.26), transparent);
+}
+/* near screens stack above 100, far ones below: the title stands between them */
+.title {
+  position: absolute;
+  inset: 0;
+  z-index: 100;
+  pointer-events: none;
+}
+.title a,
+.title button {
+  pointer-events: auto;
+}
+.card,
+.first {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  visibility: hidden;
+}
+.card {
+  width: var(--w, 300px);
+  aspect-ratio: 16 / 10;
+  border-radius: 8px;
+  cursor: inherit;
+}
+.card img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  border-radius: inherit;
+  box-shadow: 0 30px 70px -24px rgb(0 0 0 / 0.75);
+}
+/* far screens sink into the page's own colour */
+.card::after,
+.first::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  background: var(--color-ink);
+  opacity: var(--far, 0);
+  pointer-events: none;
+}
+.card:hover img {
+  filter: brightness(1.08);
+}
+:global(html.light) .card img {
+  box-shadow: 0 30px 60px -26px rgb(20 40 110 / 0.5);
+}
+.first {
+  overflow: hidden;
+}
+.cover {
+  position: absolute;
+  inset: 0;
+  display: block;
+  cursor: inherit;
+}
+.stage[data-full="1"] .cover {
+  cursor: pointer;
+}
+.story {
+  position: absolute;
+  inset: auto 0 0;
+  z-index: 300;
+  padding-block: 34svh clamp(2rem, 7svh, 5rem);
+  color: #fff;
+  background: linear-gradient(to top, rgb(5 6 10 / 0.86), rgb(5 6 10 / 0.55) 45%, transparent);
+  opacity: 0;
+  pointer-events: none;
+}
+.stage[data-full="1"] .story a {
+  pointer-events: auto;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .track {
+    height: auto;
+  }
+  .stage {
+    position: relative;
+  }
+  .stage .story {
+    display: none;
+  }
+}

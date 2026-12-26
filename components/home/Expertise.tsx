@@ -10,7 +10,7 @@ import { useReducedMotion, useScrollProgress } from "@/lib/hooks";
 import { EASE, SplitHeading } from "@/components/motion";
 
 /** Screens of scrolling each service holds for on wide screens. */
-const HOLD = 0.9;
+const HOLD = 0.75;
 
 /**
  * Screen 4. Five services and one large drawing that rebuilds itself into each of them. On wide screens

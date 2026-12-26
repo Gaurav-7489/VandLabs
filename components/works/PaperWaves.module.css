@@ -23,6 +23,10 @@
 .ready .layer {
   opacity: 1;
 }
+/* at night the folds are only just there */
+:global(html:not(.light)) .ready .layer {
+  opacity: 0.45;
+}
 
 /* one viewport tall and stuck to the top of the screen while the region scrolls past */
 .canvas {

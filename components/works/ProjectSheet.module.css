@@ -1,0 +1,111 @@
+.sheet {
+  width: min(1180px, 100vw - 2.5rem);
+  max-width: none;
+  max-height: none;
+  height: min(900px, 100dvh - 2.5rem);
+  margin: auto;
+  padding: 0;
+  border: 0;
+  border-radius: 14px;
+  overflow: hidden;
+  background: var(--color-ink);
+  color: var(--color-fg);
+  box-shadow: var(--shadow-lift);
+}
+.sheet[open] {
+  animation: rise 0.6s var(--ease-out);
+}
+.sheet::backdrop {
+  background: rgb(4 6 14 / 0.72);
+  animation: fade 0.4s var(--ease-out);
+}
+.body {
+  height: 100%;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+}
+.bar {
+  position: sticky;
+  top: 0;
+  z-index: 3;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  padding: 0.6rem clamp(1.1rem, 3vw, 2.25rem);
+  background: var(--color-ink);
+}
+.close {
+  min-height: 44px;
+  padding-inline: 0.75rem;
+  margin-right: -0.75rem;
+  font-size: 16px;
+  font-weight: 600;
+  cursor: pointer;
+}
+.close:hover {
+  color: var(--color-accent);
+}
+.in {
+  animation: rise 0.7s var(--ease-out);
+}
+.screens {
+  position: relative;
+  padding-inline: clamp(1.1rem, 3vw, 2.25rem);
+}
+.wide {
+  width: 100%;
+  height: auto;
+  max-height: 54dvh;
+  object-fit: cover;
+  object-position: 50% 0;
+  border-radius: 8px;
+  background: var(--color-ink-3);
+}
+.phone {
+  position: absolute;
+  right: clamp(1.8rem, 6vw, 5rem);
+  bottom: -2.5rem;
+  width: clamp(84px, 17%, 190px);
+  height: auto;
+  border-radius: clamp(12px, 1.6vw, 22px);
+  box-shadow: 0 0 0 4px #0b0c0f, 0 24px 60px -12px rgb(0 0 0 / 0.55);
+}
+.copy {
+  display: grid;
+  gap: 2rem;
+  padding: clamp(2.5rem, 5vw, 4rem) clamp(1.1rem, 3vw, 2.25rem) clamp(2rem, 4vw, 3.5rem);
+}
+@media (min-width: 900px) {
+  .copy {
+    grid-template-columns: 1fr 1fr;
+    gap: 3rem;
+    padding-top: 4.5rem;
+  }
+}
+@media (max-width: 700px) {
+  .sheet {
+    width: 100vw;
+    height: calc(100dvh - 3rem);
+    margin: auto 0 0;
+    border-radius: 16px 16px 0 0;
+  }
+}
+@keyframes rise {
+  from {
+    opacity: 0;
+    transform: translateY(28px);
+  }
+}
+@keyframes fade {
+  from {
+    opacity: 0;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .sheet[open],
+  .sheet::backdrop,
+  .in {
+    animation: none;
+  }
+}

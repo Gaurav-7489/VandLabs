@@ -6,11 +6,11 @@ import { SharedCover } from "@/components/motion/PageTransition";
 import { Reveal, SplitHeading } from "@/components/motion";
 
 /** The project's cover: opens behind a mask, then drifts inside its frame as the page moves. */
-function Cover({ w, sizes, ratio }: { w: Work; sizes: string; ratio: string }) {
+function Cover({ w, sizes, ratio, grow }: { w: Work; sizes: string; ratio: string; grow?: boolean }) {
   if (!w.cover) return null;
   return (
     <SharedCover slug={w.slug}>
-      <span className={`block overflow-hidden bg-ink-3 ${ratio}`} data-reveal="clip">
+      <span className={`block overflow-hidden bg-ink-3 ${ratio}`} data-grow={grow ? "" : undefined} data-reveal={grow ? undefined : "clip"}>
         <span className="block h-full w-full overflow-hidden">
           <Image
             loading="eager"
@@ -51,9 +51,9 @@ function Brief({ w, className = "" }: { w: Work; className?: string }) {
 }
 
 /**
- * Screen 2. The light chapter. Three pieces of work, each set its own way: Bhoomi Builders runs off the
+ * Screen 2. Three pieces of work, each set its own way: Bhoomi Builders runs off the
  * right edge at full scale with its name laid over it, SimplYes stands as a tall plate beside its story,
- * and Automotive Intelligence closes the chapter in the dark as a technical preview.
+ * and Automotive Intelligence closes the chapter as a technical preview.
  */
 export function SelectedWork() {
   const [lead, second] = works.filter((w) => w.published);
@@ -71,7 +71,7 @@ export function SelectedWork() {
       {lead ? (
         <article className="relative mt-16 md:mt-24">
           <Link href={`/works/${lead.slug}`} className="group block pl-[clamp(1.25rem,4.5vw,5rem)] md:pl-[16vw]" aria-label={`${lead.title} case study`}>
-            <Cover w={lead} sizes="(min-width: 768px) 84vw, 100vw" ratio="aspect-[4/3] md:aspect-[16/9]" />
+            <Cover w={lead} sizes="(min-width: 768px) 84vw, 100vw" ratio="aspect-[4/3] md:aspect-[16/9]" grow />
           </Link>
           <div className="container-x relative">
             {/* the name crosses from the page onto the picture, dark on the one and light on the other */}
@@ -119,8 +119,7 @@ export function SelectedWork() {
         </article>
       ) : null}
 
-      {/* the light chapter ends where the product begins */}
-      <article data-tone="dark" className="relative mt-28 overflow-hidden md:mt-44">
+      <article className="relative mt-28 overflow-hidden md:mt-44">
         <div className="container-x grid items-center gap-x-6 gap-y-12 py-20 md:py-28 lg:grid-cols-12">
           <div className="lg:col-span-5">
             <p className="flex items-center gap-2.5 text-[17px] text-mute">

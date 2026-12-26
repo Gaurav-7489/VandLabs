@@ -1,41 +1,83 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
+import { Fragment, useEffect, useRef, useState } from "react";
 import { usePathname } from "next/navigation";
-import { MorphField, type Shape } from "@/components/visual/MorphField";
-import { play } from "@/components/layout/Sound";
 import { changeTheme } from "@/components/layout/ThemeToggle";
 import { detectWebGL, useIsLight } from "@/lib/hooks";
 import { WELCOME_ASSETS, WELCOME_TIMEOUT } from "@/lib/welcome";
 
 /**
- * The welcome, once per visit. It shows what is really being fetched: one field of points draws each
- * scene of the opening as that scene's files arrive, then settles into the mark and offers two choices,
- * night or day and with or without music. Entering goes in through the mark. It never traps anyone:
- * Escape or a scroll enters at any time, and it enters by itself if left alone.
+ * The welcome, once per visit. The name fills the screen as eight dark windows, and each window opens
+ * onto a real part of the site the moment that part has arrived: the work, the streets of Newark, the
+ * Earth, a day in one street. There is no counter; the word is the progress. Once every window is open
+ * the visitor chooses night or day. It never traps anyone: Escape or a scroll
+ * enters, and it enters by itself if left alone. Styles: .vl-welcome in globals.css.
  */
-const ACTS: { word: string; line: string; shape: Shape; needs: string[] }[] = [
-  { word: "Studio", line: "Brands, websites and digital products", shape: "frames", needs: ["/images/tunnel/atlas.webp"] },
-  { word: "Intelligence", line: "AI, data and automation", shape: "agents", needs: ["scenes"] },
-  { word: "Newark", line: "The streets we work from", shape: "city", needs: ["map", "/map/newark-poster.webp"] },
-  { word: "Earth", line: "And the places we work for", shape: "earth", needs: ["globe", ...WELCOME_ASSETS.filter((a) => /textures|day|handshake/.test(a))] },
+const LETTERS: { letter: string; line: string; image: string; needs: string[] }[] = [
+  { letter: "V", line: "Hanging the work", image: "/images/tunnel/atlas.webp", needs: ["/images/tunnel/atlas.webp"] },
+  { letter: "a", line: "Lighting the streets of Newark", image: "/images/day/dusk.webp", needs: ["map", "/map/newark-poster.webp", "/images/day/dusk.webp"] },
+  { letter: "n", line: "Waiting for first light", image: "/images/day/dawn.webp", needs: ["/images/day/dawn.webp"] },
+  { letter: "d", line: "Setting the Earth turning", image: "/textures/earth-day.webp", needs: ["globe", ...WELCOME_ASSETS.filter((a) => a.includes("/textures/"))] },
+  { letter: "L", line: "Opening the doors", image: "/images/day/noon.webp", needs: ["/images/day/morning.webp", "/images/day/noon.webp"] },
+  { letter: "a", line: "Shaking hands", image: "/images/handshake.webp", needs: ["scenes", "/images/handshake.webp"] },
+  { letter: "b", line: "Pouring the water", image: "/images/statement/mark.webp", needs: ["/images/statement/mark.webp"] },
+  { letter: "s", line: "Turning on the night", image: "/images/day/night.webp", needs: ["/images/day/night.webp"] },
 ];
-const READY = ACTS.length;
-/** the least time each scene is shown, however fast the connection */
-const HOLD = 1050;
-const LEAVE = 1150;
+const TOTAL = LETTERS.length;
+const READY = "Ready when you are.";
+/** the least time between two windows opening, however fast the connection */
+const GAP = 330;
+/** and the time the last one is given before the choices arrive */
+const REST = 650;
+const LEAVE = 1350;
+/** the letters' own travel into the wordmark, inside that */
+const TRAVEL = 1000;
+
+const boxOf = (node: Node, at: number) => {
+  const r = document.createRange();
+  r.setStart(node, at);
+  r.setEnd(node, at + 1);
+  return r.getBoundingClientRect();
+};
+
+/** Sends each letter from where it stands to its own place in the page's wordmark, measured, so the two
+    are the same word: nothing is swapped for anything. */
+function travel(overlay: HTMLElement) {
+  const target = document.querySelector("[data-wordmark-text]")?.firstChild;
+  if (!target) return;
+  overlay.querySelectorAll<HTMLElement>(".vl-letter").forEach((el, i) => {
+    const text = el.firstChild;
+    if (!text || i >= (target.textContent ?? "").length) return;
+    const from = boxOf(text, 0);
+    const to = boxOf(target, i);
+    const own = el.getBoundingClientRect();
+    const k = to.height / from.height;
+    // the letter turns about its own corner, so its text's offset inside the box scales with it
+    const x = to.left - own.left - (from.left - own.left) * k;
+    const y = to.top - own.top - (from.top - own.top) * k;
+    const lift = from.height * 0.13;
+    el.getAnimations().forEach((a) => a.finish());
+    el.animate(
+      [
+        { transform: "none", easing: "cubic-bezier(0.45, 0, 0.55, 1)" },
+        { transform: `translate(${x * 0.5}px, ${y * 0.5 - lift}px) scale(${1 + (k - 1) * 0.5})`, offset: 0.45, easing: "cubic-bezier(0.3, 0, 0.2, 1)" },
+        { transform: `translate(${x}px, ${y}px) scale(${k})` },
+      ],
+      { duration: TRAVEL - 280, delay: i * 40, fill: "forwards" },
+    );
+  });
+}
 /** how long the choices wait for an answer before the site opens quietly */
 const PATIENCE = 14000;
 
 export function Welcome() {
   const pathname = usePathname();
   const overlay = useRef<HTMLDivElement>(null);
-  const bar = useRef<HTMLDivElement>(null);
-  const count = useRef<HTMLParagraphElement>(null);
   const enter = useRef<() => void>(() => {});
   const light = useIsLight();
-  // -1: not showing (the usual case, so the drawing costs nothing)
-  const [act, setAct] = useState(-1);
+  // which windows are open, in the order they opened; null while the welcome is not showing
+  const [open, setOpen] = useState<number[] | null>(null);
+  const [ready, setReady] = useState(false);
 
   useEffect(() => {
     const root = document.documentElement;
@@ -52,9 +94,8 @@ export function Welcome() {
     let frame = 0;
     let hide = 0;
     let auto = 0;
-    let shown = 0;
     let since = performance.now();
-    let percent = 0;
+    const opened: number[] = [];
     const { done } = runtime;
     const mark = (k: string) => () => { done[k] = true; };
     // the scenes themselves: map data, the 3D code, and the first frame of the globe
@@ -67,18 +108,24 @@ export function Welcome() {
     const others = Array.from(node.parentElement?.children ?? []).filter((el): el is HTMLElement => el instanceof HTMLElement && el !== node && !el.inert);
     others.forEach((el) => { el.inert = true; });
     node.focus({ preventScroll: true });
-     
-    setAct(0);
+    setOpen([]);
+    setReady(false);
 
     const release = () => {
+      // the page's wordmark is put in place first; only then does this one go
+      window.dispatchEvent(new Event("vl:landed"));
+      requestAnimationFrame(() => requestAnimationFrame(clear));
+    };
+    const clear = () => {
       delete root.dataset.welcome;
       others.forEach((el) => { el.inert = false; });
-      setAct(-1);
+      setOpen(null);
     };
     enter.current = () => {
       if (root.dataset.welcome === "leaving" || !root.dataset.welcome) return;
       cancelAnimationFrame(frame);
       window.clearTimeout(auto);
+      travel(node);
       root.dataset.welcome = "leaving";
       hide = window.setTimeout(release, LEAVE);
     };
@@ -90,30 +137,24 @@ export function Welcome() {
     const onScroll = () => { if (root.dataset.welcome === "ready") enter.current(); };
     const onMove = () => { if (root.dataset.welcome === "ready") wait(); };
 
-    const all = ACTS.flatMap((a) => a.needs);
     const tick = (now: number) => {
-      const late = now - runtime.started > WELCOME_TIMEOUT;
-      // the number is what has arrived, but it never runs ahead of the scene being shown
-      const real = all.filter((k) => done[k]).length / all.length;
-      const pace = Math.min(1, (shown + Math.min(1, (now - since) / HOLD)) / READY);
-      percent += (Math.min(late ? 1 : real, pace) - percent) * 0.12;
-      if (pace === 1 && (late || real === 1) && percent > 0.985) percent = 1;
-      if (count.current) count.current.textContent = `${Math.round(percent * 100)}%`;
-      bar.current?.style.setProperty("--welcome-progress", String(percent));
-      bar.current?.setAttribute("aria-valuenow", String(Math.round(percent * 100)));
-      if (now - since > HOLD && (late || ACTS[shown].needs.every((k) => done[k]))) {
-        if (shown < READY - 1) {
-          shown++;
-          since = now;
-          setAct(shown);
-        } else if (percent === 1) {
-          root.dataset.welcome = "ready";
-          setAct(READY);
-          wait();
-          return;
-        }
-      }
       frame = requestAnimationFrame(tick);
+      const late = now - runtime.started > WELCOME_TIMEOUT;
+      if (opened.length === TOTAL) {
+        if (now - since < REST) return;
+        cancelAnimationFrame(frame);
+        root.dataset.welcome = "ready";
+        setReady(true);
+        wait();
+        return;
+      }
+      if (now - since < GAP) return;
+      // whichever part has arrived opens next, so the order is the real order of arrival
+      const next = LETTERS.findIndex((l, i) => !opened.includes(i) && (late || l.needs.every((k) => done[k])));
+      if (next < 0) return;
+      since = now;
+      opened.push(next);
+      setOpen([...opened]);
     };
     frame = requestAnimationFrame(tick);
     window.addEventListener("keydown", onKey);
@@ -135,31 +176,34 @@ export function Welcome() {
 
   const theme = (day: boolean) => (e: React.MouseEvent) => changeTheme(day, { x: e.clientX || window.innerWidth / 2, y: e.clientY || window.innerHeight / 2 });
 
+  const last = open?.length ? LETTERS[open[open.length - 1]].line : "Opening the studio";
+
   return (
     <div ref={overlay} className="vl-welcome" role="dialog" aria-modal="true" aria-label="Welcome to VandLabs" tabIndex={-1}>
-      <div className="vl-welcome-field" aria-hidden>
-        {act >= 0 ? <MorphField dense shape={ACTS[act]?.shape ?? "mark"} label="" /> : null}
+      <div className="vl-word" aria-hidden>
+        {LETTERS.map((l, i) => (
+          <Fragment key={i}>
+          {i === 4 ? <br /> : null}
+          <span className="vl-letter" data-lit={open?.includes(i) ? "" : undefined} style={{ ["--i" as string]: i }}>
+            {l.letter}
+            {/* the picture is only asked for once it is known to be here */}
+            <span className="vl-window" style={open?.includes(i) ? { backgroundImage: `url(${l.image})` } : undefined}>{l.letter}</span>
+            <span className="vl-solid">{l.letter}</span>
+          </span>
+          </Fragment>
+        ))}
       </div>
       <div className="vl-welcome-foot">
-        <div className="vl-welcome-words" aria-live="polite">
-          {[...ACTS, { word: "VandLabs", line: "Ready when you are." }].map((a, i) => (
-            <div key={a.word} data-on={i === Math.max(0, act) ? "" : undefined} data-next={i > Math.max(0, act) ? "" : undefined}>
-              <p className="vl-welcome-word">{a.word}</p>
-              <p className="vl-welcome-line">{a.line}</p>
-            </div>
-          ))}
-        </div>
-        <p ref={count} className="vl-welcome-count" aria-hidden>0%</p>
+        <p key={ready ? READY : last} className="vl-welcome-line" aria-live="polite">{ready ? READY : last}</p>
         <div className="vl-welcome-choices">
           <div className="vl-welcome-theme" role="group" aria-label="Theme">
             <button type="button" aria-pressed={!light} onClick={theme(false)}>Night</button>
             <button type="button" aria-pressed={light} onClick={theme(true)}>Day</button>
           </div>
-          <button type="button" className="vl-welcome-quiet" onClick={() => enter.current()}>Enter quietly</button>
-          <button type="button" data-sound className="btn btn-primary vl-welcome-enter" onClick={() => { void play(); enter.current(); }}>Enter with music</button>
+          <button type="button" className="btn btn-primary vl-welcome-enter" onClick={() => enter.current()}>Enter</button>
         </div>
       </div>
-      <div ref={bar} className="vl-welcome-track" role="progressbar" aria-label="Loading VandLabs" aria-valuemin={0} aria-valuemax={100} aria-valuenow={0}><span /></div>
+      <div className="sr-only" role="progressbar" aria-label="Loading VandLabs" aria-valuemin={0} aria-valuemax={TOTAL} aria-valuenow={open?.length ?? 0} />
     </div>
   );
 }

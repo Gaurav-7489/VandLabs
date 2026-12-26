@@ -1,0 +1,96 @@
+/* The way past any scene (components/home/Guide.tsx). */
+.guide {
+  position: fixed;
+  right: max(0.65rem, calc((4.5vw - 2.75rem) / 2));
+  bottom: 1.1rem;
+  z-index: 40;
+  display: flex;
+  height: 2.75rem;
+  align-items: center;
+  background: var(--color-fg);
+  color: var(--color-ink);
+  font-size: 0.9375rem;
+  font-weight: 500;
+  letter-spacing: -0.015em;
+  opacity: 0;
+  visibility: hidden;
+  translate: 0 0.75rem;
+  transition:
+    opacity 0.35s var(--ease-out),
+    translate 0.5s var(--ease-out),
+    background-color 0.3s,
+    color 0.3s,
+    visibility 0s 0.5s;
+}
+.guide[data-shown] {
+  opacity: 1;
+  visibility: visible;
+  translate: 0 0;
+  transition-delay: 0s;
+}
+/* over a film that is dark in either theme */
+.guide[data-night] {
+  background: #eef0f3;
+  color: #0b0c0f;
+}
+.guide svg {
+  width: 2.75rem;
+  flex: none;
+  padding: 0.9rem;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.6;
+  transition: translate 0.35s var(--ease-out);
+}
+.guide:hover svg {
+  translate: 0 0.15rem;
+}
+.words {
+  display: grid;
+  grid-template-columns: 0fr;
+  white-space: nowrap;
+  transition: grid-template-columns 0.55s var(--ease-out);
+}
+.words > span {
+  overflow: hidden;
+}
+.words > span::before {
+  content: "";
+  display: inline-block;
+  width: 1.1rem;
+}
+.guide:is([data-held], :focus-visible) .words {
+  grid-template-columns: 1fr;
+}
+@media (hover: hover) {
+  .guide:hover .words {
+    grid-template-columns: 1fr;
+  }
+}
+/* on a phone the margin is too narrow to wait in, so it only appears inside the held scenes */
+@media (max-width: 1023px) {
+  .guide:not([data-held]) {
+    opacity: 0;
+    visibility: hidden;
+  }
+}
+.veil {
+  position: fixed;
+  inset: 0;
+  z-index: 39;
+  background: var(--color-ink);
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.42s var(--ease-out);
+}
+.veil[data-on] {
+  opacity: 1;
+  transition-duration: 0.24s;
+}
+@media (prefers-reduced-motion: reduce) {
+  .guide,
+  .guide *,
+  .veil {
+    transition: none;
+  }
+}

@@ -6,6 +6,7 @@ import { motion, useMotionValue, useScroll, useSpring, useTransform } from "moti
 import { useRef, type PointerEvent } from "react";
 import { EASE } from "@/components/motion";
 import { usePointer, useSceneGate } from "@/components/three/gate";
+import { useIsLight } from "@/lib/hooks";
 
 const StudioScene = dynamic(() => import("@/components/three/StudioScene"), { ssr: false });
 
@@ -77,7 +78,8 @@ export function DivisionHeroVisual({ division }: { division: Division }) {
   // Studio is a live 3D scene; the still render stands in until WebGL is confirmed, or without it.
   const [gateRef, gate] = useSceneGate<HTMLDivElement>("0px");
   const pointer = usePointer();
-  const live3d = division === "studio" && gate.mount;
+  const light = useIsLight();
+  const live3d = division === "studio" && gate.mount && !light;
   const { scrollYProgress } = useScroll({ target: frame, offset: ["start start", "end start"] });
   const drift = useTransform(scrollYProgress, [0, 1], [0, 24]);
 
@@ -106,10 +108,13 @@ export function DivisionHeroVisual({ division }: { division: Division }) {
         frame.current = el;
         gateRef.current = el;
       }}
-      className="[perspective:1200px]"
+      className="dv-room [perspective:1200px]"
       onPointerMove={onMove}
       onPointerLeave={onLeave}
     >
+      <motion.div style={{ rotateX, rotateY }} className="dv-day relative aspect-[4/3] lg:-mr-[4vw]">
+        <Image src={art.src.replace(".webp", "-day.webp")} alt={art.alt} fill sizes="(min-width: 1024px) 50vw, 100vw" className="object-cover" />
+      </motion.div>
       <motion.div
         style={{ rotateX, rotateY }}
         className={`dv-frame dv-${division} relative aspect-[4/3] overflow-hidden bg-[#020203] lg:-mr-[4vw]`}

@@ -1,15 +1,38 @@
-/* Captions of the globe flight (components/home/GlobeFlight.tsx). Scoped to this module.
-   Both captions share one place on the page grid and one type style, so the words change while
-   the typography stays put. data-caption on the root says which is showing: none, sky or globe. */
+/* The flight from the city to the Earth (components/home/GlobeFlight.tsx). Scoped to this module.
+   data-caption on the captions says what is showing: none, or the city's (sky). */
+
+.screen {
+  background: #0b0c0f;
+}
+/* The day version (html.light) is its own film: a pale city, a clear sky, the Earth in full daylight. */
+.sky {
+  color: #fff;
+}
+:global(html.light) .screen {
+  background: #dfebff;
+}
+:global(html.light) .sky {
+  color: #0c1230;
+}
+:global(html.light) .shade {
+  background: radial-gradient(120% 95% at 0% 100%, rgb(232 240 255 / 0.94), rgb(232 240 255 / 0.8) 30%, rgb(232 240 255 / 0.3) 58%, transparent 82%);
+}
+:global(html.light) .vignette {
+  display: none;
+}
+/* no WebGL: the still map, in paper colours */
+:global(html.light .map-poster) {
+  filter: invert(1) hue-rotate(180deg);
+}
 
 /* the pinned screen plus what it takes to scroll through it. Long enough
    for each scene to be watched, not just passed */
 .track {
-  height: 720svh;
+  height: 660svh;
 }
 @media (max-width: 767px) {
   .track {
-    height: 560svh;
+    height: 540svh;
   }
 }
 @media (prefers-reduced-motion: reduce) {
@@ -48,20 +71,14 @@
   transition: opacity 0.3s var(--ease-out);
 }
 
-.captions[data-caption="sky"] .sky .line > span,
-.captions[data-caption="globe"] .globe .line > span {
+.captions[data-caption="sky"] .sky .line > span {
   transform: none;
   transition-duration: 0.85s;
 }
-.captions[data-caption="sky"] .sky .line + .line > span,
-.captions[data-caption="globe"] .globe .line + .line > span {
+.captions[data-caption="sky"] .sky .line + .line > span {
   transition-delay: 0.09s;
 }
-.captions[data-caption="globe"] .sky .line > span {
-  transform: translate3d(0, -114%, 0);
-}
-.captions[data-caption="sky"] .sky .fade,
-.captions[data-caption="globe"] .globe .fade {
+.captions[data-caption="sky"] .sky .fade {
   opacity: 1;
   transition-duration: 0.7s;
   transition-delay: 0.25s;
@@ -78,6 +95,7 @@
 /* The city is bright: an eased shade from the lower left carries the caption, then lifts in space,
    where the globe needs none. */
 .shade {
+  opacity: var(--flight-sky, 0);
   background: radial-gradient(
     120% 95% at 0% 100%,
     rgb(4 8 20 / 0.78) 0%,
@@ -87,32 +105,4 @@
     rgb(4 8 20 / 0.05) 82%,
     transparent 100%
   );
-  opacity: var(--flight-sky, 0);
-}
-
-/* Day theme only: space, high atmosphere, horizon, morning. */
-.daybreak {
-  display: none;
-}
-:global(html.light) .daybreak {
-  display: block;
-  height: 95svh;
-  margin-bottom: -1px;
-  background: linear-gradient(
-    in oklab,
-    #000 0%,
-    #02040b 10%,
-    #071334 24%,
-    #123079 40%,
-    #2f63cf 55%,
-    #7ba5ee 69%,
-    #bcd3f8 81%,
-    #e7effd 91%,
-    #fff 100%
-  );
-}
-@media (prefers-reduced-motion: reduce) {
-  :global(html.light) .daybreak {
-    height: 40svh;
-  }
 }

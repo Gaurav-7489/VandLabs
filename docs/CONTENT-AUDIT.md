@@ -52,3 +52,17 @@ in the workspace are unrelated templates (a real-estate template, and a portfoli
    direction follows the written brief.
 9. **Legal pages.** `/privacy` and `/terms` are reasonable starting points, not legal advice. Have them
    reviewed.
+
+## Projects on the Work page
+
+The `projects` list in `lib/content.ts` was written from each project's own public repository. The pictures in
+`public/images/projects` are captures of that code running locally, or screenshots kept in the repository. Records
+on screen are sample data. Each entry's `state` says what it is: redesign, preview, demo, template, college project.
+
+- **Confirm permission** to name and show SCK Aviation, Mypharma Laboratories, Asian Automobiles, Best Education
+  Abroad, Loading Systems, Aiswarya Food Products and Deventure (EasyWork) before this goes live. The repositories
+  do not say whether each one was commissioned, so the page does not call them clients.
+- **Confirm the college projects** (AI HR, SkillBridge AI, AI Study Planner, TalkWise) may be shown.
+- **Live links** come from the repositories' homepage fields and were not opened.
+- **Left out:** forks, private repositories, personal pages and portfolios, starter templates with no work in them,
+  internship exercises, and earlier versions of projects already shown.

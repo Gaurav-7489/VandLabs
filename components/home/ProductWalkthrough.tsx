@@ -48,7 +48,7 @@ export function ProductWalkthrough() {
   const [left, top, width, height] = STEPS[step].focus;
 
   return (
-    <section ref={ref} data-theme="night" data-scene="data" data-ambient="0.4" aria-labelledby={`${base}-title`} className="overflow-hidden py-24 md:py-36">
+    <section ref={ref} data-theme="night" data-scene="data" data-ambient="0.4" data-stop="product" aria-labelledby={`${base}-title`} className="overflow-hidden py-24 md:py-36">
       <div className="container-x">
         <div className="grid gap-6 lg:grid-cols-12">
           <SplitHeading as="h2" id={`${base}-title`} className="t-section lg:col-span-8" text="Intelligence built for real operations." />
@@ -56,7 +56,7 @@ export function ProductWalkthrough() {
         </div>
       </div>
 
-      <div className={`theme-dark ${styles.stage}`}>
+      <div className={`${styles.stage}`}>
         <Image src="/images/automotive/cinema.webp" alt="" fill loading="eager" sizes="100vw" className={styles.scenery} data-zoom />
         <div className={styles.dusk} aria-hidden />
         <div className={`container-x ${styles.layout}`}>
@@ -93,13 +93,13 @@ export function ProductWalkthrough() {
                     aria-current={i === step ? "step" : undefined}
                     aria-controls={`${base}-screen`}
                     onClick={() => { setAuto(false); setStep(i); }}
-                    className={`block w-full py-2.5 text-left transition-colors duration-200 ${i === step ? "text-white" : "text-white/60 hover:text-white"}`}
+                    className={`block w-full py-2.5 text-left transition-colors duration-200 ${i === step ? "text-fg" : "text-soft hover:text-fg"}`}
                   >
                     <span className="block text-[clamp(1.25rem,1rem+0.7vw,1.625rem)] font-[560] leading-tight tracking-[-0.035em]">{s.k}</span>
                     <AnimatePresence initial={false}>
                       {i === step && (
                         <motion.span key="body" className="block overflow-hidden" initial={reduced ? false : { height: 0, opacity: 0 }} animate={{ height: "auto", opacity: 1 }} exit={{ height: 0, opacity: 0 }} transition={{ duration: reduced ? 0 : 0.35, ease: EASE }}>
-                          <span className="block max-w-[46ch] pt-1.5 text-[16px] leading-snug text-white/80">{s.title}. {s.body}</span>
+                          <span className="block max-w-[46ch] pt-1.5 text-[16px] leading-snug text-mute">{s.title}. {s.body}</span>
                         </motion.span>
                       )}
                     </AnimatePresence>
@@ -107,10 +107,10 @@ export function ProductWalkthrough() {
                 </li>
               ))}
             </ol>
-            <p className="mt-6 text-[14px] text-white/65">
+            <p className="mt-6 text-[14px] text-mute">
               Actual interface, synthetic test data.
               {!reduced && (
-                <button type="button" onClick={() => setAuto((v) => !v)} className="ml-3 min-h-11 text-white underline underline-offset-4">
+                <button type="button" onClick={() => setAuto((v) => !v)} className="ml-3 min-h-11 text-fg underline underline-offset-4">
                   {auto ? "Pause preview" : "Play preview"}
                 </button>
               )}

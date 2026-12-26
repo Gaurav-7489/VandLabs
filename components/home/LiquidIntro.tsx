@@ -1,10 +1,14 @@
 "use client";
 
 import { useEffect, useRef, type RefObject } from "react";
+import { follow } from "@/lib/follow";
 import styles from "./LiquidIntro.module.css";
 
 // public/images/tunnel/atlas.webp: 24 photographs from the studio's work, 6 × 4 cells of 4:3
 const ATLAS = { src: "/images/tunnel/atlas.webp", cols: 6, rows: 4 };
+// the same layout for Intelligence: its product's own screens (test data) and renders of its disciplines
+const MIND = "/images/tunnel/atlas-intelligence.webp";
+const MIND_DAY = "/images/tunnel/atlas-intelligence-day.webp";
 
 const smooth = (a: number, b: number, v: number) => {
   const t = Math.min(1, Math.max(0, (v - a) / (b - a)));
@@ -14,7 +18,7 @@ const smooth = (a: number, b: number, v: number) => {
 // seconds for the wordmark to rise out of the liquid, once, as the page opens
 const RISE = 2.1;
 // where, in the 0–1 intro progress, the words turn to Studio, to Intelligence, and leave
-const STAGES = [0.17, 0.5, 0.9];
+const STAGES = [0.12, 0.42, 0.92];
 
 /** How Intelligence works on a business, as five steps. An approach, not a project or a result. */
 export const APPROACH = [
@@ -33,7 +37,8 @@ void main() { gl_Position = vec4(aPos, 0.0, 1.0); }`;
  * One surface, three states. A deep blue liquid (a warped height field, lit like water). Out of it, on
  * the right of the screen, rise plates carrying the studio's work: still under the surface at first, so
  * the liquid bends them. Then each plate is re-drawn as points of light, the points thin out, and what
- * is left links up into a network, through which the camera leaves for the sky of the globe flight.
+ * is left links up into a network. Out of the network, points gather again into Intelligence's own
+ * pictures, linked to one another; they scatter as the camera leaves through them for the city.
  */
 const FRAG = `#version 300 es
 precision highp float;
@@ -44,12 +49,15 @@ uniform float uRise;     // 0..1 the wordmark surfacing
 uniform float uWord;     // the shader's own wordmark, until the page's text takes over
 uniform float uForm;     // 0..1 liquid to composition
 uniform float uData;     // 0..1 composition to network
+uniform float uMind;     // 0..1 network to Intelligence's pictures
 uniform float uExit;     // 0..1 through the network
 uniform float uReady;
+uniform float uLight;    // 1 for the day version: pale water, ink instead of light
 uniform vec2 uCentre;    // where the composition sits
 uniform float uSpan;     // how far it reaches
 uniform sampler2D uText;
 uniform sampler2D uAtlas;
+uniform sampler2D uMinds;
 out vec4 outColor;
 
 float hash(vec2 p) { p = fract(p * vec2(123.34, 456.21)); p += dot(p, p + 45.32); return fract(p.x * p.y); }
@@ -88,9 +96,60 @@ const float WEB = 0.215;
 // where a network node rests; it drifts a little
 vec2 node(vec2 id) { return (id + 0.5 + (hash2(id + 3.0) - 0.5) * 0.8 + 0.05 * sin(uTime * 0.4 + 6.28 * hash2(id))) * WEB; }
 
-vec3 atlas(float idx, vec2 uv) {
+vec3 atlas(sampler2D tex, float idx, vec2 uv) {
   vec2 cell = vec2(mod(idx, ${ATLAS.cols}.0), floor(idx / ${ATLAS.cols}.0));
-  return textureLod(uAtlas, (cell + clamp(vec2(uv.x, 1.0 - uv.y), 0.006, 0.994)) / vec2(${ATLAS.cols}.0, ${ATLAS.rows}.0), 0.6).rgb;
+  return textureLod(tex, (cell + clamp(vec2(uv.x, 1.0 - uv.y), 0.006, 0.994)) / vec2(${ATLAS.cols}.0, ${ATLAS.rows}.0), 0.0).rgb;
+}
+
+/* A loose wall of pictures. scatter 0..1 re-draws them as points, gone 0..1 thins the points out.
+   Returns the colour, and in w how much of what is behind it covers. */
+vec4 plates(sampler2D tex, vec2 r, float seed, float form, float scatter, float gone, vec2 clear, vec3 behind, out float glow) {
+  float px = 1.0 / min(uRes.x, uRes.y);
+  vec2 base = floor(r / PLATE);
+  float top = -1.0;
+  vec3 plate = vec3(0.0);
+  float cover = 0.0;
+  glow = 0.0;
+  for (int y = -1; y <= 1; y++) for (int x = -1; x <= 1; x++) {
+    vec2 id = base + vec2(x, y);
+    vec2 rnd = hash2(id + seed);
+    vec2 mid = (id + 0.5) * PLATE;
+    float inReach = 1.0 - smoothstep(uSpan * 0.72, uSpan, length(mid * vec2(0.8, 1.0)));
+    if (inReach <= 0.0) continue;
+    mid += (rnd - 0.5) * 0.12 + uPointer.xy * (rnd.x - 0.3) * 0.05;
+    float arrive = smoothstep(rnd.y * 0.45, 0.55 + rnd.y * 0.45, form) * inReach;
+    vec2 half_ = vec2(4.0, 3.0) * mix(0.036, 0.074, rnd.x) * mix(0.82, 1.0, arrive);
+    // no picture comes up behind the words
+    arrive *= 1.0 - step(mid.x - half_.x, clear.x) * step(mid.y - half_.y, clear.y);
+    vec2 d = abs(r - mid) - half_;
+    float inside = (1.0 - smoothstep(-px, px, max(d.x, d.y))) * arrive;
+    if (inside > 0.0 && rnd.x > top) {
+      top = rnd.x;
+      vec2 uv = (r - mid) / (2.0 * half_) + 0.5;
+      float idx = floor(hash(id + seed - 7.0) * 20.0);
+      vec3 photo = atlas(tex, idx, uv) * uReady;
+      // the same picture as points: each dot is as large as its patch of the photograph is bright
+      float cell = 0.0135;
+      vec2 at = (floor(r / cell) + 0.5) * cell;
+      vec3 patch_ = atlas(tex, idx, (at - mid) / (2.0 * half_) + 0.5) * uReady;
+      float luma = dot(patch_, vec3(0.2126, 0.7152, 0.0722));
+      float keep = step(gone * 1.05, hash(floor(r / cell) + id));
+      float dot_ = (1.0 - smoothstep(-px, px, length(r - at) - cell * 0.62 * sqrt(luma))) * keep;
+      vec3 points = mix(vec3(0.16, 0.38, 1.0), vec3(0.78, 0.88, 1.0), luma) * dot_;
+      if (uLight > 0.5) {
+        // ink on paper: the darker the patch, the larger its dot
+        dot_ = (1.0 - smoothstep(-px, px, length(r - at) - cell * 0.66 * sqrt(1.0 - luma * 0.85))) * keep;
+        points = mix(behind, mix(vec3(0.03, 0.13, 0.62), vec3(0.20, 0.45, 1.0), luma), dot_);
+      }
+      // by day a hairline keeps a white screen from dissolving into pale water
+      photo = mix(photo, vec3(0.45, 0.55, 0.75), uLight * 0.5 * smoothstep(-2.5 * px, -1.0 * px, max(d.x, d.y)));
+      plate = mix(photo * mix(0.86, 1.0, uLight), points, scatter);
+      cover = inside * mix(1.0, 0.75 * (1.0 - gone), scatter);
+      if (uLight > 0.5) cover = inside * mix(1.0, 1.0 - gone, scatter * scatter);
+      glow = dot_ * scatter * inside * (1.0 - uLight);
+    }
+  }
+  return vec4(plate, cover);
 }
 
 void main() {
@@ -112,54 +171,31 @@ void main() {
   col += vec3(0.10, 0.28, 0.80) * slope * 0.55;
   col += vec3(0.52, 0.72, 1.0) * spec * 0.34;
   col *= mix(1.0, 0.34, smoothstep(0.45, 1.25, length(p * vec2(0.72, 1.0))));
+  if (uLight > 0.5) {
+    col = mix(vec3(0.42, 0.61, 1.0), vec3(0.90, 0.945, 1.0), smoothstep(0.30, 0.98, diffuse));
+    col = mix(col, vec3(0.10, 0.34, 0.95), smoothstep(0.50, 0.95, h) * (1.0 - diffuse) * 1.0);
+    col += vec3(1.0) * spec * 0.35;
+    col = mix(col, vec3(0.875, 0.922, 1.0), clamp(smoothstep(0.35, 1.15, length(p * vec2(0.72, 1.0))) * 0.45 + 0.34 * uForm + 0.26 * uData, 0.0, 1.0));
+  } else
   // the water goes still and dark as the work takes the stage
   col *= 1.0 - 0.52 * uForm - 0.26 * uData;
 
   /* ---- Studio: plates of work rising through the surface ---- */
   vec2 q = p * mix(1.0, 0.34, uExit * uExit) - uCentre;
+  float asp = uRes.x / uRes.y;
+  float wide = step(1.1, asp);
   float glow = 0.0;
-  if (uForm > 0.001) {
+  if (uForm > 0.001 && uData < 0.999) {
     float under = 1.0 - smoothstep(0.35, 1.0, uForm);
-    vec2 r = q + n.xy * (0.02 + 0.20 * under);
-    vec2 base = floor(r / PLATE);
-    float top = -1.0;
-    vec3 plate = vec3(0.0);
-    float cover = 0.0;
-    float scatter = smoothstep(0.0, 0.55, uData);
-    float gone = smoothstep(0.35, 0.95, uData);
-    for (int y = -1; y <= 1; y++) for (int x = -1; x <= 1; x++) {
-      vec2 id = base + vec2(x, y);
-      vec2 rnd = hash2(id + 11.0);
-      vec2 mid = (id + 0.5) * PLATE;
-      float inReach = 1.0 - smoothstep(uSpan * 0.72, uSpan, length(mid * vec2(0.8, 1.0)));
-      if (inReach <= 0.0) continue;
-      mid += (rnd - 0.5) * 0.12 + uPointer.xy * (rnd.x - 0.3) * 0.05;
-      float arrive = smoothstep(rnd.y * 0.45, 0.55 + rnd.y * 0.45, uForm) * inReach;
-      vec2 half_ = vec2(4.0, 3.0) * mix(0.036, 0.074, rnd.x) * mix(0.82, 1.0, arrive);
-      vec2 d = abs(r - mid) - half_;
-      float inside = (1.0 - smoothstep(-px, px, max(d.x, d.y))) * arrive;
-      if (inside > 0.0 && rnd.x > top) {
-        top = rnd.x;
-        vec2 uv = (r - mid) / (2.0 * half_) + 0.5;
-        float idx = floor(hash(id + 4.0) * 20.0);
-        vec3 photo = atlas(idx, uv) * uReady;
-        // the same picture as points: each dot is as large as its patch of the photograph is bright
-        float cell = 0.0135;
-        vec2 at = (floor(r / cell) + 0.5) * cell;
-        vec3 patch_ = atlas(idx, (at - mid) / (2.0 * half_) + 0.5) * uReady;
-        float luma = dot(patch_, vec3(0.2126, 0.7152, 0.0722));
-        float keep = step(gone * 1.05, hash(floor(r / cell) + id));
-        float dot_ = (1.0 - smoothstep(-px, px, length(r - at) - cell * 0.62 * sqrt(luma))) * keep;
-        vec3 points = mix(vec3(0.16, 0.38, 1.0), vec3(0.78, 0.88, 1.0), luma) * dot_;
-        plate = mix(photo * 0.86, points, scatter);
-        cover = inside * mix(1.0, 0.75 * (1.0 - gone), scatter);
-        glow = dot_ * scatter * inside;
-      }
-    }
+    // the same wall in both themes. At night it falls into the dark behind the words; by day it goes
+    // to ink points there, and the points give way to the water
+    vec2 off = (p - vec2(-0.5 * asp, -0.40)) / vec2(0.44 * max(asp, 0.9), 0.36);
+    float words = uLight * wide * (1.0 - smoothstep(0.62, 1.08, length(off)));
+    vec4 work = plates(uAtlas, q + n.xy * (0.02 + 0.20 * under), 11.0, uForm, max(smoothstep(0.0, 0.55, uData), smoothstep(0.0, 0.45, words)), max(smoothstep(0.35, 0.95, uData), smoothstep(0.25, 0.95, words)), vec2(-9.0), col, glow);
     // the surface still catches light over a plate that has not quite come up
-    plate += vec3(0.45, 0.66, 1.0) * spec * under * 0.6;
-    col = mix(col, plate, cover);
-    col += vec3(0.16, 0.36, 1.0) * glow * 0.5 * (1.0 - cover);
+    work.rgb += vec3(0.45, 0.66, 1.0) * spec * under * 0.6;
+    col = mix(col, work.rgb, work.a);
+    col += vec3(0.16, 0.36, 1.0) * glow * 0.5 * (1.0 - work.a);
   }
 
   /* ---- Intelligence: what is left links up ---- */
@@ -188,7 +224,21 @@ void main() {
       }
     }
     vec3 light = vec3(0.20, 0.42, 1.0) * lines * 0.42 + vec3(0.72, 0.84, 1.0) * nodes + vec3(0.62, 0.80, 1.0) * pulses * 0.95;
-    col += light * reach * web;
+    if (uLight > 0.5) {
+      col = mix(col, vec3(0.12, 0.34, 0.95), clamp(lines * 0.7 * reach * web, 0.0, 1.0));
+      col = mix(col, vec3(0.06, 0.15, 0.52), clamp((nodes + pulses) * reach * web, 0.0, 1.0));
+    } else col += light * reach * web;
+  }
+
+  // out of the network, its pictures: gathered from points, and scattered again on the way out
+  if (uMind > 0.001) {
+    float scatter = max(1.0 - smoothstep(0.45, 1.0, uMind), smoothstep(0.0, 0.5, uExit));
+    float gone = max(1.0 - smoothstep(0.0, 0.6, uMind), smoothstep(0.35, 0.95, uExit));
+    vec2 aside = vec2(wide * 0.15, 0.0);
+    vec2 clear = wide > 0.5 ? vec2(-0.19 * asp, 0.26) - aside : vec2(-9.0);
+    vec4 mind = plates(uMinds, q - aside + n.xy * 0.015, 47.0, 1.0, scatter, gone, clear, col, glow);
+    col = mix(col, mind.rgb, mind.a);
+    col += vec3(0.16, 0.36, 1.0) * glow * 0.5 * (1.0 - mind.a);
   }
 
   /* ---- the wordmark ---- */
@@ -199,6 +249,7 @@ void main() {
     float edge = 0.5 * sink;
     float body = mix(m, smoothstep(edge * 0.55, edge * 0.55 + 0.4, m), sink) * smoothstep(0.02, 0.55, uRise);
     vec3 metal = mix(vec3(0.24, 0.46, 1.0) * (0.35 + 1.1 * diffuse) + spec * 0.9, vec3(1.0), smoothstep(0.45, 1.0, uRise));
+    if (uLight > 0.5) metal = mix(vec3(0.16, 0.36, 0.86) * (0.6 + 0.6 * diffuse), vec3(0.078, 0.086, 0.106), smoothstep(0.35, 1.0, uRise));
     col = mix(col, metal, body * uWord);
   }
 
@@ -207,7 +258,7 @@ void main() {
   outColor = vec4(max(col, 0.0), 1.0);
 }`;
 
-const UNIFORMS = ["uRes", "uTime", "uPointer", "uRise", "uWord", "uForm", "uData", "uExit", "uReady", "uCentre", "uSpan", "uText", "uAtlas"] as const;
+const UNIFORMS = ["uRes", "uTime", "uPointer", "uRise", "uWord", "uForm", "uData", "uMind", "uExit", "uReady", "uLight", "uCentre", "uSpan", "uText", "uAtlas", "uMinds"] as const;
 
 function compile(gl: WebGL2RenderingContext, type: number, src: string) {
   const s = gl.createShader(type)!;
@@ -241,6 +292,9 @@ export function LiquidIntro({ progress, active, low, webgl }: { progress: RefObj
 
     let program: WebGLProgram | null = null;
     let atlas: WebGLTexture | null = null;
+    let minds: WebGLTexture | null = null;
+    let dress: (day: boolean) => void = () => {};
+    let dressed: boolean | null = null;
     let text: WebGLTexture | null = null;
     let buffer: WebGLBuffer | null = null;
     let loaded = false;
@@ -264,6 +318,7 @@ export function LiquidIntro({ progress, active, low, webgl }: { progress: RefObj
         for (const name of UNIFORMS) u[name] = gl.getUniformLocation(program, name);
         gl.uniform1i(u.uText, 0);
         gl.uniform1i(u.uAtlas, 1);
+        gl.uniform1i(u.uMinds, 2);
 
         const blank = (unit: number) => {
           const t = gl.createTexture();
@@ -274,20 +329,27 @@ export function LiquidIntro({ progress, active, low, webgl }: { progress: RefObj
         };
         text = blank(gl.TEXTURE0);
         atlas = blank(gl.TEXTURE1);
-        const img = new Image();
-        img.decoding = "async";
-        img.onload = () => {
-          if (!atlas) return;
-          gl.activeTexture(gl.TEXTURE1);
-          gl.bindTexture(gl.TEXTURE_2D, atlas);
-          gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGB, gl.RGB, gl.UNSIGNED_BYTE, img);
-          gl.generateMipmap(gl.TEXTURE_2D);
-          gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR_MIPMAP_LINEAR);
-          gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE);
-          gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE);
-          loaded = true;
+        minds = blank(gl.TEXTURE2);
+        const load = (src: string, unit: number, into: () => WebGLTexture | null, then: () => void) => {
+          const img = new Image();
+          img.decoding = "async";
+          img.onload = () => {
+            const t = into();
+            if (!t) return;
+            gl.activeTexture(unit);
+            gl.bindTexture(gl.TEXTURE_2D, t);
+            gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGB, gl.RGB, gl.UNSIGNED_BYTE, img);
+            gl.generateMipmap(gl.TEXTURE_2D);
+            gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR_MIPMAP_LINEAR);
+            gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE);
+            gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE);
+            then();
+          };
+          img.src = src;
         };
-        img.src = ATLAS.src;
+        load(ATLAS.src, gl.TEXTURE1, () => atlas, () => { loaded = true; });
+        // Intelligence's pictures come in a night and a day set
+        dress = (day) => load(day ? MIND_DAY : MIND, gl!.TEXTURE2, () => minds, () => {});
       } catch {
         program = null;
       }
@@ -356,6 +418,15 @@ export function LiquidIntro({ progress, active, low, webgl }: { progress: RefObj
     };
     window.addEventListener("pointermove", onMove, { passive: true });
 
+    // the welcome's letters have just become this wordmark: it is simply there, and the water feels it
+    const onLanded = () => {
+      played.current = RISE;
+      root.current?.setAttribute("data-landed", "");
+      root.current?.setAttribute("data-settled", "");
+      pointer.stir = 1;
+    };
+    window.addEventListener("vl:landed", onLanded);
+
     let raf = 0;
     let stage = -1;
     let eased = progress.current ?? 0;
@@ -371,9 +442,10 @@ export function LiquidIntro({ progress, active, low, webgl }: { progress: RefObj
       prev = now;
       const raw = progress.current ?? 0;
       // the picture follows the scroll with a little weight, so wheel steps glide instead of jump
-      eased += (raw - eased) * (1 - Math.exp(-dt * 4.5));
+      eased = follow(eased, raw, dt, 3.6, 0.3);
 
-      const next = STAGES.filter((s) => raw >= s).length;
+      // the words keep to the picture, not to the wheel
+      const next = STAGES.filter((s) => eased >= s).length;
       if (next !== stage) {
         stage = next;
         root.current?.setAttribute("data-stage", String(next));
@@ -382,7 +454,7 @@ export function LiquidIntro({ progress, active, low, webgl }: { progress: RefObj
       }
 
       // wait behind the first-visit welcome; a visitor who has already scrolled on skips the rise
-      if (played.current < RISE && html.dataset.welcome !== "loading" && html.dataset.welcome !== "ready") {
+      if (played.current < RISE && !html.dataset.welcome) {
         played.current = next > 0 ? RISE : played.current + real;
         if (played.current >= RISE || !program) {
           played.current = RISE;
@@ -392,7 +464,7 @@ export function LiquidIntro({ progress, active, low, webgl }: { progress: RefObj
 
       // the fade follows the scroll itself, so a jump past the intro never leaves it hanging over the
       // globe; once gone it is not drawn at all
-      const gone = smooth(0.88, 1, Math.max(eased, raw));
+      const gone = smooth(0.91, 1, Math.max(eased, raw));
       if (root.current) {
         root.current.style.setProperty("--gone", gone.toFixed(3));
         root.current.style.visibility = gone >= 1 ? "hidden" : "visible";
@@ -424,11 +496,18 @@ export function LiquidIntro({ progress, active, low, webgl }: { progress: RefObj
       gl.uniform1f(u.uTime, (now - start) / 1000 + 20);
       gl.uniform3f(u.uPointer, pointer.ex, pointer.ey, pointer.stir);
       gl.uniform1f(u.uRise, 1 - Math.pow(1 - k, 2.4));
-      gl.uniform1f(u.uWord, k < 1 ? 1 : 0);
-      gl.uniform1f(u.uForm, smooth(0.05, 0.3, eased));
-      gl.uniform1f(u.uData, smooth(0.41, 0.63, eased));
-      gl.uniform1f(u.uExit, smooth(0.82, 1, eased));
+      gl.uniform1f(u.uWord, k < 1 && !html.dataset.welcome ? 1 : 0);
+      gl.uniform1f(u.uForm, smooth(0.04, 0.22, eased));
+      gl.uniform1f(u.uData, smooth(0.33, 0.5, eased));
+      gl.uniform1f(u.uMind, smooth(0.45, 0.61, eased));
+      gl.uniform1f(u.uExit, smooth(0.86, 1, eased));
       gl.uniform1f(u.uReady, ready);
+      const day = html.classList.contains("light");
+      if (day !== dressed) {
+        dressed = day;
+        dress(day);
+      }
+      gl.uniform1f(u.uLight, day ? 1 : 0);
       gl.uniform2f(u.uCentre, tall ? 0.05 : (el.width / el.height) * 0.24, tall ? 0.34 : 0.03);
       gl.uniform1f(u.uSpan, tall ? 0.7 : 0.82);
       gl.drawArrays(gl.TRIANGLES, 0, 3);
@@ -439,23 +518,25 @@ export function LiquidIntro({ progress, active, low, webgl }: { progress: RefObj
       cancelAnimationFrame(raf);
       observer.disconnect();
       window.removeEventListener("pointermove", onMove);
+      window.removeEventListener("vl:landed", onLanded);
       delete html.dataset.wordmark;
       if (gl) {
         gl.deleteTexture(atlas);
+        gl.deleteTexture(minds);
         gl.deleteTexture(text);
         gl.deleteBuffer(buffer);
         gl.deleteProgram(program);
       }
-      atlas = text = null;
+      atlas = minds = text = null;
     };
   }, [active, low, progress]);
 
   return (
-    <div ref={root} data-stage="0" className={`${styles.root} pointer-events-none absolute inset-0 z-[3] overflow-hidden text-white`} aria-hidden>
+    <div ref={root} data-stage="0" className={`${styles.root} pointer-events-none absolute inset-0 z-[3] overflow-hidden`} aria-hidden>
       {webgl ? <canvas ref={canvas} className="absolute inset-0 size-full" /> : null}
       <div className={styles.shade} />
       <div className={styles.words}>
-        <span ref={word} className={styles.wordmark}>VandLabs</span>
+        <span ref={word} data-wordmark-text className={styles.wordmark}>VandLabs</span>
         <p className={`t-lead ${styles.opening}`}>Digital experiences and business intelligence.</p>
         <ol className={styles.approach}>
           {APPROACH.map((s, i) => (
