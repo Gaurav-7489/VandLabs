@@ -212,6 +212,27 @@ async function main() {
       await ctx.close();
     }
 
+    console.log("\nWork page");
+    {
+      const ctx = await browser.newContext({ viewport: { width: 1440, height: 900 } });
+      const page = await ctx.newPage();
+      await page.goto(url + "/works#mypharma", { waitUntil: "load" });
+      const sheet = page.getByRole("dialog", { name: "Mypharma Laboratories" });
+      await sheet.waitFor({ state: "visible" });
+      pass("a project link opens its sheet");
+      await page.keyboard.press("Escape");
+      await sheet.waitFor({ state: "hidden" });
+      // the dialog's close event follows a moment after it is hidden
+      await page.waitForFunction(() => window.location.hash === "", null, { timeout: 3000 });
+      pass("Escape closes the sheet and clears the link");
+      await page.getByRole("button", { name: "Lab", exact: true }).click();
+      const rows = page.locator("#everything li");
+      const names = await rows.allInnerTexts();
+      if (names.length && names.some((n) => n.startsWith("SeatLock")) && !names.some((n) => n.startsWith("Mypharma"))) pass("index filters by kind");
+      else fail(`index filter: ${names.length} rows`);
+      await ctx.close();
+    }
+
     console.log("\nContact form");
     {
       const ctx = await browser.newContext({ viewport: { width: 1440, height: 900 } });

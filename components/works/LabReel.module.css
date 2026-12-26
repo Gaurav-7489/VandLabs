@@ -1,0 +1,70 @@
+.reel {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: clamp(2.25rem, 4vw, 4rem);
+  margin-top: clamp(3.5rem, 7vw, 7rem);
+}
+.row ul {
+  display: flex;
+  flex-shrink: 0;
+  gap: clamp(1rem, 2vw, 2rem);
+  width: max-content;
+  padding-inline: clamp(1.25rem, 4.5vw, 5rem);
+}
+/* the middle row starts from its far end and comes back */
+.back {
+  display: flex;
+  justify-content: flex-end;
+}
+.item {
+  display: block;
+  width: min(74vw, 38rem);
+  text-align: left;
+  cursor: pointer;
+}
+.frame {
+  display: block;
+  overflow: hidden;
+  border-radius: 8px;
+  box-shadow: 0 0 0 1px var(--color-line);
+}
+.frame img {
+  display: block;
+  width: 100%;
+  height: auto;
+  transition: scale 0.9s var(--ease-out);
+}
+.item:hover img {
+  scale: 1.03;
+}
+.name {
+  display: block;
+  margin-top: 0.9rem;
+  font-size: clamp(1.15rem, 1rem + 0.5vw, 1.5rem);
+  font-weight: 600;
+  letter-spacing: -0.03em;
+}
+.state {
+  color: var(--color-mute);
+  font-size: 15px;
+}
+@media (min-width: 768px) {
+  .item {
+    width: 38vw;
+  }
+}
+@media (hover: none), (prefers-reduced-motion: reduce) {
+  .row {
+    overflow-x: auto;
+    scrollbar-width: none;
+  }
+  .back {
+    display: block;
+  }
+}
+/* on touch the middle row still starts from its far end */
+@media (hover: none) and (prefers-reduced-motion: no-preference) {
+  .back ul {
+    translate: -34% 0;
+  }
+}
