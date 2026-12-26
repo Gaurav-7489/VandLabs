@@ -1,0 +1,34 @@
+/* What this visit really took (Measured.tsx). */
+.measured {
+  padding-block: clamp(4rem, 8vw, 8rem);
+}
+.facts {
+  display: grid;
+  gap: 3rem clamp(2rem, 5vw, 6rem);
+  margin-top: clamp(3rem, 6vw, 6rem);
+}
+@media (min-width: 800px) {
+  .facts {
+    grid-template-columns: repeat(3, 1fr);
+  }
+}
+.facts > div {
+  display: flex;
+  flex-direction: column;
+}
+.facts dd {
+  font-size: clamp(5rem, 2rem + 11vw, 13rem);
+  font-weight: 600;
+  line-height: 0.82;
+  letter-spacing: -0.07em;
+}
+.facts dd span {
+  margin-left: 0.12em;
+  font-size: 0.19em;
+  letter-spacing: -0.04em;
+  color: var(--color-accent);
+}
+.facts dt {
+  max-width: 20ch;
+  margin-top: 1.5rem;
+}

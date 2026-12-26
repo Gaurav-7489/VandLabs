@@ -1,0 +1,323 @@
+/* One board, one red card, and what follows from it (Tool.tsx). */
+.try {
+  padding-block: clamp(5rem, 10vw, 10rem);
+}
+.desk {
+  margin-top: clamp(2.5rem, 5vw, 5rem);
+}
+
+/* a card is sized by its own width */
+.card {
+  container-type: inline-size;
+}
+.face {
+  display: flex;
+  flex-direction: column;
+  height: 58cqw;
+  padding: 7cqw 7.5cqw 6cqw;
+  border-radius: 4.5cqw;
+  background: var(--color-accent);
+  color: var(--color-accent-ink);
+  font-size: 7.4cqw;
+  font-weight: 540;
+  line-height: 1.25;
+  letter-spacing: -0.025em;
+}
+.face b {
+  margin-bottom: auto;
+  font-size: 11cqw;
+  font-weight: 640;
+  line-height: 1.05;
+  letter-spacing: -0.045em;
+}
+.face b,
+.face span {
+  width: fit-content;
+}
+.quiet .face {
+  background: var(--color-ink-3);
+  color: var(--color-mute);
+}
+
+.board {
+  --gap: clamp(0.5rem, 1vw, 1rem);
+  --down: 0;
+  position: relative;
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: var(--gap);
+}
+.column {
+  position: relative;
+  display: grid;
+  align-content: start;
+  gap: var(--gap);
+  padding: var(--gap);
+  border-radius: 1rem;
+  background: var(--color-ink-2);
+  transition: background-color 0.5s;
+}
+.column > button,
+.column > p {
+  display: block;
+  height: 2.75rem;
+  padding: 0.5rem 0.4rem;
+  text-align: left;
+  font-size: clamp(1rem, 0.8rem + 0.55vw, 1.375rem);
+  font-weight: 580;
+  letter-spacing: -0.035em;
+  color: var(--color-mute);
+  transition: color 0.4s;
+}
+.column > button::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  cursor: pointer;
+}
+.column[data-on] > button,
+.column[data-on] > p {
+  color: var(--color-fg);
+}
+.slot {
+  display: block;
+  aspect-ratio: 100 / 58;
+  border: 1.5px dashed var(--color-line-2);
+  border-radius: 0.65rem;
+  transition: border-color 0.4s;
+}
+@media (hover: hover) {
+  .column:hover > button {
+    color: var(--color-fg);
+  }
+  .column:hover .slot {
+    border-color: var(--color-accent);
+  }
+}
+.other {
+  pointer-events: none;
+}
+.red {
+  position: absolute;
+  left: var(--gap);
+  top: calc(var(--gap) * 2 + 2.75rem);
+  width: calc((100% - 3 * var(--gap)) / 4 - 2 * var(--gap));
+  translate: calc(var(--at) * (100% + 3 * var(--gap))) 0;
+  transition: translate 0.9s cubic-bezier(0.3, 1.25, 0.4, 1);
+  filter: drop-shadow(0 14px 18px rgb(0 0 0 / 0.35));
+}
+:global(html.light) .red {
+  filter: drop-shadow(0 14px 18px rgb(24 52 130 / 0.28));
+}
+.try .red {
+  cursor: grab;
+  touch-action: pan-y;
+  user-select: none;
+}
+.board[data-pull] .red {
+  cursor: grabbing;
+  transition-duration: 0s;
+}
+.board[data-pull] .red > * {
+  rotate: 3deg;
+}
+.red > * {
+  transition: rotate 0.4s;
+}
+
+.move {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1.25rem 3rem;
+  padding-block: clamp(1.75rem, 3vw, 2.75rem);
+}
+.move p {
+  flex: 1 1 24rem;
+}
+
+.follow {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: clamp(1.5rem, 3.4vw, 4rem);
+}
+.panel {
+  position: relative;
+  padding-top: 1.25rem;
+  border-top: 1px solid var(--color-line-2);
+}
+/* what has happened is underlined in red from above */
+.panel::before {
+  content: "";
+  position: absolute;
+  inset: -2px 0 auto;
+  height: 3px;
+  background: var(--color-accent);
+  scale: 0 1;
+  transform-origin: 0 50%;
+  transition: scale 0.9s var(--ease-in-out);
+}
+.panel[data-on]::before {
+  scale: 1 1;
+}
+.name {
+  font-size: 1.375rem;
+  font-weight: 580;
+  letter-spacing: -0.035em;
+}
+.panel > p:last-child {
+  font-size: 1.0625rem;
+  line-height: 1.45;
+  color: var(--color-mute);
+}
+.panel > p b {
+  color: var(--color-fg);
+  font-weight: 640;
+  font-variant-numeric: tabular-nums;
+}
+.shelf,
+.invoice,
+.message {
+  height: 8.5rem;
+  margin-block: 1.1rem 1rem;
+}
+.shelf {
+  display: grid;
+  grid-template-columns: repeat(20, 1fr);
+  align-content: center;
+  gap: 3px;
+}
+.shelf i {
+  aspect-ratio: 1;
+  border-radius: 2px;
+  background: var(--color-line-2);
+}
+.shelf i[data-taken] {
+  transition: background-color 0.25s calc(var(--n) * 22ms), scale 0.6s calc(0.5s + var(--n) * 22ms) var(--ease-out), opacity 0.6s calc(0.5s + var(--n) * 22ms);
+}
+.panel[data-on] .shelf i[data-taken] {
+  background: var(--color-accent);
+  scale: 0.45;
+}
+.invoice {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  align-content: space-between;
+  padding: 1rem 1.15rem;
+  border-radius: 6px;
+  background: var(--color-ink-2);
+  font-size: 1.0625rem;
+  letter-spacing: -0.02em;
+}
+.invoice span {
+  grid-column: 1 / -1;
+}
+.invoice b {
+  grid-column: 2;
+  font-size: 2.25rem;
+  font-weight: 640;
+  line-height: 1;
+  letter-spacing: -0.05em;
+}
+.invoice > * {
+  width: fit-content;
+  clip-path: inset(-10% 100% -10% 0);
+  transition: clip-path 0.5s var(--ease-in-out);
+}
+.panel[data-on] .invoice > * {
+  clip-path: inset(-10% -4% -10% 0);
+}
+.panel[data-on] .invoice > :nth-child(2) {
+  transition-delay: 0.35s;
+}
+.panel[data-on] .invoice > :nth-child(3) {
+  transition-delay: 0.7s;
+}
+.message {
+  display: grid;
+  align-content: center;
+}
+.message span {
+  position: relative;
+  max-width: 19rem;
+  padding: 0.8rem 1.1rem 0.9rem;
+  border-radius: 1.25rem 1.25rem 1.25rem 0.3rem;
+  background: var(--color-ink-3);
+  font-size: 1.0625rem;
+  line-height: 1.35;
+  opacity: 0;
+  scale: 0.8;
+  transform-origin: 0 100%;
+  transition: opacity 0.3s, scale 0.6s cubic-bezier(0.3, 1.5, 0.5, 1);
+}
+.panel[data-on] .message span {
+  opacity: 1;
+  scale: 1;
+}
+
+/* on a phone the columns lie under each other and are tapped */
+@media (max-width: 767px) {
+  .board {
+    --down: 1;
+    --gap: 0.5rem;
+    --row: calc((100cqw * 0.52 - 1rem) * 0.58 + 1rem);
+    grid-template-columns: 1fr;
+    grid-auto-rows: 7.25rem;
+  }
+  .column {
+    grid-template-columns: 1fr 11.2rem;
+    align-items: center;
+    align-content: center;
+  }
+  .column > button,
+  .column > p {
+    height: auto;
+    font-size: 1.375rem;
+  }
+  .slot {
+    width: 100%;
+    height: 6.25rem;
+    aspect-ratio: auto;
+  }
+  .other {
+    display: none;
+  }
+  .red {
+    left: auto;
+    right: var(--gap);
+    top: var(--gap);
+    width: 11.2rem;
+    height: 6.25rem;
+    translate: 0 calc(var(--at) * (7.25rem + var(--gap)));
+    pointer-events: none;
+  }
+  .red .face {
+    height: 6.25rem;
+    font-size: 8.6cqw;
+  }
+  .follow {
+    grid-template-columns: 1fr;
+    gap: 2.5rem;
+  }
+  .shelf {
+    height: auto;
+    max-width: 21rem;
+  }
+  .invoice,
+  .message {
+    height: 7rem;
+    max-width: 21rem;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .red,
+  .red > *,
+  .panel::before,
+  .invoice > *,
+  .message span,
+  .shelf i {
+    transition: none !important;
+  }
+}

@@ -1,0 +1,414 @@
+/* One order in five places, then in one (OrderScene.tsx). The things are drawn at a fixed size and scaled by the script. */
+.track {
+  position: relative;
+  height: calc((var(--screens) + 1) * 100svh);
+}
+.stage {
+  position: sticky;
+  top: 0;
+  height: 100svh;
+  min-height: 340px;
+  overflow: hidden;
+  overflow: clip;
+}
+.things {
+  position: absolute;
+  inset: 0;
+}
+.stage:not([data-ready]) .things,
+.stage:not([data-ready]) .tool {
+  visibility: hidden;
+}
+.thread {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+}
+.thread path {
+  fill: none;
+  stroke: var(--color-accent);
+  stroke-width: 3;
+}
+
+/* the things */
+.thing {
+  position: absolute;
+  left: 0;
+  top: 0;
+  background: #fdfdfb;
+  color: #1a1f30;
+  font-size: 19px;
+  line-height: 1.35;
+  letter-spacing: -0.015em;
+  box-shadow: 0 30px 60px -24px rgb(0 0 0 / 0.75), 0 1px 3px rgb(0 0 0 / 0.3);
+  will-change: transform;
+}
+:global(html.light) .thing {
+  box-shadow: 0 30px 60px -24px rgb(24 52 130 / 0.42), 0 1px 3px rgb(24 52 130 / 0.18);
+}
+.thing::after,
+.chat p::after {
+  content: "";
+  position: absolute;
+  inset: -1px;
+  z-index: 2;
+  border-radius: inherit;
+  background: var(--color-ink);
+  opacity: var(--veil, 0);
+}
+.thing.chat::after {
+  content: none;
+}
+.thing b {
+  position: relative;
+  display: inline-block;
+  margin-inline: 0.06em;
+  font-weight: inherit;
+  --m: clamp(0, calc(var(--lit, 0) * 2 - var(--f) * 0.5), 1);
+}
+/* the red marker */
+.thing b::before {
+  content: "";
+  position: absolute;
+  inset: -0.08em -0.17em;
+  border-radius: 0.2em;
+  background: var(--color-accent);
+  transform: scaleX(var(--m));
+  transform-origin: 0 50%;
+}
+.thing b > span {
+  position: relative;
+  display: block;
+  color: color-mix(in srgb, var(--color-accent-ink) calc(var(--m) * 100%), #1a1f30);
+}
+.thing b svg {
+  display: block;
+  height: 48px;
+}
+
+.sheet {
+  width: 460px;
+  border-radius: 8px;
+  overflow: hidden;
+  font-family: var(--font-mono);
+  font-size: 17px;
+  letter-spacing: -0.03em;
+}
+.sheet > p {
+  padding: 11px 16px;
+  background: #dfe5ea;
+  font-family: var(--font-sans);
+  font-size: 15px;
+  font-weight: 560;
+}
+.sheet > div > div {
+  display: grid;
+  grid-template-columns: 44px 1fr 76px 84px;
+  height: 47px;
+  line-height: 46px;
+  border-top: 1px solid #cfd5dc;
+}
+.sheet i,
+.sheet > div span:not(b span) {
+  padding-inline: 12px;
+  border-right: 1px solid #cfd5dc;
+  font-style: normal;
+  white-space: nowrap;
+}
+.sheet i {
+  padding: 0;
+  text-align: center;
+  background: #eef1f4;
+  color: #6b7383;
+  font-size: 14px;
+}
+.sheet b {
+  line-height: 1.35;
+}
+
+.mail {
+  width: 400px;
+  padding: 22px 26px 28px;
+  border-radius: 14px;
+  font-size: 22px;
+}
+.mail p:first-child {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  margin-bottom: 18px;
+  padding-bottom: 16px;
+  border-bottom: 1px solid #dfe3ea;
+  font-size: 17px;
+  font-weight: 580;
+}
+.mail u {
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  border-radius: 50%;
+  background: #1a1f30;
+  color: #fff;
+  font-size: 19px;
+  text-decoration: none;
+}
+.mail small {
+  display: block;
+  font-size: 14px;
+  font-weight: 450;
+  color: #6b7383;
+}
+
+.chat {
+  display: grid;
+  gap: 10px;
+  width: 340px;
+  background: none;
+  box-shadow: none;
+  font-size: 21px;
+}
+:global(html.light) .chat {
+  box-shadow: none;
+}
+.chat p {
+  position: relative;
+  justify-self: start;
+  padding: 16px 20px 18px;
+  border-radius: 22px 22px 22px 5px;
+  background: #fdfdfb;
+  box-shadow: 0 20px 40px -18px rgb(0 0 0 / 0.6);
+}
+.chat p + p {
+  justify-self: end;
+  border-radius: 22px 22px 5px 22px;
+  background: #2b5fdc;
+  color: #fff;
+}
+:global(html.light) .chat p {
+  box-shadow: 0 20px 40px -18px rgb(24 52 130 / 0.45);
+}
+
+.note {
+  display: grid;
+  justify-items: start;
+  align-content: center;
+  gap: 5px;
+  width: 236px;
+  height: 236px;
+  padding: 20px 22px;
+  background: linear-gradient(172deg, #f8e89a, #ffe98a 40%, #fbdf6d);
+  border-radius: 1px 1px 26px 3px / 1px 1px 8px 3px;
+}
+.note b svg {
+  height: 58px;
+}
+.note b:nth-child(1) svg {
+  height: 41px;
+}
+
+.form {
+  width: 290px;
+  padding: 28px 28px 30px;
+  background: #f7f3ea;
+}
+.form h4 {
+  margin-bottom: 18px;
+  font-size: 23px;
+  font-weight: 640;
+  letter-spacing: -0.035em;
+}
+.form p {
+  display: flex;
+  align-items: flex-end;
+  gap: 14px;
+  height: 62px;
+  padding-bottom: 5px;
+  border-bottom: 1.5px solid #c9c2b2;
+}
+.form small {
+  width: 56px;
+  font-size: 14px;
+  color: #746d5e;
+}
+.form b svg {
+  height: 40px;
+}
+.sign {
+  height: 44px;
+  color: #23407f;
+}
+
+.chip {
+  position: absolute;
+  left: 0;
+  top: 0;
+  padding: 0.12em 0.42em 0.16em;
+  border-radius: 0.25em;
+  background: var(--color-accent);
+  color: var(--color-accent-ink);
+  font-size: 22px;
+  font-style: normal;
+  font-weight: 580;
+  letter-spacing: -0.03em;
+  white-space: nowrap;
+  opacity: 0;
+  will-change: transform;
+}
+.record {
+  position: absolute;
+  left: 0;
+  top: 0;
+  opacity: 0;
+  filter: drop-shadow(0 30px 40px rgb(0 0 0 / 0.4));
+  will-change: transform;
+}
+:global(html.light) .record {
+  filter: drop-shadow(0 30px 40px rgb(24 52 130 / 0.32));
+}
+.tool {
+  position: absolute;
+  left: 0;
+  top: 0;
+  width: min(60vw, 66rem);
+  transform-origin: 0 0;
+}
+.tool > :last-child {
+  margin-top: 2.25rem;
+}
+
+/* the words */
+.intro {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+}
+.says {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
+.says > * {
+  position: absolute;
+  left: max(4.5vw, calc((100vw - 1600px) / 2 + 5rem));
+  bottom: 13svh;
+  max-width: 9ch;
+  opacity: 0;
+}
+.says h2 {
+  font-size: clamp(2.625rem, 1rem + 4.2vw, 6rem);
+}
+.says > :last-child {
+  width: min(27vw, 26rem);
+  max-width: none;
+}
+.says > :last-child h2 {
+  font-size: clamp(2.375rem, 1rem + 2.9vw, 4.5rem);
+}
+.times {
+  position: relative;
+  display: block;
+  width: 7em;
+  height: 1.22em;
+  overflow: hidden;
+  color: var(--color-accent);
+}
+.times i {
+  position: absolute;
+  left: 0;
+  top: 0;
+  font-style: normal;
+  white-space: nowrap;
+}
+@media (max-aspect-ratio: 1/1) {
+  .says > * {
+    left: 1.25rem;
+    right: 1.25rem;
+    bottom: 6.5rem;
+  }
+  .says > :last-child {
+    width: auto;
+  }
+  .tool {
+    width: calc(100vw - 2.5rem);
+  }
+}
+@media (max-width: 767px), (max-height: 520px) {
+  .tool > :last-child {
+    display: none;
+  }
+}
+
+/* read as a page */
+@media (prefers-reduced-motion: reduce) {
+  .track,
+  .stage {
+    height: auto;
+  }
+  .stage {
+    position: relative;
+    padding: 5rem max(4.5vw, calc((100vw - 1600px) / 2 + 5rem)) 3rem;
+    overflow: visible;
+  }
+  .stage:not([data-ready]) .things,
+  .stage:not([data-ready]) .tool {
+    visibility: visible;
+  }
+  .intro,
+  .things,
+  .says,
+  .says > *,
+  .tool {
+    position: static;
+    opacity: 1;
+  }
+  .intro {
+    gap: 3rem;
+    margin-inline: calc(-1 * max(4.5vw, calc((100vw - 1600px) / 2 + 5rem)));
+  }
+  .stage {
+    display: grid;
+  }
+  .intro { order: 0; }
+  .things {
+    order: 1;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 2rem;
+    padding-block: 2rem 4rem;
+  }
+  .thing {
+    --lit: 1;
+    position: relative;
+    max-width: 100%;
+  }
+  .thing::after,
+  .chat p::after,
+  .thread,
+  .chip,
+  .record,
+  .says > :nth-child(2),
+  .times i:not(:last-child) {
+    display: none;
+  }
+  .says {
+    order: 2;
+    display: grid;
+    gap: 3rem;
+    padding-bottom: 3rem;
+  }
+  .says > *,
+  .says > :last-child {
+    width: auto;
+    max-width: 40rem;
+  }
+  .tool {
+    order: 3;
+    width: auto;
+  }
+}

@@ -1,0 +1,83 @@
+/* The parts of a service over one drawing that changes with them (Parts.tsx). */
+.parts {
+  padding-block: clamp(4rem, 8vw, 8rem);
+}
+.body {
+  position: relative;
+  display: grid;
+}
+.drawing,
+.list {
+  grid-area: 1 / 1;
+}
+.drawing {
+  position: sticky;
+  top: 0;
+  z-index: 0;
+  display: grid;
+  align-items: center;
+  height: 100svh;
+}
+.field {
+  width: min(62vw, 64rem);
+  height: min(38vw, 76svh);
+  margin-left: auto;
+  margin-right: calc(-1 * clamp(0px, 3vw, 4rem));
+  opacity: 0.9;
+}
+.list {
+  position: relative;
+  z-index: 1;
+}
+.part {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  min-height: 74svh;
+  scroll-margin-top: 9svh;
+  opacity: 0.16;
+  transition: opacity 0.6s var(--ease-out);
+}
+.part:last-child {
+  min-height: 58svh;
+}
+.part[data-current] {
+  opacity: 1;
+}
+.part h3 {
+  max-width: 9ch;
+}
+.part p {
+  max-width: 27ch;
+  margin-top: 1.5rem;
+}
+@media (max-width: 900px) {
+  .drawing {
+    align-items: start;
+    height: 46svh;
+    padding-top: 4.5rem;
+    background: linear-gradient(var(--color-ink) 78%, transparent);
+    z-index: 2;
+    pointer-events: none;
+  }
+  .field {
+    width: 100%;
+    height: 32svh;
+    margin: 0;
+  }
+  .drawing,
+  .list {
+    grid-area: auto;
+  }
+  .part {
+    justify-content: flex-start;
+    min-height: 52svh;
+    padding-top: 6svh;
+    scroll-margin-top: 44svh;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .part {
+    opacity: 1;
+  }
+}

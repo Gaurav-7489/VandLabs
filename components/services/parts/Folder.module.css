@@ -1,0 +1,182 @@
+/* A red folder that fills up (Folder.tsx). */
+.track {
+  position: relative;
+  height: calc((var(--screens) + 1) * 100svh);
+}
+.stage {
+  position: sticky;
+  top: 0;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1.2fr);
+  align-items: center;
+  gap: clamp(1.5rem, 4vw, 5rem);
+  height: 100svh;
+  min-height: 340px;
+  padding-inline: max(4.5vw, calc((100vw - 1600px) / 2 + 5rem));
+  overflow: hidden;
+  overflow: clip;
+}
+.words h2 {
+  color: var(--color-mute);
+}
+.steps {
+  position: relative;
+  display: grid;
+  margin-top: 1rem;
+}
+.steps li {
+  grid-area: 1 / 1;
+  opacity: 0;
+}
+.stage:not([data-ready]) .steps li:first-child {
+  opacity: 1;
+}
+.steps p {
+  max-width: 24ch;
+  margin-top: 1.25rem;
+}
+.scene {
+  --w: min(44vw, 74svh, 42rem);
+  display: grid;
+  justify-items: center;
+  align-items: end;
+  height: 100%;
+  padding-bottom: max(4rem, 11svh);
+  perspective: 1600px;
+}
+.folder {
+  position: relative;
+  width: var(--w);
+  height: calc(var(--w) * 0.78);
+  transform-origin: 50% 100%;
+  transform-style: preserve-3d;
+  font-size: calc(var(--w) / 30);
+}
+.back,
+.front {
+  position: absolute;
+  background: var(--color-accent);
+}
+.back {
+  inset: 6% 0 0;
+  border-radius: 0.5em;
+}
+.back::before {
+  content: "";
+  position: absolute;
+  left: 0;
+  bottom: calc(100% - 0.6em);
+  width: 34%;
+  height: 2.6em;
+  border-radius: 0.5em 0.9em 0 0;
+  background: inherit;
+}
+.back::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  background: linear-gradient(rgb(0 0 0 / 0.12), rgb(0 0 0 / 0.4));
+}
+.sheet {
+  position: absolute;
+  inset: calc(4% + (4 - var(--n)) * 10.5%) calc(4% + (4 - var(--n)) * 0.35%) 3%;
+  /* the first sheet in is the one nearest to the front */
+  z-index: calc(5 - var(--n));
+  padding: 0.62em 0.95em;
+  border-radius: 0.28em;
+  background: linear-gradient(180deg, #fff, #eef1f6);
+  box-shadow: 0 -0.15em 0.9em rgb(0 0 0 / 0.22);
+  color: #0c1230;
+  font-size: 1.36em;
+  font-weight: 580;
+  line-height: 1.1;
+  letter-spacing: -0.035em;
+  white-space: nowrap;
+  opacity: 0;
+}
+.folder ul {
+  position: absolute;
+  inset: 0;
+}
+.front {
+  inset: 60% 0 0;
+  z-index: 9;
+  display: flex;
+  align-items: flex-end;
+  padding: 1em 1.2em;
+  border-radius: 0.5em;
+  transform-origin: 50% 100%;
+  box-shadow: 0 -0.3em 1.6em rgb(0 0 0 / 0.25);
+  color: #fff;
+}
+.front::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  background: linear-gradient(rgb(255 255 255 / 0.16), transparent 30%, rgb(0 0 0 / 0.14));
+}
+.front span {
+  font-size: 2.3em;
+  font-weight: 600;
+  letter-spacing: -0.05em;
+}
+.folder::after {
+  content: "";
+  position: absolute;
+  inset: 97% 3% -7%;
+  z-index: -1;
+  border-radius: 50%;
+  background: rgb(0 0 0 / 0.55);
+  filter: blur(1.4em);
+}
+:global(html.light) .folder::after {
+  background: rgb(24 52 130 / 0.4);
+}
+@media (max-aspect-ratio: 1/1) {
+  .stage {
+    grid-template-columns: 1fr;
+    grid-template-rows: 1fr auto;
+    align-items: end;
+    padding-block: 5.5rem 6.5rem;
+  }
+  .scene {
+    --w: min(100%, 50svh, 34rem);
+    order: -1;
+    width: 100%;
+    padding-bottom: 0;
+    container-type: inline-size;
+  }
+  .folder {
+    --w: min(100cqw, 50svh, 34rem);
+  }
+  .steps {
+    min-height: 11.5rem;
+  }
+  .steps p {
+    margin-top: 0.6rem;
+  }
+}
+/* read as a page */
+@media (prefers-reduced-motion: reduce) {
+  .track,
+  .stage {
+    height: auto;
+  }
+  .stage {
+    position: relative;
+    align-items: start;
+    padding-block: 6rem;
+  }
+  .steps {
+    gap: 3rem;
+  }
+  .steps li {
+    grid-area: auto;
+    opacity: 1;
+  }
+  .sheet {
+    opacity: 1;
+  }
+}

@@ -1,0 +1,100 @@
+/* Problems to mark with a red pen (Familiar.tsx). */
+.familiar {
+  padding-block: clamp(6rem, 11vw, 11rem);
+}
+.list {
+  display: grid;
+  gap: clamp(1rem, 2.2vw, 2.25rem);
+  margin-top: clamp(2.5rem, 5vw, 5rem);
+}
+.row {
+  position: relative;
+  width: fit-content;
+  max-width: 100%;
+  cursor: pointer;
+}
+.row input {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  margin: 0;
+  opacity: 0;
+  cursor: pointer;
+}
+.text {
+  position: relative;
+  display: block;
+  padding: 0.24em 0.5em 0.28em 0;
+  font-size: clamp(1.75rem, 1rem + 3.4vw, 4.5rem);
+  font-weight: 560;
+  line-height: 1.02;
+  letter-spacing: -0.05em;
+  text-wrap: balance;
+  color: var(--color-soft);
+  transition: color 0.4s, translate 0.7s var(--ease-out);
+}
+.row:nth-of-type(2) { justify-self: end; }
+.row:nth-of-type(3) { margin-left: clamp(0px, 9vw, 9rem); }
+.row:hover .text,
+.row:focus-within .text {
+  color: var(--color-fg);
+}
+.row:has(:focus-visible) .text {
+  outline: 2px solid var(--color-accent);
+  outline-offset: 4px;
+}
+.row:has(:checked) .text {
+  color: var(--color-fg);
+  translate: 0.35em 0;
+}
+.text svg {
+  position: absolute;
+  inset: -0.12em -0.1em -0.14em -0.5em;
+  width: calc(100% + 0.6em);
+  height: calc(100% + 0.26em);
+  overflow: visible;
+  pointer-events: none;
+  clip-path: inset(-12% 104% -12% -4%);
+  transition: clip-path 0.35s var(--ease-in-out);
+}
+.row:has(:checked) .text svg {
+  clip-path: inset(-12% -4% -12% -4%);
+  transition-duration: 0.9s;
+}
+.text path {
+  fill: none;
+  stroke: var(--color-accent);
+  stroke-width: 4px;
+  stroke-linecap: round;
+  vector-effect: non-scaling-stroke;
+}
+.foot {
+  display: grid;
+  gap: 2.5rem clamp(2rem, 8vw, 9rem);
+  margin-top: clamp(3.5rem, 7vw, 7rem);
+}
+@media (min-width: 900px) {
+  .foot {
+    grid-template-columns: 1.15fr 1fr;
+  }
+}
+.next {
+  max-width: 30rem;
+}
+@media (max-width: 767px) {
+  .row:nth-of-type(n) {
+    justify-self: start;
+    margin-left: 0;
+  }
+  .text {
+    padding-right: 0.2em;
+  }
+  .row:has(:checked) .text {
+    translate: 0.2em 0;
+  }
+  .text svg {
+    inset-inline: -0.35em;
+    width: calc(100% + 0.6em);
+  }
+}

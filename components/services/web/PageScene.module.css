@@ -1,0 +1,133 @@
+/* A website taken apart into its layers (PageScene.tsx). */
+.track {
+  position: relative;
+  height: calc((var(--screens) + 1) * 100svh);
+}
+.stage {
+  position: sticky;
+  top: 0;
+  height: 100svh;
+  min-height: 340px;
+  overflow: hidden;
+  overflow: clip;
+}
+.space {
+  position: absolute;
+  inset: 0;
+  perspective: 1900px;
+  perspective-origin: 62% 42%;
+}
+.stage:not([data-ready]) .space {
+  visibility: hidden;
+}
+.group {
+  position: absolute;
+  left: 0;
+  top: 0;
+  transform-style: preserve-3d;
+  will-change: transform;
+}
+.plane {
+  position: absolute;
+  inset: 0;
+  opacity: 0;
+}
+.whole {
+  border-radius: 10px;
+  box-shadow: 0 40px 90px -30px rgb(0 0 0 / 0.8), 0 0 0 1px rgb(255 255 255 / 0.08);
+  overflow: hidden;
+}
+:global(html.light) .whole {
+  box-shadow: 0 40px 90px -30px rgb(24 52 130 / 0.45), 0 0 0 1px rgb(24 52 130 / 0.1);
+}
+.intro {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+}
+.steps {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
+.step {
+  position: absolute;
+  left: max(4.5vw, calc((100vw - 1600px) / 2 + 5rem));
+  bottom: 15svh;
+  width: min(30vw, 27rem);
+  opacity: 0;
+}
+.step h2 {
+  font-size: clamp(2.625rem, 1rem + 4.4vw, 6rem);
+}
+.step p {
+  margin-top: 1.1rem;
+}
+@media (max-aspect-ratio: 1/1) {
+  .step {
+    left: 1.25rem;
+    right: 1.25rem;
+    bottom: 6.5rem;
+    width: auto;
+    max-width: 30rem;
+  }
+  .step p {
+    margin-top: 0.6rem;
+  }
+}
+/* read as a page */
+@media (prefers-reduced-motion: reduce) {
+  .track,
+  .stage {
+    height: auto;
+  }
+  .stage {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    padding-top: 5rem;
+  }
+  .space,
+  .intro,
+  .steps {
+    position: static;
+  }
+  .stage:not([data-ready]) .space {
+    visibility: visible;
+  }
+  .space {
+    order: 1;
+    padding: 3rem max(4.5vw, calc((100vw - 1600px) / 2 + 5rem));
+  }
+  .group {
+    position: relative;
+    height: min(62vw, 40rem);
+    max-width: 64rem;
+  }
+  .plane:not(.whole) {
+    display: none;
+  }
+  .whole {
+    opacity: 1;
+  }
+  .intro {
+    gap: 3rem;
+  }
+  .steps {
+    order: 2;
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(17rem, 1fr));
+    gap: 3rem;
+    padding: 2rem max(4.5vw, calc((100vw - 1600px) / 2 + 5rem)) 4rem;
+  }
+  .step {
+    position: static;
+    width: auto;
+    opacity: 1;
+  }
+  .step h2 {
+    font-size: 2.5rem;
+  }
+}

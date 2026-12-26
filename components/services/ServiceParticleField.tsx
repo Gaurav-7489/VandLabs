@@ -137,7 +137,8 @@ export function ServiceParticleField({ variant = "waves" }: { variant?: FieldSty
       const all = main.querySelectorAll<HTMLElement>("*");
       for (const el of all) {
         const tag = el.tagName.toUpperCase();
-        let protect = PROTECT_TAGS.has(tag);
+        // a scene that moves (data-calm) is kept clear as a whole
+        let protect = PROTECT_TAGS.has(tag) || el.dataset.calm !== undefined;
         if (!protect) {
           for (const n of el.childNodes) {
             if (n.nodeType === 3 && n.textContent && n.textContent.trim()) {
