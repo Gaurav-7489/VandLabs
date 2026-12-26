@@ -1,0 +1,74 @@
+/* Loose papers that end up as one pile (GatherPapers.tsx). */
+.air {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
+.spot {
+  position: absolute;
+  inset: 0 0 0 46%;
+}
+.world {
+  position: absolute;
+  inset: 0;
+  perspective: 1900px;
+  perspective-origin: 70% 40%;
+}
+.world > * {
+  position: absolute;
+  left: 73%;
+  top: 50%;
+  will-change: transform;
+}
+.air:not([data-ready]) .world {
+  visibility: hidden;
+}
+.paper {
+  border-radius: 0.35em;
+  box-shadow: 0 1.2em 2.6em -1em rgb(0 10 8 / calc(0.55 * var(--lift, 1) + 0.1)), 0 0.1em 0.5em rgb(0 10 8 / 0.18);
+}
+.paper[data-kind="folder"] {
+  border-radius: 1em;
+}
+.paper[data-kind="card"],
+.paper[data-kind="passport"] {
+  border-radius: 1.2em;
+}
+:global(html.light) .paper {
+  box-shadow: 0 1.4em 2.8em -1em rgb(24 52 130 / calc(0.4 * var(--lift, 1) + 0.1)), 0 0 0 1px rgb(24 52 130 / 0.1);
+}
+.paper img {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+.tick {
+  width: 7.6em;
+  aspect-ratio: 1;
+  border-radius: 50%;
+  background: #a6dc5c;
+  box-shadow: 0 1.2em 1.6em -0.6em rgb(0 20 14 / 0.7);
+}
+.tick svg {
+  width: 100%;
+  padding: 22%;
+  overflow: visible;
+  fill: none;
+  stroke: #0d2e26;
+  stroke-width: 2.7;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+@media (max-width: 1023px) {
+  .spot {
+    inset: 0 0 auto;
+    height: min(74svh, 118vw);
+  }
+  .world {
+    perspective-origin: 50% 30%;
+  }
+  .world > * {
+    left: 50%;
+    top: calc(min(74svh, 118vw) / 2);
+  }
+}

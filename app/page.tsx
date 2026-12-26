@@ -21,7 +21,6 @@ export default function HomePage() {
       <GlobeFlight />
       <ToneScope>
         <Hero />
-        <SelectedWork />
         <Divisions />
         <Statement />
         <DayStory />
@@ -31,6 +30,7 @@ export default function HomePage() {
         <Process />
         <GlobalPresence />
         <Testimonials />
+        <SelectedWork />
         <Contact />
       </ToneScope>
       <Guide />

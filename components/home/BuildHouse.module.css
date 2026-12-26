@@ -1,0 +1,58 @@
+/* The house that is drawn, then built (BuildHouse.tsx). */
+.track {
+  position: relative;
+  height: 185svh;
+}
+.stage {
+  position: sticky;
+  top: 0;
+  height: 100svh;
+  min-height: 560px;
+  overflow: hidden;
+  overflow: clip;
+}
+.canvas,
+.plain {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+}
+.canvas {
+  height: 100%;
+}
+.plain {
+  height: auto;
+  min-height: 56svh;
+  object-fit: cover;
+  object-position: 40% 50%;
+}
+.track[data-state="plain"] {
+  height: auto;
+}
+.track[data-state="plain"] .stage {
+  position: relative;
+}
+.track[data-state="plain"] .canvas {
+  display: none;
+}
+.words {
+  position: absolute;
+  inset: auto 0 0;
+  padding-bottom: clamp(1.5rem, 4.5svh, 3rem);
+}
+@media (max-height: 559px) {
+  .stage {
+    position: relative;
+  }
+  .track {
+    height: auto;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .track {
+    height: auto;
+  }
+  .stage {
+    position: relative;
+  }
+}

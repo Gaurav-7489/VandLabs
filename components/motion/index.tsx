@@ -19,7 +19,7 @@ import { useRef, type ReactNode } from "react";
 export const EASE = [0.22, 1, 0.36, 1] as const;
 const VIEWPORT = { once: true, margin: "0px 0px -8% 0px" } as const;
 
-type Tag = "div" | "section" | "header" | "footer" | "article" | "aside" | "ul" | "ol" | "li" | "p" | "span" | "h2" | "h3" | "figure" | "nav";
+type Tag = "div" | "section" | "header" | "footer" | "article" | "aside" | "ul" | "ol" | "li" | "p" | "span" | "h2" | "h3" | "figure" | "nav" | "dl";
 type Base = Omit<HTMLMotionProps<"div">, "ref"> & { as?: Tag; [data: `data-${string}`]: string | number | undefined };
 
 const itemVariants = (y: number, blur: boolean): Variants => ({

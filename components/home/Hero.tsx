@@ -83,9 +83,9 @@ export function Hero() {
             <Link href="/contact" className="btn btn-primary">
               Start a project
             </Link>
-            <a href="#work" className="btn btn-ghost btn-down">
+            <Link href="/works" className="btn btn-ghost">
               Explore our work
-            </a>
+            </Link>
           </div>
         </div>
         <div className="mt-12 flex flex-wrap items-center justify-between gap-x-8 gap-y-1 text-[15px] text-mute lg:mt-16">

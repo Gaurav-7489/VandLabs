@@ -8,16 +8,20 @@ import { automotive } from "@/lib/content";
 import { useReducedMotion } from "@/lib/hooks";
 import { AnimatePresence, motion } from "motion/react";
 import { EASE, SplitHeading } from "@/components/motion";
+import { Shot, type Piece } from "@/components/products/Shot";
 import styles from "./ProductWalkthrough.module.css";
 
 /* `focus` is the part of each real screen the copy talks about: left, top, width, height in percent. */
 const STEPS = [
-  { k: "Command Centre", title: "See the dealership at a glance", body: "Track available inventory, capital tied up in stock, ageing vehicles, prospective profit and priority actions from the same workspace.", image: "command-centre", focus: [16.4, 19.6, 82.2, 17.2] },
-  { k: "Inventory", title: "Know every vehicle in stock", body: "Search and filter inventory, view availability and valuations, and manage vehicle records in one place.", image: "inventory", focus: [16.4, 26.8, 82.2, 8.4] },
-  { k: "Leads & customers", title: "Move enquiries through the pipeline", body: "Review the vehicle, source, stage, assigned owner, last contact and next action. Filter overdue enquiries so follow-ups stay visible.", image: "leads", focus: [52.6, 36.4, 45.8, 62] },
-  { k: "Stock intelligence", title: "Understand how stock is moving", body: "See ageing and inventory cohorts, examine vehicle-level records and identify where stock needs attention.", image: "stock-intelligence", focus: [16.4, 19.6, 82.2, 16.4] },
-  { k: "Automations", title: "Make repetitive work manageable", body: "Create rules for recurring workflows and review recent runs in the automation workspace.", image: "automations", focus: [16.4, 19.6, 82.2, 31] },
+  { k: "The desk", body: "What needs someone today, and what is already being taken care of.", image: "desk", focus: [9.6, 66.4, 80.8, 12.6] },
+  { k: "Cars", body: "Every car from the day it is bought to the day it is sold: price, cost and days in stock.", image: "cars", focus: [11.7, 54, 76.4, 40.8] },
+  { k: "Customers", body: "Every enquiry, who is following it up, and what happens next.", image: "customers", focus: [11.7, 54.2, 76.4, 45] },
+  { k: "Money", body: "What the stock cost, what it could still earn, and what completed sales really earned.", image: "money", focus: [11.7, 38.6, 76.4, 15.8] },
+  { k: "Waiting too long", body: "How long each car has stood there, and how much money it ties up.", image: "waiting", focus: [11.7, 41.5, 76.4, 15.6] },
+  { k: "Follow-ups", body: "Rules that turn a new enquiry into a task for someone. Nothing is sent to a customer.", image: "follow", focus: [14.6, 82.6, 62, 17] },
 ];
+
+const screen = (s: (typeof STEPS)[number]): Piece => [`automotive/screen-${s.image}`, 1600, 1000, `VandLabs Automotive Intelligence, ${s.k}, with sample data`];
 
 /**
  * Screen 5. The actual dealership workspace, large, standing up out of the page as it arrives. Choosing
@@ -52,7 +56,13 @@ export function ProductWalkthrough() {
       <div className="container-x">
         <div className="grid gap-6 lg:grid-cols-12">
           <SplitHeading as="h2" id={`${base}-title`} className="t-section lg:col-span-8" text="Intelligence built for real operations." />
-          <p className="t-lead text-mute lg:col-span-4 lg:self-end">An inside look at the actual dealership workspace — from stock and sales to operational intelligence.</p>
+          <div className="lg:col-span-4 lg:self-end">
+            <p className="flex items-baseline gap-2.5 text-[17px] text-mute">
+              <span className="size-2 flex-none -translate-y-px rounded-full bg-signal" aria-hidden />
+              {automotive.name}. {automotive.status}.
+            </p>
+            <p className="t-lead mt-3">{automotive.summary}</p>
+          </div>
         </div>
       </div>
 
@@ -71,14 +81,14 @@ export function ProductWalkthrough() {
                   exit={{ opacity: 0.999, zIndex: 0 }}
                   transition={{ duration: reduced ? 0 : 0.6, ease: EASE }}
                 >
-                  <Image src={`/images/automotive/${STEPS[step].image}.webp`} alt={`Actual VandLabs Automotive Intelligence ${STEPS[step].k} screen with synthetic demo data`} fill loading="eager" sizes="(min-width: 1024px) 64vw, 94vw" className="object-cover object-left-top" />
+                  <Shot piece={screen(STEPS[step])} sizes="(min-width: 1024px) 64vw, 94vw" className="h-auto w-full" />
                 </motion.div>
               </AnimatePresence>
               <span className={styles.focus} style={{ left: `${left}%`, top: `${top}%`, width: `${width}%`, height: `${height}%` }} aria-hidden />
               {/* every screen is fetched up front, so a step shows its image the moment it is chosen */}
               <div className="hidden" aria-hidden>
                 {STEPS.map((s) => (
-                  <Image key={s.image} loading="eager" src={`/images/automotive/${s.image}.webp`} alt="" width={1440} height={900} sizes="(min-width: 1024px) 64vw, 94vw" />
+                  <Shot key={s.image} piece={screen(s)} sizes="(min-width: 1024px) 64vw, 94vw" />
                 ))}
               </div>
             </div>
@@ -99,7 +109,7 @@ export function ProductWalkthrough() {
                     <AnimatePresence initial={false}>
                       {i === step && (
                         <motion.span key="body" className="block overflow-hidden" initial={reduced ? false : { height: 0, opacity: 0 }} animate={{ height: "auto", opacity: 1 }} exit={{ height: 0, opacity: 0 }} transition={{ duration: reduced ? 0 : 0.35, ease: EASE }}>
-                          <span className="block max-w-[46ch] pt-1.5 text-[16px] leading-snug text-mute">{s.title}. {s.body}</span>
+                          <span className="block max-w-[46ch] pt-1.5 text-[16px] leading-snug text-mute">{s.body}</span>
                         </motion.span>
                       )}
                     </AnimatePresence>
@@ -108,7 +118,7 @@ export function ProductWalkthrough() {
               ))}
             </ol>
             <p className="mt-6 text-[14px] text-mute">
-              Actual interface, synthetic test data.
+              The real interface, with sample data.
               {!reduced && (
                 <button type="button" onClick={() => setAuto((v) => !v)} className="ml-3 min-h-11 text-fg underline underline-offset-4">
                   {auto ? "Pause preview" : "Play preview"}

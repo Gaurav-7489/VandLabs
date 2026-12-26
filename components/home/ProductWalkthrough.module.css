@@ -21,6 +21,12 @@
     linear-gradient(to right, transparent 50%, rgb(3 6 15 / 0.75) 85%);
 }
 
+@media (max-width: 1023px) {
+  .dusk {
+    background: linear-gradient(to top, rgb(3 6 15 / 0.92), rgb(3 6 15 / 0.74) 55%, rgb(3 6 15 / 0.72));
+  }
+}
+
 /* by day the same room is flooded with light */
 :global(html.light) .scenery {
   opacity: 0.6;
