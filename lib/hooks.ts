@@ -102,8 +102,3 @@ export function useScrollProgress<T extends HTMLElement>(mode: "through" | "pinn
   }, [mode]);
   return [ref, progress] as const;
 }
-
-/** The site has one theme, the night one. Scenes that still read this keep their night palette. */
-export function useIsLight(): false {
-  return false;
-}

@@ -24,11 +24,8 @@
   -webkit-mask: linear-gradient(transparent, #000 24% 76%, transparent);
   mask: linear-gradient(transparent, #000 24% 76%, transparent);
 }
+/* the folds are only just there */
 .ready .layer {
-  opacity: 1;
-}
-/* at night the folds are only just there */
-:global(html) .ready .layer {
   opacity: 0.45;
 }
 

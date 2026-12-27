@@ -2,7 +2,7 @@
 const WIDE = 0.95, HIGH = 0.66, MENU = 72;
 
 /**
- * The room the headline (Hero.tsx) leaves for the mark (components/three/Gather.tsx): its middle and its
+ * The room the headline (Hero.tsx) leaves for the mark (components/three/Dots.tsx): its middle and its
  * size in pixels of the window. Above the words where there is height, beside them in a low window.
  */
 export function room(width: number, height: number) {

@@ -31,10 +31,12 @@
 .root[data-ready]:not([data-at="word"]) .scene {
   opacity: 1;
 }
-/* it has taken the place of the city below; only a visitor who goes back sees it leave */
+/* it has taken the place of the city below; only a visitor who goes back sees it leave. What lies under it can be
+   touched again */
 .root[data-at="gone"] .scene {
+  visibility: hidden;
   opacity: 0;
-  transition-duration: 0.2s;
+  transition: opacity 0.2s var(--ease-out), visibility 0s 0.2s;
 }
 
 /* stills: before the scene has arrived, and for a browser that can't draw it */

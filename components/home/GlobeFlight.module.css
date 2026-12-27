@@ -94,3 +94,45 @@
     transparent 100%
   );
 }
+
+/* the still picture of the globe, a square in the middle, and the names beside its places */
+.still {
+  position: absolute;
+  inset: 0;
+  margin: auto;
+  width: min(100vw, 100svh);
+  aspect-ratio: 1;
+  background: url("/images/globe.webp") center / cover;
+}
+.still p {
+  position: absolute;
+  margin: -0.45rem 0 0 1.1rem;
+  white-space: nowrap;
+  font-size: 13px;
+  font-weight: 500;
+  line-height: 1.25;
+  color: rgb(255 255 255 / 0.75);
+}
+.still p[data-left] {
+  margin-left: -1.1rem;
+  translate: -100% 0;
+  text-align: right;
+}
+.still b {
+  display: block;
+  font-size: 15px;
+  font-weight: 600;
+  line-height: 1;
+  letter-spacing: -0.01em;
+  color: #fff;
+}
+.still span {
+  display: block;
+  margin-top: 0.375rem;
+}
+/* no room beside it for more than the name */
+@media (max-aspect-ratio: 13/10) {
+  .still span {
+    display: none;
+  }
+}

@@ -140,7 +140,7 @@
   background: #eef1ef;
   box-shadow: 0 0 0 0.2cqw #6f9bff, 0 0 5cqw rgb(77 128 245 / 0.32), 0 3cqw 5cqw -1cqw rgb(0 4 20 / 0.8);
 }
-:global(html) .crop img {
+.crop img {
   filter: brightness(1.22) contrast(1.05);
 }
 .hole {

@@ -55,7 +55,6 @@ function Take({ day }: { day: Day }) {
           </div>
           <canvas className={styles.film} data-film data-flat aria-hidden />
           <div className={styles.shade} aria-hidden />
-          <div className={styles.air} aria-hidden />
           <div className={styles.veil} data-veil aria-hidden />
 
           <div className={styles.room} data-room aria-hidden />

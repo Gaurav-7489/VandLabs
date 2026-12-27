@@ -14,7 +14,7 @@ import { LiquidIntro } from "@/components/home/LiquidIntro";
 import styles from "./GlobeFlight.module.css";
 
 // The whole section, in screens of scrolling (a phone takes a shorter way, see .track): first the opening, then the
-// city and the flight, and last the lights of the Earth that gather into the mark while the headline (Hero, which
+// city and the flight, and last the dots of the Earth that gather into the mark while the headline (Hero, which
 // lies over that part) rises. Every scene is held long enough to be read, and Guide offers a way past all of them.
 // The last two screens are --gather in Hero.module.css.
 const FLIGHT = 2.4;
@@ -38,24 +38,39 @@ const smooth = (a: number, b: number, v: number) => {
   return t * t * (3 - 2 * t);
 };
 
-function FlightBackdrop() {
-  return <div className={`absolute inset-0 ${styles.screen}`} aria-hidden>
-    <div className="map-poster absolute inset-0 bg-[url(/map/newark-poster.webp)] bg-cover bg-center" style={{ opacity: "var(--flight-sky, 0)" }} />
-    <div className="absolute inset-0 bg-[url(/textures/earth-poster.webp)] bg-contain bg-center bg-no-repeat" style={{
-      opacity: "var(--flight-earth, 1)",
-      transform: "translate3d(0,var(--flight-y,0%),0) scale(var(--flight-scale,1))",
-    }} />
-  </div>;
+/** Where the places are in the still picture of the globe, in hundredths of it (scripts/globe/still.mjs tells). */
+const STILL: Record<string, [number, number]> = { Newark: [25.8, 27.6], Kerala: [81.8, 55.5] };
+
+/** The flight as two still pictures: while nothing moves (reduced motion), and where 3D can't be drawn. */
+function FlightBackdrop({ places = [] }: { places?: Place[] }) {
+  return (
+    <div className={`absolute inset-0 ${styles.screen}`} aria-hidden>
+      <div className="map-poster absolute inset-0 bg-[url(/map/newark-poster.webp)] bg-cover bg-center" style={{ opacity: "var(--flight-sky, 0)" }} />
+      <div className="absolute inset-0" style={{ opacity: "var(--flight-earth, 1)", transform: "translate3d(0,var(--flight-y,0%),0) scale(var(--flight-scale,1))" }}>
+        <div className={styles.still}>
+          {places.filter((p) => STILL[p.name]).map((p) => {
+            const [x, y] = STILL[p.name];
+            return (
+              <p key={p.name} data-left={x < 50 || undefined} style={{ left: `${x}%`, top: `${y}%` }}>
+                <b>{p.name}</b>
+                <span>{p.detail}</span>
+              </p>
+            );
+          })}
+        </div>
+      </div>
+    </div>
+  );
 }
 
-const GlobeScene = dynamic(() => import("@/components/three/GlobeScene"), { ssr: false, loading: FlightBackdrop });
+const GlobeScene = dynamic(() => import("@/components/three/GlobeScene"), { ssr: false, loading: () => <FlightBackdrop /> });
 
 /**
  * The opening and the globe flight: one tall section with a pinned full screen. The wordmark rises out of a blue
  * liquid (LiquidIntro); on it stands "Studio", and through its o lies "Intelligence" (front/Front.tsx), whose
  * records fall into the streets of Newark, from real map data. Scrolling on climbs away from the city to the Earth
- * with routes from the studio to each client, and at last the lights of its cities leave the ground and gather into
- * the mark, over which Hero lays the headline. The city's caption is written straight to the DOM, and only while the
+ * with routes from the studio to each client. A hand can turn it; at last the dots its land is made of leave the
+ * ground and gather into the mark, over which Hero lays the headline. The city's caption is written straight to the DOM, and only while the
  * section is on screen, so the rest of the page pays nothing for it.
  */
 export function GlobeFlight({ made, places }: { made: Made[]; places: Place[] }) {
@@ -124,12 +139,12 @@ export function GlobeFlight({ made, places }: { made: Made[]; places: Place[] })
       >
         <div ref={gateRef} className={`sticky top-0 h-[100svh] overflow-hidden ${styles.screen}`}>
           {gate.mount && !gate.reduced ? (
-            <Guarded instead={<FlightBackdrop />}>
+            <Guarded instead={<FlightBackdrop places={places} />}>
               <div className={awake ? undefined : "invisible"}>
                 <GlobeScene progress={progress} end={end} near={near} pointer={pointer} places={places} active={gate.active && awake} reduced={gate.reduced} low={gate.low} />
               </div>
             </Guarded>
-          ) : <FlightBackdrop />}
+          ) : <FlightBackdrop places={places} />}
 
           {opening && (
             <LiquidIntro progress={introProgress} active={gate.active} low={gate.low} webgl={!gate.fallback}>

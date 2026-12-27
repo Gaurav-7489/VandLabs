@@ -19,6 +19,8 @@
 .picture {
   position: relative;
   aspect-ratio: 4 / 3;
+  /* the black floor of the pictures is the page itself */
+  mix-blend-mode: screen;
   -webkit-mask-image: linear-gradient(to right, transparent, #000 16%, #000 84%, transparent), linear-gradient(transparent, #000 12%, #000 78%, transparent);
   mask-image: linear-gradient(to right, transparent, #000 16%, #000 84%, transparent), linear-gradient(transparent, #000 12%, #000 78%, transparent);
   -webkit-mask-composite: source-in;
@@ -118,10 +120,6 @@
   88%, 100% { stroke-dashoffset: -1.02; opacity: 0; }
 }
 
-/* by night the renders' black floor is the page itself */
-:global(html) .picture {
-  mix-blend-mode: screen;
-}
 /* pointing at one side leans the light toward it; both stay readable */
 @media (hover: hover) and (pointer: fine) and (min-width: 768px) {
   .side:hover .light {

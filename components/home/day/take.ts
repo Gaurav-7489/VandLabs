@@ -210,9 +210,8 @@ export function playDay(track: HTMLElement, times: string[]) {
     picture.style.transform = `translate(${px}px, ${py}px) scale(${s})`;
     const now = Math.min(N - 0.0001, day * N), i = Math.floor(now), f = now - i, back = u > NEAR;
     layers.forEach((img, k) => { if (k) img.style.opacity = back || k > i + 1 ? "0" : k <= i ? "1" : String(span(f, 0.62, 1)); });
-    // how dark the picture is (in the white theme the words turn to ink over the light hours)
+    // how dark the picture is, 0 to 1
     const dark = i === 0 ? 1 - span(f, 0.62, 0.95) : i === 2 ? span(f, 0.62, 0.95) : i === 1 ? 0 : 1;
-    css(stage, "--dark", dark);
     css(rail, "--day", day);
     if ((dark > 0.5 && open > 0.6 ? "night" : "") !== tone) {
       tone = tone ? "" : "night";

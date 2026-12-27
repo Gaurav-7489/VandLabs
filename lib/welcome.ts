@@ -1,12 +1,8 @@
 /** The welcome, once per visit: the head script starts these downloads before hydration. */
 export const WELCOME_ASSETS = [
-  "/textures/earth-poster.webp",
   "/map/newark-poster.webp",
   "/textures/cloud.webp",
-  "/textures/earth-day.webp",
-  "/textures/earth-night.webp",
-  "/textures/earth-specular.webp",
-  "/textures/earth-clouds.webp",
+  "/images/globe.webp",
   "/images/front/studio.webp",
   "/images/front/site.webp",
   "/images/front/phones.webp",

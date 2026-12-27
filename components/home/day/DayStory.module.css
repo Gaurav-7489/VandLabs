@@ -1,5 +1,5 @@
 /* One take: the sentence, the day, the evening, the morning (DayStory.tsx, take.ts).
-   --open 0..1 the capsule becomes the screen, --day 0..1 through the day, --dark 0..1 how dark the picture is. */
+   --open 0..1 the capsule becomes the screen, --day 0..1 through the day. */
 .track {
   position: relative;
   height: calc(var(--screens) * 100svh + 100svh);
@@ -28,7 +28,6 @@
 }
 .stage {
   --open: 0;
-  --dark: 1;
   --type: #fff;
   position: absolute;
   inset: 0;
@@ -69,10 +68,6 @@
     linear-gradient(to top, rgb(3 6 15 / 0.86), rgb(3 6 15 / 0.5) 26%, transparent 60%),
     linear-gradient(100deg, rgb(3 6 15 / 0.7), rgb(3 6 15 / 0.34) 32%, transparent 58%),
     linear-gradient(to bottom, rgb(3 6 15 / 0.5), transparent 34%);
-}
-/* the white theme: its light hours are aired with white and set in ink; dawn, dusk and night stay night */
-.air {
-  display: none;
 }
 .veil {
   position: absolute;

@@ -16,7 +16,7 @@ const LETTERS: { letter: string; line: string; image: string; needs: string[] }[
   { letter: "V", line: "Setting up the studio", image: "/images/front/studio.webp", needs: ["front", ...WELCOME_ASSETS.filter((a) => a.includes("/front/"))] },
   { letter: "a", line: "Lighting the streets of Newark", image: "/images/day/dusk.webp", needs: ["map", "/map/newark-poster.webp", "/images/day/dusk.webp"] },
   { letter: "n", line: "Waiting for first light", image: "/images/day/dawn.webp", needs: ["/images/day/dawn.webp"] },
-  { letter: "d", line: "Setting the Earth turning", image: "/textures/earth-day.webp", needs: ["globe", ...WELCOME_ASSETS.filter((a) => a.includes("/textures/"))] },
+  { letter: "d", line: "Setting the Earth turning", image: "/images/globe.webp", needs: ["globe", "/textures/cloud.webp", "/images/globe.webp"] },
   { letter: "L", line: "Opening the doors", image: "/images/day/noon.webp", needs: ["/images/day/morning.webp", "/images/day/noon.webp"] },
   { letter: "a", line: "Shaking hands", image: "/images/handshake.webp", needs: ["scenes", "/images/handshake.webp"] },
   { letter: "b", line: "Pouring the water", image: "/images/statement/mark.webp", needs: ["/images/statement/mark.webp"] },

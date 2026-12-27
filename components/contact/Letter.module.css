@@ -19,19 +19,15 @@
   align-content: start;
   min-height: calc((100vw - 2.5rem) * 1.294);
   padding: clamp(2.25rem, 4.2vw, 4.75rem) clamp(1.25rem, 3.9vw, 4.5rem) clamp(1.75rem, 3vw, 3.25rem);
-  background: #ffffff;
+  background: #edeff5;
   color: var(--color-fg);
   font-size: clamp(1.3125rem, 0.95rem + 0.78vw, 1.75rem);
   line-height: var(--high);
   letter-spacing: -0.028em;
-  box-shadow: 0 1px 1px rgb(20 40 110 / 0.12), 0 2.5rem 5rem -2rem rgb(20 46 130 / 0.38);
+  box-shadow: 0 3rem 7rem -1rem rgb(30 70 200 / 0.34);
   transform: rotate(var(--tilt));
   transition: transform 0.7s var(--ease-out);
   animation: appear 0.5s 1.2s both;
-}
-:global(html) .sheet {
-  background: #edeff5;
-  box-shadow: 0 3rem 7rem -1rem rgb(30 70 200 / 0.34);
 }
 .sheet[data-straight] {
   transform: none;
