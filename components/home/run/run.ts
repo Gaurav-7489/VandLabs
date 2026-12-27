@@ -272,7 +272,7 @@ export function buildRun(gl: THREE.WebGLRenderer, low: boolean, light: boolean) 
     pmrem.dispose();
     room.dispose();
     gl.shadowMap.enabled = true;
-    gl.shadowMap.type = THREE.PCFSoftShadowMap;
+    gl.shadowMap.type = THREE.PCFShadowMap;
     scene.environment = env.texture;
     scene.environmentIntensity = pal.env;
     scene.fog = new THREE.Fog(pal.mist, 34, 82);

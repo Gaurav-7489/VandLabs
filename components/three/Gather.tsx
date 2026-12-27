@@ -9,6 +9,7 @@
 import { useEffect, useMemo, useRef, type RefObject } from "react";
 import { useFrame } from "@react-three/fiber";
 import * as THREE from "three";
+import { room } from "@/components/home/room";
 import { damp, smooth, type PointerRef, type ProgressRef } from "./shared";
 import { rng, sampleMark, toScene } from "@/lib/mark";
 
@@ -221,21 +222,24 @@ export function Gather({ think, globe, radius, pointer, low, light, night, sea }
   const group = useRef<THREE.Group>(null);
   const hand = useRef(0);
   const last = useRef({ x: 0, y: 0 });
+  /** where the mark stands, for this size of the window */
+  const spot = useRef({ width: 0, height: 0, x: 0, y: 0, size: 1 });
+  useEffect(() => { document.fonts.ready.then(() => { spot.current.width = 0; }); }, []);
 
   useFrame((state, dt) => {
     const k = think.current ?? 0, u = pointMat.uniforms;
     if (group.current) group.current.visible = k > 0.002;
     if (k <= 0.002) return;
-    const { width, height } = state.size, tall = width < height, cam = state.camera as THREE.PerspectiveCamera;
+    const { width, height } = state.size, cam = state.camera as THREE.PerspectiveCamera;
     const high = 2 * cam.position.z * Math.tan(THREE.MathUtils.degToRad(cam.fov / 2)), wide = (high * width) / height;
     if (globe.current) u.uGlobe.value.copy(globe.current.matrixWorld);
     u.uK.value = k;
     u.uTime.value = state.clock.elapsedTime;
     u.uPx.value = state.gl.getPixelRatio() * height * 0.029;
     const px = pointer.current?.x ?? 0, py = pointer.current?.y ?? 0, m = u.uMark.value as THREE.Vector4;
-    // above the words: to the right of the middle on wide windows, in the middle on upright ones
-    const size = tall ? Math.min(wide * 0.8, high * 0.42) : Math.min(wide * 0.41, high * 0.7);
-    m.set(tall ? 0 : wide * 0.205, high * (tall ? 0.2 : 0.155), size / 5.6, damp(m.w, -0.3 + Math.sin(state.clock.elapsedTime * 0.24) * 0.24 + px * 0.42, 1.8, dt));
+    const at = spot.current, unit = high / height;
+    if (at.width !== width || at.height !== height) Object.assign(at, { width, height }, room(width, height));
+    m.set((at.x - width / 2) * unit, (height / 2 - at.y) * unit, (at.size * unit) / 5.6, damp(m.w, -0.3 + Math.sin(state.clock.elapsedTime * 0.24) * 0.24 + px * 0.42, 1.8, dt));
     u.uTilt.value = damp(u.uTilt.value, 0.06 - py * 0.22, 1.8, dt);
     // the hand is felt while it moves over the mark
     const moved = Math.hypot(px - last.current.x, py - last.current.y);

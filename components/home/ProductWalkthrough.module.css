@@ -26,6 +26,11 @@
 }
 
 @media (max-width: 1023px) {
+  /* behind the screens only: the list below stands on the page */
+  .place {
+    bottom: auto;
+    height: 112vw;
+  }
   .dusk {
     background: rgb(3 6 15 / 0.72);
   }
@@ -203,7 +208,7 @@
   .layout {
     grid-template-columns: minmax(0, 2.15fr) minmax(0, 1fr);
     align-items: center;
-    gap: clamp(2rem, 4vw, 4.5rem);
+    gap: clamp(2.5rem, 5.6vw, 6.5rem);
     padding-block: clamp(4rem, 7vw, 7rem);
   }
   /* the deck is larger than its column and runs off the left of the stage */

@@ -96,7 +96,7 @@ export function Hero() {
           </div>
         )}
         <div className={`container-x ${styles.words}`}>
-          <h1 id="hero-title" className="t-hero -ml-[0.04em]">
+          <h1 id="hero-title" className={`t-hero -ml-[0.04em] ${styles.title}`}>
             <span className="block">{rise("Building systems", 0)}</span>{" "}
             <span className="block text-accent">{rise("that think.", 2)}</span>
           </h1>
@@ -107,7 +107,7 @@ export function Hero() {
               <Link href="/works" className="btn btn-ghost">Explore our work</Link>
             </div>
           </div>
-          <div className={`mt-10 flex flex-wrap items-center justify-between gap-x-8 gap-y-1 text-[15px] text-mute lg:mt-14 ${styles.then}`}>
+          <div className={`mt-10 flex flex-wrap items-center justify-between gap-x-8 gap-y-1 text-[15px] text-mute lg:mt-14 ${styles.then} ${styles.foot}`}>
             <p>Independent digital engineering studio</p>
             <p className="font-medium text-fg">Innovate. Create. Solve<span className="signal">.</span></p>
             <p>{site.location}, working worldwide</p>

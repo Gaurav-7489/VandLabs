@@ -61,7 +61,7 @@ export function Hours() {
   return (
     <div className={styles.hours} data-hours aria-hidden>
       <p className={styles.found}><b>{AFTER} of {TOTAL}</b> were ordered after closing.</p>
-      <div className={styles.columns} style={{ ["--closed" as string]: (CLOSES - OPEN_AT) / SOLD.length } as CSSProperties}>
+      <div className={styles.columns} data-columns style={{ ["--closed" as string]: (CLOSES - OPEN_AT) / SOLD.length } as CSSProperties}>
         {SOLD.map((count, i) => (
           <div key={i} data-late={OPEN_AT + i >= CLOSES ? "" : undefined}>
             {Array.from({ length: count }, (_, k) => <span key={k} style={{ ["--n" as string]: (n++ / TOTAL).toFixed(3) } as CSSProperties}><LampMark /></span>)}

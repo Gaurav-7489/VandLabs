@@ -15,7 +15,6 @@ const GLIDE = 0.7;
  *   data-settle           a panel tips up out of depth and comes to rest as it enters
  *   data-open             a light band opens to the full width as it enters (--open 0 to 1)
  *   data-drift="-8"       slides horizontally by N% across the viewport
- *   data-leave            a screen sinks back and fades as the next one covers it
  *   data-grow             a picture opens from a narrower crop to its full frame
  *   data-words            the words of a passage come up to full strength as it is read
  */
@@ -49,9 +48,6 @@ export function ScrollFx() {
       gsap.utils.toArray<HTMLElement>("[data-drift]").forEach((el) => {
         const amt = parseFloat(el.dataset.drift || "-8");
         gsap.fromTo(el, { xPercent: 0 }, { xPercent: amt, ease: "none", scrollTrigger: { trigger: el, start: "top bottom", end: "bottom top", scrub: GLIDE } });
-      });
-      gsap.utils.toArray<HTMLElement>("[data-leave]").forEach((el) => {
-        gsap.fromTo(el, { yPercent: 0, opacity: 1 }, { yPercent: 14, opacity: 0.15, ease: "none", scrollTrigger: { trigger: el, start: "bottom 72%", end: "bottom top", scrub: GLIDE } });
       });
       gsap.utils.toArray<HTMLElement>("[data-grow]").forEach((el) => {
         gsap.fromTo(el, { clipPath: "inset(8% 12% 8% 12%)" }, { clipPath: "inset(0% 0% 0% 0%)", ease: "none", scrollTrigger: { trigger: el, start: "top 96%", end: "top 32%", scrub: GLIDE } });

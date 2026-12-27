@@ -3,14 +3,13 @@
 .body {
   margin-top: 2rem;
 }
-/* small screens: the drawing holds the top of the screen and the stages pass under it */
+/* small screens: the drawing holds the top of the screen, and the stages fade out where they reach it (--cut) */
 .visual {
   position: sticky;
   top: 4rem;
   z-index: 1;
   margin-inline: calc(clamp(1.25rem, 4.5vw, 5rem) * -1);
   padding-inline: clamp(1.25rem, 4.5vw, 5rem);
-  background: linear-gradient(var(--color-ink) 88%, transparent);
 }
 .field {
   height: min(38svh, 62vw);
@@ -30,8 +29,13 @@
   padding-block: 2.5rem 4.5rem;
   transition: opacity 0.5s var(--ease-out);
 }
+.stage[style] {
+  -webkit-mask-image: linear-gradient(transparent var(--cut), #000 calc(var(--cut) + 2.5rem));
+  mask-image: linear-gradient(transparent var(--cut), #000 calc(var(--cut) + 2.5rem));
+}
 
-@media (min-width: 1024px) {
+/* side by side (SIDE in Process.tsx) */
+@media (min-width: 1024px), (min-width: 600px) and (min-aspect-ratio: 5/4) {
   .body {
     display: grid;
     grid-template-columns: 7fr 5fr;
@@ -68,5 +72,20 @@
   }
   .stage:not([data-current]) {
     opacity: 0.34;
+  }
+}
+/* a phone on its side */
+@media (min-width: 600px) and (min-aspect-ratio: 5/4) and (max-height: 560px) {
+  .body {
+    gap: 2.5rem;
+  }
+  .stages h3 {
+    font-size: 3.25rem;
+  }
+  .stage {
+    min-height: 80svh;
+  }
+  .stage p {
+    margin-top: 0.75rem;
   }
 }

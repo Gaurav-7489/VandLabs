@@ -19,6 +19,9 @@ const STAGES: { shape: Shape; label: string }[] = [
   { shape: "growth", label: "The system extending outward into a growing network" },
 ];
 
+/** Where the drawing stands beside the text and not over it. The same in Process.module.css. */
+const SIDE = "(min-width: 1024px), (min-width: 600px) and (min-aspect-ratio: 5/4)";
+
 class RunBoundary extends Component<{ children: ReactNode; stand: ReactNode }, { failed: boolean }> {
   state = { failed: false };
   static getDerivedStateFromError() { return { failed: true }; }
@@ -33,6 +36,7 @@ class RunBoundary extends Component<{ children: ReactNode; stand: ReactNode }, {
 export function Process() {
   const [stage, setStage] = useState(0);
   const list = useRef<HTMLOListElement>(null);
+  const visual = useRef<HTMLDivElement>(null);
   // 0 to 4: one for each stage
   const way = useRef(0);
   const [gateRef, gate] = useSceneGate<HTMLDivElement>("80px", "900px");
@@ -43,12 +47,18 @@ export function Process() {
   useEffect(() => {
     const el = list.current;
     if (!el) return;
+    const side = window.matchMedia(SIDE), items = Array.from(el.children) as HTMLElement[];
     let raf = 0;
     const read = () => {
       raf = 0;
-      // on small screens the drawing covers the upper half, so the line that is being read lies lower
-      const line = window.innerHeight * (window.innerWidth < 1024 ? 0.68 : 0.5);
-      const boxes = Array.from(el.children, (c) => c.getBoundingClientRect());
+      // where the drawing holds the upper half, the line that is being read lies lower
+      const line = window.innerHeight * (side.matches ? 0.5 : 0.68), edge = side.matches ? -1e4 : visual.current!.getBoundingClientRect().bottom;
+      const boxes = items.map((c) => c.getBoundingClientRect());
+      items.forEach((item, n) => {
+        const cut = edge - 32 - boxes[n].top;
+        if (cut > -40) item.style.setProperty("--cut", `${Math.min(cut, boxes[n].height)}px`);
+        else item.removeAttribute("style");
+      });
       const i = Math.max(0, boxes.findLastIndex((b) => b.top <= line));
       way.current = Math.min(boxes.length, Math.max(0, i + (line - boxes[i].top) / boxes[i].height));
       setStage(Math.min(boxes.length - 1, i));
@@ -77,7 +87,7 @@ export function Process() {
         </div>
 
         <div className={styles.body}>
-          <div className={styles.visual}>
+          <div ref={visual} className={styles.visual}>
             {flat ? drawing : (
               <div ref={gateRef} className={styles.run}>
                 {gate.mount && (

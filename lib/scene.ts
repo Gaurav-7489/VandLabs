@@ -93,6 +93,9 @@ export function playScene({ track, view, measure, draw, rate = 6, top = 0.3, wat
     if (e.isIntersecting && !still) raf = requestAnimationFrame(frame);
   });
   io.observe(track);
+  // after a skip (components/home/Guide.tsx) the scene already stands at the new place when the fade lifts
+  const land = () => { if (!still) draw((at = target()), 0); };
+  window.addEventListener("vl:jump", land);
   const ro = new ResizeObserver(() => {
     if (!track.isConnected) return;
     size();
@@ -103,6 +106,7 @@ export function playScene({ track, view, measure, draw, rate = 6, top = 0.3, wat
     cancelAnimationFrame(raf);
     io.disconnect();
     ro.disconnect();
+    window.removeEventListener("vl:jump", land);
   };
 }
 

@@ -37,7 +37,7 @@ function List({ hidden }: { hidden: boolean }) {
  */
 export function Lifecycle() {
   const reduced = useReducedMotion();
-  const [ref, visible] = useInView<HTMLElement>("-25% 0px -25% 0px");
+  const [ref, visible] = useInView<HTMLElement>("-8% 0px -8% 0px");
   const [at, setAt] = useState(0);
   const [verdict, setVerdict] = useState<"" | "back" | "yes">("");
   const step = ((at % 6) + 6) % 6;

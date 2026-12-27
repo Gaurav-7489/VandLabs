@@ -59,7 +59,8 @@ export function playDay(track: HTMLElement) {
   const talk = q("[data-piece=talk]"), hours = q("[data-piece=hours]"), chart = q("[data-hours]"), clock = q("[data-clock]"), rail = q("[data-rail]"), names = q("[data-names]");
   const layers = Array.from(picture.querySelectorAll("img")), words = all("[data-word]"), skies = all("[data-sky]"), slips = all("[data-slip]"), lines = all("[data-line]"), typed = all("[data-typed]"), facts = all("[data-fact]"), name = all("[data-name]");
 
-  let W = 1, H = 1, phone = false, dpr = 1;
+  /** `stack`: the pieces stand over the words, not beside them. */
+  let W = 1, H = 1, phone = false, stack = false, beside = true, chat = 0, dpr = 1;
   let cap = { x: 0, y: 0, w: 1, h: 1 }, R = { x: 0, y: 0, w: 1, h: 1 };
   let shots: Shots = wide, reel: ReturnType<typeof frames> | undefined;
   let slipW = 1, slipH = 1, source = { x: 0, y: 0, s: 1 }, path = "";
@@ -67,9 +68,11 @@ export function playDay(track: HTMLElement) {
 
   const measure = (w: number, h: number) => {
     W = w; H = h; phone = w < 768;
+    stack = getComputedStyle(track).getPropertyValue("--lay").trim() === "stack";
     const v = view.getBoundingClientRect(), d = door.getBoundingClientRect();
     cap = { x: d.left - v.left, y: d.top - v.top, w: d.width, h: d.height };
-    room.style.bottom = phone ? `${copy.offsetHeight + 8}px` : "";
+    // over the words, and over the clock, which has made itself small by then
+    room.style.bottom = stack ? `${copy.offsetHeight - clock.offsetHeight * 0.44 + 10}px` : "";
     R = { x: room.offsetLeft, y: room.offsetTop, w: room.offsetWidth, h: room.offsetHeight };
     const next = w / h < 0.66 ? tall : wide;
     if (next !== shots || !reel) {
@@ -80,19 +83,27 @@ export function playDay(track: HTMLElement) {
     dpr = Math.min(window.devicePixelRatio || 1, phone ? 2 : 1.25);
     canvas.width = Math.round(w * dpr);
     canvas.height = Math.round(h * dpr);
-    sheet.toggleAttribute("data-plain", phone);
     // the pieces fill the room they have
     const near = nearBox();
     site.style.width = `${near.w}px`;
     site.style.height = `${near.w * 0.625}px`;
-    slipW = Math.min(phone ? R.w * 0.8 : 430, R.w * 0.82, R.h * (phone ? 0.86 : 0.66));
+    sheet.toggleAttribute("data-plain", near.w < 480);
+    slipW = Math.min(430, R.w * 0.8, R.h * (stack ? 0.86 : H < 560 ? 0.8 : 0.66));
     strip.style.setProperty("--slip", `${slipW / 20}px`);
     slipH = slipW * 0.38;
     for (const p of [talk, hours]) Object.assign(p.style, { left: `${R.x}px`, top: `${R.y}px`, width: `${R.w}px`, height: `${R.h}px` });
-    // a chart is as wide as its height allows: nine lamps
-    chart.style.width = `${Math.min(R.w, phone ? R.w : (R.h - 190) * 2)}px`;
+    // a chart is as wide as its height allows: the highest column is nine lamps
+    chart.style.width = `${R.w}px`;
+    const columns = chart.querySelector<HTMLElement>("[data-columns]")!, tall1 = columns.offsetHeight;
+    chart.style.width = `${Math.min(R.w, ((R.h - (chart.offsetHeight - tall1)) / tall1) * R.w)}px`;
+    // the questions are as large as they fit; where they do not, they move up as in any chat
+    const box = talk.firstElementChild as HTMLElement;
+    box.style.setProperty("--talk", `${Math.max(14, Math.min(phone ? 17 : 20, R.h / 17.6, R.w / 17))}px`);
+    chat = Math.max(0, box.offsetHeight - R.h);
+    talk.style.justifyContent = chat ? "flex-start" : "";
     // beside the answer: the slip it is taken from
-    const say = lines[1], left = R.w - talk.firstElementChild!.clientWidth;
+    const say = lines[1], left = R.w - box.clientWidth;
+    beside = left > 170;
     source = { x: R.x + R.w - left / 2 + 8, y: R.y + say.offsetTop + say.offsetHeight / 2, s: Math.min(1, (left - 28) / slipW) };
     path = "";
     painted = "";
@@ -111,8 +122,8 @@ export function playDay(track: HTMLElement) {
     const c = Math.max(W / shots.w, H / shots.h), w = shots.w * c, h = shots.h * c;
     const [, , sx, sy] = marksAt(t), s = shots.screen, k = span(t, IS_LIT, LAST);
     const x = mix(sx, (s[0] + s[2]) / 2, k), y = mix(sy, (s[1] + s[3]) / 2, k);
-    const side = W / H < 1 ? 0.5 : mix(0.68, 0.7, k);
-    return { x: clamp(side * W - x * w, W - w, 0), y: clamp(mix(0.33, phone ? 0.29 : 0.43, k) * H - y * h, H - h, 0), w };
+    const side = stack ? 0.5 : mix(0.68, 0.7, k);
+    return { x: clamp(side * W - x * w, W - w, 0), y: clamp(mix(0.33, stack ? 0.29 : 0.43, k) * H - y * h, H - h, 0), w };
   };
   const place = (t: number): Box => {
     const e = span(t, 0, 16), a = street(), b = cover(t);
@@ -130,7 +141,7 @@ export function playDay(track: HTMLElement) {
   /** And the place where the website is close enough to be read. */
   const nearBox = (): Box => {
     const w = Math.min(R.w, (R.h * 0.9) / 0.625);
-    return { x: phone ? R.x + (R.w - w) / 2 : R.x + R.w - w, y: R.y + (R.h - w * 0.625) * (phone ? 0.6 : 0.42), w };
+    return { x: stack ? R.x + (R.w - w) / 2 : R.x + R.w - w, y: R.y + (R.h - w * 0.625) * (stack ? 0.6 : 0.42), w };
   };
 
   /** Paints the flight at t, and closer by `zoom` around the screen. Neighboring pictures are laid over each other by their marks, so nothing doubles. */
@@ -181,7 +192,7 @@ export function playDay(track: HTMLElement) {
     const x = mix(cap.x, 0, open), y = mix(cap.y, 0, open), w = mix(cap.w, W, open), h = mix(cap.h, H, open);
     const ex = close * W * 0.04, ey = close * H * 0.05;
     stage.style.clipPath = open >= 1 && close <= 0 ? "none" : `inset(${y + ey}px ${W - x - w + ex}px ${H - y - h + ey}px ${x + ex}px round ${mix(cap.h / 2, 0, open) + close * 36}px)`;
-    show(stage, u > HOLD - 0.1 ? 1 : 0);
+    stage.style.opacity = u > HOLD - 0.1 ? "1" : "0";
     css(stage, "--open", open);
     css(copy, "opacity", clamp(open * 4 - 3) * (1 - span(u, CLOSE, CLOSE + 0.2)));
     if (track.dataset.ambient !== (open >= 1 ? "0" : "1")) {
@@ -217,7 +228,7 @@ export function playDay(track: HTMLElement) {
     const film = span(u, DAY - 0.05, DAY + 0.12) * (1 - span(u, MORNING - 0.1, MORNING + 0.3));
     const from = glass(), to = nearBox(), k = span(u, WINDOW, NEAR), lift = span(u, PRESS + 0.1, PRINTED);
     const box = { x: mix(from.x, to.x, k), y: mix(from.y, to.y, k), w: mix(from.w, to.w, k) };
-    const raise = lift * (to.y + to.w * 0.625 - R.y - R.h * (phone ? 0.02 : 0.1));
+    const raise = lift * (to.y + to.w * 0.625 - R.y - R.h * (stack ? 0.02 : 0.1));
     let flown = true;
     if (film > 0) {
       const at = place(frame), z = box.w / from.w;
@@ -241,27 +252,28 @@ export function playDay(track: HTMLElement) {
     printer.style.height = `${slipH * 3 + 2}px`;
     show(printer, u > PRESS && u < MORNING ? 1 : 0);
     strip.style.transform = `translateY(${(print - 1) * 100}%)`;
-    const spots = phone ? [[0.42, 0.2, -4], [0.58, 0.52, 3], [0.43, 0.83, -2]] : [[0.32, 0.24, -5], [0.67, 0.5, 4], [0.36, 0.77, -3]];
+    const spots = stack ? [[0.42, 0.2, -4], [0.58, 0.52, 3], [0.43, 0.83, -2]] : [[0.32, 0.24, -5], [0.67, 0.5, 4], [0.36, 0.77, -3]];
     slips.forEach((slip, n) => {
       const e = span(u, PRINTED + 0.03 + n * 0.06, TORN - 0.12 + n * 0.06), [sx, sy, r] = spots[n];
       let dx = R.x + sx * R.w - mid, dy = R.y + sy * R.h - (slot + (n + 0.5) * slipH), turn = r, scale = 1;
       // the packing list stays beside the answer that is taken from it
-      if (n === 1 && !phone) { dx = mix(dx, source.x - mid, gone); dy = mix(dy, source.y - (slot + 1.5 * slipH), gone); turn = mix(r, -5, gone); scale = mix(1, source.s, gone); }
+      if (n === 1 && beside) { dx = mix(dx, source.x - mid, gone); dy = mix(dy, source.y - (slot + 1.5 * slipH), gone); turn = mix(r, -5, gone); scale = mix(1, source.s, gone); }
       slip.style.transform = `translate(${dx * e}px, ${dy * e}px) rotate(${turn * e}deg) scale(${scale})`;
-      slip.style.opacity = n === 1 && !phone ? String(1 - span(u, MORNING - 0.25, MORNING - 0.05)) : String(1 - gone);
+      slip.style.opacity = n === 1 && beside ? String(1 - span(u, MORNING - 0.25, MORNING - 0.05)) : String(1 - gone);
       flag(slip, "on", e > 0.9);
     });
 
     // the questions, one after the other, the answer word by word
     const S = ASK, stay = 1 - span(u, MORNING - 0.25, MORNING - 0.02);
     show(talk, u > ASK - 0.05 ? stay : 0);
+    talk.style.transform = chat ? `translateY(${-chat * span(u, S + 0.48, S + 0.72)}px)` : "";
     [S, S + 0.17, S + 0.58, S + 0.72].forEach((a, n) => {
       const e = span(u, a, a + 0.12);
       lines[n].style.opacity = e.toFixed(3);
       lines[n].style.transform = `translateY(${(1 - e) * 26}px) scale(${mix(0.94, 1, e)})`;
     });
     typed.forEach((el, n) => { el.style.opacity = String(span(u, S + 0.2 + n * 0.02, S + 0.24 + n * 0.02)); });
-    const pull = phone ? 0 : span(u, S + 0.36, S + 0.52);
+    const pull = !beside ? 0 : span(u, S + 0.36, S + 0.52);
     if (pull > 0 && !path) {
       const v = view.getBoundingClientRect(), a = facts[facts.length - 1].getBoundingClientRect();
       const ax = a.right - v.left + 3, ay = a.bottom - v.top - 1, bx = source.x - slipW * source.s * 0.49, by = source.y + slipH * source.s * 0.2;

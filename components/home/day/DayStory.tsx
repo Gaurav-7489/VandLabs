@@ -48,7 +48,7 @@ function Take() {
               <img key={m.id} src={`/images/day/${m.id}.webp`} width={1920} height={1080} decoding="async" loading="lazy" alt={i ? "" : "A model of a street: a lamp shop, an office and a warehouse, from before dawn until night."} />
             ))}
           </div>
-          <canvas className={styles.film} data-film aria-hidden />
+          <canvas className={styles.film} data-film data-flat aria-hidden />
           <div className={styles.shade} aria-hidden />
           <div className={styles.air} aria-hidden />
           <div className={styles.veil} data-veil aria-hidden />

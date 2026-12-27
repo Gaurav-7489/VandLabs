@@ -110,6 +110,7 @@ export function Crossing({ children, className }: { children: ReactNode; classNa
         if (!p) return;
         kit = k;
         paper = p;
+        cv.parentElement!.dataset.state = "drawn";
         p.alone();
         p.fold({ corners: 1, sides: 1, keel: 1, wings: 1 });
         p.pose({ scale: 1.02 });
@@ -131,7 +132,7 @@ export function Crossing({ children, className }: { children: ReactNode; classNa
   return (
     <div ref={root} className={className}>
       {children}
-      <div className={styles.air} aria-hidden>
+      <div className={styles.air} data-state="waiting" aria-hidden>
         <svg preserveAspectRatio="none">
           <path ref={path} />
           <path ref={light} className={styles.signal} pathLength={1} />

@@ -74,6 +74,7 @@ export function Guide({ stops = HOME }: { stops?: Stop[] }) {
     veil.current?.setAttribute("data-on", "");
     window.setTimeout(() => {
       jump();
+      window.dispatchEvent(new Event("vl:jump"));
       window.setTimeout(() => {
         veil.current?.removeAttribute("data-on");
         busy.current = false;

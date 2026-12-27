@@ -157,9 +157,28 @@
     height: 27svh;
   }
 }
-@media (max-height: 560px) {
+/* in a low window both streets and both clocks still stand on one screen */
+@media (max-height: 640px) and (min-aspect-ratio: 1/1) {
+  .strip {
+    height: 29svh;
+    min-height: 0;
+  }
+  .between {
+    padding-block: 2.2rem;
+  }
   .time {
-    font-size: 4.25rem;
+    font-size: 19svh;
+  }
+}
+@media (max-height: 460px) and (min-aspect-ratio: 1/1) {
+  .strip {
+    height: 26svh;
+  }
+  .between .note {
+    display: none;
+  }
+  .time {
+    margin-bottom: 0;
   }
 }
 :global(html.light) .strip canvas,

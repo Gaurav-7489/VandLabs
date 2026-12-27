@@ -155,6 +155,73 @@ const jump = (page, selector, screens = 0) =>
     else window.scrollTo(0, y);
   }, [selector, screens]);
 
+/** The home page, used the way a visitor would. */
+async function checkHome(browser, url) {
+  const ctx = await browser.newContext({ viewport: { width: 1440, height: 900 } });
+  await ctx.addInitScript(() => { sessionStorage.setItem("vandlabs-welcome-v1", "1"); localStorage.setItem("vl-intro", "1"); });
+  const page = await ctx.newPage();
+  const errors = [];
+  page.on("pageerror", (e) => errors.push(e.message));
+  await page.goto(url + "/", { waitUntil: "load" });
+
+  // from the keyboard the headline's links are reached before anyone has scrolled to them
+  const work = page.locator("[aria-labelledby=hero-title]").getByRole("link").first();
+  await work.focus();
+  await page.waitForFunction(() => { const r = document.activeElement?.getBoundingClientRect(); return r && r.top > 0 && r.bottom < window.innerHeight && Number(getComputedStyle(document.activeElement).opacity) > 0.9; }, null, { timeout: 15000 });
+  pass("the keyboard brings the headline into view");
+
+  await jump(page, "[aria-labelledby=divisions-title]", 0.4);
+  await page.locator('[data-landed="true"]').waitFor({ timeout: 25000 });
+  pass("the paper plane lands in the tree and lights it");
+
+  // the five services: each link brings its own moment, and the words before it are gone
+  const steps = page.locator("[aria-labelledby=statement-title] li[data-word]");
+  const third = steps.filter({ hasText: "Custom Software" });
+  await third.getByRole("link").focus();
+  await page.waitForFunction(() => "on" in (document.activeElement?.closest("li")?.dataset ?? {}), null, { timeout: 25000 });
+  if ((await steps.locator("xpath=self::*[@data-on]").count()) === 1) pass("one service at a time, and each can be reached with the keyboard");
+  else fail("more than one text of the evening is shown at once");
+
+  await jump(page, "[data-stop=product]", 0.5);
+  const parts = page.getByRole("list", { name: "Product screens" });
+  await parts.getByRole("button", { name: "Money" }).click();
+  await parts.locator('[aria-current="step"]').filter({ hasText: "Money" }).waitFor();
+  const front = await page.locator("[data-stop=product] [data-at='0'] img").first().getAttribute("alt");
+  if (/Money/.test(front ?? "")) pass("choosing a part of the product brings its screen to the front");
+  else fail(`the front screen is ${front}`);
+
+  await jump(page, "[aria-labelledby=org-intelligence-title]");
+  const life = page.locator("[aria-labelledby=org-intelligence-title] figure");
+  await life.locator("button:enabled").first().waitFor({ timeout: 25000 });
+  await life.getByRole("button", { name: "Send back" }).click();
+  await life.getByText("Sent back for more evidence.").waitFor();
+  await jump(page, "[aria-labelledby=org-intelligence-title]");
+  await life.locator("button:enabled").first().waitFor({ timeout: 25000 });
+  await life.getByRole("button", { name: "Approve" }).click();
+  await life.getByText("Approved, so it carries on.").waitFor();
+  pass("the decision waits for a person, who can send it back or approve it");
+
+  await jump(page, "[aria-labelledby=presence-title]", 0.4);
+  const times = () => page.locator("[aria-labelledby=presence-title] time").allTextContents();
+  await page.waitForFunction(() => /\d/.test(document.querySelector("[aria-labelledby=presence-title] time")?.textContent ?? ""));
+  const slider = page.getByRole("slider", { name: "Move the time in both places" });
+  await page.waitForTimeout(1500);
+  const now = await times();
+  await slider.focus();
+  await page.keyboard.press("PageUp");
+  const back = page.getByRole("button", { name: "Back to now" });
+  await back.waitFor({ timeout: 15000 });
+  await page.waitForTimeout(1500);
+  const later = await times();
+  await back.click();
+  await page.waitForFunction((t) => document.querySelector("[aria-labelledby=presence-title] time").textContent.slice(0, 2) === t, now[0].slice(0, 2), { timeout: 15000 });
+  if (later.every((t, i) => t !== now[i])) pass("both clocks move through the day together, and come back to now");
+  else fail(`the clocks went from ${now} to ${later}`);
+
+  if (errors.length) fail(`home page: ${[...new Set(errors)].join("; ")}`);
+  await ctx.close();
+}
+
 /** The three product pages and their overview, used the way a visitor would. */
 async function checkProducts(browser, url) {
   const ctx = await browser.newContext({ viewport: { width: 1440, height: 900 } });
@@ -381,6 +448,10 @@ async function main() {
       await ctx.close();
     }
 
+    if (part("Home page")) {
+      await checkHome(browser, url);
+    }
+
     if (part("Product pages")) {
       await checkProducts(browser, url);
     }
@@ -453,7 +524,7 @@ async function main() {
       await page.goto(url + "/", { waitUntil: "load" });
       await page.waitForTimeout(1500);
       // a scene that has not come near yet may still be waiting with its canvas
-      const drawn = () => page.locator("canvas:not(.section-scene canvas):not([data-flat] canvas):not([data-state=waiting] canvas)").count();
+      const drawn = () => page.locator("canvas:not(.section-scene canvas):not([data-flat] canvas):not([data-flat]):not([data-state=waiting] canvas)").count();
       const canvases = await drawn();
       const text = await page.getByRole("heading", { level: 1 }).textContent();
       await page.locator("#work").evaluate((e) => e.scrollIntoView({ behavior: "instant" }));
@@ -483,7 +554,7 @@ async function main() {
       if (!lenis && !errs.length) pass("smooth scrolling disabled, no errors");
       else fail(`reduced motion: lenis=${lenis} errors=${errs.join("; ")}`);
       // every heading and paragraph can be read without a scene playing (answers that are still closed have no height)
-      for (const route of SCENES) {
+      for (const route of ["/", ...SCENES]) {
         errs.length = 0;
         await page.goto(url + route, { waitUntil: "load" });
         await page.waitForTimeout(800);

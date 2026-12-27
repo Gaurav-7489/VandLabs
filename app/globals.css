@@ -989,15 +989,6 @@ html.light {
     color-mix(in srgb, var(--color-ink) 100%, transparent) 92.0%
   );
 }
-/* The page picks up from the sky above it with no edge: the page's own light comes in gradually. */
-.from-night::before {
-  content: "";
-  position: absolute;
-  inset: 0 0 auto;
-  height: 70svh;
-  background: linear-gradient(var(--color-ink), color-mix(in srgb, var(--color-ink) 72%, transparent) 30%, color-mix(in srgb, var(--color-ink) 28%, transparent) 65%, transparent);
-  pointer-events: none;
-}
 .vignette-eased {
   background: radial-gradient(
     ellipse at center,
@@ -1356,83 +1347,6 @@ html[data-wordmark="large"] .nav-logo:not(:focus-visible) {
   .hero-in { animation: none; }
 }
 
-/* ---------------- What we build */
-.expertise-tab-body {
-  display: grid;
-  grid-template-rows: 0fr;
-  transition: grid-template-rows var(--dur-component) var(--ease-out);
-}
-.expertise-tab-body.is-open { grid-template-rows: 1fr; }
-
-.demo-stage { animation: stage-in var(--dur-component) var(--ease-out) both; }
-@keyframes stage-in { from { opacity: 0; } }
-.demo-piece {
-  animation: piece-in 0.6s var(--ease-out) both;
-  animation-delay: calc(var(--d, 0) * 110ms + 80ms);
-}
-@keyframes piece-in { from { opacity: 0; transform: translateY(10px) scale(0.98); } }
-.demo-bar {
-  transform-origin: bottom;
-  animation: bar-in 0.7s var(--ease-out) both;
-  animation-delay: calc(var(--d, 0) * 70ms + 400ms);
-}
-@keyframes bar-in { from { transform: scaleY(0); } }
-
-/* responsive site: the frame resizes and the layout reflows with container queries */
-.web-frame {
-  width: 92%;
-  container-type: inline-size;
-  animation: web-resize 9s var(--ease-in-out) infinite;
-}
-@keyframes web-resize {
-  0%, 22% { width: 92%; }
-  33%, 55% { width: 58%; }
-  66%, 88% { width: 30%; }
-  100% { width: 92%; }
-}
-.web-page { display: grid; gap: 0.6rem; grid-template-columns: 1fr 1fr; }
-.web-hero { grid-column: 1; }
-.web-img { grid-column: 2; min-height: 5.5rem; }
-.web-cards { grid-column: 1 / -1; display: grid; grid-template-columns: repeat(3, 1fr); gap: 0.4rem; }
-@container (max-width: 380px) {
-  .web-page { grid-template-columns: 1fr; }
-  .web-img { grid-column: 1; min-height: 4rem; }
-  .web-cards { grid-template-columns: repeat(2, 1fr); }
-}
-@container (max-width: 200px) {
-  .web-cards { grid-template-columns: 1fr; }
-}
-.web-size::after {
-  content: "Desktop";
-  animation: web-label 9s steps(1, end) infinite;
-}
-@keyframes web-label {
-  0% { content: "Desktop"; }
-  33% { content: "Tablet"; }
-  66% { content: "Phone"; }
-}
-
-/* pipelines: each step lights up in turn, then the cycle repeats */
-.pipeline-step { animation: piece-in 0.5s var(--ease-out) both; animation-delay: calc(var(--d) * 120ms); }
-.pipeline-node { animation: node-on 7.2s var(--ease-out) infinite; animation-delay: calc(var(--d) * 1.2s); }
-@keyframes node-on {
-  0% { background: transparent; color: var(--color-fg); border-color: var(--color-line-2); }
-  4%, 14% { background: var(--color-accent); color: var(--color-accent-ink); border-color: var(--color-accent); }
-  24%, 100% { background: transparent; color: var(--color-accent); border-color: var(--color-accent); }
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .demo-stage, .demo-piece, .demo-bar, .pipeline-step, .pipeline-node { animation: none; }
-  .web-frame { animation: none; width: 92%; }
-  .web-size::after { animation: none; }
-}
-.walk-timer { animation: walk 4.2s linear both; }
-@keyframes walk { from { width: 0; } to { width: 100%; } }
-.proc-link { stroke-dasharray: 60; stroke-dashoffset: 0; }
-.js [data-reveal] .proc-link { stroke-dashoffset: 60; transition: stroke-dashoffset 0.8s var(--ease-out); transition-delay: calc(var(--d, 0) * 40ms + 300ms); }
-.js [data-reveal][data-in] .proc-link { stroke-dashoffset: 0; }
-@media (prefers-reduced-motion: reduce) { .js [data-reveal] .proc-link { transition: none; stroke-dashoffset: 0; } }
-
 /* Route transitions (React ViewTransition, app/template.tsx). The page leaving is pushed back and the
    page arriving is drawn over it behind a moving edge; the navigation bar and the background canvas are
    their own live layers, so neither restarts. Going up the site (html[data-nav="up"]) reverses the edge.
@@ -1718,38 +1632,6 @@ html.theme-switching .tones {
 @media (prefers-reduced-motion: reduce) {
   .tones {
     transition: none;
-  }
-}
-
-/* The services scene (components/home/Expertise.tsx): held in place on wide screens */
-@media (min-width: 1024px) {
-  .expertise-track {
-    height: var(--track);
-  }
-  .expertise-screen {
-    position: sticky;
-    top: 0;
-    display: flex;
-    height: 100svh;
-    min-height: 620px;
-    flex-direction: column;
-    padding-bottom: 5svh;
-  }
-  .expertise-rule {
-    position: absolute;
-    inset: -1px 0 auto;
-    height: 2px;
-    background: var(--color-fg);
-    transform: scaleX(var(--through, 1));
-    transform-origin: 0 50%;
-  }
-}
-@media (min-width: 1024px) and (prefers-reduced-motion: reduce) {
-  .expertise-track {
-    height: auto;
-  }
-  .expertise-screen {
-    position: relative;
   }
 }
 
