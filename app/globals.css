@@ -74,11 +74,6 @@
   background-color: rgb(255 255 255 / 0.036);
 }
 
-/* Pictures made for one theme. The other one is lazy and has no box, so it is never downloaded. */
-html .by-day {
-  display: none;
-}
-
 main,
 footer {
   position: relative;
@@ -1435,8 +1430,6 @@ html[data-welcome="leaving"] .vl-welcome-foot { opacity: 0; translate: 0 1rem; }
 /* Studio / Intelligence hero visuals (components/sections/DivisionHeroVisual.tsx).
    Effects sit on the render in its own coordinates and only light what is already drawn. */
 /* at night the render's black floor melts into the page instead of ending at a box */
-/* by day the room has its own picture, standing on the page */
-html .dv-day { display: none; }
 html .dv-room {
   mask-image: linear-gradient(to right, transparent, #000 14%, #000 86%, transparent), linear-gradient(transparent, #000 12%, #000 86%, transparent);
   mask-composite: intersect;

@@ -453,16 +453,7 @@ export function SectionScene() {
     let px = new Float32Array(0), py = px, vx = px, vy = px, pa = px, ps = px, pc = px, shown = px, switchAt = px;
     let follow: Key[] = [];
     const o: Out = { x: 0, y: 0, s: 1, a: 1, c: 0 };
-    let ink = 1; // on white a point needs more body than a light on black
-    let fg = "#fff", blue = "#9dbdff", accent = "#f63131";
-    const colours = () => {
-      const cs = getComputedStyle(document.documentElement);
-      const light = document.documentElement.classList.contains("light");
-      ink = light ? 1.55 : 1;
-      fg = light ? "#12297d" : "#e9efff";
-      blue = light ? "#1a55f5" : "#7fa8ff";
-      accent = cs.getPropertyValue("--color-accent").trim() || accent;
-    };
+    const fg = "#e9efff", blue = "#7fa8ff", accent = getComputedStyle(document.documentElement).getPropertyValue("--color-accent").trim() || "#f63131";
     const setup = () => {
       W = window.innerWidth;
       H = window.innerHeight;
@@ -483,7 +474,6 @@ export function SectionScene() {
           py[i] = hash(i + 0.37) * H;
         }
       }
-      colours();
     };
 
     /** Hero formations sit in the free column beside the headline; contact runs along the foot of the screen. */
@@ -608,15 +598,15 @@ export function SectionScene() {
           ctx.stroke();
         }
       };
-      link(LINKS, 0.26 * ink * web);
-      link(EDGES, 0.14 * ink * layers);
+      link(LINKS, 0.26 * web);
+      link(EDGES, 0.14 * layers);
 
-      const unit = (isWide(key) ? 1.9 : 2) * ink;
+      const unit = isWide(key) ? 1.9 : 2;
       const tint = key === "intelligence" || isWide(key) ? blue : accent;
       for (let pass = 0; pass < 2; pass++) {
         ctx.fillStyle = pass === 0 ? fg : tint;
         for (let i = 0; i < n; i++) {
-          const a = pa[i] * (pass === 0 ? 1 - pc[i] : pc[i]) * shown[i] * intensity * 0.85 * ink;
+          const a = pa[i] * (pass === 0 ? 1 - pc[i] : pc[i]) * shown[i] * intensity * 0.85;
           if (a < 0.015) continue;
           const s = ps[i] * unit;
           ctx.globalAlpha = Math.min(1, a);
@@ -652,8 +642,6 @@ export function SectionScene() {
     };
     const grow = new ResizeObserver(scan);
     grow.observe(document.body);
-    const themeWatch = new MutationObserver(() => { colours(); wake(); });
-    themeWatch.observe(document.documentElement, { attributes: true, attributeFilter: ["class"] });
     window.addEventListener("resize", onResize);
     window.addEventListener("scroll", onScroll, { passive: true });
     window.addEventListener("pointermove", onMove, { passive: true });
@@ -669,7 +657,6 @@ export function SectionScene() {
       textWatch.disconnect();
       sectionWatch.disconnect();
       grow.disconnect();
-      themeWatch.disconnect();
       window.removeEventListener("resize", onResize);
       window.removeEventListener("scroll", onScroll);
       window.removeEventListener("pointermove", onMove);

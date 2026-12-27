@@ -30,10 +30,7 @@ function broken(): P[][] {
   }));
 }
 
-const LOOK = {
-  night: { front: "#e8262b", side: "#e6ecff", back: "#3b57ad", thread: "#8ea3dc", key: 2.7, sky: 0.7, ground: "#101a3c", shade: 0.55, red: "#f4403c", pool: 1 },
-  day: { front: "#d3121a", side: "#ffffff", back: "#5d86ee", thread: "#5470c4", key: 2.2, sky: 1.55, ground: "#c3d2fb", shade: 0.2, red: "#d3121a", pool: 0 },
-};
+const LOOK = { front: "#e8262b", side: "#e6ecff", back: "#3b57ad", thread: "#8ea3dc", key: 2.7, sky: 0.7, ground: "#101a3c", shade: 0.55, red: "#f4403c" };
 
 /**
  * Pieces that hang in a room, each moved along the line of sight of one place. From there they line up into
@@ -46,7 +43,7 @@ export function makePieces(canvas: HTMLCanvasElement) {
   gl.shadowMap.type = THREE.PCFShadowMap;
   const scene = new THREE.Scene(), camera = new THREE.PerspectiveCamera(31, 1, 0.5, 140), r = rng(5);
 
-  const front = new THREE.MeshLambertMaterial(), side = new THREE.MeshLambertMaterial({ flatShading: true }), back = new THREE.MeshLambertMaterial();
+  const front = new THREE.MeshLambertMaterial({ color: LOOK.front, emissive: new THREE.Color(LOOK.front).multiplyScalar(0.35) }), side = new THREE.MeshLambertMaterial({ color: LOOK.side, flatShading: true }), back = new THREE.MeshLambertMaterial({ color: LOOK.back });
   const parts = broken().map((shape, i) => {
     const c: P = [shape.reduce((s, p) => s + p[0], 0) / shape.length, shape.reduce((s, p) => s + p[1], 0) / shape.length];
     const near = shape.map((p) => new THREE.Vector3(p[0] - c[0], p[1] - c[1], 0));
@@ -74,12 +71,12 @@ export function makePieces(canvas: HTMLCanvasElement) {
   /* each hangs on a thread */
   const threads = new THREE.BufferGeometry(), line = new Float32Array(parts.length * 6);
   threads.setAttribute("position", new THREE.BufferAttribute(line, 3).setUsage(THREE.DynamicDrawUsage));
-  const threadMat = new THREE.LineBasicMaterial({ transparent: true }), hung = new THREE.LineSegments(threads, threadMat);
+  const threadMat = new THREE.LineBasicMaterial({ color: LOOK.thread, transparent: true }), hung = new THREE.LineSegments(threads, threadMat);
   hung.frustumCulled = false;
   scene.add(hung);
 
   /* the place to stand, and what is seen from it */
-  const red = new THREE.MeshBasicMaterial({ transparent: true }), spot = new THREE.Group();
+  const red = new THREE.MeshBasicMaterial({ color: LOOK.red, transparent: true }), spot = new THREE.Group();
   const ring = new THREE.Mesh(new THREE.RingGeometry(0.62, 0.78, 48), red), dot = new THREE.Mesh(new THREE.CircleGeometry(0.2, 32), red), eye = new THREE.Mesh(new THREE.SphereGeometry(0.17, 20, 14), red), pole = new THREE.Mesh(new THREE.CylinderGeometry(0.022, 0.022, -FLOOR, 6), red);
   [ring, dot].forEach((m) => { m.rotation.x = -Math.PI / 2; m.position.set(0, FLOOR + 0.02, STAND); });
   eye.position.copy(EYE);
@@ -97,16 +94,16 @@ export function makePieces(canvas: HTMLCanvasElement) {
   scene.add(spot);
 
   /* the room */
-  const shade = new THREE.ShadowMaterial(), floor = new THREE.Mesh(new THREE.PlaneGeometry(160, 160), shade);
+  const shade = new THREE.ShadowMaterial({ color: "#000000", opacity: LOOK.shade }), floor = new THREE.Mesh(new THREE.PlaneGeometry(160, 160), shade);
   floor.rotation.x = -Math.PI / 2;
   floor.position.y = FLOOR;
   floor.receiveShadow = true;
-  const poolMat = new THREE.ShaderMaterial({ transparent: true, depthWrite: false, uniforms: { uC: { value: new THREE.Color() }, uA: { value: 1 } }, vertexShader: "varying vec2 vUv; void main() { vUv = uv - .5; gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.); }", fragmentShader: "uniform vec3 uC; uniform float uA; varying vec2 vUv; void main() { float a = smoothstep(.5, 0., length(vUv)); gl_FragColor = vec4(uC, a * a * uA);\n#include <colorspace_fragment>\n}" });
+  const poolMat = new THREE.ShaderMaterial({ transparent: true, depthWrite: false, uniforms: { uC: { value: new THREE.Color(LOOK.ground) }, uA: { value: 1 } }, vertexShader: "varying vec2 vUv; void main() { vUv = uv - .5; gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.); }", fragmentShader: "uniform vec3 uC; uniform float uA; varying vec2 vUv; void main() { float a = smoothstep(.5, 0., length(vUv)); gl_FragColor = vec4(uC, a * a * uA);\n#include <colorspace_fragment>\n}" });
   const pool = new THREE.Mesh(new THREE.PlaneGeometry(46, 46), poolMat);
   pool.rotation.x = -Math.PI / 2;
   pool.position.y = FLOOR - 0.02;
   scene.add(pool, floor);
-  const key = new THREE.DirectionalLight("#ffffff", 2), sky = new THREE.HemisphereLight("#ffffff", "#9fb2ea", 1);
+  const key = new THREE.DirectionalLight("#ffffff", LOOK.key), sky = new THREE.HemisphereLight("#ffffff", "#9fb2ea", LOOK.sky);
   key.position.set(-7, 16, 9);
   key.castShadow = true;
   key.shadow.mapSize.set(2048, 2048);
@@ -119,16 +116,6 @@ export function makePieces(canvas: HTMLCanvasElement) {
   let w = 1, h = 1, tall = 9.4, pull = { x: 0, y: 0 };
   const at = new THREE.Vector3(), top = new THREE.Vector3();
   return {
-    theme(dark: boolean) {
-      const c = dark ? LOOK.night : LOOK.day;
-      front.color.set(c.front); side.color.set(c.side); back.color.set(c.back);
-      front.emissive.set(c.front).multiplyScalar(dark ? 0.35 : 0.22);
-      threadMat.color.set(c.thread);
-      key.intensity = c.key; sky.intensity = c.sky;
-      poolMat.uniforms.uC.value.set(c.ground); poolMat.uniforms.uA.value = dark ? 1 : 0.7;
-      shade.color.set(dark ? "#000000" : "#12236e"); shade.opacity = c.shade;
-      red.color.set(c.red);
-    },
     /** frame: how many units fit the height at the place to stand. */
     size(width: number, height: number, frame: number) {
       w = width; h = height; tall = frame;

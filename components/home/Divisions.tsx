@@ -6,8 +6,8 @@ import { Crossing } from "./Crossing";
 import styles from "./Divisions.module.css";
 
 const SIDES = [
-  { key: "studio" as const, image: "/images/divisions/studio-plane.webp", day: "/images/divisions/studio-plane-day.webp", alt: "A folded white paper plane rising out of a laptop screen", cta: "Explore Studio" },
-  { key: "intelligence" as const, image: "/images/divisions/intelligence-tree.webp", day: "/images/divisions/intelligence-tree-day.webp", alt: "A tree of glowing circuit traces growing out of a processor, lit in blue", cta: "Explore Intelligence" },
+  { key: "studio" as const, image: "/images/divisions/studio-plane.webp", alt: "A folded white paper plane rising out of a laptop screen", cta: "Explore Studio" },
+  { key: "intelligence" as const, image: "/images/divisions/intelligence-tree.webp", alt: "A tree of glowing circuit traces growing out of a processor, lit in blue", cta: "Explore Intelligence" },
 ];
 
 /**
@@ -36,11 +36,8 @@ export function Divisions() {
                 {/* the tree is there twice: before anything has arrived, and lit */}
                 {(p.key === "studio" ? [""] : [styles.waits, styles.lit]).map((state, i) => (
                   <div key={state} className={state || undefined}>
-                    <div className={`${styles.light} ${styles.night} ${p.key === "intelligence" ? "sapphire-light" : ""}`}>
+                    <div className={`${styles.light} ${p.key === "intelligence" ? "sapphire-light" : ""}`}>
                       <Image loading="lazy" src={p.image} alt={i ? "" : p.alt} fill sizes="(min-width: 768px) 56vw, 100vw" className="object-cover" />
-                    </div>
-                    <div className={`${styles.light} ${styles.day}`}>
-                      <Image loading="lazy" src={p.day} alt={i ? "" : p.alt} fill sizes="(min-width: 768px) 56vw, 100vw" className="object-cover" />
                     </div>
                   </div>
                 ))}

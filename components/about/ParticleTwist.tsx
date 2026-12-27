@@ -258,11 +258,6 @@ export function ParticleTwist() {
       pointer.on = false;
     };
     document.addEventListener("pointerleave", onLeave);
-    const mo = new MutationObserver(() => {
-      readColours();
-      if (!raf) draw();
-    });
-    mo.observe(document.documentElement, { attributes: true, attributeFilter: ["class"] });
     const onRm = () => {
       setReduced(rm.matches);
       schedule();
@@ -276,7 +271,6 @@ export function ParticleTwist() {
       cancelAnimationFrame(raf);
       io.disconnect();
       ro.disconnect();
-      mo.disconnect();
       document.removeEventListener("visibilitychange", onVis);
       document.removeEventListener("pointerleave", onLeave);
       window.removeEventListener("pointermove", onMove);

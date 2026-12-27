@@ -25,12 +25,7 @@ export default function StudioPage() {
   return (
     <>
       <StudioScene
-        picture={
-          <>
-            <Image src="/images/divisions/studio-plane.webp" alt="" width={1448} height={1086} className="by-night" />
-            <Image src="/images/divisions/studio-plane-day.webp" alt="" width={1448} height={1086} className="by-day" />
-          </>
-        }
+        picture={<Image src="/images/divisions/studio-plane.webp" alt="" width={1448} height={1086} />}
       >
         <div className="container-x pt-[4.75rem] md:pt-[6.2rem]">
           <Breadcrumbs items={[{ label: "Studio", href: "/studio" }]} />

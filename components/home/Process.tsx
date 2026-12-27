@@ -3,7 +3,6 @@
 import dynamic from "next/dynamic";
 import { Component, useEffect, useRef, useState, type ReactNode } from "react";
 import { methodology } from "@/lib/content";
-import { useIsLight } from "@/lib/hooks";
 import { usePointer, useSceneGate } from "@/components/three/gate";
 import { MorphField, type Shape } from "@/components/visual/MorphField";
 import { SplitHeading } from "@/components/motion";
@@ -41,7 +40,6 @@ export function Process() {
   const way = useRef(0);
   const [gateRef, gate] = useSceneGate<HTMLDivElement>("80px", "900px");
   const pointer = usePointer();
-  const light = useIsLight();
   const flat = gate.reduced || gate.fallback;
 
   useEffect(() => {
@@ -92,7 +90,7 @@ export function Process() {
               <div ref={gateRef} className={styles.run}>
                 {gate.mount && (
                   <RunBoundary stand={drawing}>
-                    <RunScene progress={way} pointer={pointer} active={gate.active} low={gate.low} light={light} />
+                    <RunScene progress={way} pointer={pointer} active={gate.active} low={gate.low} />
                   </RunBoundary>
                 )}
               </div>

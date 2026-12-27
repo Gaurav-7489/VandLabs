@@ -9,7 +9,7 @@ uniform sampler2D uShot, uGlow, uIds, uCover, uHurried, uSystem;
 uniform vec4 uFit, uEdge, uH[${K * 3}], uPlace[${K}], uCentre[${K}], uShow[${K}], uLoose[3], uLoose2;
 uniform vec3 uBrand, uOn, uSignLight, uPhoneLight;
 uniform vec2 uRes;
-uniform float uNight, uKey;
+uniform float uKey;
 vec3 lin(vec3 c) { return pow(c, vec3(2.2)); }
 // a print: what was there in a hurry, washed off from below; the color, rising; the mark, stamped; type, written
 vec3 paint(vec2 q, vec4 place, vec2 centre, vec4 show) {
@@ -46,13 +46,11 @@ void main() {
     print = mix(vec3(1.), print, cover);
   }
   vec3 c = shot * print;
-  if (uNight > .5) {
-    vec3 g = lin(texture2D(uGlow, uv).rgb);
-    c *= uKey;
-    if (id == 1.) c = c * .25 + print * g.r * max(max(uSignLight.r, uSignLight.g), max(uSignLight.b, .5));
-    else if (id == 8.) c = c * .25 + print * g.g * .82;
-    else c += (g.r * uSignLight * 1.7 + g.g * uPhoneLight) * print;
-  }
+  vec3 g = lin(texture2D(uGlow, uv).rgb);
+  c *= uKey;
+  if (id == 1.) c = c * .25 + print * g.r * max(max(uSignLight.r, uSignLight.g), max(uSignLight.b, .5));
+  else if (id == 8.) c = c * .25 + print * g.g * .82;
+  else c += (g.r * uSignLight * 1.7 + g.g * uPhoneLight) * print;
   vec2 e = smoothstep(vec2(0.), max(uEdge.xy, 1e-4), f) * smoothstep(vec2(0.), max(uEdge.zw, 1e-4), 1. - f);
   float a = e.x * e.y;
   gl_FragColor = vec4(pow(min(c, 1.), vec3(1. / 2.2)) * a, a);
@@ -69,15 +67,14 @@ const between = (a: number[], b: number[], t: number) => a.map((v, i) => v + (b[
 const THINGS = { wide: [0.355, 0.045, 0.95, 0.985], tall: [0.18, 0.143, 0.81, 0.588] };
 
 /** A table with everything a small business prints, photographed blank. The looks are painted on in the browser. */
-export async function makeRoom(canvas: HTMLCanvasElement, view: "wide" | "tall", night: boolean, look: Look, withHurry: boolean) {
+export async function makeRoom(canvas: HTMLCanvasElement, view: "wide" | "tall", look: Look, withHurry: boolean) {
   const P = glPicture(canvas, FRAG);
   if (!P) return null;
   const begin = P.use;
   const at = (n: string) => loadImage(`/images/services/brand/${n}-${view}.webp`);
-  const shots = (dark: boolean) => (dark ? at("night") : at("day"));
-  const [shot, glow, ids] = await Promise.all([shots(night), at("glow"), at("ids"), ready([look.type, ...(withHurry ? (["plain", "classic", "soft", "precise", "script"] as const) : [])])]);
+  const [shot, glow, ids] = await Promise.all([at("night"), at("glow"), at("ids"), ready([look.type, ...(withHurry ? (["plain", "classic", "soft", "precise", "script"] as const) : [])])]);
   begin();
-  const setShot = P.texture("uShot", shot);
+  P.texture("uShot", shot);
   P.texture("uGlow", glow);
   P.texture("uIds", ids, true);
   P.texture("uCover", ids);
@@ -89,7 +86,7 @@ export async function makeRoom(canvas: HTMLCanvasElement, view: "wide" | "tall",
   P.list("uCentre", 4, FACES.flatMap((f) => [...CENTRE[f], 0, 0]));
   P.list("uLoose", 4, [LOOSE.cup, LOOSE.handles, LOOSE.pencil].flatMap((c) => [...lin(c), 1]));
 
-  let tint = lin(look.color), over = lin(readable(look.color).hex), dark = night;
+  let tint = lin(look.color), over = lin(readable(look.color).hex);
   const goal = { tint, over };
   return {
     view,
@@ -109,13 +106,6 @@ export async function makeRoom(canvas: HTMLCanvasElement, view: "wide" | "tall",
       over = between(over, goal.over, k);
       return Math.max(...tint.map((v, i) => Math.abs(v - goal.tint[i])), ...over.map((v, i) => Math.abs(v - goal.over[i]))) > 0.002;
     },
-    async theme(night: boolean) {
-      if (night === dark) return;
-      const next = await shots(night);
-      dark = night;
-      begin();
-      setShot(next);
-    },
     size(w: number, h: number) {
       const ratio = Math.min(window.devicePixelRatio || 1, 2, 2700 / w);
       P.size(Math.round(w * ratio), Math.round(h * ratio));
@@ -129,7 +119,6 @@ export async function makeRoom(canvas: HTMLCanvasElement, view: "wide" | "tall",
       P.set("uRes", w, h);
       P.set("uFit", sx, sy, (l + r) / 2 - cx * sx, (u + b) / 2 - cy * sy);
       P.set("uEdge", ...edge);
-      P.set("uNight", dark ? 1 : 0);
       P.set("uKey", 0.42 + 0.5 * light);
       P.set("uBrand", tint[0], tint[1], tint[2]);
       P.set("uOn", over[0], over[1], over[2]);

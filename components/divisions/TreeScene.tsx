@@ -37,7 +37,6 @@ export function TreeScene({ children, picture }: { children: ReactNode; picture:
     if (!el || !box || !cv || window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
     const [intro] = box.querySelectorAll<HTMLElement>("[data-intro]"), steps = Array.from(box.querySelectorAll<HTMLElement>("[data-step]"));
     const words = Array.from(box.querySelectorAll<HTMLElement>("[data-word]"));
-    const night = () => !document.documentElement.classList.contains("light");
     let tree: Tree | null = null, spots: Spot[] = [], w = 1, h = 1, wide = true, off = false, clock = 0, born = 0, gust = 0, px = 0, kit: typeof import("./tree") | null = null;
     const mouse = { x: 0, v: 0 };
     const move = (e: PointerEvent) => {
@@ -96,19 +95,16 @@ export function TreeScene({ children, picture }: { children: ReactNode; picture:
     if (!detectWebGL()) box.dataset.flat = "1";
     else import("./tree").then((k) => {
       if (off) return;
-      const made = k.makeTree(cv, night(), { leaves: LEAVES.map(([, x, y]) => [x, y]), records: CARDS.map(([, kind, x, y]) => [kind, x, y]) });
+      const made = k.makeTree(cv, { leaves: LEAVES.map(([, x, y]) => [x, y]), records: CARDS.map(([, kind, x, y]) => [kind, x, y]) });
       if (!made) { box.dataset.flat = "1"; return; }
       kit = k;
-      made.theme(night());
       made.size(w, h);
       spots = made.spots;
       tree = made;
       box.dataset.live = "1";
     }).catch(() => { box.dataset.flat = "1"; });
-    const theme = new MutationObserver(() => tree?.theme(night()));
-    theme.observe(document.documentElement, { attributes: true, attributeFilter: ["class"] });
     const stop = playScene({ track: el, view: box, measure, draw, top: 0.16 });
-    return () => { off = true; stop(); theme.disconnect(); box.removeEventListener("pointermove", move); tree?.free(); };
+    return () => { off = true; stop(); box.removeEventListener("pointermove", move); tree?.free(); };
   }, []);
 
   return (

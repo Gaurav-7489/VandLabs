@@ -100,10 +100,8 @@ export function TownMap() {
     io.observe(el);
     const ro = new ResizeObserver(size);
     ro.observe(cv);
-    const theme = new MutationObserver(lay);
-    theme.observe(document.documentElement, { attributes: true, attributeFilter: ["class"] });
     const stop = onWay([el], (_, at) => { const n = span(at, 0.08, 0.52); if (Math.abs(n - k) > 0.0005) { k = n; draw(); } });
-    return () => { off = true; stop(); io.disconnect(); ro.disconnect(); theme.disconnect(); };
+    return () => { off = true; stop(); io.disconnect(); ro.disconnect(); };
   }, []);
 
   return (

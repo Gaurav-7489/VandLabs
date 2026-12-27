@@ -137,7 +137,7 @@ export function Dial() {
             ))}
             <div className={styles.hub} aria-hidden />
             <div ref={gate} className={styles.aria} data-here={here || flat || undefined}>
-              {flat ? <AriaFace className={styles.flat} /> : scene.mount ? <AriaScene mood={mood} active={scene.active} low={scene.low} day={false} ready={ready} className={styles.canvas} /> : null}
+              {flat ? <AriaFace className={styles.flat} /> : scene.mount ? <AriaScene mood={mood} active={scene.active} low={scene.low} ready={ready} className={styles.canvas} /> : null}
             </div>
             <div className={styles.stop} aria-hidden />
             <svg ref={cord} className={styles.cord} viewBox="0 0 100 42" preserveAspectRatio="none" aria-hidden><path d={CORD} /></svg>

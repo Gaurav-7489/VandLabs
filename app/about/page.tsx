@@ -78,9 +78,7 @@ export default function AboutPage() {
             <li key={k} className={i ? "md:mt-28" : ""}>
               <Link href={`/${k}`} className="group block">
                 <span className="relative block aspect-[4/3] overflow-hidden" aria-hidden>
-                  {(["", "-day"] as const).map((t) => (
-                    <Image key={t} src={`/images/divisions/${k === "studio" ? "studio-plane" : "intelligence-tree"}${t}.webp`} alt="" fill sizes="(min-width: 768px) 46vw, 92vw" data-zoom className={`object-cover [mask:radial-gradient(closest-side,#000_64%,transparent)] ${t ? "by-day" : "by-night"}`} />
-                  ))}
+                  <Image src={`/images/divisions/${k === "studio" ? "studio-plane" : "intelligence-tree"}.webp`} alt="" fill sizes="(min-width: 768px) 46vw, 92vw" data-zoom className="object-cover [mask:radial-gradient(closest-side,#000_64%,transparent)]" />
                 </span>
                 <span className="t-section link-underline mt-4 inline-block">{k === "studio" ? "Studio" : "Intelligence"}</span>{" "}
                 <span className="t-lead mt-4 block max-w-[34ch] text-mute">{divisions[k].line}</span>

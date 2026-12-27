@@ -6,8 +6,7 @@
  * gathers, and it passes from one to the other.
  *
  * Every point is taken from the studio's own handshake picture (public/images/handshake.webp): bright
- * skin gives many points, black gives none. On a light page the same picture is drawn the way ink would
- * draw it: dark points gather in the shadows and along the edges, pale ones lie over the lit skin.
+ * skin gives many points, black gives none.
  * Scroll and time only drive uniforms, never React state.
  */
 
@@ -24,7 +23,6 @@ const vert = /* glsl */ `
 uniform float uTime;
 uniform float uMeet;    // 0 two streams, 1 the hands
 uniform float uSize;
-uniform float uLight;   // 1 on a light page
 uniform vec2 uPointer;
 attribute vec3 aFrom;
 attribute vec4 aMeta;   // brightness, delay, seed, side
@@ -55,12 +53,7 @@ void main() {
   vec3 lit = mix(vec3(0.42, 0.62, 1.0), vec3(0.94, 0.97, 1.0), clamp(lum * 0.7 + wave * 0.6 + hold * 0.25, 0.0, 1.0));
   vColor = mix(deep, lit, clamp(lum * 1.15 + wave * 0.5, 0.0, 1.0));
   vAlpha = (0.30 + 0.70 * lum + 0.35 * wave) * mix(0.45, 1.0, k);
-  if (uLight > 0.5) {
-    vColor = mix(vec3(0.16, 0.42, 1.0), vec3(0.015, 0.055, 0.36), smoothstep(0.16, 0.72, lum));
-    vColor = mix(vColor, vec3(0.13, 0.36, 0.95), wave * 0.75);
-    vAlpha = (0.62 + 0.38 * lum) * mix(0.5, 1.0, k);
-  }
-  gl_PointSize = uSize * mix(0.62 + lum * 0.75 + wave * 0.45, 0.64 + lum * 0.42 + wave * 0.3, uLight) * (7.0 / -mv.z);
+  gl_PointSize = uSize * (0.62 + lum * 0.75 + wave * 0.45) * (7.0 / -mv.z);
 }`;
 
 const frag = /* glsl */ `
@@ -73,29 +66,8 @@ void main() {
   gl_FragColor = vec4(vColor, a);
 }`;
 
-/** Two passes of a box blur, enough to tell "inside a hand" from "outside". */
-function blur(src: Float32Array, w: number, h: number, r: number) {
-  let a = src;
-  for (let pass = 0; pass < 2; pass++) {
-    for (const [step, len, lines, next] of [[1, w, h, w], [w, h, w, 1]]) {
-      const out = new Float32Array(a.length);
-      for (let l = 0; l < lines; l++) {
-        const o = l * next;
-        let sum = 0;
-        for (let i = -r; i <= r; i++) sum += a[o + Math.min(len - 1, Math.max(0, i)) * step];
-        for (let i = 0; i < len; i++) {
-          out[o + i * step] = sum / (2 * r + 1);
-          sum += a[o + Math.min(len - 1, i + r + 1) * step] - a[o + Math.max(0, i - r) * step];
-        }
-      }
-      a = out;
-    }
-  }
-  return a;
-}
-
 /** Points placed in proportion to the picture's brightness, with a depth read from the same light. */
-function sample(img: HTMLImageElement, count: number, light: boolean) {
+function sample(img: HTMLImageElement, count: number) {
   const w = 420;
   const h = Math.round((w * img.naturalHeight) / img.naturalWidth);
   const c = document.createElement("canvas");
@@ -107,21 +79,6 @@ function sample(img: HTMLImageElement, count: number, light: boolean) {
   const px = ctx.getImageData(0, 0, w, h).data;
   const lum = new Float32Array(w * h);
   for (let i = 0; i < lum.length; i++) lum[i] = Math.min(1, (px[i * 4] * 0.5 + px[i * 4 + 1] * 0.38 + px[i * 4 + 2] * 0.12) / 150);
-  // how much of a point belongs at each pixel: light itself at night, shadow and outline by day
-  let weight = lum;
-  if (light) {
-    const near = blur(lum, w, h, 4);
-    const soft = blur(lum, w, h, 1);
-    weight = new Float32Array(lum.length);
-    for (let i = 0; i < lum.length; i++) {
-      const inside = Math.min(1, Math.max(0, (near[i] - 0.05) / 0.12));
-      const gx = (soft[i + 1] ?? 0) - (soft[i - 1] ?? 0);
-      const gy = (soft[i + w] ?? 0) - (soft[i - w] ?? 0);
-      const edge = Math.min(1, Math.hypot(gx, gy) * 2.8);
-      const shade = 1 - Math.min(1, lum[i] / (near[i] + 0.22));
-      weight[i] = Math.min(1, inside * (Math.pow(shade, 1.15) * 0.9 + 0.2) + edge * 0.6);
-    }
-  }
   const r = rng(23);
   const pos = new Float32Array(count * 3);
   const from = new Float32Array(count * 3);
@@ -131,12 +88,12 @@ function sample(img: HTMLImageElement, count: number, light: boolean) {
     const x = r() * w;
     const y = r() * h;
     const at = (y | 0) * w + (x | 0);
-    const l = weight[at];
-    if (l < 0.045 || r() > (light ? l : Math.pow(l, 0.8))) continue;
+    const l = lum[at];
+    if (l < 0.045 || r() > Math.pow(l, 0.8)) continue;
     const u = x / w - 0.5;
     const v = 0.5 - y / h;
     const side = u + (r() - 0.5) * 0.05 < 0 ? -1 : 1;
-    pos.set([u * WIDE, (v + 0.02) * WIDE * (h / w), (lum[at] - 0.4) * (light ? 0.3 : 0.7)], i * 3);
+    pos.set([u * WIDE, (v + 0.02) * WIDE * (h / w), (l - 0.4) * 0.7], i * 3);
     from.set([side * (3.2 + r() * 5.5), (r() - 0.5) * 2.6, (r() - 0.5) * 3], i * 3);
     // the wrists take shape first and the fingers close last
     meta.set([l, 1 - Math.min(1, Math.abs(u) * 2.3) * 0.75 - r() * 0.25, r(), side], i * 4);
@@ -149,7 +106,7 @@ function sample(img: HTMLImageElement, count: number, light: boolean) {
   return g;
 }
 
-function Hands({ progress, pointer, reduced, low, light }: { progress: ProgressRef; pointer: PointerRef; reduced: boolean; low: boolean; light: boolean }) {
+function Hands({ progress, pointer, reduced, low }: { progress: ProgressRef; pointer: PointerRef; reduced: boolean; low: boolean }) {
   const [drawn, setDrawn] = useState<THREE.BufferGeometry | null>(null);
   const root = useRef<THREE.Group>(null);
   const meet = useRef(0);
@@ -160,7 +117,7 @@ function Hands({ progress, pointer, reduced, low, light }: { progress: ProgressR
     const img = new Image();
     img.decoding = "async";
     img.onload = () => {
-      made = sample(img, light ? (low ? 20000 : 52000) : low ? 11000 : 30000, light);
+      made = sample(img, low ? 11000 : 30000);
       setDrawn(made);
     };
     img.src = SRC;
@@ -168,7 +125,7 @@ function Hands({ progress, pointer, reduced, low, light }: { progress: ProgressR
       img.onload = null;
       made?.dispose();
     };
-  }, [low, light]);
+  }, [low]);
 
   const material = useMemo(
     () =>
@@ -177,10 +134,10 @@ function Hands({ progress, pointer, reduced, low, light }: { progress: ProgressR
         fragmentShader: frag,
         transparent: true,
         depthWrite: false,
-        blending: light ? THREE.NormalBlending : THREE.AdditiveBlending,
-        uniforms: { uTime: { value: 0 }, uMeet: { value: 0 }, uSize: { value: 2 }, uLight: { value: light ? 1 : 0 }, uPointer: { value: new THREE.Vector2(9, 9) } },
+        blending: THREE.AdditiveBlending,
+        uniforms: { uTime: { value: 0 }, uMeet: { value: 0 }, uSize: { value: 2 }, uPointer: { value: new THREE.Vector2(9, 9) } },
       }),
-    [light],
+    [],
   );
   useEffect(() => () => material.dispose(), [material]);
 
@@ -216,9 +173,9 @@ function Hands({ progress, pointer, reduced, low, light }: { progress: ProgressR
   );
 }
 
-type Props = { progress: ProgressRef; pointer: PointerRef; active: boolean; reduced: boolean; low: boolean; light: boolean };
+type Props = { progress: ProgressRef; pointer: PointerRef; active: boolean; reduced: boolean; low: boolean };
 
-export default function HandsScene({ progress, pointer, active, reduced, low, light }: Props) {
+export default function HandsScene({ progress, pointer, active, reduced, low }: Props) {
   return (
     <SceneCanvas
       active={active}
@@ -228,7 +185,7 @@ export default function HandsScene({ progress, pointer, active, reduced, low, li
       camera={{ position: [0, 0, 7], fov: 36 }}
       label="Two streams of light meeting as a handshake"
     >
-      <Hands progress={progress} pointer={pointer} reduced={reduced} low={low} light={light} />
+      <Hands progress={progress} pointer={pointer} reduced={reduced} low={low} />
     </SceneCanvas>
   );
 }

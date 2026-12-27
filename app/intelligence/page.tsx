@@ -24,12 +24,7 @@ export default function IntelligencePage() {
   return (
     <>
       <TreeScene
-        picture={
-          <>
-            <Image src="/images/divisions/intelligence-tree.webp" alt="" width={1448} height={1086} className="by-night" />
-            <Image src="/images/divisions/intelligence-tree-day.webp" alt="" width={1448} height={1086} className="by-day" />
-          </>
-        }
+        picture={<Image src="/images/divisions/intelligence-tree.webp" alt="" width={1448} height={1086} />}
       >
         <div className="container-x pt-[4.75rem] md:pt-[6.2rem]">
           <Breadcrumbs items={[{ label: "Intelligence", href: "/intelligence" }]} />

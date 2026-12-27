@@ -228,10 +228,7 @@ void main() {
 }`,
 };
 
-const LOOK = {
-  night: { air: "#0a0c12", low: "#080b15", high: "#7a92da", rim: 0.5, sap: "#ffffff", a: "#4f78ee", b: "#c6d6ff", c: "#ffffff", shade: 0.4, dim: 0.34, off: "#222838", on: "#eef2fc", ink: "#33415f", soil: "#141926", line: "#7d8fc4", soilA: 0.8, lineA: 0.9, red: "#f4403c" },
-  day: { air: "#dbe5ff", low: "#0c1650", high: "#4a6fe0", rim: 0.2, sap: "#a9ccff", a: "#2355dc", b: "#7ea2f4", c: "#ffffff", shade: 0.7, dim: 0.62, off: "#c9d6f6", on: "#ffffff", ink: "#2a3a78", soil: "#cfdcfb", line: "#1c2c70", soilA: 0.62, lineA: 0.8, red: "#d3121a" },
-};
+const LOOK = { air: "#0a0c12", low: "#080b15", high: "#7a92da", rim: 0.5, sap: "#ffffff", a: "#4f78ee", b: "#c6d6ff", c: "#ffffff", shade: 0.4, dim: 0.34, off: "#222838", on: "#eef2fc", ink: "#33415f", soil: "#141926", line: "#7d8fc4", soilA: 0.8, lineA: 0.9, red: "#f4403c" };
 
 /** What lies around in the ground: an envelope, a table, a note, a calendar, a folder, an invoice. Red: drawing, green: paper. */
 function atlas() {
@@ -269,7 +266,7 @@ export type Spot = { p: THREE.Vector3; far: number };
 export type Words = { leaves: [x: number, y: number][]; records: [kind: number, x: number, y: number][] };
 
 /** The tree, its roots, and what they reach. Null without WebGL. */
-export function makeTree(canvas: HTMLCanvasElement, night: boolean, words: Words) {
+export function makeTree(canvas: HTMLCanvasElement, words: Words) {
   let gl: THREE.WebGLRenderer;
   try { gl = new THREE.WebGLRenderer({ canvas, alpha: true, antialias: true, powerPreference: "high-performance" }); } catch { return null; }
   const scene = new THREE.Scene(), camera = new THREE.PerspectiveCamera(28, 1, 1, 200), tree = new THREE.Group();
@@ -298,9 +295,9 @@ export function makeTree(canvas: HTMLCanvasElement, night: boolean, words: Words
   const down: V[] = Array.from({ length: 5 }, (_, i) => [Math.sin(i * 0.8) * 0.06, -i * 0.26, -0.02 * i]);
   const roots = grow(down, [...cards, ...fine], 0.3, [0, -0.05, 0], 1);
 
-  const clock = { value: 0 }, gust = { value: 0 }, air = { value: new THREE.Color() };
-  const color = () => ({ value: new THREE.Color() });
-  const limb = { uLow: color(), uHigh: color(), uSap: color(), uAir: air, uTime: clock, uGust: gust, uRim: { value: 0 } };
+  const clock = { value: 0 }, gust = { value: 0 }, air = { value: new THREE.Color(LOOK.air) };
+  const color = (c: string) => ({ value: new THREE.Color(c) });
+  const limb = { uLow: color(LOOK.low), uHigh: color(LOOK.high), uSap: color(LOOK.sap), uAir: air, uTime: clock, uGust: gust, uRim: { value: LOOK.rim } };
   const make = (s: { vertex: string; fragment: string }, uniforms: Record<string, THREE.IUniform>, more = {}) => new THREE.ShaderMaterial({ vertexShader: s.vertex, fragmentShader: s.fragment, uniforms, ...more });
   const wood = make(LIMB, { ...limb, uGrow: { value: 0 }, uFlow: { value: 0 }, uWay: { value: 1 } }), root = make(LIMB, { ...limb, uGrow: { value: 0 }, uFlow: { value: 0 }, uWay: { value: -1 } });
   const add = (g: THREE.BufferGeometry, m: THREE.Material) => { const o = new THREE.Mesh(g, m); o.frustumCulled = false; tree.add(o); return o; };
@@ -331,10 +328,10 @@ export function makeTree(canvas: HTMLCanvasElement, night: boolean, words: Words
     rand.push(roll(), roll(), roll(), roll());
     far.push(crown.far[crown.ends[i]] / longest);
   });
-  const leafy = make(LEAF, { uTime: clock, uGust: gust, uAir: air, uA: color(), uB: color(), uC: color(), uShade: { value: 1 }, uDim: { value: 1 }, uOpen: { value: 0 }, uFull: { value: 0.6 }, uLit: { value: 1 }, uSize: { value: 0.36 } }, { side: THREE.DoubleSide });
+  const leafy = make(LEAF, { uTime: clock, uGust: gust, uAir: air, uA: color(LOOK.a), uB: color(LOOK.b), uC: color(LOOK.c), uShade: { value: LOOK.shade }, uDim: { value: LOOK.dim }, uOpen: { value: 0 }, uFull: { value: 0.6 }, uLit: { value: 1 }, uSize: { value: 0.36 } }, { side: THREE.DoubleSide });
   add(inst(leafAt.length - 1, flat, { iPos: [3, pos], iDir: [3, dir], iRand: [4, rand], iFar: [1, far] }), leafy);
 
-  const redMat = make({ vertex: "varying vec3 vP; void main() { vec4 m = modelViewMatrix * vec4(position, 1.); vP = m.xyz; gl_Position = projectionMatrix * m; }", fragment: "uniform vec3 uRed; varying vec3 vP; void main() { vec3 n = normalize(cross(dFdx(vP), dFdy(vP))); gl_FragColor = vec4(uRed * mix(.62, 1.12, abs(dot(n, normalize(vec3(-.45, .7, .55))))), 1.);\n#include <colorspace_fragment>\n}" }, { uRed: color() }, { side: THREE.DoubleSide });
+  const redMat = make({ vertex: "varying vec3 vP; void main() { vec4 m = modelViewMatrix * vec4(position, 1.); vP = m.xyz; gl_Position = projectionMatrix * m; }", fragment: "uniform vec3 uRed; varying vec3 vP; void main() { vec3 n = normalize(cross(dFdx(vP), dFdy(vP))); gl_FragColor = vec4(uRed * mix(.62, 1.12, abs(dot(n, normalize(vec3(-.45, .7, .55))))), 1.);\n#include <colorspace_fragment>\n}" }, { uRed: color(LOOK.red) }, { side: THREE.DoubleSide });
   const red = new THREE.Mesh(flat, redMat);
   scene.add(red);
 
@@ -345,10 +342,10 @@ export function makeTree(canvas: HTMLCanvasElement, night: boolean, words: Words
   const named = words.records.map(([kind, x, y]) => { const i = closest(cards, x, y, taken); taken.push(i); kinds[i] = kind; return i; });
   const cp: number[] = [], ct: number[] = [], cr: number[] = [], cf: number[] = [];
   cards.forEach((q, i) => { cp.push(...q); ct.push(0, between(-0.35, 0.35), between(-0.55, 0.55)); cr.push(roll(), between(0.98, 1.3), kinds[i], roll()); cf.push(roots.far[roots.ends[i]] / deepest); });
-  const paper = make(CARD, { uAtlas: { value: art }, uTime: clock, uAir: air, uOff: color(), uOn: color(), uInk: color(), uGrow: { value: 0 } }, { side: THREE.DoubleSide });
+  const paper = make(CARD, { uAtlas: { value: art }, uTime: clock, uAir: air, uOff: color(LOOK.off), uOn: color(LOOK.on), uInk: color(LOOK.ink), uGrow: { value: 0 } }, { side: THREE.DoubleSide });
   add(inst(cards.length, sheet, { iPos: [3, cp], iTurn: [3, ct], iRand: [4, cr], iFar: [1, cf] }), paper);
 
-  const ground = make(GROUND, { uSoil: color(), uLine: color(), uSoilA: { value: 1 }, uLineA: { value: 1 }, uSpan: { value: new THREE.Vector2(9, 9) } }, { blending: THREE.CustomBlending, blendSrc: THREE.SrcAlphaFactor, blendDst: THREE.OneMinusSrcAlphaFactor, blendSrcAlpha: THREE.OneFactor, depthWrite: false, depthTest: false }); // under everything else, so not among the transparent things, which come last
+  const ground = make(GROUND, { uSoil: color(LOOK.soil), uLine: color(LOOK.line), uSoilA: { value: LOOK.soilA }, uLineA: { value: LOOK.lineA }, uSpan: { value: new THREE.Vector2(9, 9) } }, { blending: THREE.CustomBlending, blendSrc: THREE.SrcAlphaFactor, blendDst: THREE.OneMinusSrcAlphaFactor, blendSrcAlpha: THREE.OneFactor, depthWrite: false, depthTest: false }); // under everything else, so not among the transparent things, which come last
   const field = new THREE.Mesh(new THREE.PlaneGeometry(120, 30), ground);
   field.position.set(0, -5, 0);
   field.renderOrder = -1;
@@ -365,15 +362,6 @@ export function makeTree(canvas: HTMLCanvasElement, night: boolean, words: Words
       ...named.map((i) => spot(cards[i], cf[i])),
     ],
     mine: new THREE.Vector3(...leafAt[mine]),
-    theme(dark: boolean) {
-      const c = dark ? LOOK.night : LOOK.day;
-      air.value.set(c.air);
-      [wood, root].forEach((m) => { m.uniforms.uLow.value.set(c.low); m.uniforms.uHigh.value.set(c.high); m.uniforms.uSap.value.set(c.sap); });
-      leafy.uniforms.uA.value.set(c.a); leafy.uniforms.uB.value.set(c.b); leafy.uniforms.uC.value.set(c.c); leafy.uniforms.uShade.value = c.shade; leafy.uniforms.uDim.value = c.dim; limb.uRim.value = c.rim;
-      paper.uniforms.uOff.value.set(c.off); paper.uniforms.uOn.value.set(c.on); paper.uniforms.uInk.value.set(c.ink);
-      ground.uniforms.uSoil.value.set(c.soil); ground.uniforms.uLine.value.set(c.line); ground.uniforms.uSoilA.value = c.soilA; ground.uniforms.uLineA.value = c.lineA;
-      redMat.uniforms.uRed.value.set(c.red);
-    },
     size(width: number, height: number) {
       w = width;
       h = height;

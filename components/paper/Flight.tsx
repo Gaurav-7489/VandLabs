@@ -27,7 +27,6 @@ export function Flight({ children, from = [0.9, 0], to = [0.5, 1] }: { children:
   useEffect(() => {
     const el = root.current, way = path.current, cv = canvas.current;
     if (!el || !way || !cv || window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
-    const night = () => !document.documentElement.classList.contains("light");
     const N = 500;
     let paper: Paper | null = null, kit: typeof import("./paper") | null = null, off = false, asked = false;
     let xs = new Float32Array(N + 1), ys = xs, low = xs, long = 1, size = 200, raf = 0, at = -1, last = 0, seen = false, drawn = -2, dirty = true;
@@ -91,11 +90,10 @@ export function Flight({ children, from = [0.9, 0], to = [0.5, 1] }: { children:
       asked = true;
       if (detectWebGL()) import("./paper").then((k) => {
         if (off) return;
-        const p = k.makePaper(cv, night());
+        const p = k.makePaper(cv);
         if (!p) return;
         kit = k;
         paper = p;
-        p.alone();
         p.fold({ corners: 1, sides: 1, keel: 1, wings: 1 });
         p.pose({ scale: 1.02 });
         p.size(size, size);
@@ -107,10 +105,8 @@ export function Flight({ children, from = [0.9, 0], to = [0.5, 1] }: { children:
     io.observe(el);
     const ro = new ResizeObserver(measure);
     ro.observe(el);
-    const theme = new MutationObserver(() => { paper?.theme(night()); dirty = true; wake(); });
-    theme.observe(document.documentElement, { attributes: true, attributeFilter: ["class"] });
     window.addEventListener("scroll", wake, { passive: true });
-    return () => { off = true; cancelAnimationFrame(raf); io.disconnect(); ro.disconnect(); theme.disconnect(); window.removeEventListener("scroll", wake); paper?.free(); };
+    return () => { off = true; cancelAnimationFrame(raf); io.disconnect(); ro.disconnect(); window.removeEventListener("scroll", wake); paper?.free(); };
   }, [from, to]);
 
   return (

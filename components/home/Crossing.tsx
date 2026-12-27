@@ -32,7 +32,6 @@ export function Crossing({ children, className }: { children: ReactNode; classNa
     const from = el?.querySelector<HTMLElement>("[data-from]"), to = el?.querySelector<HTMLElement>("[data-to]");
     if (!el || !way || !pulse || !cv || !from || !to) return;
     const still = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-    const night = () => !document.documentElement.classList.contains("light");
     let paper: Paper | null = null, kit: typeof import("@/components/paper/paper") | null = null, off = false, asked = false;
     let long = 1, size = 200, raf = 0, last = 0, at = still ? 1 : -1, lit = still ? 1 : 0, seen = false, dirty = true, start = 0, land = 1;
 
@@ -106,12 +105,11 @@ export function Crossing({ children, className }: { children: ReactNode; classNa
       if (still || !detectWebGL()) return;
       import("@/components/paper/paper").then((k) => {
         if (off) return;
-        const p = k.makePaper(cv, night());
+        const p = k.makePaper(cv);
         if (!p) return;
         kit = k;
         paper = p;
         cv.parentElement!.dataset.state = "drawn";
-        p.alone();
         p.fold({ corners: 1, sides: 1, keel: 1, wings: 1 });
         p.pose({ scale: 1.02 });
         p.size(size, size);
@@ -123,10 +121,8 @@ export function Crossing({ children, className }: { children: ReactNode; classNa
     io.observe(el);
     const ro = new ResizeObserver(measure);
     ro.observe(el);
-    const theme = new MutationObserver(() => { paper?.theme(night()); measure(); });
-    theme.observe(document.documentElement, { attributes: true, attributeFilter: ["class"] });
     window.addEventListener("scroll", wake, { passive: true });
-    return () => { off = true; cancelAnimationFrame(raf); io.disconnect(); ro.disconnect(); theme.disconnect(); window.removeEventListener("scroll", wake); paper?.free(); };
+    return () => { off = true; cancelAnimationFrame(raf); io.disconnect(); ro.disconnect(); window.removeEventListener("scroll", wake); paper?.free(); };
   }, []);
 
   return (

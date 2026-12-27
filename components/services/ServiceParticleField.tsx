@@ -16,8 +16,7 @@ type Rect = { x0: number; y0: number; x1: number; y1: number };
 /* Styles, after the reference's variants. "waves" is the original AI Engineering field; every
    other style only changes these settings, so the field and its protections are the same. */
 type FieldStyle = {
-  dark: string; // particle colour on the dark theme
-  light: string; // and on the light theme
+  color: string; // of the particles
   amp: number; // wave height
   chaos: number; // per-particle drift off the grid
   roll: number; // gentle sway of the whole surface
@@ -31,20 +30,20 @@ type FieldStyle = {
   rows: [number, number];
 };
 const WAVES: FieldStyle = {
-  dark: "rgb(86, 204, 214)", light: "rgb(14, 122, 134)", amp: 1, chaos: 1, roll: 0.045, twist: 0,
+  color: "rgb(86, 204, 214)", amp: 1, chaos: 1, roll: 0.045, twist: 0,
   hover: "ripple", lines: false, trails: 0, farBlur: 0, speed: 1, cols: [46, 84], rows: [18, 26],
 };
 export const FIELD_STYLES = {
   // AI Engineering and Automation: rolling waves with a cursor ripple
   waves: WAVES,
   // Visual Branding: DOF + twist + chaotic + cursor hover (particles part around the pointer)
-  twist: { ...WAVES, dark: "rgb(198, 192, 255)", light: "rgb(84, 72, 196)", amp: 1.15, chaos: 1.8, roll: 0.03, twist: 0.95, hover: "repel" },
+  twist: { ...WAVES, color: "rgb(198, 192, 255)", amp: 1.15, chaos: 1.8, roll: 0.03, twist: 0.95, hover: "repel" },
   // Web Design and Development: lines + chaotic + DOF
-  lines: { ...WAVES, dark: "rgb(110, 196, 255)", light: "rgb(22, 100, 170)", chaos: 1.4, lines: true, cols: [30, 56], rows: [14, 20] },
+  lines: { ...WAVES, color: "rgb(110, 196, 255)", chaos: 1.4, lines: true, cols: [30, 56], rows: [14, 20] },
   // Custom Software: trails + chaotic + DOF
-  trails: { ...WAVES, dark: "rgb(84, 220, 196)", light: "rgb(10, 118, 104)", chaos: 1.5, trails: 7 },
+  trails: { ...WAVES, color: "rgb(84, 220, 196)", chaos: 1.5, trails: 7 },
   // Data and Business Intelligence: DOF only, calm, focused in the middle distance
-  focus: { ...WAVES, dark: "rgb(128, 172, 255)", light: "rgb(38, 82, 168)", amp: 0.75, chaos: 0.3, roll: 0.02, hover: "none", farBlur: 1, speed: 0.75, cols: [52, 96], rows: [20, 30] },
+  focus: { ...WAVES, color: "rgb(128, 172, 255)", amp: 0.75, chaos: 0.3, roll: 0.02, hover: "none", farBlur: 1, speed: 0.75, cols: [52, 96], rows: [20, 30] },
 } satisfies Record<string, FieldStyle>;
 export type FieldStyleName = keyof typeof FIELD_STYLES;
 
@@ -192,8 +191,7 @@ export function ServiceParticleField({ variant = "waves" }: { variant?: FieldSty
       }
     };
     const readColour = () => {
-      const light = document.documentElement.classList.contains("light");
-      colour = light ? style.light : style.dark;
+      colour = style.color;
       sprites = makeSprites(colour);
     };
     const resize = () => {
@@ -501,11 +499,6 @@ export function ServiceParticleField({ variant = "waves" }: { variant?: FieldSty
     rm.addEventListener("change", onRm);
     const ro = new ResizeObserver(() => scheduleMeasure(120));
     ro.observe(main);
-    const mo = new MutationObserver(() => {
-      readColour();
-      requestDraw();
-    });
-    mo.observe(document.documentElement, { attributes: true, attributeFilter: ["class"] });
     document.fonts?.ready.then(() => scheduleMeasure(0)).catch(() => {});
     // the page's own entrances settle in the first moments: measure again once they have
     const settle = window.setTimeout(() => scheduleMeasure(0), 1600);
@@ -529,7 +522,6 @@ export function ServiceParticleField({ variant = "waves" }: { variant?: FieldSty
       document.removeEventListener("visibilitychange", onVis);
       rm.removeEventListener("change", onRm);
       ro.disconnect();
-      mo.disconnect();
       kick.current = () => {};
       sprites = [];
     };

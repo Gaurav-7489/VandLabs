@@ -43,12 +43,10 @@ function Ear() {
     size();
     const ro = new ResizeObserver(size);
     ro.observe(cv);
-    const theme = new MutationObserver(() => draw(0.6));
-    theme.observe(document.documentElement, { attributes: true, attributeFilter: ["class"] });
     const io = new IntersectionObserver(([e]) => { cancelAnimationFrame(raf); if (e.isIntersecting && !still) raf = requestAnimationFrame(frame); });
     io.observe(cv);
     window.addEventListener("pointermove", move, { passive: true });
-    return () => { cancelAnimationFrame(raf); ro.disconnect(); io.disconnect(); theme.disconnect(); window.removeEventListener("pointermove", move); };
+    return () => { cancelAnimationFrame(raf); ro.disconnect(); io.disconnect(); window.removeEventListener("pointermove", move); };
   }, []);
   return <canvas ref={canvas} className={styles.ear} aria-hidden />;
 }

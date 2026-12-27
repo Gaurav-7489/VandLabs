@@ -11,7 +11,7 @@ function sky() {
   Object.assign(canvas.style, { position: "fixed", inset: "0", width: "100%", height: "100%", zIndex: "30", pointerEvents: "none", opacity: "0" });
   canvas.setAttribute("aria-hidden", "true");
   document.body.append(canvas);
-  const paper = makePaper(canvas, !document.documentElement.classList.contains("light"));
+  const paper = makePaper(canvas);
   if (!paper) { canvas.remove(); return null; }
   const w = canvas.clientWidth, h = canvas.clientHeight, unit = 16 / h;
   paper.size(w, h);

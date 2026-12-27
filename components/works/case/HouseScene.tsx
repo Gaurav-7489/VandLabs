@@ -3,7 +3,6 @@
 import Image from "next/image";
 import { useEffect, useRef, useState, type ReactNode } from "react";
 import { SharedCover } from "@/components/motion/PageTransition";
-import { useIsLight } from "@/lib/hooks";
 import { loadHouse, type House } from "@/lib/house";
 import { clamp, ease, fade, heights, mix, playScene, span } from "@/lib/scene";
 import styles from "./HouseScene.module.css";
@@ -32,7 +31,6 @@ export function HouseScene({ children }: { children: ReactNode }) {
   const canvas = useRef<HTMLCanvasElement>(null);
   const house = useRef<House | null>(null);
   const [state, setState] = useState<"waiting" | "ready" | "plain">("waiting");
-  const light = useIsLight();
 
   useEffect(() => {
     const el = track.current, view = stage.current, cv = canvas.current;
@@ -131,11 +129,6 @@ export function HouseScene({ children }: { children: ReactNode }) {
       house.current = null;
     };
   }, []);
-
-  useEffect(() => {
-    const id = requestAnimationFrame(() => house.current?.colours());
-    return () => cancelAnimationFrame(id);
-  }, [light]);
 
   return (
     <section ref={track} data-hero data-pin={state === "plain" ? undefined : ""} data-ambient="0" aria-labelledby="case-title" data-state={state} className={styles.track} style={{ ["--screens" as string]: SCREENS }}>

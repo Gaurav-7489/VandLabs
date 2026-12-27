@@ -172,14 +172,9 @@ export function CountScene({ children }: { children: ReactNode }) {
       once();
       const ro = new ResizeObserver(once);
       ro.observe(cv);
-      const theme = new MutationObserver(once);
-      theme.observe(document.documentElement, { attributes: true, attributeFilter: ["class"] });
-      return () => { ro.disconnect(); theme.disconnect(); };
+      return () => ro.disconnect();
     }
-    const stop = playScene({ track: el, view, measure, draw, top: 0.2 });
-    const theme = new MutationObserver(() => measure(w, h));
-    theme.observe(document.documentElement, { attributes: true, attributeFilter: ["class"] });
-    return () => { stop(); theme.disconnect(); };
+    return playScene({ track: el, view, measure, draw, top: 0.2 });
   }, []);
 
   return (

@@ -6,9 +6,9 @@ import * as THREE from "three";
 import { SceneCanvas, damp, type PointerRef, type ProgressRef } from "@/components/three/shared";
 import { buildRun } from "./run";
 
-function Run({ progress, pointer, low, light }: { progress: ProgressRef; pointer: PointerRef; low: boolean; light: boolean }) {
+function Run({ progress, pointer, low }: { progress: ProgressRef; pointer: PointerRef; low: boolean }) {
   const { gl, scene } = useThree();
-  const run = useMemo(() => buildRun(gl, low, light), [gl, low, light]);
+  const run = useMemo(() => buildRun(gl, low), [gl, low]);
   const at = useRef(-1);
   const hand = useRef({ x: 0, y: 0 });
 
@@ -26,7 +26,7 @@ function Run({ progress, pointer, low, light }: { progress: ProgressRef; pointer
   return <primitive object={run.group} />;
 }
 
-export default function RunScene({ progress, pointer, active, low, light }: { progress: ProgressRef; pointer: PointerRef; active: boolean; low: boolean; light: boolean }) {
+export default function RunScene({ progress, pointer, active, low }: { progress: ProgressRef; pointer: PointerRef; active: boolean; low: boolean }) {
   return (
     <SceneCanvas
       active={active}
@@ -38,7 +38,7 @@ export default function RunScene({ progress, pointer, active, low, light }: { pr
       tone={THREE.NeutralToneMapping}
       label="A ball run. Loose balls fall through a board of pegs and settle into one clear shape. A red ball leaves it along a plan that is drawn just ahead of it, then rolls down a helix whose blocks snap into place in time, and at last many more of them grow around the first."
     >
-      <Run progress={progress} pointer={pointer} low={low} light={light} />
+      <Run progress={progress} pointer={pointer} low={low} />
     </SceneCanvas>
   );
 }

@@ -1,5 +1,5 @@
 import { clamp, span } from "@/lib/scene";
-import { DAY, NIGHT, swell } from "@/components/products/sales-buddy/voice";
+import { TONE, swell } from "@/components/products/sales-buddy/voice";
 
 /** Something said at x, at a time. It runs along the line both ways and lifts what stands on it. */
 export type Ripple = { x: number; at: number; h: number };
@@ -18,7 +18,6 @@ type Look = {
   mouth: number;
   /** the height of her voice, in pixels */
   loud: number;
-  day: boolean;
   lift: (x: number) => number;
   /** 0 to 1: how much of the line is there yet */
   drawn: number;
@@ -30,9 +29,9 @@ type Look = {
 const rgba = (c: number[], a: number) => `rgba(${c.join(",")},${a})`;
 
 /** The one line: a road under the car, the edge a row stands on, and a voice that runs out of Aria both ways. */
-export function drawLine(c: CanvasRenderingContext2D, w: number, h: number, { t, talk, mouth, loud, day, lift, drawn, lines, road }: Look) {
+export function drawLine(c: CanvasRenderingContext2D, w: number, h: number, { t, talk, mouth, loud, lift, drawn, lines, road }: Look) {
   c.clearRect(0, 0, w, h);
-  const [main, soft] = (day ? DAY : NIGHT).aria, step = w < 700 ? 5 : 7, end = w * drawn, wide = Math.max(w, 700);
+  const [main, soft] = TONE.aria, step = w < 700 ? 5 : 7, end = w * drawn, wide = Math.max(w, 700);
   const say = (x: number, i: number) => {
     const d = Math.abs(x - mouth) / wide, s = swell(d * 6.2 - t * 2.1 + i * 0.09);
     return (Math.sin(d * 44 - t * 11 + i * 0.34) * 0.6 + Math.sin(d * 21 - t * 6.4 + i * 0.58) * 0.4) * loud * (1 - i * 0.12) * span(d, 0.05, 0.22) * (0.08 + 0.92 * s * s) * talk;
@@ -69,7 +68,7 @@ export function drawLine(c: CanvasRenderingContext2D, w: number, h: number, { t,
   for (let x = -((road.shift % GAP) + GAP) % GAP; x < Math.min(w, end); x += GAP) {
     const near = 1 - clamp(Math.abs(x + 35 - road.x) / reach);
     if (near <= 0) continue;
-    c.fillStyle = rgba(day ? soft : main, near * road.alpha * (day ? 0.5 : 0.34));
+    c.fillStyle = rgba(main, near * road.alpha * 0.34);
     c.fillRect(x, y, 70, 2);
   }
 }

@@ -2,10 +2,9 @@
 
 import { useEffect, useRef } from "react";
 import { productRules, type Proof } from "@/lib/content";
-import { useIsLight } from "@/lib/hooks";
 import { clamp, playScene, span } from "@/lib/scene";
 import { usePointer } from "@/components/three/gate";
-import { DAY, NIGHT } from "@/components/products/sales-buddy/voice";
+import { TONE } from "@/components/products/sales-buddy/voice";
 import { Shot } from "@/components/products/Shot";
 import styles from "./Rules.module.css";
 
@@ -52,9 +51,6 @@ export function Rules() {
   const view = useRef<HTMLDivElement>(null);
   const dust = useRef<HTMLCanvasElement>(null);
   const pointer = usePointer();
-  const day = useIsLight();
-  const daylight = useRef(day);
-  useEffect(() => { daylight.current = day; }, [day]);
 
   useEffect(() => {
     const st = view.current!, cv = dust.current!, pen = cv.getContext("2d")!;
@@ -99,7 +95,7 @@ export function Rules() {
       const eye = pos * DEPTH + drift, step = clamp(eye - was, -60, 60);
       was = eye;
       pen.clearRect(0, 0, vw, vh);
-      const [main, soft] = (daylight.current ? DAY : NIGHT).aria, color = (daylight.current ? soft : main).join(",");
+      const color = TONE.aria[0].join(",");
       const cx = vw / 2, cy = vh * 0.48, half = Math.max(vw, vh) / 2;
       pen.lineCap = "round";
       for (const p of specks) {

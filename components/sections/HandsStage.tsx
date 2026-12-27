@@ -2,7 +2,7 @@
 
 import dynamic from "next/dynamic";
 import { useEffect, type ReactNode } from "react";
-import { useIsLight, useScrollProgress } from "@/lib/hooks";
+import { useScrollProgress } from "@/lib/hooks";
 import { usePointer, useSceneGate } from "@/components/three/gate";
 
 const HandsScene = dynamic(() => import("@/components/three/HandsScene"), { ssr: false });
@@ -17,7 +17,6 @@ export function HandsStage({ fallback, className = "" }: { fallback: ReactNode; 
     return () => window.clearTimeout(id);
   }, []);
   const pointer = usePointer();
-  const light = useIsLight();
   return (
     <div
       ref={(el) => {
@@ -26,7 +25,7 @@ export function HandsStage({ fallback, className = "" }: { fallback: ReactNode; 
       }}
       className={className}
     >
-      {gate.mount ? <HandsScene progress={progress} pointer={pointer} active={gate.active} reduced={gate.reduced} low={gate.low} light={light} /> : fallback}
+      {gate.mount ? <HandsScene progress={progress} pointer={pointer} active={gate.active} reduced={gate.reduced} low={gate.low} /> : fallback}
     </div>
   );
 }

@@ -554,7 +554,7 @@
   .reel {
     grid-template-columns: 1fr 1fr;
   }
-  .reel img:is(:first-child, :first-child + :global(.by-night)) {
+  .reel img:first-child {
     grid-column: 1 / -1;
   }
 }

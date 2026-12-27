@@ -35,7 +35,6 @@ export function PiecesScene({ children }: { children: ReactNode }) {
     const el = track.current, box = stage.current, cv = canvas.current;
     if (!el || !box || !cv || window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
     const [intro] = box.querySelectorAll<HTMLElement>("[data-intro]"), steps = Array.from(box.querySelectorAll<HTMLElement>("[data-step]"));
-    const night = () => !document.documentElement.classList.contains("light");
     let room: Pieces | null = null, w = 1, h = 1, wide = true, off = false, clock = 0, on = 0, px = 0, py = 0;
     const mouse = { x: 0, y: 0 };
     const move = (e: PointerEvent) => { if (e.pointerType !== "touch") { mouse.x = (e.clientX / w) * 2 - 1; mouse.y = (e.clientY / h) * 2 - 1; } };
@@ -76,14 +75,11 @@ export function PiecesScene({ children }: { children: ReactNode }) {
       if (off) return;
       const made = k.makePieces(cv);
       if (!made) { box.dataset.flat = "1"; return; }
-      made.theme(night());
       room = made;
       fit();
     }).catch(() => { box.dataset.flat = "1"; });
-    const theme = new MutationObserver(() => room?.theme(night()));
-    theme.observe(document.documentElement, { attributes: true, attributeFilter: ["class"] });
     const stop = playScene({ track: el, view: box, measure, draw, top: 0.16 });
-    return () => { off = true; stop(); theme.disconnect(); box.removeEventListener("pointermove", move); room?.free(); };
+    return () => { off = true; stop(); box.removeEventListener("pointermove", move); room?.free(); };
   }, []);
 
   return (

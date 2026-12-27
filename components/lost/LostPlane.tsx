@@ -17,7 +17,6 @@ export function LostPlane() {
   useEffect(() => {
     const box = root.current!, room = box.parentElement!, cv = canvas.current!;
     if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
-    const night = () => !document.documentElement.classList.contains("light");
     let paper: Paper | null = null, kit: typeof import("@/components/paper/paper") | null = null, off = false, raf = 0, last = 0, clock = 0, led = 0, seen = true;
     let w = 1, h = 1, size = 180, bend = 0;
     const at = { x: 0, y: 0, a: 0.2 }, goal = { x: 0, y: 0 }, trail: [number, number][] = [];
@@ -64,18 +63,15 @@ export function LostPlane() {
     io.observe(box);
     const ro = new ResizeObserver(measure);
     ro.observe(box);
-    const theme = new MutationObserver(() => paper?.theme(night()));
-    theme.observe(document.documentElement, { attributes: true, attributeFilter: ["class"] });
     room.addEventListener("pointermove", move, { passive: true });
     room.addEventListener("pointerdown", move, { passive: true });
     room.addEventListener("focusin", focus);
     if (detectWebGL()) import("@/components/paper/paper").then((k) => {
       if (off) return;
-      const p = k.makePaper(cv, night());
+      const p = k.makePaper(cv);
       if (!p) return;
       kit = k;
       paper = p;
-      p.alone();
       p.fold({ corners: 1, sides: 1, keel: 1, wings: 1 });
       p.pose({ scale: 1.02 });
       p.size(size, size);
@@ -86,7 +82,6 @@ export function LostPlane() {
       cancelAnimationFrame(raf);
       io.disconnect();
       ro.disconnect();
-      theme.disconnect();
       room.removeEventListener("pointermove", move);
       room.removeEventListener("pointerdown", move);
       room.removeEventListener("focusin", focus);

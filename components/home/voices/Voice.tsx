@@ -26,7 +26,6 @@ export function Voice({ quote, thing, children }: { quote: string; thing: keyof 
     if (!el || !cv || !said) return;
     const still = window.matchMedia("(prefers-reduced-motion: reduce)").matches, list = quote.split(" "), end = list.length + 6;
     const spans = Array.from(said.querySelectorAll<HTMLElement>("[data-w]")), shown: string[] = [];
-    const night = () => !document.documentElement.classList.contains("light");
     let scene: Written | null = null, off = false, asked = false, raf = 0, last = 0, seen = false, dirty = true;
     let read = still ? 1 : -1, built = still ? 1 : 0, turn = 0, hand = { x: 0, y: 0 };
     const at = { x: 0, y: 0 };
@@ -81,7 +80,7 @@ export function Voice({ quote, thing, children }: { quote: string; thing: keyof 
       const own = document.fonts.load(`600 40px ${getComputedStyle(cv).fontFamily.split(",")[0]}`).catch(() => {});
       const [{ makeWritten }] = await Promise.all([import("./written"), own]);
       if (off) return;
-      scene = makeWritten(cv, thing, list, night());
+      scene = makeWritten(cv, thing, list);
       if (!scene) return alone();
       measure();
       cv.parentElement!.dataset.state = "drawn";
@@ -92,8 +91,6 @@ export function Voice({ quote, thing, children }: { quote: string; thing: keyof 
     io.observe(el);
     const ro = new ResizeObserver(measure);
     ro.observe(cv);
-    const theme = new MutationObserver(() => { scene?.theme(night()); dirty = true; wake(); });
-    theme.observe(document.documentElement, { attributes: true, attributeFilter: ["class"] });
     const point = (e: PointerEvent) => { if (e.pointerType === "mouse") hand = { x: (e.clientX / window.innerWidth) * 2 - 1, y: (e.clientY / window.innerHeight) * 2 - 1 }; };
     window.addEventListener("pointermove", point, { passive: true });
     return () => {
@@ -101,7 +98,6 @@ export function Voice({ quote, thing, children }: { quote: string; thing: keyof 
       cancelAnimationFrame(raf);
       io.disconnect();
       ro.disconnect();
-      theme.disconnect();
       window.removeEventListener("pointermove", point);
       scene?.free();
     };

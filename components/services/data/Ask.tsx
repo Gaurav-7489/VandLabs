@@ -91,9 +91,7 @@ export function Ask() {
     ro.observe(cv);
     const io = new IntersectionObserver(([e]) => { seen = e.isIntersecting; if (seen) wake(); });
     io.observe(cv);
-    const theme = new MutationObserver(wake);
-    theme.observe(document.documentElement, { attributes: true, attributeFilter: ["class"] });
-    return () => { cancelAnimationFrame(raf); ro.disconnect(); io.disconnect(); theme.disconnect(); table.current = null; };
+    return () => { cancelAnimationFrame(raf); ro.disconnect(); io.disconnect(); table.current = null; };
   }, []);
 
   const point = (e: React.PointerEvent) => {

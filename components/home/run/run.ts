@@ -9,8 +9,7 @@ import { mix, span } from "@/lib/scene";
 import { rng } from "@/lib/mark";
 import { BALL, FLOOR, PEGS, PLAN, RED, drops, falling, field, groove, helix, lane, lie, outline, plan, rest, tower, view } from "./course";
 
-const NIGHT = { block: "#d5dae4", far: "#b9c2d3", post: "#6c7894", mist: "#0a0c12", peg: "#8a96b0", plate: "#060910", wall: "#28324c", balls: ["#eef1f7", "#aab3c6", "#5f6b84", "#3f74f5"], line: "#6f9bff", thin: "#35508f", env: 0.55, sun: 2.6, sky: "#9db7ff", ground: "#0a0d16", fill: 0.5, shade: 0.55 };
-const DAY = { block: "#e6edff", far: "#d6e1ff", post: "#6d92f2", mist: "#e6eeff", peg: "#5b7fd6", plate: "#e3ebff", wall: "#c5d5fb", balls: ["#0c1230", "#1a55f5", "#8fb0ff", "#ffffff"], line: "#1a55f5", thin: "#9db8f7", env: 0.5, sun: 2.9, sky: "#ffffff", ground: "#8fb0ff", fill: 0.75, shade: 0.24 };
+const TONE = { block: "#d5dae4", far: "#b9c2d3", post: "#6c7894", mist: "#0a0c12", peg: "#8a96b0", plate: "#060910", wall: "#28324c", balls: ["#eef1f7", "#aab3c6", "#5f6b84", "#3f74f5"], line: "#6f9bff", thin: "#35508f", env: 0.55, sun: 2.6, sky: "#9db7ff", ground: "#0a0d16", fill: 0.5, shade: 0.55 };
 const SIGNAL = "#f63131";
 
 const smooth = (a: number, b: number, v: number) => { const t = span(v, a, b); return t * t * (3 - 2 * t); };
@@ -29,13 +28,13 @@ class Way extends THREE.Curve<THREE.Vector3> {
   getPointAt(u: number, out?: THREE.Vector3) { return this.getPoint(u, out); }
 }
 
-export function buildRun(gl: THREE.WebGLRenderer, low: boolean, light: boolean) {
-  const pal = light ? DAY : NIGHT, group = new THREE.Group(), waste: { dispose: () => void }[] = [];
+export function buildRun(gl: THREE.WebGLRenderer, low: boolean) {
+  const pal = TONE, group = new THREE.Group(), waste: { dispose: () => void }[] = [];
   const keep = <T extends { dispose: () => void }>(x: T) => { waste.push(x); return x; };
   const matter = (color: string, roughness = 0.42, metalness = 0, more: THREE.MeshStandardMaterialParameters = {}) => keep(new THREE.MeshStandardMaterial({ color, roughness, metalness, ...more }));
 
   /* light */
-  const sun = new THREE.DirectionalLight(light ? "#f5f8ff" : "#e8eeff", pal.sun);
+  const sun = new THREE.DirectionalLight("#e8eeff", pal.sun);
   sun.castShadow = true;
   sun.shadow.mapSize.setScalar(low ? 1024 : 2048);
   sun.shadow.radius = 5;
@@ -85,7 +84,7 @@ export function buildRun(gl: THREE.WebGLRenderer, low: boolean, light: boolean) 
   for (let i = 0; i <= 11; i++) box(0.035, 3.1, 0.5, (i - 5.5) * 0.62, 1.55, -0.02, wall);
   box(2.9, 0.09, 0.6, -1.72, 9.92, -0.02, wall, -0.34);
   box(2.9, 0.09, 0.6, 1.72, 9.92, -0.02, wall, 0.34);
-  const pegs = many(new THREE.CylinderGeometry(0.052, 0.052, 0.46, low ? 8 : 14).rotateX(Math.PI / 2), matter(pal.peg, 0.3, light ? 0.2 : 0.75), PEGS.length);
+  const pegs = many(new THREE.CylinderGeometry(0.052, 0.052, 0.46, low ? 8 : 14).rotateX(Math.PI / 2), matter(pal.peg, 0.3, 0.75), PEGS.length);
   PEGS.forEach(([x, y], i) => put(pegs, i, at.set(x, y, -0.03)));
 
   const list = drops(low ? 74 : 112), state = list.map(() => 0);
@@ -93,7 +92,7 @@ export function buildRun(gl: THREE.WebGLRenderer, low: boolean, light: boolean) 
   const pick = rng(3), tint = new THREE.Color();
   list.forEach((_, i) => balls.setColorAt(i, tint.set(pal.balls[Math.floor(pick() * pal.balls.length)])));
 
-  const redBall = new THREE.Mesh(keep(new THREE.SphereGeometry(RED, 40, 28)), keep(new THREE.MeshPhysicalMaterial({ color: SIGNAL, roughness: 0.26, clearcoat: 1, clearcoatRoughness: 0.12, emissive: SIGNAL, emissiveIntensity: light ? 0.12 : 0.22 })));
+  const redBall = new THREE.Mesh(keep(new THREE.SphereGeometry(RED, 40, 28)), keep(new THREE.MeshPhysicalMaterial({ color: SIGNAL, roughness: 0.26, clearcoat: 1, clearcoatRoughness: 0.12, emissive: SIGNAL, emissiveIntensity: 0.22 })));
   redBall.castShadow = true;
   group.add(redBall);
 
@@ -119,7 +118,7 @@ export function buildRun(gl: THREE.WebGLRenderer, low: boolean, light: boolean) 
   for (let i = 0; i < 72; i++) { const a = (i / 72) * Math.PI * 2, r1 = i % 6 ? 4.1 : 4.26; stroke(Math.cos(a) * 4, Math.sin(a) * 4, Math.cos(a) * r1, Math.sin(a) * r1); }
   const drawn = keep(new THREE.BufferGeometry());
   drawn.setAttribute("position", new THREE.Float32BufferAttribute(strokes, 3));
-  const paper = new THREE.LineSegments(drawn, keep(new THREE.LineBasicMaterial({ color: pal.line, transparent: true, opacity: light ? 0.5 : 0.55 })));
+  const paper = new THREE.LineSegments(drawn, keep(new THREE.LineBasicMaterial({ color: pal.line, transparent: true, opacity: 0.55 })));
   paper.position.y = PLAN - 0.62;
   paper.frustumCulled = false;
   group.add(paper);
@@ -127,14 +126,14 @@ export function buildRun(gl: THREE.WebGLRenderer, low: boolean, light: boolean) 
   /* the helix: pieces of track and the posts they stand on */
   const PIECES = low ? 58 : 84, piece = many(groove(low), matter(pal.block, 0.5), PIECES), set = new Array(PIECES).fill(0), scatter = rng(17);
   const off = Array.from({ length: PIECES }, () => ({ out: 1.6 + scatter() * 1.8, up: scatter() * 2.4 - 0.4, turn: new THREE.Vector3(scatter() - 0.5, scatter() - 0.5, scatter() - 0.5).normalize(), by: 1 + scatter() * 1.6 }));
-  const POSTS = 14, posts = many(new THREE.CylinderGeometry(0.045, 0.045, 1, 10).translate(0, 0.5, 0), matter(pal.peg, 0.35, light ? 0.1 : 0.5), POSTS), stand = new Array(POSTS).fill(0);
+  const POSTS = 14, posts = many(new THREE.CylinderGeometry(0.045, 0.045, 1, 10).translate(0, 0.5, 0), matter(pal.peg, 0.35, 0.5), POSTS), stand = new Array(POSTS).fill(0);
   const LANE = 11, floor = many(piece.geometry, piece.material as THREE.Material, LANE), laid = new Array(LANE).fill(0);
 
   /* the field: the same again, many times */
   const places = field(low), other = many(tower(low, pal.post), matter(pal.far, 0.62, 0, { side: THREE.DoubleSide, vertexColors: true }), places.length, false, false), grown = places.map(() => 0);
   const EACH = low ? 2 : 3, runners = many(new THREE.SphereGeometry(RED * 1.35, 14, 10), matter("#ffffff", 0.3), places.length * EACH, false, false);
   for (let i = 0; i < places.length * EACH; i++) runners.setColorAt(i, tint.set(i % 4 === 3 ? SIGNAL : pal.balls[i % 4]));
-  const shade = new THREE.Mesh(keep(new THREE.PlaneGeometry(60, 60).rotateX(-Math.PI / 2)), keep(new THREE.ShadowMaterial({ opacity: pal.shade, color: light ? "#12297d" : "#000000" })));
+  const shade = new THREE.Mesh(keep(new THREE.PlaneGeometry(60, 60).rotateX(-Math.PI / 2)), keep(new THREE.ShadowMaterial({ opacity: pal.shade, color: "#000000" })));
   shade.position.y = FLOOR - 0.01;
   shade.receiveShadow = true;
   group.add(shade);
@@ -187,7 +186,7 @@ export function buildRun(gl: THREE.WebGLRenderer, low: boolean, light: boolean) 
     /* design: the line is always ahead of the ball */
     const sketch = smooth(0.98, 1.75, p), rail = Math.min(1, smooth(1.04, 1.9, p) * 1.02), leave = smooth(2.5, 2.9, p);
     drawn.setDrawRange(0, Math.floor((strokes.length / 6) * sketch) * 2);
-    (paper.material as THREE.LineBasicMaterial).opacity = (light ? 0.5 : 0.55) * (1 - leave * 0.6);
+    (paper.material as THREE.LineBasicMaterial).opacity = 0.55 * (1 - leave * 0.6);
     railA(rail);
     railB(rail);
     for (let i = 0; i < 72; i++) {

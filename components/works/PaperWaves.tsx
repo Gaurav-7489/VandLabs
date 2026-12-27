@@ -132,21 +132,7 @@ export function PaperWaves({
       "(prefers-reduced-motion: reduce)",
     ).matches;
 
-    const setBase = () => {
-      const c =
-        getComputedStyle(el).getPropertyValue("--color-ink") || "#f2f2f2";
-      gl.uniform3fv(uBase, parseColor(c));
-    };
-    setBase();
-    // the day/night toggle changes the paper tone
-    const mo = new MutationObserver(() => {
-      setBase();
-      draw();
-    });
-    mo.observe(document.documentElement, {
-      attributes: true,
-      attributeFilter: ["class"],
-    });
+    gl.uniform3fv(uBase, parseColor(getComputedStyle(el).getPropertyValue("--color-ink") || "#0b0c0f"));
 
     let scale = 1;
     const resize = () => {
@@ -175,10 +161,7 @@ export function PaperWaves({
     el.classList.add(styles.ready);
 
     if (reduced) {
-      return () => {
-        ro.disconnect();
-        mo.disconnect();
-      };
+      return () => ro.disconnect();
     }
 
     let raf = 0;
@@ -215,7 +198,6 @@ export function PaperWaves({
       cancelAnimationFrame(raf);
       io.disconnect();
       ro.disconnect();
-      mo.disconnect();
       document.removeEventListener("visibilitychange", onVis);
     };
   }, []);

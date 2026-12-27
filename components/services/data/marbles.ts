@@ -6,20 +6,17 @@ import { mix } from "@/lib/scene";
  */
 type Marble = { x: number; y: number; r: number; on: number; a: number; vx: number; vy: number; to: { x: number; y: number; r: number; on: number; a: number }; lift: number };
 
-const TONES = {
-  dark: { on: ["#ffb3a6", "#f4403c", "#6d0a10"], off: ["#8b94a5", "#444a56", "#14161b"], shade: "0,0,0", dark: 0.62 },
-  light: { on: ["#ff9c8d", "#d3121a", "#75030d"], off: ["#ffffff", "#b4c5ef", "#7288c6"], shade: "24,52,130", dark: 0.34 },
-};
+const ON = ["#ffb3a6", "#f4403c", "#6d0a10"], OFF = ["#8b94a5", "#444a56", "#14161b"]; // lit, body, deep
 const S = 160; // the prepared picture; the ball fills 96 of it, the rest is room for its shadow
 const BALL = 48;
 
-function picture([light, body, deep]: string[], shade: string, dark: number) {
+function picture([light, body, deep]: string[]) {
   const c = document.createElement("canvas");
   c.width = c.height = S;
   const g = c.getContext("2d")!, m = S / 2;
   const drop = g.createRadialGradient(m + 9, m + 20, BALL * 0.4, m + 9, m + 20, BALL * 1.32);
-  drop.addColorStop(0, `rgba(${shade},${dark})`);
-  drop.addColorStop(1, `rgba(${shade},0)`);
+  drop.addColorStop(0, "rgba(0,0,0,0.62)");
+  drop.addColorStop(1, "rgba(0,0,0,0)");
   g.fillStyle = drop;
   g.fillRect(0, 0, S, S);
   g.beginPath();
@@ -49,16 +46,9 @@ function picture([light, body, deep]: string[], shade: string, dark: number) {
 
 export function makeMarbles(canvas: HTMLCanvasElement, n: number) {
   const g = canvas.getContext("2d")!;
-  let light = false, on = picture(TONES.dark.on, TONES.dark.shade, TONES.dark.dark), off = picture(TONES.dark.off, TONES.dark.shade, TONES.dark.dark), dpr = 1;
+  const on = picture(ON), off = picture(OFF);
+  let dpr = 1;
   const all: Marble[] = Array.from({ length: n }, () => ({ x: 0, y: 0, r: 1, on: 0, a: 1, vx: 0, vy: 0, lift: 0, to: { x: 0, y: 0, r: 1, on: 0, a: 1 } }));
-  const tone = () => {
-    const now = document.documentElement.classList.contains("light");
-    if (now === light) return;
-    light = now;
-    const t = light ? TONES.light : TONES.dark;
-    on = picture(t.on, t.shade, t.dark);
-    off = picture(t.off, t.shade, t.dark);
-  };
   return {
     all,
     ctx: g,
@@ -92,7 +82,6 @@ export function makeMarbles(canvas: HTMLCanvasElement, n: number) {
     },
     still: () => all.every((m) => Math.abs(m.vx) + Math.abs(m.vy) < 0.6 && Math.abs(m.to.x - m.x) + Math.abs(m.to.y - m.y) < 0.3 && Math.abs(m.to.on - m.on) < 0.01 && Math.abs(m.to.a - m.a) < 0.01),
     clear() {
-      tone();
       g.setTransform(dpr, 0, 0, dpr, 0, 0);
       g.clearRect(0, 0, canvas.width / dpr, canvas.height / dpr);
     },

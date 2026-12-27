@@ -15,8 +15,7 @@ export function OtherHalf({ to }: { to: "studio" | "intelligence" }) {
     <section aria-labelledby="other" className={styles.other}>
       <Link href={`/${to}`} className={styles.link} data-stop={to === "studio" ? "0.8 0.94" : "0.72 0.97"} data-stop-small="0.97 0.6">
         <span className={styles.picture} aria-hidden>
-          <Image src={`/images/divisions/${h.image}.webp`} alt="" width={h.w} height={h.h} sizes="(min-width: 768px) 60vw, 100vw" className="by-night" data-parallax="0.06" />
-          <Image src={`/images/divisions/${h.image}-day.webp`} alt="" width={h.w} height={h.h} sizes="(min-width: 768px) 60vw, 100vw" className="by-day" data-parallax="0.06" />
+          <Image src={`/images/divisions/${h.image}.webp`} alt="" width={h.w} height={h.h} sizes="(min-width: 768px) 60vw, 100vw" data-parallax="0.06" />
         </span>
         <span className={`container-x ${styles.words}`}>
           <SplitHeading as="h2" id="other" className="t-display max-w-[10ch]" text={h.say} accent={h.then} />

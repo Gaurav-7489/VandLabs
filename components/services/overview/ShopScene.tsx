@@ -33,13 +33,8 @@ export function ShopScene({ children }: { children: ReactNode }) {
     const names = Array.from(view.querySelectorAll<HTMLElement>("[data-name]")), row = view.querySelector<HTMLElement>("[data-names]")!;
     let w = 1, h = 1, wide = true, end = 0, u = 0, painted = -1, late = true, on = 0;
     const small = window.innerWidth < window.innerHeight && window.innerWidth < 900;
-    const load = () => {
-      const theme = document.documentElement.classList.contains("light") ? "day" : "night";
-      const s = frames(small ? (COUNT + 1) / 2 : COUNT, (i) => `/images/services/shop/${theme}/${small ? "p" : "w"}-${String(small ? i * 2 : i).padStart(3, "0")}.webp`, () => { late = true; }, small ? 7 : 9);
-      s.start();
-      return s;
-    };
-    let film = load();
+    const film = frames(small ? (COUNT + 1) / 2 : COUNT, (i) => `/images/services/shop/night/${small ? "p" : "w"}-${String(small ? i * 2 : i).padStart(3, "0")}.webp`, () => { late = true; }, small ? 7 : 9);
+    film.start();
 
     const measure = (width: number, height: number) => {
       w = width;
@@ -83,9 +78,7 @@ export function ShopScene({ children }: { children: ReactNode }) {
       });
     };
     const stop = playScene({ track: el, view, measure, draw, top: 0.16 });
-    const theme = new MutationObserver(() => { film.stop(); film = load(); });
-    theme.observe(document.documentElement, { attributes: true, attributeFilter: ["class"] });
-    return () => { stop(); theme.disconnect(); film.stop(); };
+    return () => { stop(); film.stop(); };
   }, []);
 
   return (
@@ -98,7 +91,7 @@ export function ShopScene({ children }: { children: ReactNode }) {
             <li key={s.slug} data-step>
               <span className={styles.still} aria-hidden>
                 {/* eslint-disable-next-line @next/next/no-img-element -- only shown when the scene stands still */}
-                {(["night", "day"] as const).map((t) => <img key={t} className={t === "day" ? "by-day" : "by-night"} src={`/images/services/shop/${t}/p-${String((i + 1) * 18).padStart(3, "0")}.webp`} alt="" width={720} height={648} loading="lazy" />)}
+                <img src={`/images/services/shop/night/p-${String((i + 1) * 18).padStart(3, "0")}.webp`} alt="" width={720} height={648} loading="lazy" />
               </span>
               <h2 className="t-display">{s.head}</h2>
               <p className="t-lead">{s.line}</p>

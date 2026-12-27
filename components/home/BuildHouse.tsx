@@ -2,7 +2,7 @@
 
 import Image from "next/image";
 import { useEffect, useRef, useState, type ReactNode } from "react";
-import { detectWebGL, useIsLight } from "@/lib/hooks";
+import { detectWebGL } from "@/lib/hooks";
 import { loadHouse, type House } from "@/lib/house";
 import { clamp, mix, playScene, span } from "@/lib/scene";
 import styles from "./BuildHouse.module.css";
@@ -17,9 +17,7 @@ export function BuildHouse({ children }: { children: ReactNode }) {
   const stage = useRef<HTMLDivElement>(null);
   const canvas = useRef<HTMLCanvasElement>(null);
   const house = useRef<House | null>(null);
-  const redraw = useRef<() => void>(() => {});
   const [state, setState] = useState<"waiting" | "ready" | "plain">("waiting");
-  const light = useIsLight();
 
   useEffect(() => {
     const el = track.current, view = stage.current, cv = canvas.current;
@@ -56,7 +54,6 @@ export function BuildHouse({ children }: { children: ReactNode }) {
         draw: (at, dt) => {
           const target = clamp(1 - el.getBoundingClientRect().top / vh);
           come = dt && Math.abs(target - come) < 0.7 ? come + (target - come) * (1 - Math.exp(-dt * 6)) : target;
-          redraw.current = () => paint(at);
           paint(at);
         },
         top: 0.55,
@@ -88,14 +85,6 @@ export function BuildHouse({ children }: { children: ReactNode }) {
       house.current = null;
     };
   }, []);
-
-  useEffect(() => {
-    const id = requestAnimationFrame(() => {
-      house.current?.colours();
-      redraw.current();
-    });
-    return () => cancelAnimationFrame(id);
-  }, [light]);
 
   return (
     <div ref={track} data-pin="quiet" data-state={state} className={styles.track}>

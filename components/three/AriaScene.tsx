@@ -74,7 +74,7 @@ function shape(g: THREE.BufferGeometry, wide: number, edge: (u: number) => [numb
   p.needsUpdate = true;
 }
 
-function Figure({ mood, day, ready }: { mood: React.RefObject<Mood>; day: boolean; ready: () => void }) {
+function Figure({ mood, ready }: { mood: React.RefObject<Mood>; ready: () => void }) {
   const head = useRef<THREE.Group>(null);
   const rod = useRef<THREE.Group>(null);
   const eyes = useRef<(THREE.Group | null)[]>([]);
@@ -136,7 +136,7 @@ function Figure({ mood, day, ready }: { mood: React.RefObject<Mood>; day: boolea
         <meshPhysicalMaterial color={BLUE} {...shell} />
       </RoundedBox>
       <mesh geometry={visor} position={[0, 0.025, 0.8]}>
-        <meshPhysicalMaterial color="#ffffff" emissive="#ffffff" emissiveIntensity={day ? 0.14 : 0.03} envMapIntensity={day ? 0.7 : 1} {...shell} roughness={0.28} />
+        <meshPhysicalMaterial color="#ffffff" emissive="#ffffff" emissiveIntensity={0.03} {...shell} roughness={0.28} />
       </mesh>
       <group ref={face}>
         <group position={[0, 0.01, 1.005]}>
@@ -192,27 +192,27 @@ function Figure({ mood, day, ready }: { mood: React.RefObject<Mood>; day: boolea
   );
 }
 
-function Light({ day }: { day: boolean }) {
+function Light() {
   return (
     <>
-      <ambientLight intensity={day ? 0.55 : 0.3} />
+      <ambientLight intensity={0.3} />
       <directionalLight position={[-3, 5, 5]} intensity={1.7} color="#ffffff" />
-      <directionalLight position={[5, 1, -3]} intensity={day ? 2 : 2.6} color="#5f8dff" />
-      <Environment key={String(day)} resolution={128} frames={1}>
-        <color attach="background" args={[day ? "#1b2c68" : "#060b1c"]} />
+      <directionalLight position={[5, 1, -3]} intensity={2.6} color="#5f8dff" />
+      <Environment resolution={128} frames={1}>
+        <color attach="background" args={["#060b1c"]} />
         <Lightformer form="rect" intensity={2.6} color="#ffffff" position={[-1, 5, 3]} rotation-x={Math.PI / 2} scale={[6, 3, 1]} />
-        <Lightformer form="rect" intensity={1.4} color={day ? "#ffffff" : "#dfe9ff"} position={[-5, 1, 4]} rotation-y={Math.PI / 2.6} scale={[2, 5, 1]} />
-        <Lightformer form="rect" intensity={day ? 2.2 : 3} color="#3f74ff" position={[6, 0, -1]} rotation-y={-Math.PI / 2} scale={[4, 6, 1]} />
+        <Lightformer form="rect" intensity={1.4} color="#dfe9ff" position={[-5, 1, 4]} rotation-y={Math.PI / 2.6} scale={[2, 5, 1]} />
+        <Lightformer form="rect" intensity={3} color="#3f74ff" position={[6, 0, -1]} rotation-y={-Math.PI / 2} scale={[4, 6, 1]} />
       </Environment>
     </>
   );
 }
 
-export default function AriaScene({ mood, active, low, day, ready, className }: { mood: React.RefObject<Mood>; active: boolean; low: boolean; day: boolean; ready: () => void; className?: string }) {
+export default function AriaScene({ mood, active, low, ready, className }: { mood: React.RefObject<Mood>; active: boolean; low: boolean; ready: () => void; className?: string }) {
   return (
     <SceneCanvas active={active} reduced={false} low={low} carried tone={THREE.NeutralToneMapping} camera={{ position: [0, 0, 7.4], fov: 28 }} className={className} label="Aria, the friendly robot face of Sales Buddy">
-      <Light day={day} />
-      <Figure mood={mood} day={day} ready={ready} />
+      <Light />
+      <Figure mood={mood} ready={ready} />
     </SceneCanvas>
   );
 }

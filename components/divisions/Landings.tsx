@@ -43,9 +43,9 @@ export function Landings() {
                 <Link href={`/services/${r.slug}`} className="text-link">{s.short} <span className="arrow" aria-hidden>↗</span></Link>
               </div>
               <div className={styles.thing} data-thing={r.slug} data-stop={i % 2 ? "0.14 1.04" : "0.9 1.05"} data-stop-small={i % 2 ? "0.72 1.05" : "0.9 1.08"}>
-                {i === 0 && (["night", "day"] as const).map((t) => (
-                  <Image key={t} src={`/images/services/brand/done-${t}-wide.webp`} alt="A shop sign, poster, bag, box, phone, letter and cards that share one mark, one color and one typeface" width={2100} height={1312} sizes="(min-width: 768px) 84vw, 140vw" className={t === "day" ? "by-day" : "by-night"} data-zoom />
-                ))}
+                {i === 0 && (
+                  <Image src="/images/services/brand/done-night-wide.webp" alt="A shop sign, poster, bag, box, phone, letter and cards that share one mark, one color and one typeface" width={2100} height={1312} sizes="(min-width: 768px) 84vw, 140vw" data-zoom />
+                )}
                 {i === 1 && <div className={styles.window} aria-hidden><MiniSite /></div>}
                 {i === 2 && <Working />}
               </div>

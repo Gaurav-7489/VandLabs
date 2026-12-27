@@ -9,8 +9,7 @@ export type Voice = {
   ring: number;
 };
 
-export const NIGHT = { aria: [[190, 211, 255], [72, 122, 255]], you: [[255, 138, 130], [244, 64, 60]] };
-export const DAY = { aria: [[34, 84, 214], [92, 138, 255]], you: [[190, 14, 24], [236, 72, 76]] };
+export const TONE = { aria: [[190, 211, 255], [72, 122, 255]], you: [[255, 138, 130], [244, 64, 60]] };
 const blend = (a: number[], b: number[], t: number, alpha: number) => `rgba(${a.map((v, i) => Math.round(v + (b[i] - v) * t)).join(",")},${alpha})`;
 /** a smooth noise from 0 to 1 */
 export const swell = (x: number) => clamp(0.5 + 0.36 * Math.sin(x * 1.7 + 0.6) + 0.3 * Math.sin(x * 2.9 - 1.1) + 0.2 * Math.sin(x * 5.3 + 2));
@@ -20,9 +19,9 @@ export const swell = (x: number) => clamp(0.5 + 0.36 * Math.sin(x * 1.7 + 0.6) +
  * line, away from whoever speaks: out of Aria on the right, or towards her. `from` keeps the start of
  * the line clear, for words that stand in its way.
  */
-export function drawVoice(c: CanvasRenderingContext2D, w: number, h: number, t: number, v: Voice, day: boolean, from = 0) {
+export function drawVoice(c: CanvasRenderingContext2D, w: number, h: number, t: number, v: Voice, from = 0) {
   c.clearRect(0, 0, w, h);
-  const tone = day ? DAY : NIGHT, dir = 1 - 2 * v.who, mid = h / 2, step = w < 700 ? 5 : 7;
+  const tone = TONE, dir = 1 - 2 * v.who, mid = h / 2, step = w < 700 ? 5 : 7;
   // two short pulls, a pause: a phone
   const beat = t % 2.7, pull = v.ring * (beat < 0.42 || (beat > 0.62 && beat < 1.04) ? 1 : 0.06);
   for (let i = 6; i >= 0; i--) {

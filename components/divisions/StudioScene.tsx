@@ -65,7 +65,6 @@ export function StudioScene({ children, picture }: { children: ReactNode; pictur
     const el = track.current, view = stage.current, cv = canvas.current;
     if (!el || !view || !cv || window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
     const [intro] = view.querySelectorAll<HTMLElement>("[data-intro]"), steps = Array.from(view.querySelectorAll<HTMLElement>("[data-step]"));
-    const night = () => !document.documentElement.classList.contains("light");
     let paper: Paper | null = null, kit: typeof import("@/components/paper/paper") | null = null, path: InstanceType<typeof import("three").CatmullRomCurve3> | null = null;
     let w = 1, h = 1, wide = true, off = false, clock = 0, on = 0, px = 0, py = 0;
     const mouse = { x: 0, y: 0 };
@@ -133,17 +132,15 @@ export function StudioScene({ children, picture }: { children: ReactNode; pictur
     else import("@/components/paper/paper").then(async (k) => {
       await document.fonts.load(`600 40px ${getComputedStyle(document.body).fontFamily}`).catch(() => []);
       if (off) return;
-      const made = k.makePaper(cv, night());
+      const made = k.makePaper(cv);
       if (!made) { view.dataset.flat = "1"; return; }
       kit = k;
       paper = made;
       paper.print(drawing());
       lay();
     }).catch(() => { view.dataset.flat = "1"; });
-    const theme = new MutationObserver(() => paper?.theme(night()));
-    theme.observe(document.documentElement, { attributes: true, attributeFilter: ["class"] });
     const stop = playScene({ track: el, view, measure, draw, top: 0.18 });
-    return () => { off = true; stop(); theme.disconnect(); view.removeEventListener("pointermove", move); paper?.free(); };
+    return () => { off = true; stop(); view.removeEventListener("pointermove", move); paper?.free(); };
   }, []);
 
   return (

@@ -56,13 +56,12 @@ void main() {
   #include <colorspace_fragment>
 }`;
 
-const NIGHT = { mark: ["#d9d9d9", "#8c8c8c", "#ffffff"], lattice: "#595959", orbit: "#bfbfbf" };
-const DAY = { mark: ["#0c1230", "#1a4fe0", "#12297d"], lattice: "#4d80f5", orbit: "#1a4fe0" };
+const TONE = { mark: ["#d9d9d9", "#8c8c8c", "#ffffff"], lattice: "#595959", orbit: "#bfbfbf" };
 const SIGNAL = "#f63131";
 
-function build(count: number, light: boolean) {
+function build(count: number) {
   const r = rng(11);
-  const pal = light ? DAY : NIGHT;
+  const pal = TONE;
   const nMark = Math.round(count * 0.62);
   const nLattice = Math.round(count * 0.26);
   const nOrbit = count - nMark - nLattice;
@@ -98,7 +97,7 @@ function build(count: number, light: boolean) {
     const d = 2.5 + r() * 5.5;
     from.set([Math.cos(a) * d * 1.4, (r() - 0.5) * 6, Math.sin(a) * d - 2], i * 3);
     col.set([c.r, c.g, c.b], i * 3);
-    const size = (light ? 1.5 : 1) * (kind === 0 ? 0.9 + r() * 1.1 : kind === 1 ? 0.7 : 1.3 + r() * 0.8);
+    const size = kind === 0 ? 0.9 + r() * 1.1 : kind === 1 ? 0.7 : 1.3 + r() * 0.8;
     meta.set([kind === 0 ? 0.15 + r() * 0.35 : r() * 0.45, size, kind, kind === 2 ? ((i - nMark - nLattice) / nOrbit) * Math.PI * 2 : r()], i * 4);
   }
   const g = new THREE.BufferGeometry();
@@ -109,10 +108,10 @@ function build(count: number, light: boolean) {
   return g;
 }
 
-function Structure({ pointer, reduced, low, light }: { pointer: PointerRef; reduced: boolean; low: boolean; light: boolean }) {
+function Structure({ pointer, reduced, low }: { pointer: PointerRef; reduced: boolean; low: boolean }) {
   const group = useRef<THREE.Group>(null);
   const start = useRef<number | null>(null);
-  const geometry = useMemo(() => build(low ? 2600 : 5200, light), [low, light]);
+  const geometry = useMemo(() => build(low ? 2600 : 5200), [low]);
   const material = useMemo(
     () =>
       new THREE.ShaderMaterial({
@@ -120,10 +119,10 @@ function Structure({ pointer, reduced, low, light }: { pointer: PointerRef; redu
         fragmentShader: frag,
         transparent: true,
         depthWrite: false,
-        blending: light ? THREE.NormalBlending : THREE.AdditiveBlending,
+        blending: THREE.AdditiveBlending,
         uniforms: { uT: { value: reduced ? 2 : 0 }, uTime: { value: 0 }, uPx: { value: 1 } },
       }),
-    [light, reduced],
+    [reduced],
   );
   useEffect(() => () => geometry.dispose(), [geometry]);
   useEffect(() => () => material.dispose(), [material]);
@@ -161,13 +160,11 @@ export default function HeroScene({
   active,
   reduced,
   low,
-  light,
 }: {
   pointer: PointerRef;
   active: boolean;
   reduced: boolean;
   low: boolean;
-  light: boolean;
 }) {
   return (
     <SceneCanvas
@@ -178,7 +175,7 @@ export default function HeroScene({
       camera={{ position: [0, 0, 10.5], fov: 38 }}
       label="Scattered points organizing into the VandLabs mark inside a spherical lattice, with an orbit of moving points around it."
     >
-      <Structure pointer={pointer} reduced={reduced} low={low} light={light} />
+      <Structure pointer={pointer} reduced={reduced} low={low} />
     </SceneCanvas>
   );
 }

@@ -9,10 +9,10 @@ export type Show = { lines: number; type: number; art: number; /** how strong th
 export const TALL = 16;
 const FOV = 30, FAR = TALL / 2 / Math.tan((FOV * Math.PI) / 360);
 
-const INK = { night: { ink: "#0c0f16", line: "#3565e0", back: "#d8151d", paper: "#f4f5f8" }, day: { ink: "#0b1230", line: "#2b5fdc", back: "#d3121a", paper: "#ffffff" } };
+const INK = "#0c0f16", LINE = "#3565e0", RED = "#d8151d", PAPER = "#f4f5f8";
 
 /** A sheet of paper in space: printed on the front, red on the back, and it folds into a plane. Null without WebGL. */
-export function makePaper(canvas: HTMLCanvasElement, night: boolean) {
+export function makePaper(canvas: HTMLCanvasElement) {
   let gl: THREE.WebGLRenderer;
   try { gl = new THREE.WebGLRenderer({ canvas, alpha: true, antialias: true, powerPreference: "high-performance" }); } catch { return null; }
   gl.shadowMap.enabled = true;
@@ -35,8 +35,8 @@ export function makePaper(canvas: HTMLCanvasElement, night: boolean) {
   blank.width = blank.height = 4;
   const print = new THREE.CanvasTexture(blank);
   print.anisotropy = 8;
-  const u = { uPrint: { value: print }, uShow: { value: new THREE.Vector3() }, uPen: { value: 0.55 }, uInk: { value: new THREE.Color() }, uLine: { value: new THREE.Color() }, uRed: { value: new THREE.Color() } };
-  const front = new THREE.MeshLambertMaterial({ side: THREE.FrontSide, shadowSide: THREE.DoubleSide });
+  const u = { uPrint: { value: print }, uShow: { value: new THREE.Vector3() }, uPen: { value: 0.55 }, uInk: { value: new THREE.Color(INK) }, uLine: { value: new THREE.Color(LINE) }, uRed: { value: new THREE.Color(RED) } };
+  const front = new THREE.MeshLambertMaterial({ color: PAPER, side: THREE.FrontSide, shadowSide: THREE.DoubleSide });
   front.onBeforeCompile = (s) => {
     Object.assign(s.uniforms, u);
     s.vertexShader = s.vertexShader.replace("void main() {", "varying vec2 vSheet;\nvoid main() {\n  vSheet = uv;");
@@ -52,15 +52,15 @@ export function makePaper(canvas: HTMLCanvasElement, night: boolean) {
         diffuseColor.rgb = mix(diffuseColor.rgb, uRed, art);
         diffuseColor.rgb = mix(diffuseColor.rgb, uInk, type);`);
   };
-  const back = new THREE.MeshLambertMaterial({ side: THREE.BackSide, shadowSide: THREE.DoubleSide });
+  const back = new THREE.MeshLambertMaterial({ color: RED, side: THREE.BackSide, shadowSide: THREE.DoubleSide });
   const sheet = new THREE.Group(), a = new THREE.Mesh(geo, front), b = new THREE.Mesh(geo, back);
   a.frustumCulled = b.frustumCulled = false;
   a.castShadow = a.receiveShadow = b.receiveShadow = true;
   sheet.add(a, b);
   scene.add(sheet);
 
-  /* light from the upper left, and a page behind that takes the shadow */
-  const key = new THREE.DirectionalLight("#ffffff", 2.3), sky = new THREE.HemisphereLight("#ffffff", "#c4cfee", 1.05);
+  /* light from the upper left */
+  const key = new THREE.DirectionalLight("#ffffff", 2.5), sky = new THREE.HemisphereLight("#ffffff", "#c4cfee", 0.55);
   key.position.set(-9, 12, 20);
   key.castShadow = true;
   key.shadow.mapSize.set(1024, 1024);
@@ -72,31 +72,16 @@ export function makePaper(canvas: HTMLCanvasElement, night: boolean) {
   cam.right = cam.top = 16;
   cam.near = 4;
   cam.far = 60;
-  const wall = new THREE.Mesh(new THREE.PlaneGeometry(120, 80), new THREE.ShadowMaterial({ color: "#0a1d63", opacity: 0.13 }));
-  wall.position.z = -2.4;
-  wall.receiveShadow = true;
-  scene.add(key, sky, wall);
+  scene.add(key, sky);
 
   /* the way it flew */
-  const red = new THREE.MeshBasicMaterial({ color: INK.day.back });
+  const red = new THREE.MeshBasicMaterial({ color: "#f4403c" });
   let trail: THREE.Mesh | null = null;
   const LONG = 520, ROUND = 6;
 
   const turn = new THREE.Matrix4(), axis = new THREE.Vector3(), v = new THREE.Vector3(), q = new THREE.Vector3();
   const api = {
     sheet, camera,
-    theme(dark: boolean) {
-      const c = dark ? INK.night : INK.day;
-      front.color.set(c.paper);
-      back.color.set(c.back);
-      red.color.set(dark ? "#f4403c" : c.back);
-      u.uInk.value.set(c.ink);
-      u.uLine.value.set(c.line);
-      u.uRed.value.set(c.back);
-      wall.visible = !dark;
-      key.intensity = dark ? 2.5 : 2.2;
-      sky.intensity = dark ? 0.55 : 1.15;
-    },
     size(w: number, h: number) {
       gl.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
       gl.setSize(w, h, false);
@@ -154,12 +139,9 @@ export function makePaper(canvas: HTMLCanvasElement, night: boolean) {
       trail.geometry.setDrawRange(s * ROUND * 6, (e - s) * ROUND * 6);
       trail.visible = e > s;
     },
-    /** without the page behind that takes the shadow */
-    alone() { scene.remove(wall); },
     draw() { gl.render(scene, camera); },
     free() { geo.dispose(); trail?.geometry.dispose(); print.dispose(); front.dispose(); back.dispose(); gl.dispose(); window.setTimeout(() => { if (!canvas.isConnected) gl.forceContextLoss(); }, 1000); },
   };
-  api.theme(night);
   return api;
 }
 export type Paper = NonNullable<ReturnType<typeof makePaper>>;

@@ -1,9 +1,8 @@
 import * as THREE from "three";
 import { check, house, type Shape } from "./shapes";
 
-/** Front, left, top, right, inside, glass, door: by day and by night. The last two change when the light goes on. */
-const NIGHT = { tone: ["#141822", "#1d2331", "#2a3144", "#0d1017", "#06070b", "#0a0d15", "#1d2331"], lit: "#4a7dfa", ink: "#eef1f7", red: "#f4403c", line: "#8c9ac0", shade: "#000000", dark: 0.55 };
-const DAY = { tone: ["#f4f7ff", "#ffffff", "#ffffff", "#ccd9fa", "#9fb5ee", "#c2d2fb", "#e3ebfd"], lit: "#2b5fdc", ink: "#0c1230", red: "#d3121a", line: "#6f8de0", shade: "#1a3796", dark: 0.26 };
+/** Front, left, top, right, inside, glass, door. The last two change when the light goes on. */
+const TONE = ["#141822", "#1d2331", "#2a3144", "#0d1017", "#06070b", "#0a0d15", "#1d2331"];
 const FOV = 24;
 
 /** A color as it is written, without conversion. */
@@ -93,7 +92,7 @@ function typeset(words: string[], family: string, most: number) {
 export type Look = { read: number; built: number; lit: number; turn: number; lean: number };
 
 /** A thing whose walls carry a sentence. `read`: how many of its words. Null without WebGL. */
-export function makeWritten(canvas: HTMLCanvasElement, thing: "house" | "check", words: string[], night: boolean) {
+export function makeWritten(canvas: HTMLCanvasElement, thing: "house" | "check", words: string[]) {
   let gl: THREE.WebGLRenderer;
   try { gl = new THREE.WebGLRenderer({ canvas, alpha: true, antialias: true, powerPreference: "high-performance" }); } catch { return null; }
   const shape: Shape = thing === "house" ? house() : check();
@@ -105,8 +104,8 @@ export function makeWritten(canvas: HTMLCanvasElement, thing: "house" | "check",
   word.needsUpdate = true;
 
   const u = {
-    uStrip: { value: strip }, uWord: { value: word }, uLong: { value: set.long }, uRead: { value: 0 }, uBuilt: { value: 0 }, uLit: { value: 0 }, uDark: { value: 0 }, uFaint: { value: 0.5 },
-    uTone: { value: [] as THREE.Vector3[] }, uLamp: { value: rgb(NIGHT.lit) }, uInk: { value: rgb(NIGHT.ink) }, uRed: { value: rgb(NIGHT.red) }, uShade: { value: rgb(NIGHT.shade) }, uLine: { value: rgb(NIGHT.line) },
+    uStrip: { value: strip }, uWord: { value: word }, uLong: { value: set.long }, uRead: { value: 0 }, uBuilt: { value: 0 }, uLit: { value: 0 }, uDark: { value: 0.55 }, uFaint: { value: 0.42 },
+    uTone: { value: TONE.map(rgb) }, uLamp: { value: rgb("#4a7dfa") }, uInk: { value: rgb("#eef1f7") }, uRed: { value: rgb("#f4403c") }, uShade: { value: rgb("#000000") }, uLine: { value: rgb("#8c9ac0") },
     uUnder: { value: [0, 1].map((i) => new THREE.Vector4(...(shape.shade[i] ?? shape.shade[0]))) },
   };
   const geometry = (pos: number[], at?: number[], how?: number[]) => {
@@ -125,18 +124,7 @@ export function makeWritten(canvas: HTMLCanvasElement, thing: "house" | "check",
 
   const eye = new THREE.Vector3(...shape.look);
   let far = 120;
-  const api = {
-    theme(dark: boolean) {
-      const p = dark ? NIGHT : DAY;
-      u.uTone.value = p.tone.map(rgb);
-      u.uLamp.value = rgb(p.lit);
-      u.uInk.value = rgb(p.ink);
-      u.uRed.value = rgb(p.red);
-      u.uShade.value = rgb(p.shade);
-      u.uLine.value = rgb(p.line);
-      u.uDark.value = p.dark;
-      u.uFaint.value = dark ? 0.42 : 0.7;
-    },
+  return {
     size(w: number, h: number) {
       // sharp letters matter more than anything else here, but no picture is larger than the device can take
       gl.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2, Math.sqrt(3.6e6 / (w * h))));
@@ -161,7 +149,5 @@ export function makeWritten(canvas: HTMLCanvasElement, thing: "house" | "check",
       window.setTimeout(() => { if (!canvas.isConnected) gl.forceContextLoss(); }, 1000);
     },
   };
-  api.theme(night);
-  return api;
 }
 export type Written = NonNullable<ReturnType<typeof makeWritten>>;

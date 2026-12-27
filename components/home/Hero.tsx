@@ -4,7 +4,7 @@ import dynamic from "next/dynamic";
 import Link from "next/link";
 import { Component, useEffect, useMemo, useRef, type ReactNode } from "react";
 import { usePointer, useSceneGate } from "@/components/three/gate";
-import { useIsLight, useScrollProgress } from "@/lib/hooks";
+import { useScrollProgress } from "@/lib/hooks";
 import { MARK_BOX, sampleMark } from "@/lib/mark";
 import { site } from "@/lib/content";
 import styles from "./Hero.module.css";
@@ -48,7 +48,6 @@ export function Hero() {
   const [trackRef, progress] = useScrollProgress<HTMLElement>("pinned");
   const [gateRef, gate] = useSceneGate<HTMLDivElement>("0px");
   const pointer = usePointer();
-  const light = useIsLight();
   const stop = useRef<HTMLSpanElement>(null);
   const { reduced, active, fallback } = gate;
 
@@ -90,7 +89,7 @@ export function Hero() {
           <div className={styles.still}>
             {reduced && gate.mount ? (
               <HeroSceneBoundary>
-                <HeroScene pointer={pointer} active={active} reduced low={gate.low} light={light} />
+                <HeroScene pointer={pointer} active={active} reduced low={gate.low} />
               </HeroSceneBoundary>
             ) : <MarkFallback />}
           </div>

@@ -116,16 +116,12 @@ export async function loadHouse(canvas: HTMLCanvasElement) {
   gl.texture("uMap", map, true);
   gl.list("uPart", 4, PARTS);
   gl.list("uRows", 1, ROWS);
-  const colours = () => {
-    gl.use();
-    gl.set("uLine", ...themeColor("--color-fg"));
-    gl.set("uMark", ...themeColor("--color-accent"));
-  };
-  colours();
+  gl.use();
+  gl.set("uLine", ...themeColor("--color-fg"));
+  gl.set("uMark", ...themeColor("--color-accent"));
   const dpr = Math.min(window.devicePixelRatio || 1, 1.75);
   let w = 1, h = 1;
   return {
-    colours,
     size(width: number, height: number) {
       w = width;
       h = height;

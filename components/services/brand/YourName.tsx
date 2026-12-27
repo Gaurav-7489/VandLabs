@@ -32,7 +32,6 @@ export function YourName() {
 
   useEffect(() => {
     const cv = canvas.current!, still = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-    const night = () => !document.documentElement.classList.contains("light");
     let raf = 0, last = 0, off = false, asked = false, seen = false;
     const frame = (now: number) => {
       raf = 0;
@@ -53,7 +52,7 @@ export function YourName() {
       if (!seen) return;
       if (asked) return wake.current();
       asked = true;
-      makeRoom(cv, window.innerWidth > window.innerHeight ? "wide" : "tall", night(), latest.current, false).then((r) => {
+      makeRoom(cv, window.innerWidth > window.innerHeight ? "wide" : "tall", latest.current, false).then((r) => {
         if (off) return r?.free();
         if (!r) return setFlat(true);
         room.current = r;
@@ -65,9 +64,7 @@ export function YourName() {
     io.observe(cv);
     const ro = new ResizeObserver(size);
     ro.observe(cv);
-    const theme = new MutationObserver(() => { room.current?.theme(night()).then(() => wake.current()); });
-    theme.observe(document.documentElement, { attributes: true, attributeFilter: ["class"] });
-    return () => { off = true; cancelAnimationFrame(raf); io.disconnect(); ro.disconnect(); theme.disconnect(); room.current?.free(); room.current = null; };
+    return () => { off = true; cancelAnimationFrame(raf); io.disconnect(); ro.disconnect(); room.current?.free(); room.current = null; };
   }, []);
 
   const keep = () => {

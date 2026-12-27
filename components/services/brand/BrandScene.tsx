@@ -42,7 +42,6 @@ export function BrandScene({ children }: { children: ReactNode }) {
     const still = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
     const [intro] = view.querySelectorAll<HTMLElement>("[data-intro]"), steps = Array.from(view.querySelectorAll<HTMLElement>("[data-step]"));
     const label = view.querySelector<HTMLElement>("[data-label]")!;
-    const night = () => !document.documentElement.classList.contains("light");
     let room: Room | null = null, off = false, w = 1, h = 1, was = -1, on = 0, at: Text = { crumbs: 0, title: 1, words: 1, end: 0 };
 
     const paint = (u: number) => {
@@ -83,7 +82,7 @@ export function BrandScene({ children }: { children: ReactNode }) {
       paint(u);
     };
 
-    makeRoom(cv, view.clientWidth > view.clientHeight ? "wide" : "tall", night(), PIP, !still).then((r) => {
+    makeRoom(cv, view.clientWidth > view.clientHeight ? "wide" : "tall", PIP, !still).then((r) => {
       if (off) return r?.free();
       if (!r) { view.dataset.flat = "1"; return; } // no WebGL: a finished picture stands in
       room = r;
@@ -92,8 +91,6 @@ export function BrandScene({ children }: { children: ReactNode }) {
       if (still) paint(0);
       cv.dataset.on = "1";
     }).catch(() => { view.dataset.flat = "1"; });
-    const theme = new MutationObserver(() => { room?.theme(night()).then(() => { if (still) paint(0); dirty = 1; was = -1; }); });
-    theme.observe(document.documentElement, { attributes: true, attributeFilter: ["class"] });
     let stop = () => {};
     if (still) {
       const once = () => measure(cv.clientWidth, cv.clientHeight), ro = new ResizeObserver(once);
@@ -101,7 +98,7 @@ export function BrandScene({ children }: { children: ReactNode }) {
       ro.observe(cv);
       stop = () => ro.disconnect();
     } else stop = playScene({ track: el, view, measure, draw, top: 0.2 });
-    return () => { off = true; stop(); theme.disconnect(); room?.free(); };
+    return () => { off = true; stop(); room?.free(); };
   }, []);
 
   return (

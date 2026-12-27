@@ -136,7 +136,7 @@ export function GlobeFlight() {
           {/* the flight dissolves into the black page below, and a soft vignette keeps captions readable */}
           <div className={`fade-down pointer-events-none absolute inset-x-0 bottom-0 z-[1] h-[34%]`} aria-hidden />
           <div className={`${styles.shade} pointer-events-none absolute inset-0 z-[1]`} aria-hidden />
-          <div className={`${styles.vignette} vignette-eased pointer-events-none absolute inset-0`} aria-hidden />
+          <div className="vignette-eased pointer-events-none absolute inset-0" aria-hidden />
 
           <div className="container-x pointer-events-none relative z-[4] flex h-full flex-col pb-[5.25rem] pt-28 text-white md:pb-16">
             <div ref={captions} data-caption="none" className={styles.captions}>

@@ -3,7 +3,6 @@
 import dynamic from "next/dynamic";
 import { useCallback, useEffect, useRef, useState, type ReactNode } from "react";
 import { callAfter, callBrochure, callHard, callLearned, callStory } from "@/lib/content";
-import { useIsLight } from "@/lib/hooks";
 import { clamp, mix, span } from "@/lib/scene";
 import { usePointer, useSceneGate } from "@/components/three/gate";
 import type { Mood } from "@/components/three/AriaScene";
@@ -56,12 +55,9 @@ export function CallScene({ children }: { children: ReactNode }) {
   const [card, setCard] = useState(0);
   const [here, setHere] = useState(false);
   const pointer = usePointer();
-  const day = useIsLight();
-  const daylight = useRef(day);
   const [gate, scene] = useSceneGate<HTMLDivElement>("100px");
   const flat = scene.fallback || scene.reduced;
 
-  useEffect(() => { daylight.current = day; }, [day]);
   const ready = useCallback(() => setHere(true), []);
   const act = useCallback((t: Partial<Turn>) => { Object.assign(turn.current, t); }, []);
 
@@ -153,7 +149,7 @@ export function CallScene({ children }: { children: ReactNode }) {
       label.current!.style.opacity = String(1 - span(u, 0.1, 0.4));
       cards.current!.style.opacity = String(seen.card);
       cards.current!.style.transform = `translate3d(0,${(1 - seen.card) * 46}px,0)`;
-      if (lineY < H + ch / 2) drawVoice(pen, cw, ch, t, voice, daylight.current, clear - span(u, 0.1, 0.7) * (clear + 140));
+      if (lineY < H + ch / 2) drawVoice(pen, cw, ch, t, voice, clear - span(u, 0.1, 0.7) * (clear + 140));
     };
     const frame = (now: number) => {
       if (!el.isConnected) return; // the reader has just left the page
@@ -194,7 +190,7 @@ export function CallScene({ children }: { children: ReactNode }) {
           </div>
           <div ref={aria} className={styles.aria}>
             <div ref={gate} className={styles.body} data-here={here || flat || undefined}>
-              {flat ? <AriaFace className={styles.flat} /> : scene.mount ? <AriaScene mood={mood} active={scene.active} low={scene.low} day={day} ready={ready} className={styles.canvas} /> : null}
+              {flat ? <AriaFace className={styles.flat} /> : scene.mount ? <AriaScene mood={mood} active={scene.active} low={scene.low} ready={ready} className={styles.canvas} /> : null}
             </div>
           </div>
         </div>

@@ -306,8 +306,7 @@ export function MorphField({ shape, label, className = ""} : { shape: Shape; lab
       unit = Math.min(W / 2.16, H / 1.32);
       const next = W < 520 ? 620 : modest ? 1000 : W > 700 ? 2100 : 1300;
       const cs = getComputedStyle(el);
-      const light = document.documentElement.classList.contains("light");
-      colours = [cs.color, light ? "#1a55f5" : "#7fa8ff", cs.getPropertyValue("--color-signal").trim() || "#f63131"];
+      colours = [cs.color, "#7fa8ff", cs.getPropertyValue("--color-signal").trim() || "#f63131"];
       if (next !== n) {
         n = next;
         [x, y, vx, vy, a, s, at] = Array.from({ length: 7 }, () => new Float32Array(n));
@@ -359,8 +358,7 @@ export function MorphField({ shape, label, className = ""} : { shape: Shape; lab
         }
       }
 
-      // ink on paper reads thinner than light on black, so by day the points are larger
-      const size = (W < 520 ? 1.55 : W > 700 ? 2.25 : 1.95) * (document.documentElement.classList.contains("light") ? 1.4 : 1);
+      const size = W < 520 ? 1.55 : W > 700 ? 2.25 : 1.95;
       for (let i = 0; i < n; i++) {
         if (follow[i] !== current && (reduced || now / 1000 >= at[i])) follow[i] = current;
         SHAPES[follow[i]]!(i, n, t, o);
@@ -402,14 +400,11 @@ export function MorphField({ shape, label, className = ""} : { shape: Shape; lab
 
     const ro = new ResizeObserver(() => { setup(); if (reduced) kick(); });
     ro.observe(el);
-    const themeWatch = new MutationObserver(() => { setup(); if (reduced) kick(); });
-    themeWatch.observe(document.documentElement, { attributes: true, attributeFilter: ["class"] });
     window.addEventListener("pointermove", onMove, { passive: true });
     return () => {
       cancelAnimationFrame(raf);
       wake.current = () => {};
       ro.disconnect();
-      themeWatch.disconnect();
       window.removeEventListener("pointermove", onMove);
     };
   }, [near]);
