@@ -2,7 +2,7 @@
 
 /**
  * The Earth as dots, and what becomes of them. Each one is a piece of land, brighter where more lights burn at
- * night. They come up around the studio's city, ring by ring, rise under the hand, and pass on what a route brings.
+ * night, and small and blue along the coasts. They come up around the studio's city, ring by ring, rise under the hand, and pass on what a route brings.
  * At the end of the flight they leave the ground, the west first, and gather into the VandLabs mark. Then thoughts
  * run through it: a pulse goes down the V, and at its foot it goes on both ways.
  */
@@ -17,9 +17,6 @@ import { rng, sampleMark, toScene } from "@/lib/mark";
 import { damp, smooth, type PointerRef, type ProgressRef } from "./shared";
 
 export const toVec3 = (lat: number, lon: number, r: number) => new THREE.Vector3(...onGlobe(lat, lon, r));
-
-/** Where the name of a place stands on the screen (its middle and half its size, in pixels), and how well it is seen. */
-export type Name = { box: THREE.Vector4; seen: number };
 
 /** How often in a second a message leaves the studio, and a ring runs over the ground where the last one arrived. */
 export const BEAT = 0.28;
@@ -80,9 +77,6 @@ uniform float uShow;
 uniform float uWave;  // how far around the studio the land has come up, as an angle
 uniform vec3 uRed;
 uniform vec4 uTouch;  // where the pointer is on the ground, and how strongly it is felt
-uniform vec4 uName[${places}]; // the names on the screen, and how well each is seen
-uniform float uSeen[${places}];
-uniform vec2 uView;
 uniform vec3 uSun;
 uniform float uDot;
 attribute float aLand;
@@ -111,22 +105,16 @@ void main() {
     float w = (angle(dir, uAt[i].xyz) - 0.03 - beat * 0.46) / 0.05;
     ring += exp(-w * w) * (1.0 - beat) * (1.0 - beat) * uShow * vec2(uAt[i].w, 1.0 - uAt[i].w);
   }
-  float light = 0.36 + 0.64 * max(dot(up, uSun), 0.0), still = 0.93 + 0.07 * sin(uTime * 1.4 + aMeta.w * 44.0);
-  float bright = min(1.0, (0.26 + 0.74 * aLand) * light * 1.2 * still + edge * 0.7 + hand * 0.55 + ring.x);
-  vGround = mix(vec3(0.115, 0.175, 0.42), vec3(0.93, 0.96, 1.0), bright) * (0.62 + 0.38 * light);
+  float light = 0.74 + 0.26 * max(dot(up, uSun), 0.0), coast = 1.0 - step(0.01, aLand), still = 0.93 + 0.07 * sin(uTime * 1.4 + aMeta.w * 44.0);
+  float bright = min(1.0, (0.66 + 0.34 * aLand) * light * still * (1.0 - coast * 0.9) + edge * 0.7 + hand * 0.55 + ring.x);
+  vGround = mix(vec3(0.10, 0.27, 0.86), vec3(0.95, 0.97, 1.0), bright) * light;
   vGround = mix(vGround, uRed * 1.1, min(1.0, ring.y * 1.3));
   // a dot lies on the ground, so toward the edge of the globe it is seen flat; the other side shines through a little
   vFlat = vec3(normalize((viewMatrix * vec4(up, 0.0)).xy + 1e-5), mix(1.0, max(abs(face), 0.14), ground));
-  float own = uDot * scale * (0.86 + 0.42 * aLand + 0.3 * hand + 0.35 * (ring.x + ring.y)) * (0.4 + 0.6 * born);
+  float own = uDot * scale * (0.94 + 0.16 * aLand - 0.32 * coast + 0.3 * hand + 0.35 * (ring.x + ring.y)) * (0.4 + 0.6 * born);
   gl_PointSize = mix(aMeta.y, own, ground) * uPx * (1.0 + vPulse * 1.5) / -mv.z + 1.0;
   vEdge = vec2(2.4 / gl_PointSize, ground);
   vAlpha = mix(1.0, born * mix(0.1, 1.0, smoothstep(-0.02, 0.1, face)), ground);
-  // under a name the land goes dim
-  vec2 at = (gl_Position.xy / gl_Position.w * vec2(0.5, -0.5) + 0.5) * uView;
-  for (int i = 0; i < ${places}; i++) {
-    float far = length(max(abs(at - uName[i].xy) - uName[i].zw, 0.0));
-    vAlpha *= 1.0 - 0.86 * uSeen[i] * ground * (1.0 - smoothstep(2.0, 20.0, far));
-  }
   vColor = aColor;
 }`;
 
@@ -231,7 +219,7 @@ function build(low: boolean, radius: number) {
   return { points, lines, rows };
 }
 
-export function Dots({ think, wave, show, globe, places, sun, radius, pointer, touch, names, low }: {
+export function Dots({ think, wave, show, globe, places, sun, radius, pointer, touch, low }: {
   /** 0 the Earth, 1 the mark */
   think: ProgressRef;
   /** how much of the land has come up around the studio, 0 to 1 */
@@ -246,7 +234,6 @@ export function Dots({ think, wave, show, globe, places, sun, radius, pointer, t
   pointer: PointerRef;
   /** where the pointer is on the ground, and how strongly it is felt */
   touch: RefObject<{ at: THREE.Vector3; felt: number }>;
-  names: RefObject<Name[]>;
   low: boolean;
 }) {
   const built = useMemo(() => build(low, radius), [low, radius]);
@@ -254,7 +241,7 @@ export function Dots({ think, wave, show, globe, places, sun, radius, pointer, t
     const at = [...places].sort((a, b) => Number(!!b.hq) - Number(!!a.hq)).map((p, i) => new THREE.Vector4(...onGlobe(p.lat, p.lon), i ? 0 : 1));
     const uniforms = {
       uGlobe: { value: new THREE.Matrix4() }, uK: { value: 0 }, uTime: { value: 0 }, uPx: { value: 1 }, uMark: { value: new THREE.Vector4(0, 0, 1, 0) }, uTilt: { value: 0 }, uHand: { value: new THREE.Vector3(9, 9, 0) }, uRing: { value: 3.3 },
-      uRed: { value: new THREE.Color(RED) }, uAt: { value: at }, uShow: { value: 0 }, uWave: { value: 0 }, uTouch: { value: new THREE.Vector4(0, 0, 1, 0) }, uName: { value: at.map(() => new THREE.Vector4()) }, uSeen: { value: at.map(() => 0) }, uView: { value: new THREE.Vector2(1, 1) }, uSun: { value: sun }, uDot: { value: 1 },
+      uRed: { value: new THREE.Color(RED) }, uAt: { value: at }, uShow: { value: 0 }, uWave: { value: 0 }, uTouch: { value: new THREE.Vector4(0, 0, 1, 0) }, uSun: { value: sun }, uDot: { value: 1 },
     };
     const common = { transparent: true, depthWrite: false, depthTest: false, blending: THREE.AdditiveBlending, uniforms };
     return [new THREE.ShaderMaterial({ vertexShader: pointVert(at.length), fragmentShader: pointFrag, ...common }), new THREE.ShaderMaterial({ vertexShader: lineVert, fragmentShader: lineFrag, ...common })];
@@ -275,13 +262,11 @@ export function Dots({ think, wave, show, globe, places, sun, radius, pointer, t
     u.uK.value = k;
     u.uWave.value = (wave.current ?? 0) * 3.4;
     u.uShow.value = show.current ?? 0;
-    names.current.forEach((n, i) => { u.uName.value[i].copy(n.box); u.uSeen.value[i] = n.seen; });
-    u.uView.value.set(width, height);
     u.uTouch.value.set(touch.current.at.x, touch.current.at.y, touch.current.at.z, touch.current.felt);
     u.uTime.value = state.clock.elapsedTime;
     u.uPx.value = state.gl.getPixelRatio() * height * 0.029;
-    // on the ground a dot takes up two thirds of the way to the next one
-    u.uDot.value = (0.66 * Math.PI * radius) / built.rows / (2 * half) / 0.029;
+    // on the ground a dot takes up less than half of the way to the next one
+    u.uDot.value = (0.44 * Math.PI * radius) / built.rows / (2 * half) / 0.029;
     if (threads.current) threads.current.visible = k > 0.6;
     if (k <= 0.002) return;
     const high = 2 * cam.position.z * half, wide = (high * width) / height;

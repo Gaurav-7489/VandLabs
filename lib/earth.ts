@@ -8,8 +8,8 @@ export function onGlobe(lat: number, lon: number, r = 1): [number, number, numbe
 
 /**
  * The land as dots (written by scripts/globe/dots.py): x, y and z of each on a ball of the size 1, and how bright it
- * is at night, 0 to 1. The points stand in rows, equally far apart, from the south to the north and from 180° west to
- * the east; each has one character, 0 for water, 1 to f for land.
+ * is at night, 0 to 1 (0 is the edge of the sea). The points stand in rows, equally far apart, from the south to the north and from 180° west to
+ * the east; each has one character, 0 for water, 1 for a coast, 2 to f for land.
  */
 export function land(low = false) {
   const { rows, dots } = low ? COARSE : FINE, out: number[] = [];

@@ -4,7 +4,7 @@ The Earth as dots: writes lib/earth-dots.ts from two maps of the world (NASA Blu
     python3 scripts/globe/dots.py
 
 The globe is covered with rows of points that stand equally far apart. One character a point, from the south to the
-north and from 180 degrees west to the east: 0 is water, 1 to f is land, brighter where more lights burn at night.
+north and from 180 degrees west to the east: 0 is water, 1 the edge of the sea, and 2 to f land, brighter where more lights burn at night.
 """
 from pathlib import Path
 
@@ -15,6 +15,7 @@ ROOT = Path(__file__).parent.parent.parent
 SEA = np.asarray(Image.open(ROOT / "public/textures/earth-specular.webp").convert("L"), float) / 255
 LIT = np.asarray(Image.open(ROOT / "public/textures/earth-night.webp").convert("L"), float) / 255
 SOUTH = -58  # Antarctica is left out
+EDGE = 0.86  # up to this share of water, a point belongs to a coast
 
 
 def mean(picture, south, north, west, east):
@@ -35,31 +36,32 @@ def points(rows):
             # every other row is moved by half a step
             lon = -180 + (j + 0.5 * (i % 2)) / count * 360
             half = 180 / count
-            if lat < SOUTH or mean(SEA, lat - step / 2, lat + step / 2, lon - half, lon + half) > 0.5:
-                out.append(None)
+            water = 1 if lat < SOUTH else mean(SEA, lat - step / 2, lat + step / 2, lon - half, lon + half)
+            if water > 0.5:
+                out.append(None if water > EDGE else -1)
             else:
                 out.append(mean(LIT, lat - step / 2, lat + step / 2, lon - half, lon + half))
     # from the darkest deserts to the brightest one in fifty
-    land = np.array([v for v in out if v is not None])
+    land = np.array([v for v in out if v is not None and v >= 0])
     dark, bright = np.percentile(land, 8), np.percentile(land, 98)
-    level = lambda v: 1 + round(14 * float(np.clip((v - dark) / (bright - dark), 0, 1)) ** 0.85)
-    return "".join("0" if v is None else "%x" % level(v) for v in out), len(land)
+    level = lambda v: 1 if v < 0 else 2 + round(13 * float(np.clip((v - dark) / (bright - dark), 0, 1)) ** 0.85)
+    return "".join("0" if v is None else "%x" % level(v) for v in out), sum(v is not None for v in out)
 
 
 if __name__ == "__main__":
-    fine, many = points(160)
-    coarse, few = points(108)
+    fine, many = points(120)
+    coarse, few = points(92)
     (ROOT / "lib/earth-dots.ts").write_text(
         f'''/**
  * The land of the Earth as dots, written by scripts/globe/dots.py: {many} of them, and {few} for modest devices.
  * How they are read: lib/earth.ts.
  */
 export const FINE = {{
-  rows: 160,
+  rows: 120,
   dots: "{fine}",
 }};
 export const COARSE = {{
-  rows: 108,
+  rows: 92,
   dots: "{coarse}",
 }};
 '''

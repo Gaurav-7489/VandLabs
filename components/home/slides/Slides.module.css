@@ -1,0 +1,189 @@
+/* The clients as cards that hang together (Slides.tsx). Scoped to this module. */
+.whole {
+  margin-top: 3rem;
+}
+/* before the script has measured it, and without one: a row to scroll through */
+.stage {
+  position: relative;
+  display: flex;
+  gap: 1.25rem;
+  height: clamp(25rem, 38vw, 36rem);
+  padding: 8px clamp(1.25rem, 4.5vw, 5rem);
+  overflow-x: auto;
+  touch-action: pan-y;
+  user-select: none;
+  --w: min(62vw, 50rem);
+  --h: calc(clamp(25rem, 38vw, 36rem) - 16px);
+  --h1: 60%;
+}
+.stage[data-live] {
+  display: block;
+  padding: 0;
+  overflow: hidden;
+  cursor: grab;
+}
+.stage[data-live]:active {
+  cursor: grabbing;
+}
+.thread {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  fill: #2f343f;
+}
+.card {
+  --near: 1;
+  --say: 1;
+  position: relative;
+  flex: none;
+  width: var(--w);
+  height: 100%;
+  overflow: hidden;
+  border-radius: 30px;
+}
+.stage[data-live] .card {
+  position: absolute;
+  top: 0;
+  left: 0;
+  contain: strict;
+}
+.stage[data-live] .card:not([data-now]) {
+  cursor: pointer;
+}
+/* the picture has the right half; it keeps the whole of a narrow card */
+.panel,
+.view {
+  position: absolute;
+  overflow: hidden;
+  border-radius: 24px;
+}
+.panel {
+  inset: 0 calc(50% + 4px) 0 0;
+  background: #12141a;
+  opacity: min(1, calc(var(--near) * 3));
+}
+.view {
+  inset: 0 0 0 calc((50% + 4px) * var(--near));
+  border-radius: 24px;
+}
+/* it keeps its size, and the card moves over it */
+.view img {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  width: calc(var(--w) / 2);
+  max-width: none;
+  height: var(--h);
+  object-fit: cover;
+  translate: -50% -50%;
+}
+.said {
+  position: absolute;
+  top: 50%;
+  left: 0;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: 1.5rem;
+  width: calc(var(--w) / 2 - 4px);
+  height: var(--h);
+  padding: clamp(1.25rem, 2.2vw, 2.25rem);
+  translate: 0 -50%;
+  opacity: var(--say);
+  filter: blur(calc((1 - var(--say)) * 7px));
+}
+.client {
+  font-size: 17px;
+  font-weight: 640;
+  letter-spacing: -0.025em;
+}
+.said blockquote,
+.made {
+  font-size: clamp(1.1875rem, 0.62rem + 1.3vw, 2rem);
+  line-height: 1.2;
+  letter-spacing: -0.03em;
+  color: var(--color-mute);
+}
+.said blockquote {
+  text-indent: -0.42em;
+}
+.said strong {
+  font-weight: 600;
+  color: var(--color-fg);
+}
+.who {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 1rem;
+  font-size: 15px;
+  line-height: 1.3;
+}
+.who b {
+  display: block;
+  font-weight: 600;
+}
+.who span {
+  color: var(--color-mute);
+}
+.who a,
+.keys button {
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 2.75rem;
+  height: 2.75rem;
+  border: 1px solid var(--color-line-2);
+  border-radius: 50%;
+  transition: background-color 0.3s, color 0.3s, border-color 0.3s;
+}
+.who a:hover,
+.keys button:hover {
+  border-color: var(--color-fg);
+  background: var(--color-fg);
+  color: var(--color-ink);
+}
+.keys {
+  display: flex;
+  justify-content: center;
+  gap: 0.625rem;
+  margin-top: 1.75rem;
+}
+.stage:not([data-live]) + .keys {
+  visibility: hidden;
+}
+
+/* upright: the picture above, the words below */
+@media (max-width: 767px) {
+  .stage {
+    height: 34rem;
+    --w: calc(100vw - 84px);
+    --h: calc(34rem - 16px);
+  }
+  .panel {
+    inset: calc(44% + 4px) 0 0;
+  }
+  .view {
+    inset: 0 0 calc((56% + 4px) * var(--near)) 0;
+  }
+  .view img {
+    width: var(--w);
+    height: calc(var(--h) * 0.62);
+  }
+  .said {
+    top: 0;
+    width: var(--w);
+    height: calc(var(--h) * 0.56 - 4px);
+    translate: none;
+    gap: 1rem;
+    padding: 1.25rem;
+  }
+  .said blockquote,
+  .made {
+    font-size: clamp(1.0625rem, 5.4vw, 1.375rem);
+  }
+  .who {
+    font-size: 14px;
+  }
+}

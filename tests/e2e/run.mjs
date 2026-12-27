@@ -255,6 +255,38 @@ async function checkHome(browser, url) {
   if ((await steps.locator("xpath=self::*[@data-on]").count()) === 1) pass("one service at a time, and each can be reached with the keyboard");
   else fail("more than one text of the evening is shown at once");
 
+  // the clients: the next card comes to the middle, and a pull brings the one before back
+  await jump(page, "[aria-labelledby=clients-title]", 0.2);
+  const row = page.getByRole("region", { name: "Clients and their projects" }), current = row.locator("[data-now]");
+  const first = await current.getByRole("link").getAttribute("href");
+  await row.getByRole("button", { name: "Next slide" }).click();
+  const inMiddle = () => page.waitForFunction(() => {
+    const card = document.querySelector("[data-slide][data-now]"), r = card.getBoundingClientRect(), stage = card.parentElement.getBoundingClientRect();
+    return Math.abs(r.x + r.width / 2 - stage.x - stage.width / 2) < 2 && r.width > 280;
+  }, null, { timeout: 25000 });
+  await inMiddle();
+  const second = await current.getByRole("link").getAttribute("href"), card = await current.boundingBox();
+  await page.mouse.move(card.x + card.width * 0.4, card.y + card.height * 0.5);
+  await page.mouse.down();
+  await page.mouse.move(card.x + card.width * 0.4 + 420, card.y + card.height * 0.5, { steps: 10 });
+  await page.mouse.up();
+  await page.waitForFunction((href) => document.querySelector("[data-slide][data-now] a").getAttribute("href") === href, first, { timeout: 25000 });
+  await inMiddle();
+  if (first !== second) pass("the client slides move on with a button and back with a pull");
+  else fail("the client slides stayed where they were");
+
+  // where to start: one side opens, the other steps back, and only the open one can be used
+  await jump(page, "[aria-labelledby=start-title]", 0.2);
+  const doors = page.locator("[aria-labelledby=start-title] article");
+  await page.getByRole("button", { name: /^Open Studio/ }).click();
+  await page.waitForFunction(() => { const [a, b] = [...document.querySelectorAll("[aria-labelledby=start-title] article")].map((d) => d.offsetWidth); return a > b * 2.8; }, null, { timeout: 25000 });
+  const reach = async () => page.locator("[aria-labelledby=start-title] ul:not([inert]) a").evaluateAll((all) => all.map((a) => a.getAttribute("href")).join());
+  const studio = await reach();
+  await page.getByRole("button", { name: /^Open Intelligence/ }).click();
+  await page.waitForFunction(() => { const [a, b] = [...document.querySelectorAll("[aria-labelledby=start-title] article")].map((d) => d.offsetWidth); return b > a * 2.8; }, null, { timeout: 25000 });
+  if (studio === "/services/visual-branding,/services/web-design-development" && (await reach()) === "/services/ai-automation,/services/data-intelligence" && (await doors.count()) === 2) pass("each side opens with its two services, and the other steps back");
+  else fail(`where to start showed ${studio}, then ${await reach()}`);
+
   await jump(page, "[data-stop=product]", 0.5);
   const parts = page.getByRole("list", { name: "Product screens" });
   await parts.getByRole("button", { name: "Money" }).click();

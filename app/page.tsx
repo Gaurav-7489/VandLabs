@@ -7,6 +7,8 @@ import { Process } from "@/components/home/Process";
 import { GlobeFlight } from "@/components/home/GlobeFlight";
 import { GlobalPresence } from "@/components/home/GlobalPresence";
 import { Testimonials } from "@/components/home/Testimonials";
+import { ClientSlides } from "@/components/home/slides/ClientSlides";
+import { Start } from "@/components/home/start/Start";
 import { Contact } from "@/components/home/Contact";
 import { DayStory } from "@/components/home/day/DayStory";
 import { Guide } from "@/components/home/Guide";
@@ -30,9 +32,11 @@ export default function HomePage() {
       <ToneScope>
         <Divisions />
         <DayStory day={day} />
+        <ClientSlides />
         <ProductWalkthrough product={{ name, status, summary, slug, url }} />
         <IntelligenceShowcase />
         <Process stages={methodology} />
+        <Start />
         <GlobalPresence />
         <Testimonials />
         <SelectedWork />

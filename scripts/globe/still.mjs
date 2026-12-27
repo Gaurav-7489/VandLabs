@@ -31,10 +31,10 @@ await page.evaluate(() => {
 });
 await page.addStyleTag({ content: "* { visibility: hidden !important } canvas[data-engine] { visibility: visible !important }" });
 await page.waitForTimeout(6000);
-// for STILL in components/home/GlobeFlight.tsx; the names stand 28 pixels beside their places and 12 above them
-console.log(await page.evaluate((size) => Array.from(document.querySelectorAll("[data-intro] div[style*=opacity] > p:first-child"), (p) => {
-  const r = p.parentElement.getBoundingClientRect(), left = p.parentElement.style.textAlign === "right";
-  return { name: p.textContent, x: (((left ? r.right + 28 : r.left - 28) / size) * 100).toFixed(1), y: (((r.top + 12) / size) * 100).toFixed(1) };
+// for STILL in components/home/GlobeFlight.tsx; a tag's tip stands 17 pixels above its place
+console.log(await page.evaluate((size) => Array.from(document.querySelectorAll("[data-intro] .globe-tag"), (el) => {
+  const r = el.getBoundingClientRect(), tip = parseFloat(el.style.getPropertyValue("--tip")) || 0;
+  return { name: el.firstChild.textContent, x: (((r.left + r.width / 2 + tip) / size) * 100).toFixed(1), y: (((r.bottom + 17) / size) * 100).toFixed(1) };
 }), SIZE));
 const shot = await page.screenshot();
 await browser.close();

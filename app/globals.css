@@ -1048,3 +1048,56 @@ html[data-welcome="leaving"] .vl-welcome-foot { opacity: 0; translate: 0 1rem; }
     min-height: 0 !important;
   }
 }
+
+/* a place on the globe (components/three/Earth.tsx, and its still picture in GlobeFlight): a white tag that points at it */
+.globe-tag {
+  --tip: 0px;
+  width: max-content;
+  padding: 0.625rem 0.875rem 0.6875rem;
+  border-radius: 0.75rem;
+  background: #f7f8fa;
+  color: #10131c;
+  box-shadow: 0 10px 30px rgb(0 0 0 / 0.35);
+  transform-origin: calc(50% + var(--tip)) calc(100% + 17px);
+}
+.globe-tag::after {
+  content: "";
+  position: absolute;
+  top: calc(100% - 1px);
+  left: calc(50% + var(--tip) - 9px);
+  width: 18px;
+  height: 9px;
+  background: inherit;
+  clip-path: polygon(0 0, 100% 0, 58% 88%, 50% 100%, 42% 88%);
+}
+.globe-tag p:first-child {
+  font-size: 15px;
+  font-weight: 620;
+  line-height: 1.15;
+  letter-spacing: -0.015em;
+}
+.globe-tag p + p {
+  display: flex;
+  align-items: baseline;
+  gap: 0.4375rem;
+  margin-top: 0.1875rem;
+  font-size: 13px;
+  font-weight: 500;
+  line-height: 1.25;
+  color: #59606f;
+}
+.globe-tag p + p::before {
+  content: "";
+  flex: none;
+  width: 0.4375rem;
+  height: 0.4375rem;
+  border-radius: 50%;
+  background: #f63131;
+}
+@media (max-width: 767px) {
+  .globe-tag p + p {
+    max-width: 10.25rem;
+    text-wrap: balance;
+    font-size: 12px;
+  }
+}

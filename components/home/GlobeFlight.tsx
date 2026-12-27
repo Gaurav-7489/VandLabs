@@ -39,7 +39,7 @@ const smooth = (a: number, b: number, v: number) => {
 };
 
 /** Where the places are in the still picture of the globe, in hundredths of it (scripts/globe/still.mjs tells). */
-const STILL: Record<string, [number, number]> = { Newark: [25.8, 27.6], Kerala: [81.8, 55.5] };
+const STILL: Record<string, [number, number]> = { Newark: [25.8, 27.7], Kerala: [81.9, 55.4] };
 
 /** The flight as two still pictures: while nothing moves (reduced motion), and where 3D can't be drawn. */
 function FlightBackdrop({ places = [] }: { places?: Place[] }) {
@@ -51,10 +51,10 @@ function FlightBackdrop({ places = [] }: { places?: Place[] }) {
           {places.filter((p) => STILL[p.name]).map((p) => {
             const [x, y] = STILL[p.name];
             return (
-              <p key={p.name} data-left={x < 50 || undefined} style={{ left: `${x}%`, top: `${y}%` }}>
-                <b>{p.name}</b>
-                <span>{p.detail}</span>
-              </p>
+              <div key={p.name} className="globe-tag" style={{ left: `${x}%`, top: `${y}%` }}>
+                <p>{p.name}</p>
+                <p>{p.detail}</p>
+              </div>
             );
           })}
         </div>

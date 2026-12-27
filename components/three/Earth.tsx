@@ -10,7 +10,7 @@ import { useEffect, useMemo, useRef, type RefObject } from "react";
 import { useFrame, useThree, type ThreeEvent } from "@react-three/fiber";
 import * as THREE from "three";
 import type { Place } from "@/lib/content";
-import { BEAT, Dots, toVec3, type Name } from "./Dots";
+import { BEAT, Dots, toVec3 } from "./Dots";
 import { damp, smooth, type PointerRef, type ProgressRef } from "./shared";
 import { Words } from "./Words";
 
@@ -47,8 +47,9 @@ varying vec3 vWorld;
 void main() {
   vec3 n = normalize(vNormal), v = normalize(cameraPosition - vWorld);
   float d = dot(n, uSun), rim = 1.0 - max(dot(n, v), 0.0);
-  vec3 col = mix(vec3(0.0020, 0.0025, 0.0050), vec3(0.0032, 0.0066, 0.0225), smoothstep(-0.55, 1.0, d));
-  col += mix(vec3(0.010, 0.020, 0.070), vec3(0.110, 0.260, 0.900), smoothstep(-0.7, 0.7, d)) * (pow(rim, 3.0) * 0.62 + pow(rim, 9.0) * 0.5);
+  // it glows blue from its middle, and a thin light lies on its rim
+  vec3 col = mix(vec3(0.0036, 0.0060, 0.0180), vec3(0.0085, 0.0260, 0.1500), pow(1.0 - rim, 2.6));
+  col += mix(vec3(0.008, 0.016, 0.050), vec3(0.060, 0.150, 0.560), smoothstep(-0.7, 0.7, d)) * pow(rim, 5.0) * 0.42;
   gl_FragColor = vec4(col, 1.0 - uGone);
   #include <colorspace_fragment>
 }`;
@@ -68,8 +69,8 @@ uniform float uGone;
 varying vec3 vN;
 varying vec3 vOut;
 void main() {
-  float i = pow(clamp(-vN.z * 1.55, 0.0, 1.0), 3.4) * (0.28 + 0.72 * smoothstep(-0.6, 0.7, dot(normalize(vOut), uSun)));
-  gl_FragColor = vec4(vec3(0.10, 0.25, 0.86) * i * 0.85 * (1.0 - uGone), 1.0);
+  float i = pow(clamp(-vN.z * 1.4, 0.0, 1.0), 3.0) * (0.55 + 0.45 * smoothstep(-0.6, 0.7, dot(normalize(vOut), uSun)));
+  gl_FragColor = vec4(vec3(0.017, 0.042, 0.190) * i * (1.0 - uGone), 1.0);
   #include <colorspace_fragment>
 }`;
 
@@ -92,64 +93,63 @@ void main() {
   gl_FragColor = vec4(vec3(1.0, 0.22, 0.17) * (0.55 + pulse * 2.4), 0.5 + pulse * 0.5);
 }`;
 
-/** One place: a point on the ground, rings that run out from it, and its name beside it, for which the dots go dim. */
-function Marker({ place, show, names, i }: { place: Place; show: RefObject<number>; names: RefObject<Name[]>; i: number }) {
+/** the white tag above a place: how far over its point it stands, and how near to the edge of the window it may come */
+const OVER = 17, EDGE = 12;
+
+/** One place: a point on the ground, a ring that runs out from it, and a white tag above it that points at it. */
+function Marker({ place, show }: { place: Place; show: RefObject<number> }) {
   const pos = useMemo(() => toVec3(place.lat, place.lon, R), [place.lat, place.lon]);
   const quat = useMemo(() => new THREE.Quaternion().setFromUnitVectors(new THREE.Vector3(0, 0, 1), pos.clone().normalize()), [pos]);
   const ring = useRef<THREE.Mesh>(null);
   const group = useRef<THREE.Group>(null);
   const label = useRef<HTMLDivElement>(null);
-  /** the side of the point the name stands on, how well it is seen, and its size (for this width of the window) */
-  const name = useRef({ left: false, seen: 0, wide: 0, high: 0, for: 0 });
+  /** how well the tag is seen, and its width (for this width of the window) */
+  const tag = useRef({ seen: 0, wide: 0, for: 0 });
   const [world, middle, toCam, out] = useMemo(() => Array.from({ length: 4 }, () => new THREE.Vector3()), []);
   const ringMat = useMemo(() => new THREE.MeshBasicMaterial({ color: "#f63131", transparent: true, side: THREE.DoubleSide, depthWrite: false }), []);
 
   useFrame((state, dt) => {
-    const s = show.current, g = group.current, el = label.current, n = name.current, { width, height } = state.size;
+    const s = show.current, g = group.current, el = label.current, n = tag.current, { width } = state.size;
     if (!g) return;
     g.scale.setScalar(Math.max(0.0001, s));
     if (ring.current) {
       const t = (state.clock.elapsedTime * BEAT) % 1;
-      ring.current.scale.setScalar(1 + t * (place.hq ? 3.4 : 4.4));
-      ringMat.opacity = (1 - t) * (1 - t) * 0.9 * s;
+      ring.current.scale.setScalar(1 + t * 3.2);
+      ringMat.opacity = (1 - t) * (1 - t) * 0.5 * s;
     }
     if (!el || (s < 0.01 && n.seen < 0.01)) return;
-    // the name goes when its point turns to the far side of the globe
+    // the tag goes when its point turns to the far side of the globe
     g.getWorldPosition(world);
     g.parent!.getWorldPosition(middle);
     toCam.copy(state.camera.position).sub(world).normalize();
-    const front = smooth(0, 0.12, toCam.dot(out.copy(world).sub(middle).normalize()));
-    // it stands outside the globe if there is room, else inside, and changes sides unseen
-    if (n.for !== width) Object.assign(n, { for: width, wide: el.offsetWidth, high: el.offsetHeight });
-    world.project(state.camera);
-    const x = ((world.x + 1) / 2) * width, y = ((1 - world.y) / 2) * height, off = x - ((middle.project(state.camera).x + 1) / 2) * width;
-    let left = Math.abs(off) > 24 ? off < 0 : n.left;
-    if (left && x - 28 - n.wide < 12) left = false;
-    else if (!left && x + 28 + n.wide > width - 12) left = true;
-    n.seen = damp(n.seen, left === n.left ? front * s : 0, 12, dt);
-    if (left !== n.left && n.seen < 0.04) {
-      n.left = left;
-      el.style.transform = left ? "translateX(calc(-100% - 3.5rem))" : "";
-      el.style.textAlign = left ? "right" : "";
-    }
+    n.seen = damp(n.seen, smooth(0, 0.12, toCam.dot(out.copy(world).sub(middle).normalize())) * s, 12, dt);
+    if (n.for !== width) Object.assign(n, { for: width, wide: el.offsetWidth });
+    // near the edge of the window it moves over, and its tip stays at the point
+    const x = ((world.project(state.camera).x + 1) / 2) * width, half = n.wide / 2;
+    const over = Math.max(EDGE + half, Math.min(width - EDGE - half, x)) - x, tip = THREE.MathUtils.clamp(-over, 16 - half, half - 16);
+    el.style.setProperty("--tip", `${tip.toFixed(1)}px`);
+    el.style.transform = `translate(calc(-50% + ${over.toFixed(1)}px), calc(-100% - ${(OVER - (1 - n.seen) * 7).toFixed(1)}px)) scale(${(0.86 + n.seen * 0.14).toFixed(3)})`;
     el.style.opacity = n.seen.toFixed(3);
-    names.current[i].box.set(n.left ? x - 28 - n.wide / 2 : x + 28 + n.wide / 2, y - 12 + n.high / 2, n.wide / 2, n.high / 2);
-    names.current[i].seen = n.seen;
   });
 
   return (
     <group ref={group} position={pos} quaternion={quat}>
-      <mesh renderOrder={-4}>
-        <sphereGeometry args={[place.hq ? 0.045 : 0.04, 16, 16]} />
-        <meshBasicMaterial color={place.hq ? "#ffffff" : "#f63131"} transparent />
+      {/* a red ball in a white rim: the rim is the inside of a larger one */}
+      <mesh position-z={0.03} renderOrder={-4}>
+        <sphereGeometry args={[0.05, 20, 20]} />
+        <meshBasicMaterial color="#ffffff" side={THREE.BackSide} transparent />
       </mesh>
-      <mesh ref={ring} material={ringMat} renderOrder={-4}>
-        <ringGeometry args={[0.05, 0.062, 48]} />
+      <mesh position-z={0.03} renderOrder={-3}>
+        <sphereGeometry args={[0.034, 20, 20]} />
+        <meshBasicMaterial color="#f63131" transparent />
+      </mesh>
+      <mesh ref={ring} material={ringMat} renderOrder={-5}>
+        <circleGeometry args={[0.052, 48]} />
       </mesh>
       <Words position={[0, 0, 0.02]}>
-        <div ref={label} className="-mt-3 ml-7 w-max text-white [text-shadow:0_0_10px_#05070f,0_0_4px_#05070f]" style={{ opacity: 0 }}>
-          <p className="text-[15px] font-semibold leading-none tracking-[-0.01em]">{place.name}</p>
-          <p className="mt-1.5 text-[13px] font-medium leading-[1.25] opacity-75 max-md:w-[8.5rem]">{place.detail}</p>
+        <div ref={label} className="globe-tag" style={{ opacity: 0 }}>
+          <p>{place.name}</p>
+          <p>{place.detail}</p>
         </div>
       </Words>
     </group>
@@ -212,7 +212,6 @@ export function Earth({ places, wave, turn, show, draw, think, pointer, low }: {
   /** how far it has turned from there, how fast it does, and the hand on it */
   const hold = useRef({ angle: 0, speed: 0, tip: 0, held: false, x: 0, y: 0, moved: 0 });
   const touch = useRef({ at: new THREE.Vector3(0, 0, 1), felt: 0, x: 0, y: 0 });
-  const names = useRef<Name[]>(places.map(() => ({ box: new THREE.Vector4(), seen: 0 })));
   const [studio, all] = useMemo(() => [facing((places.find((p) => p.hq) ?? places[0]).lon + 32), facing(best(places))], [places]);
   const ray = useMemo(() => ({ cast: new THREE.Raycaster(), ball: new THREE.Sphere(), at: new THREE.Vector3(), scale: new THREE.Vector3(), xy: new THREE.Vector2() }), []);
 
@@ -283,14 +282,14 @@ export function Earth({ places, wave, turn, show, draw, think, pointer, low }: {
               <sphereGeometry args={[R * 0.998, low ? 64 : 96, low ? 40 : 64]} />
             </mesh>
             <Routes places={places} draw={draw} />
-            {places.map((p, i) => <Marker key={p.name} place={p} show={show} names={names} i={i} />)}
+            {places.map((p) => <Marker key={p.name} place={p} show={show} />)}
           </group>
         </group>
-        <mesh material={glowMat} scale={1.14} renderOrder={-8}>
+        <mesh material={glowMat} scale={1.3} renderOrder={-8}>
           <sphereGeometry args={[R, 64, 64]} />
         </mesh>
       </group>
-      <Dots think={think} wave={wave} show={show} globe={spin} places={places} sun={SUN} radius={R} pointer={pointer} touch={touch} names={names} low={low} />
+      <Dots think={think} wave={wave} show={show} globe={spin} places={places} sun={SUN} radius={R} pointer={pointer} touch={touch} low={low} />
     </>
   );
 }
