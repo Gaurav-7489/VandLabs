@@ -1,40 +1,40 @@
 import Link from "next/link";
 import { testimonials, works } from "@/lib/content";
-import { Item, SplitHeading, Stagger } from "@/components/motion";
+import { SplitHeading } from "@/components/motion";
+import { Voice } from "./voices/Voice";
+import styles from "./voices/Voices.module.css";
 
-/** Screen 8. Client words exactly as given, set editorially, each linked to the project it refers to. */
+/** What each of them does, for the picture built from their words. */
+const THINGS: Record<string, "house" | "check"> = { "Bhoomi Builders": "house", SimplYes: "check" };
+
+/** Screen 8. Client words exactly as given, each linked to the project it refers to, and written on what they do. */
 export function Testimonials() {
   return (
-    <section data-tone="paper" data-scene="wave" data-ambient="0.5" aria-labelledby="voices-title" className="py-24 md:py-40">
+    <section data-tone="paper" data-scene="wave" data-ambient="0.35" aria-labelledby="voices-title" className="relative overflow-hidden py-24 md:py-32">
       <div className="container-x">
         <SplitHeading as="h2" id="voices-title" className="t-section max-w-[16ch]" text="In their words." />
-        <Stagger as="div" gap={0.15} className="mt-12 grid gap-16 lg:mt-16 lg:grid-cols-2 lg:gap-[clamp(2rem,5vw,6rem)]">
-          {testimonials.map((t, i) => {
-            const work = works.find((w) => w.client === t.company && w.published);
-            return (
-              <Item as="figure" y={40} key={t.name} className={i ? "lg:pt-24" : ""}>
-                <blockquote data-words className="hang text-[clamp(1.5rem,1.1rem+1.35vw,2.625rem)] font-[500] leading-[1.18] tracking-[-0.035em]">
-                  <span className="text-accent">“</span>
-                  {t.quote.split(" ").map((w, k) => <span key={k} data-w>{k ? " " : ""}{w}</span>)}
-                  <span className="text-accent">”</span>
-                </blockquote>
-                <figcaption className="mt-8 flex flex-wrap items-end justify-between gap-4 border-t border-line pt-5">
-                  <span>
-                    <span className="block text-[16px] font-semibold">{t.name}</span>
-                    <span className="block text-[15px] text-mute">
-                      {t.role}, {t.company}
-                    </span>
+      </div>
+      <div className={styles.voices}>
+        {testimonials.map((t) => {
+          const work = works.find((w) => w.client === t.company && w.published);
+          return (
+            <Voice key={t.name} quote={t.quote} thing={THINGS[t.company] ?? "check"}>
+              <figcaption className="mt-8 flex flex-wrap items-end justify-between gap-4 border-t border-line pt-5">
+                <span>
+                  <span className="block text-[16px] font-semibold">{t.name}</span>
+                  <span className="block text-[15px] text-mute">
+                    {t.role}, {t.company}
                   </span>
-                  {work ? (
-                    <Link href={`/works/${work.slug}`} className="text-link">
-                      See the project <span className="arrow" aria-hidden>↗</span>
-                    </Link>
-                  ) : null}
-                </figcaption>
-              </Item>
-            );
-          })}
-        </Stagger>
+                </span>
+                {work ? (
+                  <Link href={`/works/${work.slug}`} className="text-link">
+                    See the project <span className="arrow" aria-hidden>↗</span>
+                  </Link>
+                ) : null}
+              </figcaption>
+            </Voice>
+          );
+        })}
       </div>
     </section>
   );

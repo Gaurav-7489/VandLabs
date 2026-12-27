@@ -218,6 +218,16 @@ async function checkHome(browser, url) {
   if (later.every((t, i) => t !== now[i])) pass("both clocks move through the day together, and come back to now");
   else fail(`the clocks went from ${now} to ${later}`);
 
+  // what each client said is written on the picture beside it, and it is all there to read
+  let written = 0;
+  for (const thing of ["house", "check"]) {
+    await jump(page, `[data-voice=${thing}]`, thing === "house" ? 0 : 0.05);
+    await page.locator(`[data-voice=${thing}][data-read=all] [data-state=drawn]`).waitFor({ timeout: 25000 });
+    written += await page.locator(`[data-voice=${thing}] [data-w]`).evaluateAll((all) => (all.every((w) => Number(getComputedStyle(w).opacity) > 0.95) ? 1 : 0));
+  }
+  if (written === 2) pass("what the clients said is read to the end, and written on what they do");
+  else fail("a client's words are not fully shown");
+
   if (errors.length) fail(`home page: ${[...new Set(errors)].join("; ")}`);
   await ctx.close();
 }

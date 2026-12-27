@@ -41,7 +41,7 @@ Chromium (`npm i -D playwright && npx playwright install chromium` if you don't 
 - every route at desktop and mobile size: status, a single `h1`, console errors, failed requests, horizontal overflow, broken images and links without a destination
 - that all internal links resolve, plus legacy redirects, the custom 404, `sitemap.xml`, `robots.txt`, the OG image and JSON-LD
 - the full-screen menu: dialog role, Escape to close, and navigation
-- the homepage: the plane that lights the tree, the five services from the keyboard, the product's screens, the decision that waits for a person, and the two clocks
+- the homepage: the plane that lights the tree, the five services from the keyboard, the product's screens, the decision that waits for a person, the two clocks, and the clients' words
 - the product pages: every way in, and the parts a visitor can try
 - the service pages: the parts a visitor can try, and that what is marked there begins the first message
 - the contact form: server validation messages, honeypot, minimum fill time, rate limiting, and **no success message unless delivery succeeds**
@@ -57,9 +57,10 @@ app/                     routes (App Router); every page's text is server-render
   sitemap.ts robots.ts opengraph-image.tsx not-found.tsx
 components/
   layout/                Nav, Footer, theme switch, smooth scrolling, scroll effects, the particle field behind every page
-  home/                  the homepage, section by section; day/ is the street and the evening in the lamp shop, run/ the
-                         ball run of the four stages. Contact.tsx (the handshake) and Guide.tsx (the arrow that leads
-                         from stop to stop) also close the other pages
+  home/                  the homepage, section by section: day/ is the street and the evening in the lamp shop, run/ the
+                         ball run of the four stages, voices/ what is written with the clients' words.
+                         Contact.tsx (the handshake) and Guide.tsx (the arrow that leads from stop to stop) also
+                         close the other pages
   works/                 /works; case/ holds the two case studies
   services/              overview/ for /services, one folder for each service page, parts/ for what they share
   divisions/             /studio and /intelligence
@@ -96,7 +97,7 @@ One idea to a page. Each scene is a section that holds the screen while it is sc
 
 | Page | Its idea |
 | --- | --- |
-| Home | the lights of the Earth become the mark; a plane carries what Studio makes to Intelligence; one customer meets five services in one evening; a decision waits for a person; one ball runs through four stages; two streets share one day |
+| Home | the lights of the Earth become the mark; a plane carries what Studio makes to Intelligence; one customer meets five services in one evening; a decision waits for a person; one ball runs through four stages; two streets share one day; what clients said is written on what they do |
 | Work | a ring of real screens; every website in its own colors |
 | Bhoomi Builders | the house is drawn, then built; the site as a building with floors |
 | SimplYes | loose papers are sorted into one case |
