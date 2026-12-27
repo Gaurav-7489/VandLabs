@@ -149,7 +149,7 @@ export function TryIt() {
             <div key={r.key} className={styles.row}>
               <div className={styles.label}>
                 <p>
-                  <span>{r.says}</span>
+                  <span>{r.says}</span>{" "}
                   <b>{r.title}</b>
                 </p>
                 {i ? (

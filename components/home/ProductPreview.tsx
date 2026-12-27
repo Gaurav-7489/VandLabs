@@ -36,7 +36,7 @@ export function ProductPreview({ depth: withDepth = false }: { depth?: boolean }
         </div>
         </Layer>
       <figcaption className="absolute inset-x-[6%] bottom-[5%] flex items-center justify-between gap-2 text-[12px] font-medium sm:text-[13px]">
-        <span>Real screens of the product</span><span>Sample data</span>
+        <span>Real screens of the product</span> <span>Sample data</span>
       </figcaption>
     </figure>
   );

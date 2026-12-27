@@ -321,7 +321,7 @@ export function OneLine({ children }: { children: ReactNode }) {
           <nav aria-label="Our products" className={styles.things} onFocus={back}>
             {THINGS.map((p, i) => (
               <Link key={p.slug} ref={(e) => { links.current[i] = e; }} href={`/products/${p.slug}`} className={styles.thing} onPointerEnter={() => { hot.current = i; }} onPointerLeave={() => { hot.current = -1; }} onFocus={() => { hot.current = i; }} onBlur={() => { hot.current = -1; }}>
-                <b>{p.thing}</b>
+                <b>{p.thing}</b>{" "}
                 <span>{p.name}</span>
               </Link>
             ))}

@@ -162,7 +162,7 @@ export function ProductWalkthrough() {
                     className={`relative block w-full py-2.5 text-left transition-colors duration-200 ${i === step ? "text-fg" : "text-soft hover:text-fg"}`}
                   >
                     {i === step && <span key={step} className={styles.time} aria-hidden />}
-                    <span className="block text-[clamp(1.25rem,1rem+0.7vw,1.625rem)] font-[560] leading-tight tracking-[-0.035em]">{s.k}</span>
+                    <span className="block text-[clamp(1.25rem,1rem+0.7vw,1.625rem)] font-[560] leading-tight tracking-[-0.035em]">{s.k}</span>{" "}
                     <AnimatePresence initial={false}>
                       {i === step && (
                         <motion.span key="body" className="block overflow-hidden" initial={reduced ? false : { height: 0, opacity: 0 }} animate={{ height: "auto", opacity: 1 }} exit={{ height: 0, opacity: 0 }} transition={{ duration: reduced ? 0 : 0.35, ease: EASE }}>

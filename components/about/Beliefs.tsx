@@ -100,7 +100,7 @@ export function Beliefs() {
           <div className="container-x"><p><span>{clear.replace(/instantly\.$/, "")}</span><b>instantly.</b></p></div>
         </li>
         <li className={styles.change}>
-          <p className="container-x"><span className={styles.faces}>{e.slice(0, cut)}<br />{e.slice(cut + 1)}</span> <span className={styles.same}>{f}</span></p>
+          <p className="container-x"><span className={styles.faces}>{e.slice(0, cut + 1)}<br />{e.slice(cut + 1)}</span> <span className={styles.same}>{f}</span></p>
         </li>
       </ol>
     </section>

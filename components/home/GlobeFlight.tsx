@@ -143,7 +143,7 @@ export function GlobeFlight() {
               <div className={`${styles.caption} ${styles.sky}`}>
                 <p className={`t-eyebrow !text-current/80 ${styles.fade}`}>Our studio</p>
                 <p className="t-display mt-5">
-                  <span className={styles.line}><span>Based in Newark,</span></span>
+                  <span className={styles.line}><span>Based in Newark,</span></span>{" "}
                   <span className={styles.line}><span>Delaware<span className="text-signal">.</span></span></span>
                 </p>
                 <p className={`mt-5 text-[13px] text-current/70 ${styles.fade} ${styles.credit}`}>

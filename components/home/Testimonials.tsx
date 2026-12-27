@@ -21,11 +21,11 @@ export function Testimonials() {
             <Voice key={t.name} quote={t.quote} thing={THINGS[t.company] ?? "check"}>
               <figcaption className="mt-8 flex flex-wrap items-end justify-between gap-4 border-t border-line pt-5">
                 <span>
-                  <span className="block text-[16px] font-semibold">{t.name}</span>
+                  <span className="block text-[16px] font-semibold">{t.name}</span>{" "}
                   <span className="block text-[15px] text-mute">
                     {t.role}, {t.company}
                   </span>
-                </span>
+                </span>{" "}
                 {work ? (
                   <Link href={`/works/${work.slug}`} className="text-link">
                     See the project <span className="arrow" aria-hidden>↗</span>

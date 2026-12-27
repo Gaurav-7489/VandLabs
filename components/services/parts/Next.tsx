@@ -16,7 +16,7 @@ export function Next({ related, from }: { related: string[]; from: string }) {
             <Link href={`/services/${r.slug}`} className={styles.link}>
               <MorphField {...SERVICE_SHAPE[r.slug]} className={styles.field} />
               <span className={`container-x ${styles.words}`}>
-                <span className="t-display">{r.title}</span>
+                <span className="t-display">{r.title}</span>{" "}
                 <span className="t-lead">{r.proposition} <span className="arrow" aria-hidden>↗</span></span>
               </span>
             </Link>

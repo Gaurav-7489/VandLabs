@@ -56,7 +56,7 @@ export function SiteStack() {
                 <p className={styles.actions}>
                   <OpenProject slug={p.slug} className={styles.more} label={`Look closer at ${p.name}`}>
                     Look closer
-                  </OpenProject>
+                  </OpenProject>{" "}
                   {p.live ? (
                     <a href={p.live} target="_blank" rel="noopener noreferrer" className={styles.visit}>
                       Visit the site <span aria-hidden>↗</span>

@@ -33,7 +33,7 @@ export function Seen({ title, works, products: own }: { title: string; works?: s
             <Link key={slug} href={`/works/${slug}`} className={styles.door} data-photo={slug === "bhoomi-builders" ? "" : undefined}>
               <span className={styles.scene} data-zoom>{slug === "simplyes" ? <PaperDoor /> : <HouseDoor />}</span>
               <span className={styles.over}>
-                <span className="t-section">{w.client}</span>
+                <span className="t-section">{w.client}</span>{" "}
                 <span className="t-lead">{w.services.join(", ")} <span className="arrow" aria-hidden>↗</span></span>
               </span>
             </Link>
@@ -44,8 +44,8 @@ export function Seen({ title, works, products: own }: { title: string; works?: s
           return (
             <Link key={slug} href={`/products/${slug}`} className={styles.screen}>
               <span className={styles.shot}><Shot piece={p.cover} single={p.single} sizes="(min-width: 900px) 48vw, 92vw" /></span>
-              <span className="t-h2">{p.short} <span className="arrow" aria-hidden>↗</span></span>
-              <span className="t-lead">{why}</span>
+              <span className="t-h2">{p.short} <span className="arrow" aria-hidden>↗</span></span>{" "}
+              <span className="t-lead">{why}</span>{" "}
               <span className="text-[16px] text-mute">{p.status}</span>
             </Link>
           );

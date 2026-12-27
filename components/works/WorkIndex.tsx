@@ -19,8 +19,8 @@ const NOTE: Record<(typeof KINDS)[number], string> = {
 function Row({ p }: { p: Project }) {
   return (
     <>
-      <span className={styles.name}>{p.name}</span>
-      <span className={styles.line}>{p.line}</span>
+      <span className={styles.name}>{p.name}</span>{" "}
+      <span className={styles.line}>{p.line}</span>{" "}
       <span className={styles.state}>{p.state}</span>
       <Image src={p.image} alt="" width={1600} height={1000} sizes="110px" loading="lazy" className={styles.thumb} />
     </>

@@ -36,8 +36,8 @@ export function NextProject({ slug, line, children }: { slug: string; line: stri
         <span data-door className={styles.door}>
           <span className={styles.scene}>{children}</span>
           <span className={`container-x ${styles.words}`}>
-            <span className="t-lead">Next project</span>
-            <h2 id="next-title" className="t-hero">{w.title}</h2>
+            <span className="t-lead">Next project</span>{" "}
+            <h2 id="next-title" className="t-hero">{w.title}</h2>{" "}
             <span className="t-lead">{line} <span className="arrow" aria-hidden>↗</span></span>
           </span>
         </span>

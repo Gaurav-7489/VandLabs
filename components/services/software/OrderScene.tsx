@@ -216,7 +216,7 @@ export function OrderScene({ children }: { children: ReactNode }) {
         <div data-intro className={styles.intro}>{children}</div>
         <div className={styles.says}>
           <h2 data-say className="t-display">
-            One order,<br />typed <span className="sr-only">five times.</span>
+            One order,{" "}<br />typed <span className="sr-only">five times.</span>
             <span className={styles.times} aria-hidden>{TIMES.map((t) => <i key={t} data-times>{t}.</i>)}</span>
           </h2>
           <h2 data-say className="t-display">Now it is <span className="text-accent">one record.</span></h2>

@@ -10,8 +10,8 @@ export function NextProduct({ after }: { after: string }) {
     <section aria-labelledby="next-title" className={styles.next} data-ambient="0.5">
       <Link href={`/products/${p.slug}`} className={`container-x ${styles.link}`}>
         <span className={styles.words}>
-          <span className="t-lead">Next product</span>
-          <h2 id="next-title" className={styles.name}><span>{p.short}</span></h2>
+          <span className="t-lead">Next product</span>{" "}
+          <h2 id="next-title" className={styles.name}><span>{p.short}</span></h2>{" "}
           <span className="t-lead">{p.follow}</span>
         </span>
         <span className={styles.depth}>

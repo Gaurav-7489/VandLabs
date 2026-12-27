@@ -24,8 +24,8 @@ export default function ContactPage() {
               <h1 id="page-title" className="hero-in t-display max-w-[11ch]" style={{ ["--i" as string]: 1, fontSize: "clamp(2.875rem, 1rem + 5.2vw, 7rem)" }}>Tell us what you’re trying to achieve.</h1>
               <p className="t-lead hero-in mt-6 max-w-[34ch]" style={{ ["--i" as string]: 2 }}>If you are not sure which service you need, say so. Working that out is part of the job.</p>
               <p className="hero-in mt-7 flex flex-wrap items-center gap-x-3 gap-y-2 text-[17px]" style={{ ["--i" as string]: 3 }}>
-                <span className="text-mute">Rather write an email?</span>
-                <a href={`mailto:${site.email}`} className="text-link">{site.email}</a>
+                <span className="text-mute">Rather write an email?</span>{" "}
+                <a href={`mailto:${site.email}`} className="text-link">{site.email}</a>{" "}
                 <CopyEmail email={site.email} />
               </p>
             </div>

@@ -136,7 +136,7 @@ export function Rules() {
                     return (
                       <li key={p.by} data-beat={i + 1} data-far={at.far} className={styles.proof} style={{ ["--x" as string]: at.x, ["--y" as string]: at.y, ["--w" as string]: at.w, ["--m" as string]: m }}>
                         <Piece proof={p} />
-                        <p><span>{p.by}</span>{p.line}</p>
+                        <p><span>{p.by}</span> {p.line}</p>
                       </li>
                     );
                   })}

@@ -61,7 +61,7 @@ export default function WorksPage() {
         <div className="container-x flex h-full flex-col pb-6 pt-24 md:pb-10 md:pt-28">
           <Breadcrumbs items={[{ label: "Work", href: "/works" }]} />
           <h1 className="t-hero relative -top-[2.5svh] my-auto text-center hero-in md:-top-[7svh]">
-            Work you
+            Work you{" "}
             <br />
             can open.
           </h1>
