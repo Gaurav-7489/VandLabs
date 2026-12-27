@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { useCallback, useEffect, useId, useRef, useState } from "react";
+import { useCallback, useEffect, useId, useRef, useState, type PointerEvent as Pointing } from "react";
 import { ChevronDown } from "lucide-react";
 import { SearchButton } from "@/components/search/SearchButton";
 import { Logo } from "@/components/ui/Logo";
@@ -107,10 +107,18 @@ export function Nav({ links, groups, email }: { links: Links; groups: Group[]; e
   const isActive = (href: string) => pathname === href || pathname.startsWith(href + "/");
   const expertiseActive = ["/services", "/studio", "/intelligence"].some((h) => isActive(h));
 
-  const hoverOpen = useCallback(() => {
+  const entered = useRef(0);
+  const hoverOpen = useCallback((e: Pointing) => {
     window.clearTimeout(closeTimer.current);
-    if (window.matchMedia("(hover: hover)").matches) setExpertise(true);
+    if (e.pointerType !== "mouse") return;
+    entered.current = performance.now();
+    setExpertise(true);
   }, []);
+  // somebody who points and clicks in one go wants the panel open: the click must not close what pointing has opened
+  const toggle = () => {
+    const pointed = performance.now() - entered.current < 700;
+    setExpertise((v) => pointed || !v);
+  };
   const hoverClose = useCallback(() => {
     window.clearTimeout(closeTimer.current);
     closeTimer.current = window.setTimeout(() => setExpertise(false), 160);
@@ -149,7 +157,7 @@ export function Nav({ links, groups, email }: { links: Links; groups: Group[]; e
                     aria-controls={panelId}
                     tabIndex={open ? -1 : undefined}
                     onFocus={() => ahead(getPanel)}
-                    onClick={() => setExpertise((v) => !v)}
+                    onClick={toggle}
                     className={`nav-link ${expertiseActive ? "is-active" : ""}`}
                   >
                     Expertise

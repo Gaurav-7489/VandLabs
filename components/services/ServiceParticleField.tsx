@@ -127,6 +127,7 @@ export function ServiceParticleField({ variant = "waves" }: { variant?: FieldSty
     let pdx = new Float32Array(0); // cursor displacement (repel), eased per particle
     let pdy = new Float32Array(0);
     let protectedRects: Rect[] = [];
+    let footRects: Rect[] = []; // words and links of the footer: only the control keeps off them
     const pointer = { x: -9999, y: -9999, at: -1e9 };
 
     /* ---------- exclusion zones (document coordinates, cached) ---------- */
@@ -160,6 +161,10 @@ export function ServiceParticleField({ variant = "waves" }: { variant?: FieldSty
         out.push({ x0: r.left, y0: r.top + sy, x1: r.right, y1: r.bottom + sy });
       }
       protectedRects = out;
+      footRects = Array.from(document.querySelectorAll("footer :is(a, button, p, h2, h3, address)"), (el) => {
+        const r = el.getBoundingClientRect();
+        return { x0: r.left, y0: r.top + sy, x1: r.right, y1: r.bottom + sy };
+      });
     };
     let measureTimer = 0;
     const scheduleMeasure = (delay = 120) => {
@@ -244,13 +249,8 @@ export function ServiceParticleField({ variant = "waves" }: { variant?: FieldSty
       const btn = btnEl?.getBoundingClientRect();
       if (btnEl && btn) {
         // the control shows only where it would not sit on content (always when focused)
-        let over = false;
-        for (const r of zones) {
-          if (btn.right + 8 > r.x0 && btn.left - 8 < r.x1 && btn.bottom + 8 > r.y0 && btn.top - 8 < r.y1) {
-            over = true;
-            break;
-          }
-        }
+        const on = (r: Rect, dy: number) => btn.right + 8 > r.x0 && btn.left - 8 < r.x1 && btn.bottom + 8 > r.y0 - dy && btn.top - 8 < r.y1 - dy;
+        const over = zones.some((r) => on(r, 0)) || footRects.some((r) => on(r, scroll));
         if (over !== btnEl.hasAttribute("data-covered")) btnEl.toggleAttribute("data-covered", over);
         zones.push({ x0: btn.left, y0: btn.top, x1: btn.right, y1: btn.bottom });
       }

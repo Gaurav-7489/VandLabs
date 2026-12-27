@@ -126,6 +126,10 @@
   display: none;
 }
 @media (max-height: 520px) and (min-aspect-ratio: 1/1) {
+  /* the words end before the envelope */
+  .intro p {
+    max-width: 44vw;
+  }
   .names li {
     width: 19vw;
     font-size: 0.875rem;

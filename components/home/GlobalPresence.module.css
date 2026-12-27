@@ -56,7 +56,7 @@
   position: relative;
   display: grid;
   order: 1;
-  grid-template-columns: 1fr 1fr;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
   padding-block: 2.9rem;
   overflow: hidden;
 }
@@ -67,18 +67,19 @@
   text-align: right;
 }
 .now p {
-  font-size: 17px;
+  font-size: min(17px, 4.6vw);
   font-weight: 540;
 }
 .now .note {
   color: var(--color-mute);
   font-size: 15px;
   font-weight: 400;
+  text-wrap: balance;
 }
 .time {
   display: block;
   margin: 0.5rem -0.03em 0.7rem;
-  font-size: clamp(3.9rem, 1.6rem + 9.6vw, 11rem);
+  font-size: min(17vw, clamp(3.9rem, 1.6rem + 9.6vw, 11rem));
   font-weight: 560;
   line-height: 0.8;
   letter-spacing: -0.055em;

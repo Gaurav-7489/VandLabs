@@ -263,6 +263,9 @@
   }
 }
 @media (max-height: 479px) and (min-aspect-ratio: 23/20) {
+  .aria {
+    width: min(35vw, 70svh);
+  }
   .title {
     font-size: 25svh;
   }

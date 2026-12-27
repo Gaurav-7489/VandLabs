@@ -73,6 +73,12 @@
     grid-template-columns: 0fr;
   }
 }
+/* in a low window the words would lie on the scene */
+@media (max-height: 460px) {
+  .guide[data-held]:not(:focus-visible) .words {
+    grid-template-columns: 0fr;
+  }
+}
 /* on a phone the margin is too narrow to wait in, so it only appears inside the held scenes */
 @media (max-width: 1023px) {
   .guide:not([data-held]) {

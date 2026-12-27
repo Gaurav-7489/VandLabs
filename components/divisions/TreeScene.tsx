@@ -15,9 +15,9 @@ const STEPS = [
   { head: "Then new work grows out of it.", line: "What is routine runs by itself. What is new gets noticed.", at: [3.75, 4.5] },
   { head: "And one leaf is always yours.", line: "Whatever needs a person comes to a person. You decide.", at: [4.75, 99] },
 ];
-/* a word, and where about on the tree it belongs: leaves by place, records by what they are */
-const LEAVES: [string, number, number][] = [["Reply written", -2.2, 8.2], ["Invoice matched", 2.9, 7.4], ["Numbers ready", -4.2, 5.4], ["Visit booked", 4.2, 5.2]];
-const CARDS: [string, number, number, number][] = [["Inbox", 0, -3.2, -1.8], ["Spreadsheet", 1, 1.6, -1.9], ["Phone notes", 2, -2.8, -4.2], ["Calendar", 3, 4.4, -3.9], ["Shared drive", 4, 1.8, -5.6], ["Invoices", 5, -0.4, -3.4]];
+/* a word, and where about on the tree it belongs: leaves by place, records by what they are. Far enough apart that no two words meet on a phone */
+const LEAVES: [string, number, number][] = [["Reply written", -2.4, 8.6], ["Invoice matched", 3.4, 6.9], ["Numbers ready", -4.2, 5.2], ["Visit booked", 4.4, 5]];
+const CARDS: [string, number, number, number][] = [["Inbox", 0, -3.4, -1.7], ["Spreadsheet", 1, 3.9, -2], ["Phone notes", 2, -4, -3.4], ["Calendar", 3, 4.4, -3.7], ["Shared drive", 4, 3.4, -5.4], ["Invoices", 5, -3.6, -4.8]];
 
 /** Where the camera is: at what place of the scene, how high it looks, and how many units fit its height. */
 const WAY = [[0, 4.75, 13.2], [0.3, 4.9, 12.8], [0.75, 5.9, 10.8], [1.15, 5.9, 10.6], [1.6, -2.9, 9], [3.05, -2.9, 9.1], [3.75, 4.9, 12.6], [6, 4.75, 13.2]];

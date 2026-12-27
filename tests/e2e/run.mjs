@@ -743,6 +743,21 @@ async function main() {
       await dialog.waitFor({ state: "hidden" });
       pass("menu link navigates and closes");
       await ctx.close();
+
+      const wide = await visit(browser, url, { viewport: { width: 1280, height: 800 } });
+      const desk = await wide.newPage();
+      await desk.goto(url + "/terms", { waitUntil: "load" });
+      const button = desk.getByRole("button", { name: "Expertise", exact: true });
+      const open = () => button.getAttribute("aria-expanded");
+      await button.click();
+      await desk.waitForTimeout(900);
+      const kept = await open();
+      await button.click();
+      const closed = await open();
+      await desk.keyboard.press("Enter");
+      if ([kept, closed, await open()].join() === "true,false,true") pass("the panel of expertise opens at once for a mouse that points and clicks, and for the keyboard");
+      else fail(`expertise: ${[kept, closed, await open()].join()}`);
+      await wide.close();
     }
 
     if (part("Work page")) {
