@@ -19,11 +19,11 @@ export function LabReel() {
           <ul data-drift={r.drift}>
             {r.items.map((p) => (
               <li key={p.slug}>
-                <OpenProject slug={p.slug} className={styles.item} label={`Look closer at ${p.name}`}>
+                <OpenProject slug={p.slug} className={styles.item}>
                   <span className={styles.frame}>
                     <Image src={p.image} alt="" width={1600} height={1000} sizes="(min-width: 768px) 38vw, 74vw" loading="lazy" />
                   </span>
-                  <span className={styles.name}>{p.name}</span>
+                  <span className={styles.name}><span className="sr-only">Look closer at </span>{p.name}</span>{" "}
                   <span className={styles.state}>{p.state}</span>
                 </OpenProject>
               </li>

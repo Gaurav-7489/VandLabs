@@ -175,6 +175,8 @@
   gap: 0.5em;
   margin-top: 0.42em;
   font-size: 0.78em;
+}
+.talk .wait small {
   opacity: 0.86;
 }
 .wait small::before {

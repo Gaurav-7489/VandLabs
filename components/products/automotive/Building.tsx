@@ -44,14 +44,14 @@ export function Building() {
               const r = carRooms[i];
               return (
                 <li key={id} className={styles[id]}>
-                  <RoomButton index={i} className={styles.room} label={`${r.name}. ${r.line} See the screen.`}>
-                    <span className={styles.frame} data-room={id}>
+                  <RoomButton index={i} className={styles.room}>
+                    <span className={styles.frame} data-room={id} aria-hidden>
                       <span className={styles.glass}>
                         <span data-parallax="0.022"><Shot piece={r.picture} sizes="(min-width: 900px) 58vw, 92vw" /></span>
                       </span>
                     </span>
-                    <span className={styles.name}>{r.name}</span>
-                    <span className={styles.line}>{r.line}</span>
+                    <span className={styles.name}>{r.name}</span>{" "}
+                    <span className={styles.line}>{r.line}<span className="sr-only"> See the screen.</span></span>
                   </RoomButton>
                 </li>
               );

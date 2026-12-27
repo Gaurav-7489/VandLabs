@@ -91,6 +91,12 @@
 .captions:not([data-caption="sky"]) .credit {
   visibility: hidden;
 }
+/* a still Earth never comes down to the city, so there is nothing to say about it */
+@media (prefers-reduced-motion: reduce) {
+  .caption {
+    display: none;
+  }
+}
 
 /* The city is bright: an eased shade from the lower left carries the caption, then lifts in space,
    where the globe needs none. */

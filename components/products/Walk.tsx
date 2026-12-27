@@ -107,8 +107,8 @@ export function Walk({ rooms, single = false, onRoom, children }: { rooms: Room[
   );
 }
 
-/** A picture that can be walked into. */
-export function RoomButton({ index, className, children, label }: { index: number; className?: string; children: ReactNode; label: string }) {
+/** A picture that can be walked into. `label` is for a button that holds nothing but the picture. */
+export function RoomButton({ index, className, children, label }: { index: number; className?: string; children: ReactNode; label?: string }) {
   const go = useContext(Go);
   return (
     <button type="button" className={className} aria-label={label} onClick={() => go(index)}>

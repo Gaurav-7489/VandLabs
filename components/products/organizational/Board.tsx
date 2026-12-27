@@ -49,10 +49,10 @@ export function Board() {
           <ol className={styles.prints}>
             {orgRooms.map((r, i) => (
               <li key={r.id} data-knot className={styles[r.id]}>
-                <RoomButton index={i} className={styles.print} label={`${r.name}. ${r.line} See the screen.`}>
-                  <span data-room={r.id} className={styles.picture}><Shot piece={r.picture} sizes="(min-width: 900px) 31vw, 80vw" /></span>
-                  <span className={styles.name}>{r.name}</span>
-                  <span className={styles.line}>{r.line}</span>
+                <RoomButton index={i} className={styles.print}>
+                  <span data-room={r.id} className={styles.picture} aria-hidden><Shot piece={r.picture} sizes="(min-width: 900px) 31vw, 80vw" /></span>
+                  <span className={styles.name}>{r.name}</span>{" "}
+                  <span className={styles.line}>{r.line}<span className="sr-only"> See the screen.</span></span>
                 </RoomButton>
                 <i data-tack className={styles.pin} aria-hidden />
               </li>

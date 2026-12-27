@@ -142,7 +142,7 @@ export function HouseScene({ children }: { children: ReactNode }) {
       <div ref={stage} className={styles.stage}>
         <SharedCover slug="bhoomi-builders">
           <div className={styles.picture}>
-            <canvas ref={canvas} className={styles.canvas} role="img" aria-label="A two-storey house, drawn in lines, then built, then shown as the opening of the Bhoomi Builders homepage" />
+            <canvas ref={canvas} className={styles.canvas} role="img" aria-label="A two-story house, drawn in lines, then built, then shown as the opening of the Bhoomi Builders homepage" />
             <Image src="/images/work/bhoomi/house.webp" alt="" width={2000} height={1044} sizes="100vw" className={styles.plain} />
           </div>
         </SharedCover>

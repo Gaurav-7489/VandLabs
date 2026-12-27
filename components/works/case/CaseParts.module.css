@@ -17,6 +17,6 @@
 @media (prefers-reduced-motion: reduce) {
   .strip {
     width: auto;
-    overflow-x: auto;
+    flex-wrap: wrap;
   }
 }

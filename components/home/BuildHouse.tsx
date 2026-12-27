@@ -101,9 +101,9 @@ export function BuildHouse({ children }: { children: ReactNode }) {
     <div ref={track} data-pin="quiet" data-state={state} className={styles.track}>
       <div ref={stage} className={styles.stage}>
         {state === "plain" ? (
-          <Image src="/images/work/bhoomi/house.webp" alt="A two-storey house with a glazed gable entrance and clay-tile roofs" width={2000} height={1044} sizes="100vw" loading="lazy" className={styles.plain} />
+          <Image src="/images/work/bhoomi/house.webp" alt="A two-story house with a glazed gable entrance and clay-tile roofs" width={2000} height={1044} sizes="100vw" loading="lazy" className={styles.plain} />
         ) : (
-          <canvas ref={canvas} className={styles.canvas} role="img" aria-label="A two-storey house with a glazed gable entrance and clay-tile roofs, drawn in lines and then built" />
+          <canvas ref={canvas} className={styles.canvas} role="img" aria-label="A two-story house with a glazed gable entrance and clay-tile roofs, drawn in lines and then built" />
         )}
         <div className={styles.words}>{children}</div>
       </div>

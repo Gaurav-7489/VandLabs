@@ -71,7 +71,7 @@
     padding-block: 0;
   }
   .stage:not([data-current]) {
-    opacity: 0.34;
+    opacity: 0.45;
   }
 }
 /* a phone on its side */
@@ -87,5 +87,11 @@
   }
   .stage p {
     margin-top: 0.75rem;
+  }
+}
+/* nothing lights up as it is reached, so everything is lit */
+@media (prefers-reduced-motion: reduce) {
+  .stages .stage {
+    opacity: 1;
   }
 }

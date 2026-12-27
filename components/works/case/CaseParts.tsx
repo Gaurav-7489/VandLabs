@@ -84,12 +84,12 @@ export function Imagined({ w, pick }: { w: Work; pick: number[] }) {
     <section data-ambient="0.2" aria-labelledby="imagined-title" className="overflow-hidden py-24 md:py-36">
       <div className="container-x flex flex-wrap items-end justify-between gap-x-10 gap-y-4">
         <SplitHeading as="h2" id="imagined-title" className="t-section max-w-[12ch]" text="How it could look out there." />
-        <Reveal as="p" className="max-w-[36ch] pb-2 text-[17px] leading-[1.45] text-mute">Visualisations we made while working on the brand. None of them is a photograph of a real installation.</Reveal>
+        <Reveal as="p" className="max-w-[36ch] pb-2 text-[17px] leading-[1.45] text-mute">Visualizations we made while working on the brand. None of them is a photograph of a real installation.</Reveal>
       </div>
       <div data-drift="-34" className={styles.strip}>
         {pick.map((n, i) => {
           const g = all[n];
-          return g ? <Image key={g.src} src={g.src} alt={`Visualisation: ${g.alt}`} width={g.width} height={g.height} sizes="(min-width: 900px) 46vw, 80vw" loading="lazy" data-low={i % 2 ? "" : undefined} /> : null;
+          return g ? <Image key={g.src} src={g.src} alt={`Visualization: ${g.alt}`} width={g.width} height={g.height} sizes="(min-width: 900px) 46vw, 80vw" loading="lazy" data-low={i % 2 ? "" : undefined} /> : null;
         })}
       </div>
     </section>
