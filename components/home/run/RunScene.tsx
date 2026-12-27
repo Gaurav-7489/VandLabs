@@ -32,6 +32,7 @@ export default function RunScene({ progress, pointer, active, low, light }: { pr
       active={active}
       reduced={false}
       low={low}
+      fine
       className="absolute inset-0"
       camera={{ position: [3.4, 6.2, 21], fov: 30 }}
       tone={THREE.NeutralToneMapping}

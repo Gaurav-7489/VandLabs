@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState, type ReactNode, type RefObject } from "react";
+import { useEffect, useMemo, useRef, useState, type ReactNode, type RefObject } from "react";
 import { Canvas, useThree } from "@react-three/fiber";
 import { AdaptiveDpr, PerformanceMonitor } from "@react-three/drei";
 import * as THREE from "three";
@@ -44,19 +44,35 @@ export type SceneCanvasProps = {
   carried?: boolean;
   /** How bright colours are brought to the screen. The default is filmic. */
   tone?: THREE.ToneMapping;
+  /** Thin lines and hard edges in a canvas that does not fill the screen: drawn more finely than the others. */
+  fine?: boolean;
+};
+
+/** Pixels to a point. The finest comes first; the next ones are for a device that cannot keep up with it. */
+const SHARP = { strong: [1.75, 1.25, 1], touch: [1.5, 1.25, 1], weak: [1.25, 1], fineTouch: [2, 1.5, 1], fineWeak: [1.5, 1.25, 1] };
+/** The next step down that makes a difference on this screen: one with 1.25 pixels to a point skips the finer steps. */
+const coarser = (steps: number[], level: number) => {
+  const now = Math.min(steps[level] ?? 1, window.devicePixelRatio || 1), next = steps.findIndex((s) => s < now);
+  return next < 0 ? level : next;
 };
 
 /**
- * Shared canvas: adaptive DPR, performance-based degradation, paused off-screen.
+ * Shared canvas: as sharp as the device can move it, paused off-screen. Phones and tablets smooth edges almost
+ * for free; an old computer does not, so there only the small scenes are smoothed.
  * The canvas is decorative; the meaning of each scene is described in surrounding text.
  */
-export function SceneCanvas({ active, reduced, low, camera, children, className, label, carried, tone = THREE.ACESFilmicToneMapping }: SceneCanvasProps) {
-  const [dpr, setDpr] = useState<[number, number]>(low ? [1, 1.25] : [1, 1.75]);
+export function SceneCanvas({ active, reduced, low, camera, children, className, label, carried, tone = THREE.ACESFilmicToneMapping, fine = false }: SceneCanvasProps) {
+  const [touch] = useState(() => window.matchMedia("(pointer: coarse)").matches);
+  const steps = SHARP[!low ? "strong" : touch ? (fine ? "fineTouch" : "touch") : fine ? "fineWeak" : "weak"];
+  const [level, setLevel] = useState(0);
+  const drops = useRef(0);
+  // a turned tablet can get a shorter list than the one it has already gone down in
+  const dpr = useMemo<[number, number]>(() => [1, steps[level] ?? 1], [steps, level]);
   return (
     <div className={className} role="img" aria-label={label}>
       <Canvas
         dpr={dpr}
-        gl={{ antialias: !low, alpha: true, powerPreference: "high-performance", stencil: false }}
+        gl={{ antialias: !low || touch || fine, alpha: true, powerPreference: "high-performance", stencil: false }}
         camera={{ position: camera?.position ?? [0, 0, 9], fov: camera?.fov ?? 35, near: 0.1, far: 100 }}
         onCreated={({ gl }) => {
           gl.toneMapping = tone;
@@ -67,7 +83,11 @@ export function SceneCanvas({ active, reduced, low, camera, children, className,
         resize={carried ? { offsetSize: true, scroll: false } : undefined}
       >
         <LoopController active={active} reduced={reduced} />
-        <PerformanceMonitor onDecline={() => setDpr([0.75, 1])} onIncline={() => setDpr(low ? [1, 1.25] : [1, 1.75])} />
+        {/* one bad moment is forgiven; after a second one it stays where it runs smoothly, and does not go back and forth */}
+        <PerformanceMonitor
+          onDecline={() => { drops.current++; setLevel((l) => coarser(steps, l)); }}
+          onIncline={() => { if (drops.current < 2) setLevel((l) => Math.max(l - 1, 0)); }}
+        />
         <AdaptiveDpr pixelated={false} />
         {children}
       </Canvas>
