@@ -548,7 +548,8 @@ async function main() {
       const canvases = await drawn();
       const text = await page.getByRole("heading", { level: 1 }).textContent();
       await page.locator("#work").evaluate((e) => e.scrollIntoView({ behavior: "instant" }));
-      const house = await page.getByRole("img", { name: /two-story house/ }).first().waitFor({ timeout: 5000 }).then(() => page.locator("#work canvas").count(), () => -1);
+      // the picture, not the canvas it takes the place of: that one's name goes on after the roofs
+      const house = await page.getByRole("img", { name: /two-story house.*roofs$/ }).first().waitFor({ timeout: 5000 }).then(() => page.locator("#work canvas").count(), () => -1);
       await page.evaluate(() => window.scrollTo({ top: 0, behavior: "instant" }));
       if (canvases === 0 && house === 0 && text?.includes("Building systems") && !errs.length) pass("home renders fully with vector fallback");
       else fail(`no-WebGL: canvases=${canvases}, house=${house}, errors=${errs.join("; ")}`);
