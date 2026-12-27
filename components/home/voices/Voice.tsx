@@ -72,6 +72,8 @@ export function Voice({ quote, thing, children }: { quote: string; thing: keyof 
       dirty = true;
       wake();
     };
+    // without a picture there is no need to leave room for one
+    const alone = () => { el.dataset.plain = ""; };
     const load = async () => {
       asked = true;
       if (!detectWebGL()) return;
@@ -80,14 +82,13 @@ export function Voice({ quote, thing, children }: { quote: string; thing: keyof 
       const [{ makeWritten }] = await Promise.all([import("./written"), own]);
       if (off) return;
       scene = makeWritten(cv, thing, list, night());
-      if (!scene) return;
+      if (!scene) return alone();
       measure();
       cv.parentElement!.dataset.state = "drawn";
     };
-    // without WebGL there is no picture to leave room for
-    if (!detectWebGL()) el.dataset.plain = "";
+    if (!detectWebGL()) alone();
     if (!still) say(0);
-    const io = new IntersectionObserver(([e]) => { seen = e.isIntersecting; if (seen && !asked) load().catch(() => {}); wake(); }, { rootMargin: "45% 0px" });
+    const io = new IntersectionObserver(([e]) => { seen = e.isIntersecting; if (seen && !asked) load().catch(alone); wake(); }, { rootMargin: "45% 0px" });
     io.observe(el);
     const ro = new ResizeObserver(measure);
     ro.observe(cv);

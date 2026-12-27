@@ -21,13 +21,15 @@ export function Workbench() {
   const [touched, setTouched] = useState(false);
   const desk = useRef<HTMLDivElement>(null);
   const run = useRef(0);
+  const pulled = useRef(false);
 
-  // the first time it is seen, the page is pulled in by itself, to show that it can be
+  // the first time it is seen, the page is pulled in by itself, to show that it can be; unless somebody was quicker
   useEffect(() => {
     if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
     const io = new IntersectionObserver(([e]) => {
       if (!e.isIntersecting) return;
       io.disconnect();
+      if (pulled.current) return;
       const from = performance.now() + 500;
       const step = (now: number) => {
         const t = Math.min(1, Math.max(0, (now - from) / 2600));
@@ -61,6 +63,7 @@ export function Workbench() {
   }, [size]);
 
   const pull = (w: number) => {
+    pulled.current = true;
     cancelAnimationFrame(run.current);
     setSize(Math.round(Math.min(MAX, Math.max(MIN, w))));
   };

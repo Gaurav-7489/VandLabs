@@ -320,10 +320,12 @@ async function checkServices(browser, url) {
   };
 
   let part = await open("web-design-development");
+  // the page shows by itself that it can be pulled, but never against somebody who already has
   await part.getByRole("slider", { name: "Width" }).fill("400");
   await part.getByRole("img", { name: /400 pixels wide/ }).waitFor();
   await part.getByRole("textbox").first().fill("We fix it by Friday");
-  await part.getByRole("img", { name: /We fix it by Friday/ }).waitFor();
+  await page.waitForTimeout(1500);
+  await part.getByRole("img", { name: /400 pixels wide.*We fix it by Friday/s }).waitFor({ timeout: 2000 });
   await part.getByRole("radio", { name: "As it was" }).check();
   await part.getByRole("img", { name: /old website/ }).waitFor();
   pass("the sample page can be pulled, rewritten and compared with the old one");
@@ -546,7 +548,7 @@ async function main() {
       const canvases = await drawn();
       const text = await page.getByRole("heading", { level: 1 }).textContent();
       await page.locator("#work").evaluate((e) => e.scrollIntoView({ behavior: "instant" }));
-      const house = await page.getByRole("img", { name: /two-storey house/ }).first().waitFor({ timeout: 5000 }).then(() => page.locator("#work canvas").count(), () => -1);
+      const house = await page.getByRole("img", { name: /two-story house/ }).first().waitFor({ timeout: 5000 }).then(() => page.locator("#work canvas").count(), () => -1);
       await page.evaluate(() => window.scrollTo({ top: 0, behavior: "instant" }));
       if (canvases === 0 && house === 0 && text?.includes("Building systems") && !errs.length) pass("home renders fully with vector fallback");
       else fail(`no-WebGL: canvases=${canvases}, house=${house}, errors=${errs.join("; ")}`);
