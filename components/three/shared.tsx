@@ -44,6 +44,8 @@ export type SceneCanvasProps = {
   carried?: boolean;
   /** How bright colours are brought to the screen. The default is filmic. */
   tone?: THREE.ToneMapping;
+  /** Things in it throw shadows on each other. */
+  shadows?: boolean;
   /** Thin lines and hard edges in a canvas that does not fill the screen: drawn more finely than the others. */
   fine?: boolean;
 };
@@ -61,7 +63,7 @@ const coarser = (steps: number[], level: number) => {
  * for free; an old computer does not, so there only the small scenes are smoothed.
  * The canvas is decorative; the meaning of each scene is described in surrounding text.
  */
-export function SceneCanvas({ active, reduced, low, camera, children, className, label, carried, tone = THREE.ACESFilmicToneMapping, fine = false }: SceneCanvasProps) {
+export function SceneCanvas({ active, reduced, low, camera, children, className, label, carried, tone = THREE.ACESFilmicToneMapping, fine = false, shadows = false }: SceneCanvasProps) {
   const [touch] = useState(() => window.matchMedia("(pointer: coarse)").matches);
   const steps = SHARP[!low ? "strong" : touch ? (fine ? "fineTouch" : "touch") : fine ? "fineWeak" : "weak"];
   const [level, setLevel] = useState(0);
@@ -72,6 +74,7 @@ export function SceneCanvas({ active, reduced, low, camera, children, className,
     <div className={className} role="img" aria-label={label}>
       <Canvas
         dpr={dpr}
+        shadows={shadows ? "percentage" : false}
         gl={{ antialias: !low || touch || fine, alpha: true, powerPreference: "high-performance", stencil: false }}
         camera={{ position: camera?.position ?? [0, 0, 9], fov: camera?.fov ?? 35, near: 0.1, far: 100 }}
         onCreated={({ gl }) => {

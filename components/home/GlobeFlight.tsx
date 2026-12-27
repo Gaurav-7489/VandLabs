@@ -1,20 +1,25 @@
 "use client";
 
 import dynamic from "next/dynamic";
-import { Component, useEffect, useMemo, useRef, useState, type ReactNode, type RefObject } from "react";
+import { Component, useEffect, useMemo, useRef, useState, type CSSProperties, type ReactNode, type RefObject } from "react";
 import { reach } from "@/lib/content";
-import { useIsLight, useScrollProgress } from "@/lib/hooks";
+import { useScrollProgress } from "@/lib/hooks";
+import { glideTo } from "@/lib/scene";
 import { usePointer, useSceneGate } from "@/components/three/gate";
-import { APPROACH, LiquidIntro } from "@/components/home/LiquidIntro";
+import { Front } from "@/components/home/front/Front";
+import { APPROACH, SCREENS, START, type Part } from "@/components/home/front/story";
+import { LiquidIntro } from "@/components/home/LiquidIntro";
 import styles from "./GlobeFlight.module.css";
 
-// The whole section, its pinned screen included, is 860svh (700svh on phones; .track in the module), so
-// every scene is held long enough to be read, and Guide offers a way past all of them.
-// The shares of the scrolling: first the opening, then the city and the flight, and last the lights of the
-// Earth that gather into the mark while the headline (Hero, which lies over that part) rises.
-const INTRO_END = 2.8 / 7.6;
-const FLIGHT_END = 5.6 / 7.6;
-const GATHERED = 7.05 / 7.6;
+// The whole section, in screens of scrolling (a phone takes a shorter way, see .track): first the opening, then the
+// city and the flight, and last the lights of the Earth that gather into the mark while the headline (Hero, which
+// lies over that part) rises. Every scene is held long enough to be read, and Guide offers a way past all of them.
+// The last two screens are --gather in Hero.module.css.
+const FLIGHT = 2.4;
+const ALL = SCREENS + FLIGHT + 2;
+const INTRO_END = SCREENS / ALL;
+const FLIGHT_END = (SCREENS + FLIGHT) / ALL;
+const GATHERED = (SCREENS + FLIGHT + 1.45) / ALL;
 
 /** A read-only view of a 0–1 progress ref, remapped to the part between from and to. */
 function slice(source: RefObject<number>, from: number, to: number): RefObject<number> {
@@ -50,12 +55,12 @@ class FlightBoundary extends Component<{ children: ReactNode }, { failed: boolea
 }
 
 /**
- * The opening and the globe flight: one tall section with a pinned full screen. The wordmark rises out
- * of a blue liquid, the liquid becomes Studio's work and then Intelligence's network (LiquidIntro), and
- * the network settles into the streets of Newark, from real map data; scrolling on climbs away from the
- * city to the Earth with routes from the studio to each client, and at last the lights of its cities leave
- * the ground and gather into the mark, over which Hero lays the headline. The city's caption is written straight to the DOM, and only
- * while the section is on screen, so the rest of the page pays nothing for it.
+ * The opening and the globe flight: one tall section with a pinned full screen. The wordmark rises out of a blue
+ * liquid (LiquidIntro); on it stands "Studio", and through its o lies "Intelligence" (front/Front.tsx), whose
+ * records fall into the streets of Newark, from real map data. Scrolling on climbs away from the city to the Earth
+ * with routes from the studio to each client, and at last the lights of its cities leave the ground and gather into
+ * the mark, over which Hero lays the headline. The city's caption is written straight to the DOM, and only while the
+ * section is on screen, so the rest of the page pays nothing for it.
  */
 export function GlobeFlight() {
   const [trackRef, scroll] = useScrollProgress<HTMLDivElement>("pinned");
@@ -66,13 +71,13 @@ export function GlobeFlight() {
   const progress = useMemo(() => (opening ? slice(scroll, INTRO_END, FLIGHT_END) : scroll), [scroll, opening]);
   const end = useMemo(() => slice(scroll, FLIGHT_END, GATHERED), [scroll]);
   const pointer = usePointer();
-  const light = useIsLight();
   const captions = useRef<HTMLDivElement>(null);
-  // 1 once the opening has thinned enough for the city behind it to start drawing itself
-  const near = useRef(0);
-  // two full-screen scenes never draw at once: the city sleeps while the liquid covers it, once it has
-  // drawn a first frame (which is also what the first-visit welcome waits for)
+  // what the opening says about the city below it: it draws itself once the records have reached it, and sleeps
+  // while it is covered, after a first frame (which is also what the first-visit welcome waits for)
+  const near = useRef(-1), wake = useRef(false), open = useRef(false);
   const [awake, setAwake] = useState(true);
+  const past = useMemo(() => slice(scroll, INTRO_END, INTRO_END + 0.012), [scroll]);
+  const goTo = (share: number) => { if (trackRef.current) glideTo(trackRef.current, share); };
 
   useEffect(() => {
     if (gate.reduced) {
@@ -89,16 +94,17 @@ export function GlobeFlight() {
     if (!gate.active) return;
     let raf = 0;
     let last = -1;
+    let was = false;
     const loop = () => {
-      const raw = scroll.current ?? 0;
-      setAwake((introProgress.current ?? 0) > 0.8 || document.documentElement.dataset.globeReady !== "true");
-      if (raw === last) { raf = requestAnimationFrame(loop); return; }
+      const raw = scroll.current ?? 0, clear = !opening || open.current;
+      setAwake(!opening || wake.current || document.documentElement.dataset.globeReady !== "true");
+      if (raw === last && clear === was) { raf = requestAnimationFrame(loop); return; }
       last = raw;
+      was = clear;
       const p = progress.current ?? 0;
-      near.current = !opening || (introProgress.current ?? 0) > 0.9 ? 1 : 0;
+      if (!opening) near.current = 1;
       // the caption belongs to the city; the Earth has the screen to itself, with its places labelled
-      const intro = opening ? (introProgress.current ?? 0) : 1;
-      captions.current?.setAttribute("data-caption", intro < 0.95 ? "none" : p < 0.34 ? "sky" : "none");
+      captions.current?.setAttribute("data-caption", clear && p < 0.34 ? "sky" : "none");
       const backdrop = gateRef.current;
       const rise = smooth(0.36, 0.68, p);
       if (backdrop) {
@@ -111,22 +117,29 @@ export function GlobeFlight() {
     };
     raf = requestAnimationFrame(loop);
     return () => cancelAnimationFrame(raf);
-  }, [gate.active, gate.reduced, gateRef, introProgress, progress, end, scroll, opening]);
+  }, [gate.active, gate.reduced, gateRef, progress, end, scroll, opening]);
 
   return (
     <section aria-labelledby="flight-title" data-ambient="0" data-intro data-pin className="relative">
       <div
         ref={trackRef}
         className={`${styles.track} relative`}
+        style={{ "--screens": ALL } as CSSProperties}
       >
         <div ref={gateRef} className={`sticky top-0 h-[100svh] overflow-hidden ${styles.screen}`}>
           {gate.mount && !gate.reduced ? (
             <FlightBoundary>
-              <GlobeScene progress={progress} end={end} near={near} pointer={pointer} places={reach} active={gate.active && awake} reduced={gate.reduced} low={gate.low} light={light} />
+              <div className={awake ? undefined : "invisible"}>
+                <GlobeScene progress={progress} end={end} near={near} pointer={pointer} places={reach} active={gate.active && awake} reduced={gate.reduced} low={gate.low} />
+              </div>
             </FlightBoundary>
           ) : <FlightBackdrop />}
 
-          {opening && <LiquidIntro progress={introProgress} active={gate.active} low={gate.low} webgl={!gate.fallback} />}
+          {opening && (
+            <LiquidIntro progress={introProgress} active={gate.active} low={gate.low} webgl={!gate.fallback}>
+              <Front progress={introProgress} past={past} near={near} wake={wake} open={open} active={gate.active} low={gate.low} webgl={!gate.fallback} onYes={() => goTo((START.act + 0.07) * INTRO_END)} onPart={(part: Part) => goTo((START[part] + 0.02) * INTRO_END)} />
+            </LiquidIntro>
+          )}
           {/* the opening is drawn, so its message is also given as text */}
           <h2 id="flight-title" className="sr-only">From the studio in Newark, Delaware, to clients in Kerala, India</h2>
           <p className="sr-only">

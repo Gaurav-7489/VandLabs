@@ -155,6 +155,49 @@ const jump = (page, selector, screens = 0) =>
     else window.scrollTo(0, y);
   }, [selector, screens]);
 
+/** The opening: Studio, whose letters stand for services, and Intelligence, which waits for a yes. */
+async function checkOpening(browser, url) {
+  const ctx = await browser.newContext({ viewport: { width: 1280, height: 720 } });
+  await ctx.addInitScript(() => { sessionStorage.setItem("vandlabs-welcome-v1", "1"); localStorage.setItem("vl-intro", "1"); });
+  const page = await ctx.newPage();
+  const errors = [];
+  page.on("pageerror", (e) => errors.push(e.message));
+  await page.goto(url + "/", { waitUntil: "load" });
+  await page.waitForFunction(() => document.documentElement.dataset.frontReady === "true", null, { timeout: 60_000 });
+  const at = (part) => page.waitForFunction((p) => document.querySelector("[data-turn]").dataset.at === p, part, { timeout: 60_000 });
+  const lit = (part) => page.waitForFunction((n) => [...document.querySelectorAll("[data-face] p")].some((p) => p.textContent.includes(n) && Number(getComputedStyle(p).opacity) > 0.9), part, { timeout: 30_000 });
+
+  await jump(page, "[data-intro]", 0.9);
+  await at("studio");
+  const apps = page.locator("[data-face=studio]").getByRole("link", { name: "Mobile applications" });
+  await apps.focus();
+  await page.waitForFunction(() => document.querySelector("[data-turn]").dataset.turn === "4", null, { timeout: 30_000 });
+  await lit("Apps for customers or field teams");
+  if ((await apps.getAttribute("href")) === "/services/custom-software#mobile-apps") pass("each letter of Studio stands for a service, from the keyboard too");
+  else fail(`the name leads to ${await apps.getAttribute("href")}`);
+  await page.evaluate(() => document.activeElement?.blur());
+
+  await jump(page, "[data-intro]", 3.6);
+  await page.waitForFunction(() => document.querySelector("[data-turn]").dataset.asks === "yes", null, { timeout: 60_000 });
+  await page.waitForTimeout(2500);
+  const waits = await page.evaluate(() => [document.querySelector("[data-turn]").dataset.at, document.querySelector("[data-caption]").dataset.caption].join());
+  await page.locator("[data-turn]").getByRole("button", { name: "Approve", exact: true }).last().click();
+  await at("gone");
+  await page.waitForFunction(() => document.querySelector("[data-caption]").dataset.caption === "sky", null, { timeout: 30_000 });
+  if (waits === "approve,none") pass("Intelligence waits for a yes, and then becomes the city");
+  else fail(`before the yes: ${waits}`);
+
+  await jump(page, "[data-intro]", 2.7);
+  await at("connect");
+  pass("scrolling back up plays the opening backward");
+
+  await page.getByRole("button", { name: "Skip to what we do" }).click();
+  await page.waitForFunction(() => Math.abs(document.querySelector("[data-stop=hero]").getBoundingClientRect().top) < 4, null, { timeout: 30_000 });
+  pass("the opening can be skipped");
+  if (errors.length) fail(`opening: ${[...new Set(errors)].join("; ")}`);
+  await ctx.close();
+}
+
 /** The home page, used the way a visitor would. */
 async function checkHome(browser, url) {
   const ctx = await browser.newContext({ viewport: { width: 1440, height: 900 } });
@@ -468,6 +511,10 @@ async function main() {
       if (names.length && names.some((n) => n.startsWith("SeatLock")) && !names.some((n) => n.startsWith("Mypharma"))) pass("index filters by kind");
       else fail(`index filter: ${names.length} rows`);
       await ctx.close();
+    }
+
+    if (part("Opening")) {
+      await checkOpening(browser, url);
     }
 
     if (part("Home page")) {

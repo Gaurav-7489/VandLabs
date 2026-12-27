@@ -7,13 +7,13 @@ import { WELCOME_ASSETS, WELCOME_TIMEOUT } from "@/lib/welcome";
 
 /**
  * The welcome, once per visit. The name fills the screen as eight dark windows, and each window opens
- * onto a real part of the site the moment that part has arrived: the work, the streets of Newark, the
+ * onto a real part of the site the moment that part has arrived: the studio, the streets of Newark, the
  * Earth, a day in one street. There is no counter; the word is the progress. Once every window is open
  * the visitor enters. It never traps anyone: Escape or a scroll
  * enters, and it enters by itself if left alone. Styles: .vl-welcome in globals.css.
  */
 const LETTERS: { letter: string; line: string; image: string; needs: string[] }[] = [
-  { letter: "V", line: "Hanging the work", image: "/images/tunnel/atlas.webp", needs: ["/images/tunnel/atlas.webp"] },
+  { letter: "V", line: "Setting up the studio", image: "/images/front/studio.webp", needs: ["front", ...WELCOME_ASSETS.filter((a) => a.includes("/front/"))] },
   { letter: "a", line: "Lighting the streets of Newark", image: "/images/day/dusk.webp", needs: ["map", "/map/newark-poster.webp", "/images/day/dusk.webp"] },
   { letter: "n", line: "Waiting for first light", image: "/images/day/dawn.webp", needs: ["/images/day/dawn.webp"] },
   { letter: "d", line: "Setting the Earth turning", image: "/textures/earth-day.webp", needs: ["globe", ...WELCOME_ASSETS.filter((a) => a.includes("/textures/"))] },
@@ -96,12 +96,14 @@ export function Welcome() {
     const opened: number[] = [];
     const { done } = runtime;
     const mark = (k: string) => () => { done[k] = true; };
-    // the scenes themselves: map data, the 3D code, and the first frame of the globe
+    // the scenes themselves: map data, the 3D code, and the first frames of the opening and the globe
     fetch("/map/newark.json").then((r) => r.arrayBuffer()).then(mark("map"), mark("map"));
     import("@/components/three/HandsScene").then(mark("scenes"), mark("scenes"));
-    const onGlobe = mark("globe");
-    if (!detectWebGL() || root.dataset.globeReady === "true") onGlobe();
+    const onGlobe = mark("globe"), onFront = mark("front"), drawn = detectWebGL();
+    if (!drawn || root.dataset.globeReady === "true") onGlobe();
+    if (!drawn || root.dataset.frontReady === "true") onFront();
     window.addEventListener("vl:globe-ready", onGlobe);
+    window.addEventListener("vl:front-ready", onFront);
 
     const others = Array.from(node.parentElement?.children ?? []).filter((el): el is HTMLElement => el instanceof HTMLElement && el !== node && !el.inert);
     others.forEach((el) => { el.inert = true; });
@@ -163,6 +165,7 @@ export function Welcome() {
       window.clearTimeout(hide);
       window.clearTimeout(auto);
       window.removeEventListener("vl:globe-ready", onGlobe);
+      window.removeEventListener("vl:front-ready", onFront);
       window.removeEventListener("keydown", onKey);
       window.removeEventListener("wheel", onScroll);
       window.removeEventListener("pointermove", onMove);

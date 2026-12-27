@@ -7,7 +7,7 @@ export type Stop = { at: string; name: string };
 
 /** The stops of the homepage, in order: where each starts, and what to call it. */
 const HOME: Stop[] = [
-  { at: "[data-stop=hero]", name: "the studio" },
+  { at: "[data-stop=hero]", name: "what we do" },
   { at: "[aria-labelledby=divisions-title]", name: "Studio and Intelligence" },
   { at: "[data-stop=day]", name: "a day that runs itself" },
   { at: "[data-stop=services]", name: "services" },

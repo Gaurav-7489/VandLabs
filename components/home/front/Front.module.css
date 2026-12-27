@@ -1,0 +1,399 @@
+/* The front of the site (Front.tsx). data-at says which part of the story is on, data-turn which letter of
+   "Studio" is awake, data-asks whether the question is out. Words switch with it and move on time. */
+.root {
+  --gutter: clamp(1.25rem, 4.5vw, 5rem);
+  --low: clamp(1.4rem, 5svh, 3rem);
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  overflow: hidden;
+  opacity: calc(1 - var(--gone, 0));
+  color: #fff;
+}
+@media (min-width: 1600px) {
+  .root {
+    --gutter: calc((100vw - 1600px) / 2 + 5rem);
+  }
+}
+.root:is([data-at="word"], [data-at="gone"]) {
+  pointer-events: none;
+}
+.root[data-point] {
+  cursor: pointer;
+}
+.scene {
+  position: absolute;
+  inset: 0;
+  opacity: 0;
+  transition: opacity 0.7s var(--ease-out);
+}
+.root[data-ready]:not([data-at="word"]) .scene {
+  opacity: 1;
+}
+/* it has taken the place of the city below; only a visitor who goes back sees it leave */
+.root[data-at="gone"] .scene {
+  opacity: 0;
+  transition-duration: 0.2s;
+}
+
+/* stills: before the scene has arrived, and for a browser that can't draw it */
+.stills {
+  position: absolute;
+  inset: 0;
+  background: #02040b url("/images/front/studio.webp") center / cover;
+  opacity: 0;
+  transition: opacity 0.7s var(--ease-out);
+}
+.root:is([data-at="studio"], [data-at="through"]):not([data-ready]) .stills,
+.root[data-flat]:not([data-at="word"], [data-at="gone"], [data-at="act"]) .stills {
+  opacity: 1;
+}
+.root[data-flat]:not([data-at="word"], [data-at="studio"]) .stills {
+  background-image: url("/images/front/intelligence.webp");
+}
+@media (max-aspect-ratio: 4/5) {
+  .stills {
+    background-image: url("/images/front/studio-tall.webp");
+  }
+  .root[data-flat]:not([data-at="word"], [data-at="studio"]) .stills {
+    background-image: url("/images/front/intelligence-tall.webp");
+  }
+}
+
+/* carries the words where they cross the picture */
+.shade {
+  position: absolute;
+  inset: auto 0 0;
+  height: 46%;
+  opacity: 0;
+  background: linear-gradient(transparent, rgb(1 3 9 / 0.5) 40%, rgb(1 3 9 / 0.86));
+  transition: opacity 0.8s var(--ease-out);
+  pointer-events: none;
+}
+.root:is([data-at="studio"], [data-at="listen"], [data-at="connect"]) .shade {
+  opacity: 1;
+}
+
+.face {
+  position: absolute;
+  inset: auto var(--gutter) var(--low);
+  display: grid;
+  grid-template-columns: minmax(16rem, 1fr) minmax(0, 52rem);
+  gap: 1rem 3rem;
+  align-items: end;
+  visibility: hidden;
+  opacity: 0;
+  translate: 0 1rem;
+  transition:
+    opacity 0.35s var(--ease-out),
+    translate 0.5s var(--ease-out),
+    visibility 0s 0.5s;
+}
+.root[data-at="studio"] .studio,
+.root:is([data-at="listen"], [data-at="connect"], [data-at="reason"], [data-at="approve"], [data-at="act"]) .mind {
+  visibility: visible;
+  opacity: 1;
+  translate: 0 0;
+  transition:
+    opacity 0.8s 0.35s var(--ease-out),
+    translate 0.9s 0.35s var(--ease-out),
+    visibility 0s;
+}
+.say :global(.t-lead) {
+  max-width: 20ch;
+}
+.say :global(.text-link) {
+  margin-top: 0.35rem;
+}
+
+/* the names: the one that is awake is lit (--on) */
+.now ul {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0 1.35rem;
+  margin-left: -0.1rem;
+}
+.now :is(a, button) {
+  position: relative;
+  display: inline-flex;
+  min-height: 2.4rem;
+  align-items: center;
+  padding: 0 0.1rem;
+  font-size: 1rem;
+  font-weight: 500;
+  letter-spacing: -0.015em;
+  color: rgb(255 255 255 / calc(0.6 + 0.4 * var(--on, 0)));
+  cursor: pointer;
+  transition: color 0.3s var(--ease-out);
+}
+.now :is(a, button)::after {
+  content: "";
+  position: absolute;
+  inset: auto 0.1rem 0.42rem;
+  height: 2px;
+  background: var(--color-signal);
+  scale: var(--on, 0) 1;
+  transform-origin: 0 0;
+  transition: scale 0.45s var(--ease-out);
+}
+.now :is(a, button):is(:hover, :focus-visible) {
+  color: #fff;
+}
+.about {
+  display: grid;
+  margin-top: 0.35rem;
+  min-height: 3em;
+  /* the button that skips on stands to its right */
+  max-width: min(28rem, 100% - 12rem);
+  font-size: 1.0625rem;
+  line-height: 1.45;
+  letter-spacing: -0.012em;
+}
+.about p {
+  grid-area: 1 / 1;
+  opacity: var(--on, 0);
+  translate: 0 calc((1 - var(--on, 0)) * 0.5rem);
+  text-wrap: pretty;
+  transition:
+    opacity calc(0.2s + 0.45s * var(--on, 0)) calc(0.18s * var(--on, 0)) var(--ease-out),
+    translate calc(0.2s + 0.45s * var(--on, 0)) calc(0.18s * var(--on, 0)) var(--ease-out);
+}
+.root[data-turn="0"] .studio [data-i="0"],
+.root[data-turn="1"] .studio [data-i="1"],
+.root[data-turn="2"] .studio [data-i="2"],
+.root[data-turn="3"] .studio [data-i="3"],
+.root[data-turn="4"] .studio [data-i="4"],
+.root[data-turn="5"] .studio [data-i="5"],
+.root[data-at="listen"] [data-part="listen"],
+.root[data-at="connect"] [data-part="connect"],
+.root[data-at="reason"] [data-part="reason"],
+.root[data-at="approve"] [data-part="approve"],
+.root[data-at="act"] [data-part="act"] {
+  --on: 1;
+  --hit: auto;
+}
+
+/* the question, written on the red one once it has come forward */
+.card {
+  position: absolute;
+  left: 57%;
+  top: 56%;
+  display: flex;
+  width: min(23rem, 34vw);
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 1.15rem;
+  padding: 1.55rem 1.6rem 1.6rem;
+  font-size: 1.375rem;
+  font-weight: 560;
+  line-height: 1.16;
+  letter-spacing: -0.03em;
+  visibility: hidden;
+  opacity: 0;
+  transition: opacity 0.18s var(--ease-out);
+}
+.root[data-asks="yes"] .card {
+  visibility: visible;
+  opacity: 1;
+  transition: opacity 0.35s var(--ease-out);
+}
+.card p {
+  max-width: 16ch;
+}
+.card small {
+  position: absolute;
+  right: 1.5rem;
+  bottom: 1.9rem;
+  font-size: 0.875rem;
+  font-weight: 450;
+  letter-spacing: -0.01em;
+  color: rgb(255 255 255 / 0.82);
+}
+.card button {
+  min-height: 2.9rem;
+  padding: 0 1.4rem;
+  background: #fff;
+  color: #12141a;
+  font-size: 1.0625rem;
+  font-weight: 560;
+  letter-spacing: -0.015em;
+  cursor: pointer;
+  transition: background-color 0.25s var(--ease-out);
+}
+.card button:hover {
+  background: #ffe3e0;
+}
+.card button:focus-visible {
+  outline: 3px solid #fff;
+  outline-offset: 3px;
+}
+.root[data-flat] .card {
+  background: var(--red);
+}
+
+@media (max-width: 1180px) and (min-aspect-ratio: 4/5) {
+  .face {
+    grid-template-columns: minmax(12rem, 0.8fr) minmax(0, 1.4fr);
+  }
+  .now ul {
+    gap: 0 1.05rem;
+  }
+  .now :is(a, button) {
+    font-size: 0.9375rem;
+  }
+}
+/* a phone, or a tablet held upright: one column, and only the name that is awake */
+@media (max-aspect-ratio: 4/5) {
+  .face {
+    grid-template-columns: 1fr;
+    gap: 0.9rem;
+    inset: auto var(--gutter) max(var(--low), 4.6rem);
+  }
+  .now {
+    order: -1;
+  }
+  .now ul {
+    display: grid;
+  }
+  .now li {
+    grid-area: 1 / 1;
+    opacity: var(--on, 0);
+    pointer-events: var(--hit, none);
+    transition: opacity 0.25s var(--ease-out);
+  }
+  .now li:focus-within {
+    opacity: 1;
+  }
+  .now :is(a, button) {
+    font-size: 1.1875rem;
+  }
+  .about {
+    max-width: 28rem;
+    margin-top: 0;
+    min-height: 4.4em;
+    font-size: 1rem;
+  }
+  .say {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1rem;
+  }
+  .say :global(.t-lead) {
+    font-size: 1.0625rem;
+  }
+  .say :global(.text-link) {
+    flex: none;
+    margin-top: 0;
+  }
+  .card {
+    left: var(--gutter);
+    right: var(--gutter);
+    top: auto;
+    bottom: max(var(--low), 4.6rem);
+    width: auto;
+    max-width: 26rem;
+    padding: 1.35rem 1.4rem 1.4rem;
+    font-size: 1.3125rem;
+  }
+  /* the question takes the place of the words, not of the picture */
+  .root[data-at="approve"] .mind {
+    opacity: 0;
+    visibility: hidden;
+    transition: opacity 0.3s var(--ease-out);
+  }
+}
+/* a short phone has no room for the sentence about each name */
+@media (max-aspect-ratio: 4/5) and (max-height: 690px) {
+  .about {
+    display: none;
+  }
+  .face {
+    gap: 0.35rem;
+  }
+  .card {
+    gap: 0.85rem;
+    padding: 1rem 1.15rem 1.1rem;
+    font-size: 1.1875rem;
+  }
+  .card small {
+    bottom: 1.4rem;
+    right: 1.15rem;
+  }
+}
+/* a tablet held upright */
+@media (max-aspect-ratio: 4/5) and (min-width: 640px) {
+  .now :is(a, button) {
+    font-size: 1.5rem;
+  }
+  .about {
+    max-width: 34rem;
+    min-height: 3.6em;
+    font-size: 1.1875rem;
+  }
+  .say :global(.t-lead) {
+    max-width: none;
+    font-size: 1.25rem;
+  }
+}
+/* low, wide windows: a small laptop */
+@media (max-height: 640px) and (min-aspect-ratio: 4/5) {
+  .about {
+    min-height: 2.9em;
+    font-size: 0.9375rem;
+  }
+  .now :is(a, button) {
+    min-height: 2.1rem;
+    font-size: 0.9375rem;
+  }
+  .card {
+    top: 56%;
+    padding: 0.9rem 1.1rem 1rem;
+    gap: 0.6rem;
+    font-size: 1.0625rem;
+  }
+  .card small {
+    right: 1.1rem;
+    bottom: 1.4rem;
+  }
+  .card button {
+    min-height: 2.75rem;
+  }
+}
+/* a phone on its side: only the name that is awake, left of the button that skips on */
+@media (max-height: 460px) and (min-aspect-ratio: 4/5) {
+  .face {
+    grid-template-columns: minmax(10rem, 0.62fr) minmax(0, 1fr);
+    gap: 1.5rem;
+  }
+  .now {
+    padding-right: 10.5rem;
+  }
+  .now ul {
+    display: grid;
+  }
+  .now li {
+    grid-area: 1 / 1;
+    opacity: var(--on, 0);
+    pointer-events: var(--hit, none);
+    transition: opacity 0.25s var(--ease-out);
+  }
+  .now li:focus-within {
+    opacity: 1;
+  }
+  .about {
+    max-width: none;
+    margin-top: 0;
+    min-height: 2.7em;
+    font-size: 0.875rem;
+    line-height: 1.35;
+  }
+  .card {
+    left: 38%;
+    top: 55%;
+    width: 17.5rem;
+  }
+  .root[data-at="approve"] .mind .now {
+    visibility: hidden;
+  }
+}

@@ -13,6 +13,7 @@ import { useFrame } from "@react-three/fiber";
 import { Html } from "@react-three/drei";
 import * as THREE from "three";
 import { MAP_DATA } from "@/lib/map";
+import { CITY } from "./city";
 import { damp, smooth } from "./shared";
 
 export { MAP_DATA };
@@ -204,7 +205,8 @@ void main() {
 }`;
 
 /**
- * near: whether the opening has reached the map (it then draws itself, on time, once).
+ * near: 1 once the opening has reached the map (it then draws itself, on time, once), 0 while it leaves, and -1
+ * while the opening covers it (then there is nothing to be seen and it starts afresh).
  * leave: 0 over the city, 1 gone: the camera has climbed away.
  */
 export function NewarkMap({ near, leave, pointer, low, light }: { near: RefObject<number>; leave: RefObject<number>; pointer: RefObject<{ x: number; y: number }>; low: boolean; light: boolean }) {
@@ -247,7 +249,7 @@ export function NewarkMap({ near, leave, pointer, low, light }: { near: RefObjec
     if (!g.visible) { labels.current.forEach((l) => l && (l.style.opacity = "0")); return; }
     const step = Math.min(dt, 0.1);
     const arrived = (near.current ?? 0) > 0.5;
-    grow.current = arrived ? Math.min(1, grow.current + step / 3.4) : Math.max(0, grow.current - step / 0.9);
+    grow.current = arrived ? Math.min(1, grow.current + step / 3.4) : (near.current ?? 0) < 0 ? 0 : Math.max(0, grow.current - step / 0.9);
     const e = 1 - Math.pow(1 - grow.current, 2);
      
     uniforms.uLight.value = light ? 1 : 0;
@@ -263,6 +265,7 @@ export function NewarkMap({ near, leave, pointer, low, light }: { near: RefObjec
     g.rotation.x = damp(g.rotation.x, -0.98 + 0.42 * climb - (pointer.current?.y ?? 0) * 0.05, 3, dt);
     // a slow drift round the city while the visitor reads
     turn.current.rotation.z = -0.32 + state.clock.elapsedTime * 0.006 + (pointer.current?.x ?? 0) * 0.04;
+    if (climb < 0.01) { turn.current.updateWorldMatrix(true, false); CITY.copy(turn.current.matrixWorld); }
     const show = smooth(0.62, 0.95, grow.current) * (1 - smooth(0.02, 0.2, out));
     labels.current.forEach((l) => l && (l.style.opacity = String(show)));
   });
