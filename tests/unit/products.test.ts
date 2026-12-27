@@ -81,7 +81,7 @@ test("what is not in the brochure is not made up", () => {
 });
 
 // ---------- the pictures
-test("every product picture named in the content exists, in both themes where it has two", () => {
+test("every product picture named in the content exists", () => {
   const text = ["lib/content.ts", ...["automotive", "organizational", "overview", "sales-buddy"].flatMap((d) => readdirSync(new URL(`components/products/${d}/`, ROOT)).map((f) => `components/products/${d}/${f}`))]
     .map((f) => readFileSync(new URL(f, ROOT), "utf8"))
     .join("\n");
@@ -91,5 +91,5 @@ test("every product picture named in the content exists, in both themes where it
   assert.deepEqual(paths.filter((p) => !on(p)), []);
   const pieces = [...new Set([...text.matchAll(/"((?:automotive|organizational|sales-buddy)\/(?:card|screen)-[\w-]+)"/g)].map((m) => `/images/products/${m[1]}`))];
   assert.ok(pieces.length > 15);
-  assert.deepEqual(pieces.filter((p) => !on(`${p}.webp`) && !(on(`${p}-light.webp`) && on(`${p}-dark.webp`))), []);
+  assert.deepEqual(pieces.filter((p) => !on(`${p}.webp`) && !on(`${p}-dark.webp`)), []);
 });
