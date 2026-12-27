@@ -151,9 +151,7 @@
   border: 1px solid rgb(255 255 255 / 0.2);
   border-radius: 10px;
 }
-:global(html.light) .site[data-layer] {
-  border-color: rgb(12 18 48 / 0.22);
-}
+
 .site[data-layer] :is(.name, .nav, .title, .line, .price, .foot, .book) {
   color: transparent;
 }

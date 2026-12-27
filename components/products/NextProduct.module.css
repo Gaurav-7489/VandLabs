@@ -25,8 +25,7 @@
   box-decoration-break: clone;
   transition: background-size 0.7s var(--ease-out);
 }
-.link:hover .name span,
-.link:focus-visible .name span {
+.link:hover .name span, .link:focus-visible .name span {
   background-size: 100% 0.045em;
 }
 .depth {

@@ -95,16 +95,7 @@ export function useScrollProgress<T extends HTMLElement>(mode: "through" | "pinn
   return [ref, progress] as const;
 }
 
-function subscribeClass(cb: () => void) {
-  const mo = new MutationObserver(cb);
-  mo.observe(document.documentElement, { attributes: true, attributeFilter: ["class"] });
-  return () => mo.disconnect();
-}
-/** True while day mode (html.light) is on. */
-export function useIsLight() {
-  return useSyncExternalStore(
-    subscribeClass,
-    () => document.documentElement.classList.contains("light"),
-    () => false,
-  );
+/** The site has one theme, the night one. Scenes that still read this keep their night palette. */
+export function useIsLight(): false {
+  return false;
 }

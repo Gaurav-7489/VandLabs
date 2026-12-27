@@ -69,8 +69,7 @@
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .layer,
-  .image {
+  .layer, .image {
     transition: none;
   }
   :global(.js) :global([data-reveal]:not([data-in])) .layer {

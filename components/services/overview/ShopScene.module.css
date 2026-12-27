@@ -79,8 +79,7 @@
   transform: scaleX(var(--done, 0));
   transform-origin: left;
 }
-.names button:hover,
-.names [data-now] {
+.names button:hover, .names [data-now] {
   color: var(--color-fg);
 }
 @media (max-width: 1180px) {
@@ -119,21 +118,17 @@
 
 /* read as a page: a picture for each of the five */
 @media (prefers-reduced-motion: reduce) {
-  .track,
-  .stage {
+  .track, .stage {
     height: auto;
   }
   .stage {
     position: relative;
     overflow: visible;
   }
-  .canvas,
-  .names {
+  .canvas, .names {
     display: none;
   }
-  .intro,
-  .steps,
-  .steps li {
+  .intro, .steps, .steps li {
     position: static;
     width: auto;
     opacity: 1;

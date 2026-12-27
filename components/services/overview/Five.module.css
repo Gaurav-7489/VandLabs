@@ -87,8 +87,7 @@
   }
 }
 @media (prefers-reduced-motion: reduce) {
-  .half h4 a,
-  .half h4 span {
+  .half h4 a, .half h4 span {
     transition: none;
   }
 }

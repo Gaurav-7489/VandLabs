@@ -21,14 +21,12 @@
 }
 
 /* While the pointer is over it, follow quickly; on leave the longer return above applies. */
-.root[data-active] .tilt,
-.root[data-active] .layer {
+.root[data-active] .tilt, .root[data-active] .layer {
   transition-duration: 180ms;
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .tilt,
-  .layer {
+  .tilt, .layer {
     transform: none;
     transition: none;
   }

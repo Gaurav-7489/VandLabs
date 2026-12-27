@@ -85,8 +85,7 @@
   content: "→";
   margin-left: 0.5rem;
 }
-.foot,
-.close {
+.foot, .close {
   animation: rise 0.6s 0.25s var(--ease-out) backwards;
   transition: opacity 0.25s;
 }
@@ -124,9 +123,7 @@
   }
 }
 @media (prefers-reduced-motion: reduce) {
-  .walk::backdrop,
-  .foot,
-  .close {
+  .walk::backdrop, .foot, .close {
     animation: none;
   }
 }

@@ -30,13 +30,10 @@
 .paper[data-kind="folder"] {
   border-radius: 1em;
 }
-.paper[data-kind="card"],
-.paper[data-kind="passport"] {
+.paper[data-kind="card"], .paper[data-kind="passport"] {
   border-radius: 1.2em;
 }
-:global(html.light) .paper {
-  box-shadow: 0 1.4em 2.8em -1em rgb(24 52 130 / calc(0.4 * var(--lift, 1) + 0.1)), 0 0 0 1px rgb(24 52 130 / 0.1);
-}
+
 .paper img {
   display: block;
   width: 100%;

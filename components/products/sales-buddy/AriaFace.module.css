@@ -19,8 +19,7 @@
   97% { transform: scaleY(0.1); }
 }
 @media (prefers-reduced-motion: reduce) {
-  .antenna,
-  .eyes {
+  .antenna, .eyes {
     animation: none;
   }
 }

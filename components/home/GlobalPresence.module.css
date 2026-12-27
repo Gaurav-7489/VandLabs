@@ -181,7 +181,4 @@
     margin-bottom: 0;
   }
 }
-:global(html.light) .strip canvas,
-:global(html.light) .street {
-  filter: saturate(1.25) contrast(1.04);
-}
+

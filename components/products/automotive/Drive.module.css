@@ -30,13 +30,11 @@
 .view[data-warm] .city { background-image: url("/images/products/automotive/place-city-night.webp"); }
 .view[data-warm] .pass { background-image: url("/images/products/automotive/place-road-night.webp"); }
 .view[data-warm] .dawn { background-image: url("/images/products/automotive/place-dawn-night.webp"); }
-:global(html.light) .view[data-warm] .workshop { background-image: url("/images/products/automotive/place-workshop-day.webp"); }
-:global(html.light) .view[data-warm] .city { background-image: url("/images/products/automotive/place-city-day.webp"); }
-:global(html.light) .view[data-warm] .pass { background-image: url("/images/products/automotive/place-road-day.webp"); }
-:global(html.light) .view[data-warm] .dawn { background-image: url("/images/products/automotive/place-dawn-day.webp"); }
-.street,
-.road,
-.car {
+
+
+
+
+.street, .road, .car {
   position: absolute;
   left: 0;
   top: 0;
@@ -65,11 +63,11 @@
   z-index: 5;
   visibility: hidden;
 }
-:global(html.light) .street { background-image: url("/images/products/automotive/street-day.webp"); }
-:global(html.light) .road { background-image: url("/images/products/automotive/road-day.webp"); }
+
+
 @media (max-width: 767px) {
   .street { background-image: url("/images/products/automotive/street-night-s.webp"); }
-  :global(html.light) .street { background-image: url("/images/products/automotive/street-day-s.webp"); }
+  
 }
 .view[data-ready] .car {
   visibility: visible;
@@ -133,9 +131,7 @@
   border-radius: 24px;
   box-shadow: 0 34px 70px -30px rgb(0 0 0 / 0.85), 0 0 0 1px rgb(255 255 255 / 0.07);
 }
-:global(html.light) .card {
-  box-shadow: 0 34px 60px -30px rgb(16 32 90 / 0.55), 0 0 0 1px rgb(12 18 48 / 0.07);
-}
+
 .card img {
   width: 100%;
   height: auto;
@@ -155,9 +151,7 @@
   height: calc(var(--legs) + 24px);
   border-inline: 7px solid #23272f;
 }
-:global(html.light) .legs {
-  border-color: #4d587c;
-}
+
 .board[data-riding] .legs {
   display: none;
 }
@@ -203,9 +197,7 @@
   font-weight: 600;
   letter-spacing: -0.05em;
 }
-:global(html.light) .stone {
-  background: linear-gradient(90deg, #dde3f0, #fff 42%, #ccd4e6);
-}
+
 
 /* ---------- the days */
 .ticks {
@@ -215,8 +207,7 @@
   display: flex;
   opacity: 0;
 }
-.ticks::before,
-.ticks::after {
+.ticks::before, .ticks::after {
   content: "";
   position: absolute;
   top: 0;
@@ -245,8 +236,7 @@
   cursor: pointer;
   transition: color var(--dur-hover);
 }
-.ticks button:hover,
-.ticks button[aria-current] {
+.ticks button:hover, .ticks button[aria-current] {
   color: var(--color-fg);
 }
 @media (max-width: 1239px) {
@@ -343,8 +333,7 @@
 
 /* ---------- read as a plain sequence */
 @media (prefers-reduced-motion: reduce) {
-  .track,
-  .stage {
+  .track, .stage {
     height: auto;
   }
   .stage {
@@ -356,11 +345,7 @@
     height: 100svh;
     min-height: 540px;
   }
-  .place,
-  .veil,
-  .ticks,
-  .legs,
-  .view[data-stones] ~ .stops .stone {
+  .place, .veil, .ticks, .legs, .view[data-stones] ~ .stops .stone {
     display: none;
   }
   .stops {
@@ -374,8 +359,7 @@
     gap: 1.75rem;
     align-items: center;
   }
-  .copy,
-  .board {
+  .copy, .board {
     position: static;
     width: auto;
     opacity: 1;

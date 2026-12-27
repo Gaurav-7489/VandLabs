@@ -178,8 +178,7 @@
   font-size: 1.0625rem;
   border-collapse: collapse;
 }
-.foot th,
-.foot td {
+.foot th, .foot td {
   padding: 0.5rem 2rem 0.5rem 0;
   border-bottom: 1px solid var(--color-line);
   text-align: left;

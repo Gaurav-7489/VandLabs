@@ -3,7 +3,7 @@
 The VandLabs website, in Next.js. It replaces the previous Framer site at www.vandlabs.com.
 
 It is set in one typeface (Archivo, with IBM Plex Mono for figures), in black and white with one signal red. Night is
-the default and day has a version of its own, not an inversion. Every page has one idea that is played out as it is
+the default and the only theme. Every page has one idea that is played out as it is
 scrolled, and every page can be read in full without WebGL and with reduced motion.
 
 ## Stack
@@ -131,9 +131,7 @@ How they stay light:
 
 ## Interaction and detail system
 
-- **Day / night** (`components/layout/ThemeToggle.tsx`): the toggle adds `html.light` inside a View Transition and
-  reveals it with a growing circle from the button. The choice is stored as `vl-theme`. Colors are tokens in
-  `app/globals.css`; scenes listen for the class and repaint.
+- **One theme, night.** The site has no light theme and no switch. Colors are tokens in `app/globals.css`.
 - **Particle field** (`components/layout/SectionScene.tsx`): one field behind every page that never restarts. A section
   asks it for a formation with `data-scene`, and sets its strength with `data-ambient` (0 where a scene has the screen).
 - **Scroll effects** (`components/layout/ScrollFx.tsx`): `data-words`, `data-zoom`, `data-grow`, `data-drift` and others

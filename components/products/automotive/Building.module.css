@@ -21,10 +21,7 @@
   background-color: #20264b;
   background-blend-mode: normal, multiply;
 }
-:global(html.light) .wall {
-  background-image: linear-gradient(rgb(233 240 255 / 0.66), rgb(233 240 255 / 0.2) 46%, transparent 82%), url("/images/products/automotive/brick.webp");
-  background-color: #a19fbb;
-}
+
 /* the edge of the roof */
 .wall::before {
   content: "";
@@ -34,10 +31,7 @@
   background: linear-gradient(#3a4270, #1b2040);
   box-shadow: 0 14px 26px -8px rgb(0 0 0 / 0.6);
 }
-:global(html.light) .wall::before {
-  background: linear-gradient(#fff, #c3cbe4);
-  box-shadow: 0 14px 24px -10px rgb(20 30 80 / 0.5);
-}
+
 .floors {
   position: relative;
   z-index: 1;
@@ -45,9 +39,7 @@
   grid-template-columns: repeat(2, minmax(0, 1fr));
   gap: 2.5rem 1.1rem;
 }
-.desk,
-.showroom,
-.follow {
+.desk, .showroom, .follow {
   grid-column: 1 / -1;
 }
 .room {
@@ -72,9 +64,7 @@
   background: linear-gradient(#4b5383, #242a50);
   box-shadow: 0 14px 16px -6px rgb(0 0 0 / 0.55);
 }
-:global(html.light) .frame::after {
-  background: linear-gradient(#f2f5ff, #a5a9c6);
-}
+
 .glass {
   position: relative;
   display: block;
@@ -122,9 +112,7 @@
 .room:hover .frame[data-lit]::before {
   opacity: 0.85;
 }
-:global(html.light) .room .frame::before {
-  background: #fff;
-}
+
 /* the light comes on like a tube: twice weak, then for good */
 :global(html.js) .room .glass > span {
   opacity: 0.08;
@@ -140,14 +128,11 @@
   62% { opacity: 0.72; }
   100% { opacity: 1; }
 }
-.name,
-.line {
+.name, .line {
   display: block;
   color: #e6eaf6;
 }
-:global(html.light) :is(.name, .line) {
-  color: #0c1230;
-}
+
 .name {
   margin-top: clamp(1.3rem, 2.1vw, 2rem);
   font-size: clamp(1.25rem, 1rem + 1.1vw, 2.125rem);
@@ -168,20 +153,14 @@
     linear-gradient(115deg, transparent 38%, rgb(157 189 255 / 0.13) 39% 47%, transparent 48% 52%, rgb(157 189 255 / 0.08) 53% 56%, transparent 57%),
     linear-gradient(#0b1024, #05070f);
 }
-:global(html.light) .off .glass {
-  background:
-    linear-gradient(115deg, transparent 38%, rgb(255 255 255 / 0.3) 39% 47%, transparent 48% 52%, rgb(255 255 255 / 0.18) 53% 56%, transparent 57%),
-    linear-gradient(#4a5788, #27305a);
-}
+
 /* drawn on the wall, not built */
 .chalk {
   display: block;
   aspect-ratio: 1.6;
   border: 2.5px dashed rgb(230 234 246 / 0.75);
 }
-:global(html.light) .chalk {
-  border-color: #fff;
-}
+
 
 /* ---------- street level, from the photograph */
 .street {
@@ -192,9 +171,7 @@
   margin-top: calc(var(--street) * -0.055);
   background: url("/images/products/automotive/street-night.webp") 0 0 / 100% 100%;
 }
-:global(html.light) .street {
-  background-image: url("/images/products/automotive/street-day.webp");
-}
+
 .door {
   position: absolute;
   left: 29.4%;
@@ -217,26 +194,20 @@
 .road {
   z-index: 1;
 }
-:global(html.light) .road {
-  background-image: url("/images/products/automotive/road-day.webp"), none;
-}
+
 @media (min-width: 900px) {
   .floors {
     grid-template-columns: repeat(12, minmax(0, 1fr));
     gap: clamp(3rem, 4.6vw, 5rem) clamp(1.5rem, 2.3vw, 2.5rem);
     align-items: end;
   }
-  .desk,
-  .showroom {
+  .desk, .showroom {
     grid-column: span 7;
   }
-  .cars,
-  .follow {
+  .cars, .follow {
     grid-column: span 5;
   }
-  .customers,
-  .money,
-  .reports {
+  .customers, .money, .reports {
     grid-column: span 4;
   }
   .off {

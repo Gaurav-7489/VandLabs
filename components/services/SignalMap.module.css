@@ -9,8 +9,7 @@
     #05070b;
   color: #fff;
 }
-.field,
-.svg {
+.field, .svg {
   position: absolute;
   inset: 0;
   width: 100%;
@@ -254,18 +253,13 @@
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .live .radar,
-  .live .beacon,
-  .live .drop,
-  .live .node {
+  .live .radar, .live .beacon, .live .drop, .live .node {
     animation: none;
   }
 }
 
 /* labels sit over the arcs: a dark halo keeps them legible where a line crosses */
-.topLabel,
-.topSub,
-.nodeLabel {
+.topLabel, .topSub, .nodeLabel {
   paint-order: stroke;
   stroke: #05070b;
   stroke-width: 3px;

@@ -33,9 +33,7 @@
   transform: rotateX(calc((1 - var(--open)) * 14deg));
   color: #0b1024;
 }
-.asked,
-.answer,
-.outside {
+.asked, .answer, .outside {
   height: clamp(9.5rem, 15.5vw, 16rem);
   padding: clamp(1.25rem, 2.2vw, 2.4rem);
   background: #f5f6fb;
@@ -52,8 +50,7 @@
   transform-style: preserve-3d;
   transform: rotateX(calc((1 - var(--open)) * 179.4deg));
 }
-.answer,
-.outside {
+.answer, .outside {
   backface-visibility: hidden;
 }
 .answer {
@@ -86,13 +83,8 @@
   letter-spacing: -0.045em;
   transform: rotateX(180deg);
 }
-:global(html.light) .asked,
-:global(html.light) .answer {
-  background: #fff;
-}
-:global(html.light) .sheet {
-  filter: drop-shadow(0 30px 40px rgb(20 45 130 / 0.16));
-}
+
+
 @media (max-width: 767px) {
   .list {
     grid-template-columns: 1fr;

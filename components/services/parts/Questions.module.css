@@ -41,8 +41,7 @@
   color: var(--color-accent);
   transition: rotate 0.6s var(--ease-out);
 }
-.item summary i::before,
-.item summary i::after {
+.item summary i::before, .item summary i::after {
   content: "";
   position: absolute;
   inset: calc(50% - 1.5px) 0.08em;

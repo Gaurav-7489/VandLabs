@@ -14,13 +14,7 @@
   background-blend-mode: normal, multiply, normal;
   mask-image: linear-gradient(transparent, #000 24%, #000 84%, transparent);
 }
-:global(html.light) .board::before {
-  background:
-    radial-gradient(75% 55% at 66% 24%, rgb(255 255 255 / 0.9), transparent 80%),
-    url("/images/products/organizational/linen.webp") 0 0 / 256px 256px,
-    #9fbcff;
-  background-blend-mode: normal, multiply, normal;
-}
+
 .head {
   position: relative;
   display: grid;
@@ -55,10 +49,7 @@
   opacity: 0.5;
   translate: 5px 9px;
 }
-:global(html.light) .string .shade {
-  stroke: #2f4f9e;
-  opacity: 0.3;
-}
+
 .prints {
   position: relative;
 }
@@ -77,12 +68,8 @@
   transition: transform 0.7s var(--ease-out), box-shadow 0.7s var(--ease-out);
   cursor: pointer;
 }
-:global(html.light) .print {
-  background: #fff;
-  box-shadow: 0 2px 5px rgb(40 70 160 / 0.22), 0 34px 60px -24px rgb(36 64 150 / 0.6);
-}
-.print:hover,
-.print:focus-visible {
+
+.print:hover, .print:focus-visible {
   transform: rotate(calc(var(--r) * 0.2)) translateY(4px) scale(1.025);
 }
 .picture {
@@ -119,9 +106,7 @@
   box-shadow: 5px 8px 6px -1px rgb(0 0 0 / 0.5);
   translate: -50% 0;
 }
-:global(html.light) .pin {
-  box-shadow: 5px 8px 6px -1px rgb(30 50 120 / 0.42);
-}
+
 /* a print is pinned up when the string gets to it, and swings a little on its pin */
 :global(html.js) .prints li:not([data-on]) :is(.print, .pin) {
   opacity: 0;

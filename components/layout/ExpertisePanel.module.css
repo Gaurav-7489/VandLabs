@@ -44,8 +44,7 @@
   opacity: 0;
   transition: opacity 160ms var(--ease-out);
 }
-.item:hover::before,
-.item:focus-visible::before {
+.item:hover::before, .item:focus-visible::before {
   opacity: 1;
 }
 
@@ -55,8 +54,7 @@
     opacity 200ms var(--ease-out),
     transform 200ms var(--ease-out);
 }
-.item:hover .arrow,
-.item:focus-visible .arrow {
+.item:hover .arrow, .item:focus-visible .arrow {
   opacity: 1;
   transform: translate3d(2px, 0, 0);
 }
@@ -65,8 +63,7 @@
   .reveal {
     animation: none;
   }
-  .item:hover .arrow,
-  .item:focus-visible .arrow {
+  .item:hover .arrow, .item:focus-visible .arrow {
     transform: none;
   }
 }

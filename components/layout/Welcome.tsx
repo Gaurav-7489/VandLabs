@@ -2,15 +2,14 @@
 
 import { Fragment, useEffect, useRef, useState } from "react";
 import { usePathname } from "next/navigation";
-import { changeTheme } from "@/components/layout/ThemeToggle";
-import { detectWebGL, useIsLight } from "@/lib/hooks";
+import { detectWebGL } from "@/lib/hooks";
 import { WELCOME_ASSETS, WELCOME_TIMEOUT } from "@/lib/welcome";
 
 /**
  * The welcome, once per visit. The name fills the screen as eight dark windows, and each window opens
  * onto a real part of the site the moment that part has arrived: the work, the streets of Newark, the
  * Earth, a day in one street. There is no counter; the word is the progress. Once every window is open
- * the visitor chooses night or day. It never traps anyone: Escape or a scroll
+ * the visitor enters. It never traps anyone: Escape or a scroll
  * enters, and it enters by itself if left alone. Styles: .vl-welcome in globals.css.
  */
 const LETTERS: { letter: string; line: string; image: string; needs: string[] }[] = [
@@ -74,7 +73,6 @@ export function Welcome() {
   const pathname = usePathname();
   const overlay = useRef<HTMLDivElement>(null);
   const enter = useRef<() => void>(() => {});
-  const light = useIsLight();
   // which windows are open, in the order they opened; null while the welcome is not showing
   const [open, setOpen] = useState<number[] | null>(null);
   const [ready, setReady] = useState(false);
@@ -174,8 +172,6 @@ export function Welcome() {
     };
   }, [pathname]);
 
-  const theme = (day: boolean) => (e: React.MouseEvent) => changeTheme(day, { x: e.clientX || window.innerWidth / 2, y: e.clientY || window.innerHeight / 2 });
-
   const last = open?.length ? LETTERS[open[open.length - 1]].line : "Opening the studio";
 
   return (
@@ -196,10 +192,6 @@ export function Welcome() {
       <div className="vl-welcome-foot">
         <p key={ready ? READY : last} className="vl-welcome-line" aria-live="polite">{ready ? READY : last}</p>
         <div className="vl-welcome-choices">
-          <div className="vl-welcome-theme" role="group" aria-label="Theme">
-            <button type="button" aria-pressed={!light} onClick={theme(false)}>Night</button>
-            <button type="button" aria-pressed={light} onClick={theme(true)}>Day</button>
-          </div>
           <button type="button" className="btn btn-primary vl-welcome-enter" onClick={() => enter.current()}>Enter</button>
         </div>
       </div>

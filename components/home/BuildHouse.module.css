@@ -11,8 +11,7 @@
   overflow: hidden;
   overflow: clip;
 }
-.canvas,
-.plain {
+.canvas, .plain {
   position: absolute;
   inset: 0;
   width: 100%;

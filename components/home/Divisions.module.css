@@ -24,11 +24,7 @@
   -webkit-mask-composite: source-in;
   mask-composite: intersect;
 }
-.light {
-  position: absolute !important;
-  inset: 0;
-  transition: scale 1s var(--ease-out), filter 0.7s var(--ease-out);
-}
+
 
 .copy {
   position: relative;
@@ -37,8 +33,7 @@
 }
 
 /* the tree waits in the dark, and lights up from where the plane lands */
-.waits,
-.lit {
+.waits, .lit {
   position: absolute;
   inset: 0;
 }
@@ -54,9 +49,7 @@
 .stage[data-landed="false"] .lit {
   visibility: hidden;
 }
-:global(html.light) .waits {
-  filter: grayscale(1) opacity(0.42);
-}
+
 
 /* the way over, and what flies it */
 .air {
@@ -89,9 +82,7 @@
   stroke-dasharray: 0.05 1.2;
   opacity: 0;
 }
-:global(html.light) .signal {
-  stroke: var(--color-sapphire);
-}
+
 .stage[data-landed="true"] .signal {
   animation: cross 5.2s 1.2s var(--ease-in-out) infinite both;
 }
@@ -125,7 +116,7 @@
 }
 
 /* by night the renders' black floor is the page itself */
-:global(html:not(.light)) .picture {
+.picture {
   mix-blend-mode: screen;
 }
 /* by day there are other pictures, made for it: the same plane and tree in white rooms, standing on
@@ -133,34 +124,16 @@
 .day {
   display: none;
 }
-:global(html.light) .night {
-  display: none;
-}
-:global(html.light) .day {
-  display: inline;
-}
-:global(html.light) .picture {
-  -webkit-mask-image: linear-gradient(to right, transparent, #000 10%, #000 90%, transparent), linear-gradient(#000 86%, transparent);
-  mask-image: linear-gradient(to right, transparent, #000 10%, #000 90%, transparent), linear-gradient(#000 86%, transparent);
-  -webkit-mask-composite: source-in;
-  mask-composite: intersect;
-}
+
+
+
 
 /* pointing at one side leans the light toward it; both stay readable */
 @media (hover: hover) and (pointer: fine) and (min-width: 768px) {
-  .side:hover .light {
-    scale: 1.035;
-    filter: brightness(1.14);
-  }
-  .stage:has(.side:hover) .side:not(:hover) .light {
-    filter: brightness(0.5) saturate(0.7);
-  }
-  :global(html.light) .side:hover .light {
-    filter: none;
-  }
-  :global(html.light) .stage:has(.side:hover) .side:not(:hover) .light {
-    filter: opacity(0.55) saturate(0.6);
-  }
+  
+  
+  
+  
 }
 @media (prefers-reduced-motion: reduce) {
   .signal {
@@ -168,6 +141,4 @@
   }
 }
 
-:global(html.light) .day img {
-  filter: saturate(1.2) contrast(1.04);
-}
+

@@ -9,11 +9,7 @@
   overflow: hidden;
   overflow: clip;
 }
-:global(html.light) .town {
-  --road: #2b3f8f;
-  --house: #bccbf4;
-  --water: #9dbaff;
-}
+
 .town canvas {
   position: absolute;
   inset: 0;

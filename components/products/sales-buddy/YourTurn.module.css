@@ -59,8 +59,7 @@
 .said[data-old] {
   opacity: 0.55;
 }
-.said > span,
-.hears {
+.said > span, .hears {
   color: var(--color-mute);
   font-size: 1rem;
 }
@@ -103,9 +102,7 @@
   background: var(--color-ink-2);
   animation: say 0.6s 1.2s backwards;
 }
-:global(html.light) .end {
-  background: #fff;
-}
+
 .end b {
   font-size: 1.25rem;
   font-weight: 560;
@@ -133,9 +130,7 @@
   cursor: pointer;
   transition: border-color 0.25s, opacity 0.25s;
 }
-:global(html.light) .ideas button {
-  background: #fff;
-}
+
 .ideas button:hover {
   border-color: var(--color-fg);
 }
@@ -171,9 +166,7 @@
   background: var(--color-ink-2);
   box-shadow: var(--shadow-lift);
 }
-:global(html.light) .learned {
-  background: #fff;
-}
+
 .learned h3 {
   margin-top: 1.1rem;
   color: var(--color-mute);
@@ -250,11 +243,7 @@
   .log {
     border-top: 1px solid var(--color-line-2);
   }
-  .said p,
-  .said p span,
-  .end,
-  .hears,
-  .learned li {
+  .said p, .said p span, .end, .hears, .learned li {
     animation: none !important;
   }
 }

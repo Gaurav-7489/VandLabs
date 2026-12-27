@@ -6,8 +6,7 @@
 }
 
 /* once the shader is running, the paper bands inside drop their flat fill so the folds show */
-.region.ready,
-.ready [data-theme="paper"] {
+.region.ready, .ready [data-theme="paper"] {
   background-color: transparent;
 }
 
@@ -28,7 +27,7 @@
   opacity: 1;
 }
 /* at night the folds are only just there */
-:global(html:not(.light)) .ready .layer {
+.ready .layer {
   opacity: 0.45;
 }
 

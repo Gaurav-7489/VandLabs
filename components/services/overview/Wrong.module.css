@@ -76,8 +76,7 @@
   opacity: 0.6;
   transition: color 0.5s, opacity 0.5s;
 }
-.answer li a:hover,
-.answer [data-on] a {
+.answer li a:hover, .answer [data-on] a {
   color: var(--color-fg);
   opacity: 1;
 }

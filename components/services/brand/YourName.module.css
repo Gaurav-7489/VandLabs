@@ -15,8 +15,7 @@
   grid-column: 3;
   grid-row: 2;
 }
-.table canvas,
-.flat {
+.table canvas, .flat {
   display: block;
   width: 100%;
   height: clamp(26rem, 88svh, 54rem);
@@ -31,9 +30,7 @@
 .flat {
   background: 60% center / cover no-repeat url("/images/services/brand/done-night-wide.webp");
 }
-:global(html.light) .flat {
-  background-image: url("/images/services/brand/done-day-wide.webp");
-}
+
 .form {
   grid-column: 2;
   grid-row: 2;
@@ -45,8 +42,7 @@
   flex-wrap: wrap;
   gap: 0.6rem;
 }
-.form legend,
-.name span {
+.form legend, .name span {
   margin-bottom: 0.65rem;
   font-size: 1.0625rem;
   letter-spacing: -0.02em;
@@ -131,8 +127,7 @@
   font-size: 1.1875rem;
   line-height: 1.3;
 }
-.marks :checked + span,
-.types :checked + span {
+.marks :checked + span, .types :checked + span {
   background: var(--color-fg);
   color: var(--color-ink);
 }
@@ -150,8 +145,7 @@
   .yours {
     display: block;
   }
-  .table canvas,
-  .flat {
+  .table canvas, .flat {
     height: min(108vw, 50svh);
   }
   .form {

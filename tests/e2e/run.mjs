@@ -315,6 +315,8 @@ async function checkServices(browser, url) {
   page.on("pageerror", (e) => errors.push(e.message));
   const open = async (slug) => {
     await page.goto(`${url}/services/${slug}`, { waitUntil: "load" });
+    // a visitor's change made before the page has loaded its scripts is lost; wait as a visitor would
+    await page.waitForLoadState("networkidle");
     await jump(page, "#try", 0.3);
     return page.locator("#try");
   };

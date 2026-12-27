@@ -52,8 +52,7 @@
   transform-style: preserve-3d;
   font-size: calc(var(--w) / 30);
 }
-.back,
-.front {
+.back, .front {
   position: absolute;
   background: var(--color-accent);
 }
@@ -131,9 +130,7 @@
   background: rgb(0 0 0 / 0.55);
   filter: blur(1.4em);
 }
-:global(html.light) .folder::after {
-  background: rgb(24 52 130 / 0.4);
-}
+
 @media (max-aspect-ratio: 1/1) {
   .stage {
     grid-template-columns: 1fr;
@@ -160,8 +157,7 @@
 }
 /* read as a page */
 @media (prefers-reduced-motion: reduce) {
-  .track,
-  .stage {
+  .track, .stage {
     height: auto;
   }
   .stage {

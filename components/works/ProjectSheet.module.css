@@ -103,9 +103,7 @@
   }
 }
 @media (prefers-reduced-motion: reduce) {
-  .sheet[open],
-  .sheet::backdrop,
-  .in {
+  .sheet[open], .sheet::backdrop, .in {
     animation: none;
   }
 }

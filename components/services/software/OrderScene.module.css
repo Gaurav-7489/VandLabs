@@ -15,8 +15,7 @@
   position: absolute;
   inset: 0;
 }
-.stage:not([data-ready]) .things,
-.stage:not([data-ready]) .tool {
+.stage:not([data-ready]) .things, .stage:not([data-ready]) .tool {
   visibility: hidden;
 }
 .thread {
@@ -45,11 +44,8 @@
   box-shadow: 0 30px 60px -24px rgb(0 0 0 / 0.75), 0 1px 3px rgb(0 0 0 / 0.3);
   will-change: transform;
 }
-:global(html.light) .thing {
-  box-shadow: 0 30px 60px -24px rgb(24 52 130 / 0.42), 0 1px 3px rgb(24 52 130 / 0.18);
-}
-.thing::after,
-.chat p::after {
+
+.thing::after, .chat p::after {
   content: "";
   position: absolute;
   inset: -1px;
@@ -110,8 +106,7 @@
   line-height: 46px;
   border-top: 1px solid #cfd5dc;
 }
-.sheet i,
-.sheet > div span:not(b span) {
+.sheet i, .sheet > div span:not(b span) {
   padding-inline: 12px;
   border-right: 1px solid #cfd5dc;
   font-style: normal;
@@ -170,9 +165,7 @@
   box-shadow: none;
   font-size: 21px;
 }
-:global(html.light) .chat {
-  box-shadow: none;
-}
+
 .chat p {
   position: relative;
   justify-self: start;
@@ -187,9 +180,7 @@
   background: #2b5fdc;
   color: #fff;
 }
-:global(html.light) .chat p {
-  box-shadow: 0 20px 40px -18px rgb(24 52 130 / 0.45);
-}
+
 
 .note {
   display: grid;
@@ -265,9 +256,7 @@
   filter: drop-shadow(0 30px 40px rgb(0 0 0 / 0.4));
   will-change: transform;
 }
-:global(html.light) .record {
-  filter: drop-shadow(0 30px 40px rgb(24 52 130 / 0.32));
-}
+
 .tool {
   position: absolute;
   left: 0;
@@ -345,8 +334,7 @@
 
 /* read as a page */
 @media (prefers-reduced-motion: reduce) {
-  .track,
-  .stage {
+  .track, .stage {
     height: auto;
   }
   .stage {
@@ -354,15 +342,10 @@
     padding: 5rem max(4.5vw, calc((100vw - 1600px) / 2 + 5rem)) 3rem;
     overflow: visible;
   }
-  .stage:not([data-ready]) .things,
-  .stage:not([data-ready]) .tool {
+  .stage:not([data-ready]) .things, .stage:not([data-ready]) .tool {
     visibility: visible;
   }
-  .intro,
-  .things,
-  .says,
-  .says > *,
-  .tool {
+  .intro, .things, .says, .says > *, .tool {
     position: static;
     opacity: 1;
   }
@@ -387,13 +370,7 @@
     position: relative;
     max-width: 100%;
   }
-  .thing::after,
-  .chat p::after,
-  .thread,
-  .chip,
-  .record,
-  .says > :nth-child(2),
-  .times i:not(:last-child) {
+  .thing::after, .chat p::after, .thread, .chip, .record, .says > :nth-child(2), .times i:not(:last-child) {
     display: none;
   }
   .says {
@@ -402,8 +379,7 @@
     gap: 3rem;
     padding-bottom: 3rem;
   }
-  .says > *,
-  .says > :last-child {
+  .says > *, .says > :last-child {
     width: auto;
     max-width: 40rem;
   }

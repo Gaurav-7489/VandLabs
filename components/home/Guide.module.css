@@ -93,9 +93,7 @@
   transition-duration: 0.24s;
 }
 @media (prefers-reduced-motion: reduce) {
-  .guide,
-  .guide *,
-  .veil {
+  .guide, .guide *, .veil {
     transition: none;
   }
 }

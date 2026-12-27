@@ -35,11 +35,8 @@
 .paper:is([data-kind="card"], [data-kind="passport"], [data-kind="folder"], [data-kind="envelope"]) {
   border-radius: 1.1em;
 }
-:global(html.light) .paper {
-  box-shadow: 0 1.4em 2.6em -1em rgb(24 52 130 / 0.42), 0 0 0 1px rgb(24 52 130 / 0.1);
-}
-.paper img,
-.card img {
+
+.paper img, .card img {
   display: block;
   width: 100%;
   height: auto;
@@ -92,8 +89,7 @@
   overflow: hidden;
   opacity: 0;
 }
-.bare,
-.bareTall {
+.bare, .bareTall {
   object-fit: cover;
   object-position: 0 100%;
 }
@@ -164,8 +160,7 @@
 }
 /* read as a page */
 @media (prefers-reduced-motion: reduce) {
-  .track,
-  .stage {
+  .track, .stage {
     height: auto;
   }
   .stage {
@@ -178,13 +173,10 @@
     order: -1;
     padding-bottom: 2rem;
   }
-  .air,
-  .case,
-  .site {
+  .air, .case, .site {
     display: none;
   }
-  .intro,
-  .steps {
+  .intro, .steps {
     position: static;
   }
   .names {

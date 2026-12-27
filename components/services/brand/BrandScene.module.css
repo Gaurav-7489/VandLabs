@@ -33,9 +33,7 @@
 .stage[data-flat] .flat {
   display: block;
 }
-:global(html.light) .flat {
-  background-image: url("/images/services/brand/done-day-wide.webp");
-}
+
 .intro {
   position: absolute;
   inset: 0;
@@ -96,32 +94,26 @@
     background-image: url("/images/services/brand/done-night-tall.webp");
     background-position: center top;
   }
-  :global(html.light) .flat {
-    background-image: url("/images/services/brand/done-day-tall.webp");
-  }
+  
 }
 
 /* read as a page */
 @media (prefers-reduced-motion: reduce) {
-  .track,
-  .stage {
+  .track, .stage {
     height: auto;
   }
   .stage {
     position: relative;
     overflow: visible;
   }
-  .canvas,
-  .flat {
+  .canvas, .flat {
     height: 100svh;
     transition: none;
   }
   .flat {
     inset: 0 0 auto;
   }
-  .intro,
-  .steps,
-  .steps li {
+  .intro, .steps, .steps li {
     position: relative;
     left: auto;
     right: auto;

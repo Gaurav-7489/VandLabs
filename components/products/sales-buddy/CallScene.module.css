@@ -86,10 +86,7 @@
 .cards > [data-on] {
   opacity: 1;
 }
-.cards img,
-.pair img,
-.proof img,
-.last img {
+.cards img, .pair img, .proof img, .last img {
   width: 100%;
   height: auto;
   border-radius: 7.2%/6.6%;
@@ -165,9 +162,7 @@
   color: #17233f;
   rotate: -1.6deg;
 }
-:global(html.light) .paper > div {
-  box-shadow: 0 2px 6px rgb(40 70 160 / 0.2), 0 40px 70px -30px rgb(36 64 150 / 0.6);
-}
+
 .paper b {
   width: 100%;
   margin-bottom: 0.5rem;
@@ -191,29 +186,24 @@
     background-size: 0 100%;
   }
 }
-.last,
-.proof {
+.last, .proof {
   display: none;
 }
 
-.after,
-.hard {
+.after, .hard {
   position: relative;
   z-index: 2;
 }
-.after,
-.say {
+.after, .say {
   display: grid;
   gap: 1.5rem;
   max-width: min(66vw, 70rem);
   padding: 8svh 0 16svh var(--side);
 }
-.after h2,
-.say h2 {
+.after h2, .say h2 {
   max-width: 12ch;
 }
-.after > p,
-.say > p {
+.after > p, .say > p {
   max-width: 44ch;
 }
 .say {
@@ -305,8 +295,7 @@
     width: min(86vw, 25rem);
     margin: 0 auto 26svh;
   }
-  .after,
-  .say {
+  .after, .say {
     max-width: none;
     padding: 0 1.25rem 22svh;
   }
@@ -332,8 +321,7 @@
 }
 /* read as a plain sequence */
 @media (prefers-reduced-motion: reduce) {
-  .layer,
-  .front {
+  .layer, .front {
     position: relative;
     height: auto;
   }
@@ -345,18 +333,13 @@
     width: min(60vw, 18rem);
     margin-inline: auto;
   }
-  .voice,
-  .foot,
-  .roof,
-  .calling,
-  .cards {
+  .voice, .foot, .roof, .calling, .cards {
     display: none;
   }
   .hero {
     min-height: 0;
   }
-  .talk,
-  .beat > ol {
+  .talk, .beat > ol {
     gap: 3rem;
   }
   .talk {
@@ -365,8 +348,7 @@
   .line p span {
     opacity: 1;
   }
-  .last,
-  .proof {
+  .last, .proof {
     display: block;
     width: min(86vw, 25rem);
     margin: 0 var(--side) 4rem;

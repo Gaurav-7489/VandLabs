@@ -47,8 +47,7 @@
   display: grid;
   --pull: 0;
 }
-.mail,
-.end {
+.mail, .end {
   grid-area: 1 / 1;
 }
 .mail {
@@ -65,11 +64,8 @@
   touch-action: pan-y;
   user-select: none;
 }
-:global(html.light) .mail {
-  background: #fff;
-  box-shadow: 0 30px 60px -34px rgb(24 52 130 / 0.4), 0 0 0 1px rgb(24 52 130 / 0.09);
-}
-:global(html:not(.light)) .mail {
+
+.mail {
   box-shadow: 0 0 0 1px rgb(255 255 255 / 0.08), 0 30px 60px -30px #000;
 }
 .mail[data-place="0"] {
@@ -82,15 +78,12 @@
 .mail > * {
   transition: opacity 0.5s;
 }
-.mail[data-place="right"],
-.mail[data-place="left"],
-.mail[data-place="away"] {
+.mail[data-place="right"], .mail[data-place="left"], .mail[data-place="away"] {
   z-index: 6;
   opacity: 0;
   pointer-events: none;
 }
-.mail[data-place="right"] > *,
-.mail[data-place="left"] > * {
+.mail[data-place="right"] > *, .mail[data-place="left"] > * {
   opacity: 1;
 }
 .mail[data-place="right"] {
@@ -192,10 +185,7 @@
   color: inherit;
 }
 @media (prefers-reduced-motion: reduce) {
-  .mail,
-  .mail > *,
-  .end,
-  .trail li::after {
+  .mail, .mail > *, .end, .trail li::after {
     transition: none;
   }
 }

@@ -8,22 +8,12 @@
 .sky {
   color: #fff;
 }
-:global(html.light) .screen {
-  background: #dfebff;
-}
-:global(html.light) .sky {
-  color: #0c1230;
-}
-:global(html.light) .shade {
-  background: radial-gradient(120% 95% at 0% 100%, rgb(232 240 255 / 0.94), rgb(232 240 255 / 0.8) 30%, rgb(232 240 255 / 0.3) 58%, transparent 82%);
-}
-:global(html.light) .vignette {
-  display: none;
-}
+
+
+
+
 /* no WebGL: the still map, in paper colours */
-:global(html.light .map-poster) {
-  filter: invert(1) hue-rotate(180deg);
-}
+
 
 /* the pinned screen plus what it takes to scroll through it. Long enough
    for each scene to be watched, not just passed */
