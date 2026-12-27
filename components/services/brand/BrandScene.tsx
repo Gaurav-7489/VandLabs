@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useRef, type ReactNode } from "react";
+import { useTurn } from "@/lib/hooks";
 import { fade, heights, lineEnd, mix, playScene, span } from "@/lib/scene";
 import { PIP } from "./prints";
 import { makeRoom, type Frame, type Room, type Show } from "./room";
@@ -35,6 +36,7 @@ export function BrandScene({ children }: { children: ReactNode }) {
   const track = useRef<HTMLElement>(null);
   const stage = useRef<HTMLDivElement>(null);
   const canvas = useRef<HTMLCanvasElement>(null);
+  const [turn, again] = useTurn();
 
   useEffect(() => {
     const el = track.current, view = stage.current, cv = canvas.current;
@@ -82,7 +84,7 @@ export function BrandScene({ children }: { children: ReactNode }) {
       paint(u);
     };
 
-    makeRoom(cv, view.clientWidth > view.clientHeight ? "wide" : "tall", PIP, !still).then((r) => {
+    makeRoom(cv, view.clientWidth > view.clientHeight ? "wide" : "tall", PIP, !still, again).then((r) => {
       if (off) return r?.free();
       if (!r) { view.dataset.flat = "1"; return; } // no WebGL: a finished picture stands in
       room = r;
@@ -99,13 +101,13 @@ export function BrandScene({ children }: { children: ReactNode }) {
       stop = () => ro.disconnect();
     } else stop = playScene({ track: el, view, measure, draw, top: 0.2 });
     return () => { off = true; stop(); room?.free(); };
-  }, []);
+  }, [turn, again]);
 
   return (
     <section ref={track} data-hero data-calm data-pin="" aria-labelledby="page-title" className={styles.track} style={{ ["--screens" as string]: SCREENS }}>
       <div ref={stage} className={styles.stage}>
         <div className={styles.flat} aria-hidden />
-        <canvas ref={canvas} className={styles.canvas} role="img" aria-label="A shop sign, a poster, a bag, a box, a phone, a letter, two cards and a cup on a table. At first each looks different. At the end all of them share one mark, one color and one typeface." />
+        <canvas key={turn} ref={canvas} className={styles.canvas} role="img" aria-label="A shop sign, a poster, a bag, a box, a phone, a letter, two cards and a cup on a table. At first each looks different. At the end all of them share one mark, one color and one typeface." />
         <div data-intro className={styles.intro}>{children}</div>
         <ol className={styles.steps} aria-label="From eight looks to one">
           {STEPS.map((s) => (

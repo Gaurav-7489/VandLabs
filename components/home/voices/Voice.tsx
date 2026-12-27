@@ -2,7 +2,7 @@
 
 import { useEffect, useRef, type ReactNode } from "react";
 import { follow } from "@/lib/follow";
-import { detectWebGL } from "@/lib/hooks";
+import { detectWebGL, useTurn } from "@/lib/hooks";
 import { clamp, ease, mix } from "@/lib/scene";
 import type { Written } from "./written";
 import styles from "./Voices.module.css";
@@ -19,6 +19,7 @@ const LOOKS = {
 export function Voice({ quote, thing, children }: { quote: string; thing: keyof typeof LOOKS; children: ReactNode }) {
   const root = useRef<HTMLElement>(null);
   const canvas = useRef<HTMLCanvasElement>(null);
+  const [turn, again] = useTurn();
   const words = quote.split(" ");
 
   useEffect(() => {
@@ -80,7 +81,7 @@ export function Voice({ quote, thing, children }: { quote: string; thing: keyof 
       const own = document.fonts.load(`600 40px ${getComputedStyle(cv).fontFamily.split(",")[0]}`).catch(() => {});
       const [{ makeWritten }] = await Promise.all([import("./written"), own]);
       if (off) return;
-      scene = makeWritten(cv, thing, list);
+      scene = makeWritten(cv, thing, list, again);
       if (!scene) return alone();
       measure();
       cv.parentElement!.dataset.state = "drawn";
@@ -101,12 +102,12 @@ export function Voice({ quote, thing, children }: { quote: string; thing: keyof 
       window.removeEventListener("pointermove", point);
       scene?.free();
     };
-  }, [quote, thing]);
+  }, [quote, thing, turn, again]);
 
   return (
     <figure ref={root} data-voice={thing} className={styles.voice}>
       <div className={styles.thing} data-state="waiting">
-        <canvas ref={canvas} role="img" aria-label={LOOKS[thing]} />
+        <canvas key={turn} ref={canvas} role="img" aria-label={LOOKS[thing]} />
       </div>
       <div className={`container-x ${styles.room}`}>
         <div className={styles.said}>

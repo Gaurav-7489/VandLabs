@@ -1,4 +1,5 @@
 import * as THREE from "three";
+import { holdContext } from "@/lib/contexts";
 
 export { THREE };
 type V = [number, number, number];
@@ -266,9 +267,10 @@ export type Spot = { p: THREE.Vector3; far: number };
 export type Words = { leaves: [x: number, y: number][]; records: [kind: number, x: number, y: number][] };
 
 /** The tree, its roots, and what they reach. Null without WebGL. */
-export function makeTree(canvas: HTMLCanvasElement, words: Words) {
+export function makeTree(canvas: HTMLCanvasElement, words: Words, again?: () => void) {
   let gl: THREE.WebGLRenderer;
   try { gl = new THREE.WebGLRenderer({ canvas, alpha: true, antialias: true, powerPreference: "high-performance" }); } catch { return null; }
+  const letGo = holdContext(canvas, again);
   const scene = new THREE.Scene(), camera = new THREE.PerspectiveCamera(28, 1, 1, 200), tree = new THREE.Group();
   scene.add(tree);
 
@@ -403,7 +405,7 @@ export function makeTree(canvas: HTMLCanvasElement, words: Words) {
       scene.traverse((o) => { if (o instanceof THREE.Mesh) { o.geometry.dispose(); (o.material as THREE.Material).dispose(); } });
       art.dispose();
       gl.dispose();
-      window.setTimeout(() => { if (!canvas.isConnected) gl.forceContextLoss(); }, 1000);
+      letGo();
     },
   };
 }

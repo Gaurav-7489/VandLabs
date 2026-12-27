@@ -2,7 +2,7 @@
 
 import { useEffect, useRef } from "react";
 import type { Paper } from "@/components/paper/paper";
-import { detectWebGL } from "@/lib/hooks";
+import { detectWebGL, useTurn } from "@/lib/hooks";
 import { clamp, mix } from "@/lib/scene";
 import styles from "./Lost.module.css";
 
@@ -13,6 +13,7 @@ export function LostPlane() {
   const root = useRef<HTMLDivElement>(null);
   const line = useRef<SVGPathElement>(null);
   const canvas = useRef<HTMLCanvasElement>(null);
+  const [turn, again] = useTurn();
 
   useEffect(() => {
     const box = root.current!, room = box.parentElement!, cv = canvas.current!;
@@ -68,7 +69,7 @@ export function LostPlane() {
     room.addEventListener("focusin", focus);
     if (detectWebGL()) import("@/components/paper/paper").then((k) => {
       if (off) return;
-      const p = k.makePaper(cv);
+      const p = k.makePaper(cv, again);
       if (!p) return;
       kit = k;
       paper = p;
@@ -87,12 +88,12 @@ export function LostPlane() {
       room.removeEventListener("focusin", focus);
       paper?.free();
     };
-  }, []);
+  }, [turn, again]);
 
   return (
     <div ref={root} className={styles.air} aria-hidden>
       <svg><path ref={line} /></svg>
-      <canvas ref={canvas} />
+      <canvas key={turn} ref={canvas} />
     </div>
   );
 }

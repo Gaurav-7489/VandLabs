@@ -1,4 +1,5 @@
 import * as THREE from "three";
+import { holdContext } from "@/lib/contexts";
 import { check, house, type Shape } from "./shapes";
 
 /** Front, left, top, right, inside, glass, door. The last two change when the light goes on. */
@@ -92,9 +93,10 @@ function typeset(words: string[], family: string, most: number) {
 export type Look = { read: number; built: number; lit: number; turn: number; lean: number };
 
 /** A thing whose walls carry a sentence. `read`: how many of its words. Null without WebGL. */
-export function makeWritten(canvas: HTMLCanvasElement, thing: "house" | "check", words: string[]) {
+export function makeWritten(canvas: HTMLCanvasElement, thing: "house" | "check", words: string[], again?: () => void) {
   let gl: THREE.WebGLRenderer;
   try { gl = new THREE.WebGLRenderer({ canvas, alpha: true, antialias: true, powerPreference: "high-performance" }); } catch { return null; }
+  const letGo = holdContext(canvas, again);
   const shape: Shape = thing === "house" ? house() : check();
   const scene = new THREE.Scene(), camera = new THREE.PerspectiveCamera(FOV, 1, 30, 420);
   const set = typeset(words, getComputedStyle(canvas).fontFamily, Math.min(4096, gl.capabilities.maxTextureSize));
@@ -146,7 +148,7 @@ export function makeWritten(canvas: HTMLCanvasElement, thing: "house" | "check",
       strip.dispose();
       word.dispose();
       gl.dispose();
-      window.setTimeout(() => { if (!canvas.isConnected) gl.forceContextLoss(); }, 1000);
+      letGo();
     },
   };
 }

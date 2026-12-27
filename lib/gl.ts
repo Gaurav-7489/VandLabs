@@ -1,8 +1,10 @@
+import { holdContext } from "@/lib/contexts";
+
 /**
  * A picture painted by one fragment shader. Colours leave the shader premultiplied, so the page shows
  * through wherever nothing is painted. Returns null where WebGL is missing; the caller keeps its plain picture.
  */
-export function glPicture(canvas: HTMLCanvasElement, frag: string) {
+export function glPicture(canvas: HTMLCanvasElement, frag: string, again?: () => void) {
   const gl = canvas.getContext("webgl", { alpha: true, premultipliedAlpha: true, antialias: false, powerPreference: "high-performance" });
   if (!gl) return null;
   const shader = (type: number, source: string) => {
@@ -22,6 +24,7 @@ export function glPicture(canvas: HTMLCanvasElement, frag: string) {
   gl.enableVertexAttribArray(0);
   gl.bindAttribLocation(program, 0, "a");
   gl.vertexAttribPointer(gl.getAttribLocation(program, "a"), 2, gl.FLOAT, false, 0, 0);
+  const letGo = holdContext(canvas, again);
 
   const places = new Map<string, WebGLUniformLocation | null>();
   const at = (name: string) => {
@@ -69,26 +72,10 @@ export function glPicture(canvas: HTMLCanvasElement, frag: string) {
     draw() {
       gl.drawArrays(gl.TRIANGLES, 0, 3);
     },
-    /** gives the context back once the canvas has left the page */
-    free() {
-      window.setTimeout(() => {
-        if (!canvas.isConnected) gl.getExtension("WEBGL_lose_context")?.loseContext();
-      }, 1000);
-    },
+    free: letGo,
   };
 }
 export type GlPicture = NonNullable<ReturnType<typeof glPicture>>;
-
-/** An image, ready to be painted. */
-export function loadImage(src: string) {
-  return new Promise<HTMLImageElement>((done, fail) => {
-    const i = new Image();
-    i.decoding = "async";
-    i.onload = () => done(i);
-    i.onerror = () => fail(new Error(`Could not load ${src}`));
-    i.src = src;
-  });
-}
 
 /** A colour of the theme as three numbers, 0 to 1. */
 export function themeColor(name: string, el: Element = document.documentElement): [number, number, number] {

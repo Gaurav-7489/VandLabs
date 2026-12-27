@@ -25,10 +25,13 @@ export function layStrand({ root, paths, build, open, tip = 0.72 }: Strand) {
   let len = 1, gate = Infinity, raf = 0, last = 0, at = 0, seen = false;
   let lowest: number[] = []; // the lowest point the thread has reached, for every STEP of its length
   let tops: number[] = [];
-  const STEP = 20;
+  let wide = 0, high = 0; // the size it was laid for
+  const STEP = 40;
 
   const size = () => {
     const o = root.getBoundingClientRect();
+    wide = o.width;
+    high = o.height;
     const box = (el: Element | string): Box => {
       const r = (typeof el === "string" ? root.querySelector(el)! : el).getBoundingClientRect();
       const x = r.left - o.left, y = r.top - o.top;
@@ -88,6 +91,9 @@ export function layStrand({ root, paths, build, open, tip = 0.72 }: Strand) {
   }, { rootMargin: "10% 0px" });
   io.observe(root);
   const ro = new ResizeObserver(() => {
+    // measuring the whole way takes long, and a picture that has just come in changes it by a part of a pixel
+    const now = root.getBoundingClientRect();
+    if (Math.abs(now.width - wide) < 1 && Math.abs(now.height - high) < 1) return;
     size();
     if (still) at = len;
     draw();

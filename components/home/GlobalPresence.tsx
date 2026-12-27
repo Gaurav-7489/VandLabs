@@ -3,6 +3,7 @@
 import Image from "next/image";
 import { useEffect, useRef, useState } from "react";
 import { useReducedMotion } from "@/lib/hooks";
+import { loadPicture, nextFrame, sizeOf } from "@/lib/pictures";
 import { mix, span } from "@/lib/scene";
 import styles from "./GlobalPresence.module.css";
 
@@ -10,9 +11,17 @@ const PLACES = [
   { place: "Newark, Delaware", city: "Newark", zone: "America/New_York", note: "Our studio" },
   { place: "Kerala, India", city: "Kerala", zone: "Asia/Kolkata", note: "Our clients" },
 ];
-const LIGHTS = ["night", "dawn", "morning", "noon", "dusk"] as const;
-/** The light of an hour: the five pictures of the street, and the hours at which each stands alone. */
-const DAY: [hour: number, light: number][] = [[0, 0], [4.8, 0], [6.4, 1], [8.8, 2], [12, 3], [15.8, 3], [18.4, 4], [20.4, 0], [24, 0]];
+/**
+ * The light of an hour. Night lies under everything; over it comes one picture of the street after the other: the hour
+ * at which it begins to show, at which it is all there, at which it begins to go, and at which it is gone. One that
+ * lies under the next one can go at once.
+ */
+const LIGHTS: [name: string, from: number, full: number, until: number, gone: number][] = [
+  ["dawn", 4.8, 6.4, 8.8, 8.8],
+  ["morning", 6.4, 8.8, 12, 12],
+  ["noon", 8.8, 12, 18.4, 18.4],
+  ["dusk", 15.8, 18.4, 18.4, 20.4],
+];
 
 const wrap = (h: number) => ((h % 24) + 24) % 24;
 const clock = (h: number) => {
@@ -45,12 +54,13 @@ function useDays(root: React.RefObject<HTMLDivElement | null>, still: boolean) {
     const el = root.current;
     if (!el) return;
     const strips = Array.from(el.querySelectorAll<HTMLElement>("[data-strip]"));
-    const canvases = strips.map((s) => s.querySelector("canvas")!), pens = canvases.map((c) => c.getContext("2d"));
+    const canvases = strips.map((s) => s.querySelector("canvas")!), pens = canvases.map((c) => c.getContext("2d", { alpha: false }));
     const digits = Array.from(el.querySelectorAll<HTMLElement>("[data-time]"));
     const scales = Array.from(el.querySelectorAll<HTMLElement>("[data-hours]"));
     const offs = PLACES.map((p) => ahead(p.zone, new Date()));
-    const pictures: HTMLImageElement[] = [];
-    let ready = false, seen = false, raf = 0, last = 0, wide = 1;
+    /** The street at night and in every light, cut and scaled for the strips. */
+    let cut: HTMLCanvasElement[] = [];
+    let near = false, seen = false, over = false, raf = 0, last = 0, wide = 1, turn = 0, later = 0;
     // shift: how far the shown hour is from the real one. Until somebody moves it, the scroll brings the day in
     let shift = still ? 0 : -9, want = shift, held = false, touched = false, key = "";
 
@@ -63,39 +73,63 @@ function useDays(root: React.RefObject<HTMLDivElement | null>, still: boolean) {
       });
       key = "";
       ask();
+      // while the window is being resized, what is there is stretched
+      window.clearTimeout(later);
+      later = window.setTimeout(cutAll, cut.length ? 250 : 0);
+    };
+    /** Cuts the pictures, one to a frame, so that afterwards a frame only has to lay them down. The large ones are not kept. */
+    const cutAll = async () => {
+      const mine = ++turn, { width: w, height: h } = canvases[0], next: HTMLCanvasElement[] = [];
+      if (!near || !w || !h || (cut[0]?.width === w && cut[0].height === h)) return;
+      const pictures = await Promise.all(["night", ...LIGHTS.map(([name]) => name)].map((name) => loadPicture(`/images/day/${name}.webp`))).catch(() => []);
+      for (const p of pictures) {
+        if (over || mine !== turn) return;
+        const { w: pw, h: ph } = sizeOf(p), k = Math.max(w / pw, h / ph), c = document.createElement("canvas");
+        c.width = w;
+        c.height = h;
+        const g = c.getContext("2d");
+        if (g) g.imageSmoothingQuality = "high"; // on a phone it is a fifth of its size
+        g?.drawImage(p, (pw - w / k) / 2, (ph - h / k) * 0.62, w / k, h / k, 0, 0, w, h);
+        if ("close" in p) p.close();
+        next.push(c);
+        await nextFrame();
+      }
+      if (!next.length || over || mine !== turn) return;
+      cut = next;
+      key = "";
+      el.dataset.ready = "";
+      ask();
     };
     const hours = () => {
       const now = Date.now() / 3600000;
       return offs.map((o) => now + o + shift);
     };
-    // each picture is laid down with the strength it has at every hour; together they always make one whole
+    // night is laid down first, and over it the lights of the day, each only where it shows
     const layer = document.createElement("canvas"), brush = layer.getContext("2d");
     const paint = (i: number, hour: number) => {
-      const pen = pens[i], { width: w, height: h } = canvases[i], pic = pictures[0];
-      if (!pen || !brush || !ready || !w) return;
+      const pen = pens[i], { width: w, height: h } = canvases[i], from = wrap(hour) - 12;
+      if (!pen || !brush || !cut.length) return;
       if (layer.width !== w || layer.height !== h) { layer.width = w; layer.height = h; }
-      const k = Math.max(w / pic.naturalWidth, h / pic.naturalHeight), sw = w / k, sh = h / k;
-      const from = wrap(hour) - 12;
-      pen.globalCompositeOperation = "copy";
-      pictures.forEach((p, light) => {
-        const g = brush.createLinearGradient(0, 0, w, 0);
-        const mark = (x: number, a: number) => g.addColorStop(x, `rgba(0,0,0,${a.toFixed(3)})`);
-        let x0 = -9, a0 = 0;
-        for (let day = -24; day <= 24; day += 24) for (const [at, l] of DAY) {
-          const x = (at + day - from) / 24, a = l === light ? 1 : 0;
-          if (x0 < 0 && x > 0) mark(0, mix(a0, a, -x0 / (x - x0)));
-          if (x >= 0 && x <= 1) mark(x, a);
-          if (x0 < 1 && x > 1) mark(1, mix(a0, a, (1 - x0) / (x - x0)));
-          x0 = x;
-          a0 = a;
+      const x = (at: number) => ((at - from) / 24) * w, { width: cw, height: ch } = cut[0];
+      pen.drawImage(cut[0], 0, 0, w, h);
+      LIGHTS.forEach(([, start, full, until, gone], n) => {
+        for (const day of [-24, 0, 24]) {
+          const l = Math.max(0, Math.floor(x(start + day))), r = Math.min(w, Math.ceil(x(gone + day)));
+          if (r <= l) continue;
+          const fade = brush.createLinearGradient(x(start + day), 0, x(gone + day), 0), at = (v: number) => (v - start) / (gone - start);
+          fade.addColorStop(0, "#0000");
+          fade.addColorStop(at(full), "#000");
+          fade.addColorStop(at(until), "#000");
+          fade.addColorStop(1, until < gone ? "#0000" : "#000");
+          brush.globalCompositeOperation = "source-over";
+          brush.clearRect(l, 0, r - l, h);
+          brush.fillStyle = fade;
+          brush.fillRect(l, 0, r - l, h);
+          // the picture, as strong as what it is laid on
+          brush.globalCompositeOperation = "source-atop";
+          brush.drawImage(cut[n + 1], (l / w) * cw, 0, ((r - l) / w) * cw, ch, l, 0, r - l, h);
+          pen.drawImage(layer, l, 0, r - l, h, l, 0, r - l, h);
         }
-        brush.globalCompositeOperation = "copy";
-        brush.fillStyle = g;
-        brush.fillRect(0, 0, w, h);
-        brush.globalCompositeOperation = "source-in";
-        brush.drawImage(p, (p.naturalWidth - sw) / 2, (p.naturalHeight - sh) * 0.62, sw, sh, 0, 0, w, h);
-        pen.drawImage(layer, 0, 0);
-        pen.globalCompositeOperation = "lighter";
       });
     };
     const draw = (now: number) => {
@@ -150,13 +184,13 @@ function useDays(root: React.RefObject<HTMLDivElement | null>, still: boolean) {
     el.addEventListener("pointerup", up);
     el.addEventListener("pointercancel", up);
 
-    const load = () => {
-      if (pictures.length) return;
-      LIGHTS.forEach((l) => { const p = new window.Image(); p.src = `/images/day/${l}.webp`; pictures.push(p); });
-      Promise.all(pictures.map((p) => p.decode())).then(() => { ready = true; key = ""; el.dataset.ready = ""; ask(); }, () => {});
-    };
-    const near = new IntersectionObserver(([e]) => { if (e.isIntersecting) load(); }, { rootMargin: "900px" });
-    near.observe(el);
+    const early = new IntersectionObserver(([e]) => {
+      if (!e.isIntersecting) return;
+      early.disconnect();
+      near = true;
+      cutAll();
+    }, { rootMargin: "900px" });
+    early.observe(el);
     const here = new IntersectionObserver(([e]) => { seen = e.isIntersecting; if (seen) ask(); }, { rootMargin: "60px" });
     here.observe(el);
     const size = new ResizeObserver(fit);
@@ -166,9 +200,11 @@ function useDays(root: React.RefObject<HTMLDivElement | null>, still: boolean) {
     const tick = window.setInterval(ask, 10_000);
     fit();
     return () => {
+      over = true;
       cancelAnimationFrame(raf);
+      window.clearTimeout(later);
       window.clearInterval(tick);
-      near.disconnect();
+      early.disconnect();
       here.disconnect();
       size.disconnect();
       window.removeEventListener("scroll", roll);

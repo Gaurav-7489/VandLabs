@@ -1,5 +1,6 @@
 import { clamp } from "@/lib/scene";
-import { glPicture, loadImage, themeColor } from "@/lib/gl";
+import { glPicture, themeColor } from "@/lib/gl";
+import { loadPicture, nextFrame } from "@/lib/pictures";
 
 /**
  * The house of Bhoomi Builders' homepage, from the first line to the evening light. One shader mixes three
@@ -106,13 +107,16 @@ export function cover(w: number, h: number, x: number, y: number, zoom = 1): [nu
   return [l, t, l + vw, t + vh];
 }
 
-export async function loadHouse(canvas: HTMLCanvasElement) {
+export async function loadHouse(canvas: HTMLCanvasElement, again?: () => void) {
   const small = window.innerWidth * Math.min(2, window.devicePixelRatio) < 1000 ? "-s" : "";
-  const [photo, drawing, map] = await Promise.all([loadImage(`${DIR}house${small}.webp`), loadImage(`${DIR}house-lines${small}.webp`), loadImage(`${DIR}house-map.png`)]);
-  const gl = glPicture(canvas, FRAG);
+  const [photo, drawing, map] = await Promise.all([loadPicture(`${DIR}house${small}.webp`), loadPicture(`${DIR}house-lines${small}.webp`), loadPicture(`${DIR}house-map.png`)]);
+  const gl = glPicture(canvas, FRAG, again);
   if (!gl) return null;
+  // one to a frame
   gl.texture("uPhoto", photo);
+  await nextFrame();
   gl.texture("uDrawing", drawing);
+  await nextFrame();
   gl.texture("uMap", map, true);
   gl.list("uPart", 4, PARTS);
   gl.list("uRows", 1, ROWS);

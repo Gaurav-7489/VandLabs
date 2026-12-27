@@ -2,7 +2,7 @@
 
 import { useEffect, useRef, type ReactNode } from "react";
 import { follow } from "@/lib/follow";
-import { detectWebGL } from "@/lib/hooks";
+import { detectWebGL, useTurn } from "@/lib/hooks";
 import { clamp, span } from "@/lib/scene";
 import type { Paper } from "./paper";
 import styles from "./Flight.module.css";
@@ -23,6 +23,7 @@ export function Flight({ children, from = [0.9, 0], to = [0.5, 1] }: { children:
   const root = useRef<HTMLDivElement>(null);
   const path = useRef<SVGPathElement>(null);
   const canvas = useRef<HTMLCanvasElement>(null);
+  const [turn, again] = useTurn();
 
   useEffect(() => {
     const el = root.current, way = path.current, cv = canvas.current;
@@ -90,7 +91,7 @@ export function Flight({ children, from = [0.9, 0], to = [0.5, 1] }: { children:
       asked = true;
       if (detectWebGL()) import("./paper").then((k) => {
         if (off) return;
-        const p = k.makePaper(cv);
+        const p = k.makePaper(cv, again);
         if (!p) return;
         kit = k;
         paper = p;
@@ -107,13 +108,13 @@ export function Flight({ children, from = [0.9, 0], to = [0.5, 1] }: { children:
     ro.observe(el);
     window.addEventListener("scroll", wake, { passive: true });
     return () => { off = true; cancelAnimationFrame(raf); io.disconnect(); ro.disconnect(); window.removeEventListener("scroll", wake); paper?.free(); };
-  }, [from, to]);
+  }, [from, to, turn, again]);
 
   return (
     <div ref={root} className={styles.flight}>
       <div className={styles.air} aria-hidden>
         <svg preserveAspectRatio="none"><path ref={path} /></svg>
-        <canvas ref={canvas} />
+        <canvas key={turn} ref={canvas} />
       </div>
       {children}
     </div>

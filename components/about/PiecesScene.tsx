@@ -2,7 +2,7 @@
 
 import { useEffect, useRef, type ReactNode } from "react";
 import { MARK_BOX, MARK_POLYS } from "@/lib/mark";
-import { detectWebGL } from "@/lib/hooks";
+import { detectWebGL, useTurn } from "@/lib/hooks";
 import { fade, mix, playScene, span } from "@/lib/scene";
 import styles from "@/components/divisions/StudioScene.module.css";
 import own from "./PiecesScene.module.css";
@@ -30,6 +30,7 @@ export function PiecesScene({ children }: { children: ReactNode }) {
   const track = useRef<HTMLElement>(null);
   const stage = useRef<HTMLDivElement>(null);
   const canvas = useRef<HTMLCanvasElement>(null);
+  const [turn, again] = useTurn();
 
   useEffect(() => {
     const el = track.current, box = stage.current, cv = canvas.current;
@@ -73,14 +74,14 @@ export function PiecesScene({ children }: { children: ReactNode }) {
     if (!detectWebGL()) box.dataset.flat = "1";
     else import("./pieces").then((k) => {
       if (off) return;
-      const made = k.makePieces(cv);
+      const made = k.makePieces(cv, again);
       if (!made) { box.dataset.flat = "1"; return; }
       room = made;
       fit();
     }).catch(() => { box.dataset.flat = "1"; });
     const stop = playScene({ track: el, view: box, measure, draw, top: 0.16 });
     return () => { off = true; stop(); box.removeEventListener("pointermove", move); room?.free(); };
-  }, []);
+  }, [turn, again]);
 
   return (
     <section ref={track} data-hero data-ambient="0" data-pin="" aria-labelledby="page-title" className={styles.track} style={{ ["--screens" as string]: SCREENS }}>
@@ -88,7 +89,7 @@ export function PiecesScene({ children }: { children: ReactNode }) {
         <div className={styles.flat} aria-hidden>
           <svg viewBox={`${MARK_BOX.x} ${MARK_BOX.y} ${MARK_BOX.w} ${MARK_BOX.h}`} className={own.mark}>{MARK_POLYS.map((p, i) => <polygon key={i} points={p.map((q) => q.join(",")).join(" ")} />)}</svg>
         </div>
-        <canvas ref={canvas} className={styles.canvas} aria-hidden />
+        <canvas key={turn} ref={canvas} className={styles.canvas} aria-hidden />
         <div data-intro className={styles.intro}>{children}</div>
         <ol className={styles.steps} aria-label="How we get to know a business">
           {STEPS.map((s) => (

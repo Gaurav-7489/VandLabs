@@ -46,8 +46,6 @@ export function Nav({ links, groups, email }: { links: Links; groups: Group[]; e
     const onScroll = () => {
       const y = window.scrollY;
       setScrolled(y > 24);
-      const intro = document.querySelector("[data-intro]");
-      setOver(!!intro && intro.getBoundingClientRect().bottom > 72);
       if (y > 480 && y > lastY.current + 6) {
         setHidden(true);
         setExpertise(false);
@@ -57,7 +55,14 @@ export function Nav({ links, groups, email }: { links: Links; groups: Group[]; e
     };
     onScroll();
     window.addEventListener("scroll", onScroll, { passive: true });
-    return () => window.removeEventListener("scroll", onScroll);
+    // as long as some of the opening is still below the bar
+    const intro = document.querySelector("[data-intro]"), watch = new IntersectionObserver(([e]) => setOver(e.isIntersecting), { rootMargin: "-72px 0px 0px 0px" });
+    if (intro) watch.observe(intro);
+    return () => {
+      window.removeEventListener("scroll", onScroll);
+      watch.disconnect();
+      setOver(false);
+    };
   }, [pathname]);
 
   // Close both menus on route change.

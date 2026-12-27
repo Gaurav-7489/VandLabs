@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useRef, useState, useSyncExternalStore } from "react";
+import { useEffect, useReducer, useRef, useState, useSyncExternalStore } from "react";
 
 function subscribeMedia(query: string) {
   return (cb: () => void) => {
@@ -43,6 +43,14 @@ export function useWebGL(): boolean | null {
     setOk(detectWebGL());
   }, []);
   return ok;
+}
+
+/**
+ * For a canvas that can lose its place to another one (lib/contexts.ts): the number is its key and is among what its
+ * effect depends on, and the function sets it up anew.
+ */
+export function useTurn() {
+  return useReducer((n: number) => n + 1, 0) as [number, () => void];
 }
 
 /** Tracks whether an element is near the viewport (used to pause off-screen rendering). */

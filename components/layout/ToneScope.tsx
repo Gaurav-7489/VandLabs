@@ -3,9 +3,9 @@
 import { useEffect, useRef, type ReactNode } from "react";
 
 /**
- * One surface under a run of sections. A section does not paint its own block of colour; it asks for a
- * step (data-tone="paper"), and as it takes over the screen the whole surface eases there, within the
- * theme. So the page never shows a hard edge between two sections. Styles: .tones in globals.css.
+ * One surface under a run of sections. A section does not paint its own block of color; it asks for a
+ * step (data-tone="paper"), and as it takes over the screen the whole surface eases there. So the page
+ * never shows a hard edge between two sections. The surface is a layer of its own (.tone-ground in globals.css).
  */
 export function ToneScope({ children }: { children: ReactNode }) {
   const ref = useRef<HTMLDivElement>(null);
@@ -34,5 +34,5 @@ export function ToneScope({ children }: { children: ReactNode }) {
       window.removeEventListener("resize", ask);
     };
   }, []);
-  return <div ref={ref} className="tones">{children}</div>;
+  return <div ref={ref} className="tones"><div className="tone-ground" aria-hidden />{children}</div>;
 }

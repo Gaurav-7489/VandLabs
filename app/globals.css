@@ -980,31 +980,27 @@ html[data-welcome="leaving"] .vl-welcome-foot { opacity: 0; translate: 0 1rem; }
   clip-path: inset(0 calc((1 - var(--open, 1)) * 5vw) 0 calc((1 - var(--open, 1)) * 5vw));
 }
 
-/* One surface that changes tone (components/layout/ToneScope.tsx). The colours are registered, so they
-   ease from one tone to the next as real colours everywhere they are used. */
-@property --color-ink { syntax: "<color>"; inherits: true; initial-value: #0b0c0f; }
-@property --color-ink-2 { syntax: "<color>"; inherits: true; initial-value: #14161a; }
-@property --color-ink-3 { syntax: "<color>"; inherits: true; initial-value: #1f2227; }
-@property --color-fg { syntax: "<color>"; inherits: true; initial-value: #eef0f3; }
-@property --color-mute { syntax: "<color>"; inherits: true; initial-value: #adb1ba; }
-@property --color-soft { syntax: "<color>"; inherits: true; initial-value: #8b909a; }
-@property --color-line { syntax: "<color>"; inherits: true; initial-value: rgb(255 255 255 / 0.11); }
-@property --color-line-2 { syntax: "<color>"; inherits: true; initial-value: rgb(255 255 255 / 0.25); }
-@property --color-accent { syntax: "<color>"; inherits: true; initial-value: #f4403c; }
-@property --color-accent-ink { syntax: "<color>"; inherits: true; initial-value: #0b0c0f; }
-@property --color-signal { syntax: "<color>"; inherits: true; initial-value: #f4403c; }
-.tones {
-  color: var(--color-fg);
-  transition: background-color 0.9s var(--ease-in-out), --color-ink 0.9s var(--ease-in-out), --color-ink-2 0.9s var(--ease-in-out), --color-ink-3 0.9s var(--ease-in-out), --color-fg 0.9s var(--ease-in-out), --color-mute 0.9s var(--ease-in-out), --color-soft 0.9s var(--ease-in-out), --color-line 0.9s var(--ease-in-out), --color-line-2 0.9s var(--ease-in-out), --color-accent 0.9s var(--ease-in-out), --color-accent-ink 0.9s var(--ease-in-out), --color-signal 0.9s var(--ease-in-out);
+/* One surface that changes tone (components/layout/ToneScope.tsx): a ground as large as the window, behind the words and
+   over the particle field. Only its strength changes, so nothing that lies on it has to be worked out again. */
+.tone-ground {
+  position: fixed;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
+  background: #13151a;
+  opacity: 0;
+  transition: opacity 0.9s var(--ease-in-out);
 }
-.tones[data-surface="paper"] {
+.tones[data-surface="paper"] > .tone-ground {
+  opacity: 1;
+}
+.tones [data-tone="paper"] {
   --color-ink: #13151a;
   --color-ink-2: #1c1f25;
   --color-ink-3: #272b32;
-  background-color: #13151a;
 }
 @media (prefers-reduced-motion: reduce) {
-  .tones {
+  .tone-ground {
     transition: none;
   }
 }
@@ -1013,7 +1009,7 @@ html[data-welcome="leaving"] .vl-welcome-foot { opacity: 0; translate: 0 1rem; }
 @media print {
   :root,
   [data-theme],
-  .tones {
+  [data-tone] {
     --color-ink: #ffffff !important;
     --color-ink-2: #ffffff !important;
     --color-ink-3: #f2f2f2 !important;
@@ -1029,6 +1025,7 @@ html[data-welcome="leaving"] .vl-welcome-foot { opacity: 0; translate: 0 1rem; }
   footer,
   canvas,
   .section-scene,
+  .tone-ground,
   .toaster,
   [data-held],
   [role="dialog"] {

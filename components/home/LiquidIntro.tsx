@@ -2,6 +2,8 @@
 
 import { useEffect, useRef, type ReactNode, type RefObject } from "react";
 import { START } from "@/components/home/front/story";
+import { holdContext } from "@/lib/contexts";
+import { useTurn } from "@/lib/hooks";
 import styles from "./LiquidIntro.module.css";
 
 // seconds for the wordmark to rise out of the liquid, once, as the page opens
@@ -99,6 +101,8 @@ export function LiquidIntro({ progress, active, low, webgl, children }: { progre
   const word = useRef<HTMLSpanElement>(null);
   // seconds of the rise already played: kept across pauses, so it plays once and never restarts
   const played = useRef(0);
+  const [turn, again] = useTurn();
+  useEffect(() => (canvas.current ? holdContext(canvas.current, again) : undefined), [turn, again, webgl]);
 
   useEffect(() => {
     if (!active) return;
@@ -286,11 +290,11 @@ export function LiquidIntro({ progress, active, low, webgl, children }: { progre
       }
       text = null;
     };
-  }, [active, low, progress]);
+  }, [active, low, progress, turn]);
 
   return (
     <div ref={root} data-stage="0" className={styles.root}>
-      <div className={styles.water} aria-hidden>{webgl ? <canvas ref={canvas} className="absolute inset-0 size-full" /> : null}</div>
+      <div className={styles.water} aria-hidden>{webgl ? <canvas key={turn} ref={canvas} className="absolute inset-0 size-full" /> : null}</div>
       {children}
       <div className={styles.words} aria-hidden>
         <span ref={word} data-wordmark-text className={styles.wordmark}>VandLabs</span>

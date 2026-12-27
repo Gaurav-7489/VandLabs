@@ -31,14 +31,20 @@ export function Guide({ stops = HOME }: { stops?: Stop[] }) {
   const busy = useRef(false);
 
   useEffect(() => {
-    let raf = 0;
+    let raf = 0, places: (Element | null)[] = [], pins: HTMLElement[] = [], looked = -1e4;
     const read = () => {
       raf = 0;
-      const h = window.innerHeight;
-      const i = stops.findIndex((s) => (document.querySelector(s.at)?.getBoundingClientRect().top ?? -1) > h * 0.4);
+      const h = window.innerHeight, now = performance.now();
+      // parts of the page can arrive later, but not in every frame
+      if (now - looked > 1000) {
+        looked = now;
+        places = stops.map((s) => document.querySelector(s.at));
+        pins = Array.from(document.querySelectorAll<HTMLElement>("[data-pin]"));
+      }
+      const i = places.findIndex((el) => (el?.getBoundingClientRect().top ?? -1) > h * 0.4);
       setNext(window.scrollY < h * 0.12 ? -1 : i);
       // where one scene lies over another, the upper one counts
-      const scene = Array.from(document.querySelectorAll<HTMLElement>("[data-pin]")).filter((el) => {
+      const scene = pins.filter((el) => {
         const r = el.getBoundingClientRect();
         return r.height > 0 && r.top < h * 0.3 && r.bottom > h * 0.9;
       }).pop();

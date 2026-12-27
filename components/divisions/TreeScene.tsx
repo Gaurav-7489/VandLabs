@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useRef, type ReactNode } from "react";
-import { detectWebGL } from "@/lib/hooks";
+import { detectWebGL, useTurn } from "@/lib/hooks";
 import { clamp, fade, mix, playScene, span } from "@/lib/scene";
 import type { Spot, Tree } from "./tree";
 import styles from "./StudioScene.module.css";
@@ -31,6 +31,7 @@ export function TreeScene({ children, picture }: { children: ReactNode; picture:
   const track = useRef<HTMLElement>(null);
   const stage = useRef<HTMLDivElement>(null);
   const canvas = useRef<HTMLCanvasElement>(null);
+  const [turn, again] = useTurn();
 
   useEffect(() => {
     const el = track.current, box = stage.current, cv = canvas.current;
@@ -95,7 +96,7 @@ export function TreeScene({ children, picture }: { children: ReactNode; picture:
     if (!detectWebGL()) box.dataset.flat = "1";
     else import("./tree").then((k) => {
       if (off) return;
-      const made = k.makeTree(cv, { leaves: LEAVES.map(([, x, y]) => [x, y]), records: CARDS.map(([, kind, x, y]) => [kind, x, y]) });
+      const made = k.makeTree(cv, { leaves: LEAVES.map(([, x, y]) => [x, y]), records: CARDS.map(([, kind, x, y]) => [kind, x, y]) }, again);
       if (!made) { box.dataset.flat = "1"; return; }
       kit = k;
       made.size(w, h);
@@ -105,13 +106,13 @@ export function TreeScene({ children, picture }: { children: ReactNode; picture:
     }).catch(() => { box.dataset.flat = "1"; });
     const stop = playScene({ track: el, view: box, measure, draw, top: 0.16 });
     return () => { off = true; stop(); box.removeEventListener("pointermove", move); tree?.free(); };
-  }, []);
+  }, [turn, again]);
 
   return (
     <section ref={track} data-hero data-ambient="0" data-pin="" aria-labelledby="page-title" className={styles.track} style={{ ["--screens" as string]: SCREENS }}>
       <div ref={stage} className={styles.stage}>
         <div className={styles.flat}>{picture}</div>
-        <canvas ref={canvas} className={`${styles.canvas} ${own.canvas}`} aria-hidden />
+        <canvas key={turn} ref={canvas} className={`${styles.canvas} ${own.canvas}`} aria-hidden />
         <div className={own.words} aria-hidden>
           {[...LEAVES, ...CARDS].map(([t]) => <span key={t} data-word><i /><b>{t}</b></span>)}
         </div>

@@ -50,10 +50,11 @@ function Opening({ story, pointer, touch, card, low, tall, onTurn, onPoint, onRe
   return <primitive object={opening.root} />;
 }
 
-export default function FrontScene({ active, ...props }: Props & { active: boolean }) {
+export default function FrontScene({ active, onGone, ...props }: Props & { active: boolean; onGone: () => void }) {
   return (
     <SceneCanvas
       active={active}
+      onGone={onGone}
       reduced={false}
       low={props.low}
       shadows={!props.low}

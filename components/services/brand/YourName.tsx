@@ -2,6 +2,7 @@
 
 import { useEffect, useRef, useState } from "react";
 import { SplitHeading } from "@/components/motion";
+import { useTurn } from "@/lib/hooks";
 import { COLORS, MARKS, PIP, TYPES, readable, type Look } from "./prints";
 import { classic, soft } from "./fonts";
 import { makeRoom, type Frame, type Room, type Show } from "./room";
@@ -16,6 +17,7 @@ export function YourName() {
   const [look, setLook] = useState<Look>(START);
   const [flat, setFlat] = useState(false);
   const canvas = useRef<HTMLCanvasElement>(null);
+  const [turn, again] = useTurn();
   const room = useRef<Room | null>(null);
   const latest = useRef(look);
   const wake = useRef(() => {});
@@ -52,7 +54,7 @@ export function YourName() {
       if (!seen) return;
       if (asked) return wake.current();
       asked = true;
-      makeRoom(cv, window.innerWidth > window.innerHeight ? "wide" : "tall", latest.current, false).then((r) => {
+      makeRoom(cv, window.innerWidth > window.innerHeight ? "wide" : "tall", latest.current, false, again).then((r) => {
         if (off) return r?.free();
         if (!r) return setFlat(true);
         room.current = r;
@@ -65,7 +67,7 @@ export function YourName() {
     const ro = new ResizeObserver(size);
     ro.observe(cv);
     return () => { off = true; cancelAnimationFrame(raf); io.disconnect(); ro.disconnect(); room.current?.free(); room.current = null; };
-  }, []);
+  }, [turn, again]);
 
   const keep = () => {
     const r = room.current;
@@ -91,7 +93,7 @@ export function YourName() {
         <SplitHeading as="h2" id="try-title" className="t-display max-w-[11ch]" text="Now put your" accent="name on it." />
       </div>
       <div className={styles.table}>
-        <canvas ref={canvas} role="img" aria-label={`A shop table with a sign, a poster, a bag, a box, a phone, a letter and cards, all printed for ${name}.`} hidden={flat} />
+        <canvas key={turn} ref={canvas} role="img" aria-label={`A shop table with a sign, a poster, a bag, a box, a phone, a letter and cards, all printed for ${name}.`} hidden={flat} />
         {flat && <div className={styles.flat} role="img" aria-label="A shop table where every piece shares one mark, one color and one typeface." />}
       </div>
       <form className={styles.form} onSubmit={(e) => e.preventDefault()}>

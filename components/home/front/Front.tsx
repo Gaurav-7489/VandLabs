@@ -136,6 +136,7 @@ export function Front({ made, progress, past, near, wake, open, active, low, web
               onTurn={(i) => { if (root.current) root.current.dataset.turn = String(i); }}
               onPoint={(i) => { letter.current = i; root.current?.toggleAttribute("data-point", i >= 0); }}
               onReady={() => { setReady(true); arrived(); }}
+              onGone={() => setReady(false)}
             />
           </Guarded>
         </div>

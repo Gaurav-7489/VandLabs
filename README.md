@@ -91,6 +91,8 @@ lib/
                          onWay: tells an element how far it has come up the screen
   gsap.ts                fetches GSAP when the first effect that uses it comes near
   gl.ts house.ts pen.ts  one-shader pictures, the house of Bhoomi Builders, pen lines
+  contexts.ts            counts the 3D canvases of a page and gives back the ones that are far away
+  pictures.ts            unpacks pictures beside the page, not while somebody scrolls
   products-*.ts          the three products' own rules, for the parts a visitor can try
 docs/                    CONTENT-AUDIT.md, DEPLOYMENT.md, PRODUCT-VISUALS.md (sources of every product picture)
 ```
@@ -144,6 +146,9 @@ How they stay light:
   shop table on the brand page, the pictures of the car and the street on the homepage are rendered beforehand
   (`scripts/render/`). The camera's way to the lamp shop is 58 small pictures, wide or upright, of which only the nine
   around the current place are kept unpacked (`lib/frames.ts`).
+- A phone draws 3D in at most eight canvases at a time and empties the oldest without asking. `lib/contexts.ts` keeps
+  count, lets the scene that is farthest away go first, and sets it up again when the visitor returns to it. The same
+  happens when the browser takes a canvas away by itself, as after a long sleep.
 - Without WebGL, each scene shows a still drawing or its words alone. With reduced motion nothing plays, scrolling is
   the browser's own, and every section stands finished.
 

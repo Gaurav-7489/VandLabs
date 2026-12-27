@@ -1,6 +1,8 @@
 "use client";
 
 import { useEffect, useRef, type ReactNode } from "react";
+import { holdContext } from "@/lib/contexts";
+import { useTurn } from "@/lib/hooks";
 import styles from "./PaperWaves.module.css";
 
 /*
@@ -86,17 +88,19 @@ export function PaperWaves({
 }) {
   const region = useRef<HTMLDivElement>(null);
   const canvas = useRef<HTMLCanvasElement>(null);
+  const [turn, again] = useTurn();
 
   useEffect(() => {
     const el = region.current;
     const cv = canvas.current;
     if (!el || !cv) return;
+    const letGo = holdContext(cv, again);
     const gl = cv.getContext("webgl", {
       antialias: false,
       alpha: true,
       premultipliedAlpha: false,
     });
-    if (!gl) return;
+    if (!gl) return letGo;
 
     const compile = (type: number, src: string) => {
       const sh = gl.createShader(type)!;
@@ -106,12 +110,12 @@ export function PaperWaves({
     };
     const vs = compile(gl.VERTEX_SHADER, VERT);
     const fs = compile(gl.FRAGMENT_SHADER, FRAG);
-    if (!vs || !fs) return;
+    if (!vs || !fs) return letGo;
     const prog = gl.createProgram()!;
     gl.attachShader(prog, vs);
     gl.attachShader(prog, fs);
     gl.linkProgram(prog);
-    if (!gl.getProgramParameter(prog, gl.LINK_STATUS)) return;
+    if (!gl.getProgramParameter(prog, gl.LINK_STATUS)) return letGo;
     gl.useProgram(prog);
     const buf = gl.createBuffer();
     gl.bindBuffer(gl.ARRAY_BUFFER, buf);
@@ -161,7 +165,7 @@ export function PaperWaves({
     el.classList.add(styles.ready);
 
     if (reduced) {
-      return () => ro.disconnect();
+      return () => { ro.disconnect(); letGo(); };
     }
 
     let raf = 0;
@@ -198,9 +202,10 @@ export function PaperWaves({
       cancelAnimationFrame(raf);
       io.disconnect();
       ro.disconnect();
+      letGo();
       document.removeEventListener("visibilitychange", onVis);
     };
-  }, []);
+  }, [turn, again]);
 
   return (
     <div
@@ -209,7 +214,7 @@ export function PaperWaves({
       className={`${styles.region} ${className}`}
     >
       <div className={styles.layer} aria-hidden>
-        <canvas ref={canvas} className={styles.canvas} />
+        <canvas key={turn} ref={canvas} className={styles.canvas} />
       </div>
       {children}
     </div>

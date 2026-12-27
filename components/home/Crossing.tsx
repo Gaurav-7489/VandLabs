@@ -2,7 +2,7 @@
 
 import { useEffect, useRef, type ReactNode } from "react";
 import { follow } from "@/lib/follow";
-import { detectWebGL } from "@/lib/hooks";
+import { detectWebGL, useTurn } from "@/lib/hooks";
 import { clamp, ease, mix, span } from "@/lib/scene";
 import type { Paper } from "@/components/paper/paper";
 import styles from "./Divisions.module.css";
@@ -26,6 +26,7 @@ export function Crossing({ children, className }: { children: ReactNode; classNa
   const path = useRef<SVGPathElement>(null);
   const light = useRef<SVGPathElement>(null);
   const canvas = useRef<HTMLCanvasElement>(null);
+  const [turn, again] = useTurn();
 
   useEffect(() => {
     const el = root.current, way = path.current, pulse = light.current, cv = canvas.current;
@@ -105,7 +106,7 @@ export function Crossing({ children, className }: { children: ReactNode; classNa
       if (still || !detectWebGL()) return;
       import("@/components/paper/paper").then((k) => {
         if (off) return;
-        const p = k.makePaper(cv);
+        const p = k.makePaper(cv, again);
         if (!p) return;
         kit = k;
         paper = p;
@@ -123,7 +124,7 @@ export function Crossing({ children, className }: { children: ReactNode; classNa
     ro.observe(el);
     window.addEventListener("scroll", wake, { passive: true });
     return () => { off = true; cancelAnimationFrame(raf); io.disconnect(); ro.disconnect(); window.removeEventListener("scroll", wake); paper?.free(); };
-  }, []);
+  }, [turn, again]);
 
   return (
     <div ref={root} className={className}>
@@ -133,7 +134,7 @@ export function Crossing({ children, className }: { children: ReactNode; classNa
           <path ref={path} />
           <path ref={light} className={styles.signal} pathLength={1} />
         </svg>
-        <canvas ref={canvas} />
+        <canvas key={turn} ref={canvas} />
       </div>
     </div>
   );

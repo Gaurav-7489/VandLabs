@@ -3,6 +3,7 @@
 import Image from "next/image";
 import { useEffect, useRef, useState, type ReactNode } from "react";
 import { SharedCover } from "@/components/motion/PageTransition";
+import { useTurn } from "@/lib/hooks";
 import { loadHouse, type House } from "@/lib/house";
 import { clamp, ease, fade, heights, mix, playScene, span } from "@/lib/scene";
 import styles from "./HouseScene.module.css";
@@ -29,6 +30,7 @@ export function HouseScene({ children }: { children: ReactNode }) {
   const track = useRef<HTMLElement>(null);
   const stage = useRef<HTMLDivElement>(null);
   const canvas = useRef<HTMLCanvasElement>(null);
+  const [turn, again] = useTurn();
   const house = useRef<House | null>(null);
   const [state, setState] = useState<"waiting" | "ready" | "plain">("waiting");
 
@@ -115,7 +117,7 @@ export function HouseScene({ children }: { children: ReactNode }) {
       setState("ready");
     };
 
-    loadHouse(cv)
+    loadHouse(cv, again)
       .then((h) => {
         if (!live) h?.free();
         else if (h) begin(h);
@@ -128,14 +130,14 @@ export function HouseScene({ children }: { children: ReactNode }) {
       house.current?.free();
       house.current = null;
     };
-  }, []);
+  }, [turn, again]);
 
   return (
     <section ref={track} data-hero data-pin={state === "plain" ? undefined : ""} data-ambient="0" aria-labelledby="case-title" data-state={state} className={styles.track} style={{ ["--screens" as string]: SCREENS }}>
       <div ref={stage} className={styles.stage}>
         <SharedCover slug="bhoomi-builders">
           <div className={styles.picture}>
-            <canvas ref={canvas} className={styles.canvas} role="img" aria-label="A two-story house, drawn in lines, then built, then shown as the opening of the Bhoomi Builders homepage" />
+            <canvas key={turn} ref={canvas} className={styles.canvas} role="img" aria-label="A two-story house, drawn in lines, then built, then shown as the opening of the Bhoomi Builders homepage" />
             <Image src="/images/work/bhoomi/house.webp" alt="" width={2000} height={1044} sizes="100vw" className={styles.plain} />
           </div>
         </SharedCover>

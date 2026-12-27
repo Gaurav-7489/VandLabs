@@ -2,7 +2,7 @@
 
 import Image from "next/image";
 import { useEffect, useRef, useState, type ReactNode } from "react";
-import { detectWebGL } from "@/lib/hooks";
+import { detectWebGL, useTurn } from "@/lib/hooks";
 import { loadHouse, type House } from "@/lib/house";
 import { clamp, mix, playScene, span } from "@/lib/scene";
 import styles from "./BuildHouse.module.css";
@@ -16,6 +16,7 @@ export function BuildHouse({ children }: { children: ReactNode }) {
   const track = useRef<HTMLDivElement>(null);
   const stage = useRef<HTMLDivElement>(null);
   const canvas = useRef<HTMLCanvasElement>(null);
+  const [turn, again] = useTurn();
   const house = useRef<House | null>(null);
   const [state, setState] = useState<"waiting" | "ready" | "plain">("waiting");
 
@@ -66,7 +67,7 @@ export function BuildHouse({ children }: { children: ReactNode }) {
         if (!e.isIntersecting) return;
         io.disconnect();
         if (!detectWebGL()) return setState("plain");
-        loadHouse(cv)
+        loadHouse(cv, again)
           .then((h) => {
             if (!live) h?.free();
             else if (h) begin(h);
@@ -84,7 +85,7 @@ export function BuildHouse({ children }: { children: ReactNode }) {
       house.current?.free();
       house.current = null;
     };
-  }, []);
+  }, [turn, again]);
 
   return (
     <div ref={track} data-pin="quiet" data-state={state} className={styles.track}>
@@ -92,7 +93,7 @@ export function BuildHouse({ children }: { children: ReactNode }) {
         {state === "plain" ? (
           <Image src="/images/work/bhoomi/house.webp" alt="A two-story house with a glazed gable entrance and clay-tile roofs" width={2000} height={1044} sizes="100vw" loading="lazy" className={styles.plain} />
         ) : (
-          <canvas ref={canvas} className={styles.canvas} role="img" aria-label="A two-story house with a glazed gable entrance and clay-tile roofs, drawn in lines and then built" />
+          <canvas key={turn} ref={canvas} className={styles.canvas} role="img" aria-label="A two-story house with a glazed gable entrance and clay-tile roofs, drawn in lines and then built" />
         )}
         <div className={styles.words}>{children}</div>
       </div>

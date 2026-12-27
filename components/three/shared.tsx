@@ -1,6 +1,8 @@
 "use client";
 
 import { useEffect, useMemo, useRef, useState, type ReactNode, type RefObject } from "react";
+import { holdContext } from "@/lib/contexts";
+import { useTurn } from "@/lib/hooks";
 import { Canvas, useThree } from "@react-three/fiber";
 import { AdaptiveDpr, PerformanceMonitor } from "@react-three/drei";
 import * as THREE from "three";
@@ -48,10 +50,12 @@ export type SceneCanvasProps = {
   shadows?: boolean;
   /** Thin lines and hard edges in a canvas that does not fill the screen: drawn more finely than the others. */
   fine?: boolean;
+  /** Its picture is gone until it is near again: another canvas needed the place, or the browser took it away. */
+  onGone?: () => void;
 };
 
 /** Pixels to a point. The finest comes first; the next ones are for a device that cannot keep up with it. */
-const SHARP = { strong: [1.75, 1.25, 1], touch: [1.5, 1.25, 1], weak: [1.25, 1], fineTouch: [2, 1.5, 1], fineWeak: [1.5, 1.25, 1] };
+const SHARP = { strong: [1.75, 1.25, 1, 0.75], touch: [1.5, 1.25, 1, 0.8], weak: [1.25, 1, 0.75], fineTouch: [2, 1.5, 1], fineWeak: [1.5, 1.25, 1] };
 /** The next step down that makes a difference on this screen: one with 1.25 pixels to a point skips the finer steps. */
 const coarser = (steps: number[], level: number) => {
   const now = Math.min(steps[level] ?? 1, window.devicePixelRatio || 1), next = steps.findIndex((s) => s < now);
@@ -63,16 +67,23 @@ const coarser = (steps: number[], level: number) => {
  * for free; an old computer does not, so there only the small scenes are smoothed.
  * The canvas is decorative; the meaning of each scene is described in surrounding text.
  */
-export function SceneCanvas({ active, reduced, low, camera, children, className, label, carried, tone = THREE.ACESFilmicToneMapping, fine = false, shadows = false }: SceneCanvasProps) {
+export function SceneCanvas({ active, reduced, low, camera, children, className, label, carried, tone = THREE.ACESFilmicToneMapping, fine = false, shadows = false, onGone }: SceneCanvasProps) {
   const [touch] = useState(() => window.matchMedia("(pointer: coarse)").matches);
   const steps = SHARP[!low ? "strong" : touch ? (fine ? "fineTouch" : "touch") : fine ? "fineWeak" : "weak"];
   const [level, setLevel] = useState(0);
   const drops = useRef(0);
   // a turned tablet can get a shorter list than the one it has already gone down in
   const dpr = useMemo<[number, number]>(() => [1, steps[level] ?? 1], [steps, level]);
+  // set up anew each time its place was given away
+  const [turn, again] = useTurn();
+  const [gone, setGone] = useState(false);
+  if (gone && active) setGone(false);
+  const letGo = useRef(() => {});
+  useEffect(() => () => letGo.current(), [turn]);
   return (
     <div className={className} role="img" aria-label={label}>
-      <Canvas
+      {!gone && <Canvas
+        key={turn}
         dpr={dpr}
         shadows={shadows ? "percentage" : false}
         gl={{ antialias: !low || touch || fine, alpha: true, powerPreference: "high-performance", stencil: false }}
@@ -81,6 +92,7 @@ export function SceneCanvas({ active, reduced, low, camera, children, className,
           gl.toneMapping = tone;
           gl.toneMappingExposure = 1.05;
           gl.setClearColor(0x000000, 0);
+          letGo.current = holdContext(gl.domElement, () => { setGone(true); again(); onGone?.(); });
         }}
         frameloop={reduced ? "demand" : "always"}
         resize={carried ? { offsetSize: true, scroll: false } : undefined}
@@ -93,7 +105,7 @@ export function SceneCanvas({ active, reduced, low, camera, children, className,
         />
         <AdaptiveDpr pixelated={false} />
         {children}
-      </Canvas>
+      </Canvas>}
     </div>
   );
 }

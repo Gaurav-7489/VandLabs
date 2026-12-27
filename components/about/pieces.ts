@@ -1,4 +1,5 @@
 import * as THREE from "three";
+import { holdContext } from "@/lib/contexts";
 import { MARK_POLYS, rng } from "@/lib/mark";
 
 export { THREE };
@@ -36,9 +37,10 @@ const LOOK = { front: "#e8262b", side: "#e6ecff", back: "#3b57ad", thread: "#8ea
  * Pieces that hang in a room, each moved along the line of sight of one place. From there they line up into
  * our mark; from anywhere else they are loose parts. Null without WebGL.
  */
-export function makePieces(canvas: HTMLCanvasElement) {
+export function makePieces(canvas: HTMLCanvasElement, again?: () => void) {
   let gl: THREE.WebGLRenderer;
   try { gl = new THREE.WebGLRenderer({ canvas, alpha: true, antialias: true, powerPreference: "high-performance" }); } catch { return null; }
+  const letGo = holdContext(canvas, again);
   gl.shadowMap.enabled = true;
   gl.shadowMap.type = THREE.PCFShadowMap;
   const scene = new THREE.Scene(), camera = new THREE.PerspectiveCamera(31, 1, 0.5, 140), r = rng(5);
@@ -159,7 +161,7 @@ export function makePieces(canvas: HTMLCanvasElement) {
     free() {
       scene.traverse((o) => { if (o instanceof THREE.Mesh || o instanceof THREE.LineSegments) { o.geometry.dispose(); (Array.isArray(o.material) ? o.material : [o.material]).forEach((m: THREE.Material) => m.dispose()); } });
       gl.dispose();
-      window.setTimeout(() => { if (!canvas.isConnected) gl.forceContextLoss(); }, 1000);
+      letGo();
     },
   };
 }

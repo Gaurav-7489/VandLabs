@@ -422,10 +422,19 @@ export function SectionScene() {
       el.dataset.scene = key;
       wake();
     };
+    // its text is only watched while a section is near: hundreds of elements would cost time in every frame
     const textWatch = new IntersectionObserver((entries) => {
       for (const e of entries) if (e.isIntersecting) text.add(e.target);
       else text.delete(e.target);
     });
+    const nearWatch = new IntersectionObserver((entries) => {
+      for (const e of entries) e.target.querySelectorAll(TEXT).forEach((node) => {
+        if (node.closest("main section, footer") !== e.target) return;
+        if (e.isIntersecting) return textWatch.observe(node);
+        textWatch.unobserve(node);
+        text.delete(node);
+      });
+    }, { rootMargin: "50% 0px" });
     const sectionWatch = new IntersectionObserver(
       (entries) => {
         for (const e of entries) if (e.isIntersecting) section = e.target as HTMLElement;
@@ -438,11 +447,12 @@ export function SectionScene() {
       window.clearTimeout(scanTimer);
       scanTimer = window.setTimeout(() => {
         textWatch.disconnect();
+        nearWatch.disconnect();
         sectionWatch.disconnect();
         text.clear();
         if (section && !section.isConnected) section = null;
-        document.querySelectorAll(TEXT).forEach((node) => { if (node.closest("main, footer")) textWatch.observe(node); });
-        document.querySelectorAll("main section, footer").forEach((node) => sectionWatch.observe(node));
+        document.querySelectorAll("main section, footer").forEach((node) => { sectionWatch.observe(node); nearWatch.observe(node); });
+        document.querySelectorAll(TEXT).forEach((node) => { if (node.closest("main") && !node.closest("main section")) textWatch.observe(node); });
         direct();
       }, 90);
     };
@@ -655,6 +665,7 @@ export function SectionScene() {
       window.clearTimeout(scanTimer);
       rescan.current = () => {};
       textWatch.disconnect();
+      nearWatch.disconnect();
       sectionWatch.disconnect();
       grow.disconnect();
       window.removeEventListener("resize", onResize);

@@ -1,4 +1,5 @@
 import * as THREE from "three";
+import { holdContext } from "@/lib/contexts";
 import { FULL, H, W, creases, triangles, type Folds } from "./folds";
 
 export { THREE };
@@ -12,9 +13,10 @@ const FOV = 30, FAR = TALL / 2 / Math.tan((FOV * Math.PI) / 360);
 const INK = "#0c0f16", LINE = "#3565e0", RED = "#d8151d", PAPER = "#f4f5f8";
 
 /** A sheet of paper in space: printed on the front, red on the back, and it folds into a plane. Null without WebGL. */
-export function makePaper(canvas: HTMLCanvasElement) {
+export function makePaper(canvas: HTMLCanvasElement, again?: () => void) {
   let gl: THREE.WebGLRenderer;
   try { gl = new THREE.WebGLRenderer({ canvas, alpha: true, antialias: true, powerPreference: "high-performance" }); } catch { return null; }
+  const letGo = holdContext(canvas, again);
   gl.shadowMap.enabled = true;
   gl.shadowMap.type = THREE.PCFShadowMap;
   const scene = new THREE.Scene(), camera = new THREE.PerspectiveCamera(FOV, 1, 4, 90);
@@ -140,7 +142,7 @@ export function makePaper(canvas: HTMLCanvasElement) {
       trail.visible = e > s;
     },
     draw() { gl.render(scene, camera); },
-    free() { geo.dispose(); trail?.geometry.dispose(); print.dispose(); front.dispose(); back.dispose(); gl.dispose(); window.setTimeout(() => { if (!canvas.isConnected) gl.forceContextLoss(); }, 1000); },
+    free() { geo.dispose(); trail?.geometry.dispose(); print.dispose(); front.dispose(); back.dispose(); gl.dispose(); letGo(); },
   };
   return api;
 }

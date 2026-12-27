@@ -1,4 +1,5 @@
-import { glPicture, loadImage } from "@/lib/gl";
+import { glPicture } from "@/lib/gl";
+import { loadPicture, nextFrame } from "@/lib/pictures";
 import { CENTRE, FACES, LOOSE, PLACE, SHEET, hurried, readable, ready, rgb, system, type Look } from "./prints";
 import table from "./table.json";
 
@@ -67,19 +68,22 @@ const between = (a: number[], b: number[], t: number) => a.map((v, i) => v + (b[
 const THINGS = { wide: [0.355, 0.045, 0.95, 0.985], tall: [0.18, 0.143, 0.81, 0.588] };
 
 /** A table with everything a small business prints, photographed blank. The looks are painted on in the browser. */
-export async function makeRoom(canvas: HTMLCanvasElement, view: "wide" | "tall", look: Look, withHurry: boolean) {
-  const P = glPicture(canvas, FRAG);
+export async function makeRoom(canvas: HTMLCanvasElement, view: "wide" | "tall", look: Look, withHurry: boolean, again?: () => void) {
+  const P = glPicture(canvas, FRAG, again);
   if (!P) return null;
   const begin = P.use;
-  const at = (n: string) => loadImage(`/images/services/brand/${n}-${view}.webp`);
+  const at = (n: string) => loadPicture(`/images/services/brand/${n}-${view}.webp`);
   const [shot, glow, ids] = await Promise.all([at("night"), at("glow"), at("ids"), ready([look.type, ...(withHurry ? (["plain", "classic", "soft", "precise", "script"] as const) : [])])]);
   begin();
-  P.texture("uShot", shot);
-  P.texture("uGlow", glow);
-  P.texture("uIds", ids, true);
-  P.texture("uCover", ids);
-  P.texture("uHurried", withHurry ? hurried() : new ImageData(1, 1));
-  const setSystem = P.texture("uSystem", system(look));
+  // one to a frame, and the canvas may have been given another table in between
+  const lay = async (...a: Parameters<typeof P.texture>) => { begin(); const change = P.texture(...a); await nextFrame(); return change; };
+  await lay("uShot", shot);
+  await lay("uGlow", glow);
+  await lay("uIds", ids, true);
+  await lay("uCover", ids);
+  await lay("uHurried", withHurry ? hurried() : new ImageData(1, 1));
+  const setSystem = await lay("uSystem", system(look));
+  begin();
   const t = table[view];
   P.list("uH", 4, FACES.flatMap((f) => { const h = t.h9[f]; return [h[0], h[1], h[2], 0, h[3], h[4], h[5], 0, h[6], h[7], h[8], 0]; }));
   P.list("uPlace", 4, FACES.flatMap((f) => PLACE[f].map((v) => v / SHEET)));

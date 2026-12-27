@@ -2,7 +2,7 @@
 
 import { useEffect, useRef, type ReactNode } from "react";
 import { MARK_BOX, MARK_POLYS } from "@/lib/mark";
-import { detectWebGL } from "@/lib/hooks";
+import { detectWebGL, useTurn } from "@/lib/hooks";
 import { clamp, fade, mix, playScene, span } from "@/lib/scene";
 import type { Paper } from "@/components/paper/paper";
 import styles from "./StudioScene.module.css";
@@ -64,6 +64,7 @@ export function StudioScene({ beliefs, children, picture }: {
   const track = useRef<HTMLElement>(null);
   const stage = useRef<HTMLDivElement>(null);
   const canvas = useRef<HTMLCanvasElement>(null);
+  const [turn, again] = useTurn();
 
   useEffect(() => {
     const el = track.current, view = stage.current, cv = canvas.current;
@@ -136,7 +137,7 @@ export function StudioScene({ beliefs, children, picture }: {
     else import("@/components/paper/paper").then(async (k) => {
       await document.fonts.load(`600 40px ${getComputedStyle(document.body).fontFamily}`).catch(() => []);
       if (off) return;
-      const made = k.makePaper(cv);
+      const made = k.makePaper(cv, again);
       if (!made) { view.dataset.flat = "1"; return; }
       kit = k;
       paper = made;
@@ -145,13 +146,13 @@ export function StudioScene({ beliefs, children, picture }: {
     }).catch(() => { view.dataset.flat = "1"; });
     const stop = playScene({ track: el, view, measure, draw, top: 0.18 });
     return () => { off = true; stop(); view.removeEventListener("pointermove", move); paper?.free(); };
-  }, [beliefs]);
+  }, [beliefs, turn, again]);
 
   return (
     <section ref={track} data-hero data-ambient="0" data-pin="" aria-labelledby="page-title" className={styles.track} style={{ ["--screens" as string]: SCREENS }}>
       <div ref={stage} className={styles.stage}>
         <div className={styles.flat}>{picture}</div>
-        <canvas ref={canvas} className={styles.canvas} aria-hidden />
+        <canvas key={turn} ref={canvas} className={styles.canvas} aria-hidden />
         <div data-intro className={styles.intro}>{children}</div>
         <ol className={styles.steps} aria-label="How a project comes to life">
           {STEPS.map((s) => (
