@@ -3,7 +3,7 @@
 /* The type size lives on the stage so the container query below can measure in the same em. */
 .stage {
   container-type: inline-size;
-  font-size: clamp(2.5rem, 0.8rem + 6.1vw, 8rem);
+  font-size: clamp(2.5rem, min(0.8rem + 6.1vw, 15.5svh), 8rem);
 }
 
 .statement {
@@ -104,6 +104,11 @@
 @keyframes capsule-pan {
   from { translate: -3% 0; }
   to { translate: 3% 0; }
+}
+/* the door into the day shows the street as the scene behind it does, so it stands still */
+.capsule[data-door] .image {
+  animation: none;
+  transform: scale(1.05);
 }
 /* paused until the statement has arrived */
 .stage:not([data-in]) .image {

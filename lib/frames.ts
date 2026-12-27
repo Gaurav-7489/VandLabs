@@ -38,24 +38,28 @@ export function frames(count: number, url: (i: number) => string, arrived: () =>
   };
   return {
     start() { if (!next) for (let i = 0; i < 6; i++) load(); },
-    /** Clears the canvas and paints the movement at t (0 to 1), between the two nearest pictures. False, and nothing touched, while there is none yet. */
-    paint(g: CanvasRenderingContext2D, t: number, x: number, y: number, w: number, h: number) {
+    /** The two pictures around t (0 to 1), their places in the movement, and how far t is from the first to the second. */
+    pick(t: number) {
       const want = t * (count - 1);
       if (Math.abs(want - at) > 0.4) { at = want; around(); }
       let a = -1, b = -1;
       open.forEach((_, i) => { if (i <= want && i > a) a = i; if (i >= want && (b < 0 || i < b)) b = i; });
       if (a < 0) a = b;
       if (b < 0) b = a;
-      if (a < 0) return false;
-      const m = a === b ? 0 : (want - a) / (b - a);
+      return a < 0 ? null : { a, b, m: a === b ? 0 : (want - a) / (b - a), first: open.get(a)!, second: open.get(b)! };
+    },
+    /** Clears the canvas and paints the movement at t (0 to 1), between the two nearest pictures. False, and nothing touched, while there is none yet. */
+    paint(g: CanvasRenderingContext2D, t: number, x: number, y: number, w: number, h: number) {
+      const p = this.pick(t);
+      if (!p) return false;
       g.save();
       g.setTransform(1, 0, 0, 1, 0, 0);
       g.clearRect(0, 0, g.canvas.width, g.canvas.height);
       g.restore();
       g.globalCompositeOperation = "lighter";
-      g.globalAlpha = 1 - m;
-      g.drawImage(open.get(a)!, x, y, w, h);
-      if (m > 0) { g.globalAlpha = m; g.drawImage(open.get(b)!, x, y, w, h); }
+      g.globalAlpha = 1 - p.m;
+      g.drawImage(p.first, x, y, w, h);
+      if (p.m > 0) { g.globalAlpha = p.m; g.drawImage(p.second, x, y, w, h); }
       g.globalAlpha = 1;
       g.globalCompositeOperation = "source-over";
       return true;

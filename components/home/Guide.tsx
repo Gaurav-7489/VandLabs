@@ -7,10 +7,10 @@ export type Stop = { at: string; name: string };
 
 /** The stops of the homepage, in order: where each starts, and what to call it. */
 const HOME: Stop[] = [
-  { at: "[aria-labelledby=hero-title]", name: "the studio" },
+  { at: "[data-stop=hero]", name: "the studio" },
   { at: "[aria-labelledby=divisions-title]", name: "Studio and Intelligence" },
-  { at: "[aria-labelledby=day-title]", name: "a day that runs itself" },
-  { at: "[aria-labelledby=expertise-title]", name: "services" },
+  { at: "[data-stop=day]", name: "a day that runs itself" },
+  { at: "[data-stop=services]", name: "services" },
   { at: "[data-stop=product]", name: "the product" },
   { at: "[aria-labelledby=process-title]", name: "how we work" },
   { at: "[aria-labelledby=voices-title]", name: "client words" },
@@ -37,11 +37,12 @@ export function Guide({ stops = HOME }: { stops?: Stop[] }) {
       const h = window.innerHeight;
       const i = stops.findIndex((s) => (document.querySelector(s.at)?.getBoundingClientRect().top ?? -1) > h * 0.4);
       setNext(window.scrollY < h * 0.12 ? -1 : i);
-      const scene = Array.from(document.querySelectorAll<HTMLElement>("[data-pin]")).find((el) => {
+      // where one scene lies over another, the upper one counts
+      const scene = Array.from(document.querySelectorAll<HTMLElement>("[data-pin]")).filter((el) => {
         const r = el.getBoundingClientRect();
         return r.height > 0 && r.top < h * 0.3 && r.bottom > h * 0.9;
-      });
-      setHeld(scene ? scene.dataset.pin : undefined);
+      }).pop();
+      setHeld(scene && scene.dataset.pin !== "off" ? scene.dataset.pin : undefined);
       setNight(!!scene?.querySelector("[data-night]"));
     };
     const ask = () => { if (!raf) raf = requestAnimationFrame(read); };

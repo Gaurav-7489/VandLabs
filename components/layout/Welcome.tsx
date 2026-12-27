@@ -100,7 +100,7 @@ export function Welcome() {
     const mark = (k: string) => () => { done[k] = true; };
     // the scenes themselves: map data, the 3D code, and the first frame of the globe
     fetch("/map/newark.json").then((r) => r.arrayBuffer()).then(mark("map"), mark("map"));
-    Promise.all([import("@/components/three/HandsScene"), import("@/components/three/HeroScene")]).then(mark("scenes"), mark("scenes"));
+    import("@/components/three/HandsScene").then(mark("scenes"), mark("scenes"));
     const onGlobe = mark("globe");
     if (!detectWebGL() || root.dataset.globeReady === "true") onGlobe();
     window.addEventListener("vl:globe-ready", onGlobe);

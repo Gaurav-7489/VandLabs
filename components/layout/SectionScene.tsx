@@ -658,6 +658,8 @@ export function SectionScene() {
     window.addEventListener("scroll", onScroll, { passive: true });
     window.addEventListener("pointermove", onMove, { passive: true });
     document.addEventListener("visibilitychange", onVis);
+    // a section can ask for quiet while a picture of its own covers the screen
+    window.addEventListener("vl:ambient", direct);
     return () => {
       cic(idle);
       running = false;
@@ -672,6 +674,7 @@ export function SectionScene() {
       window.removeEventListener("scroll", onScroll);
       window.removeEventListener("pointermove", onMove);
       document.removeEventListener("visibilitychange", onVis);
+      window.removeEventListener("vl:ambient", direct);
     };
   }, []);
 

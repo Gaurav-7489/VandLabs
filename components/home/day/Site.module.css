@@ -1,0 +1,216 @@
+/* The lamp shop's website (Site.tsx). 1em is an eightieth of its width, a forty-eighth on phones. */
+.frame {
+  position: absolute;
+  inset: 0;
+  container-type: inline-size;
+  overflow: hidden;
+  border-radius: inherit;
+  background: #f3eee8;
+}
+.site {
+  position: absolute;
+  inset: 0;
+  font-size: 1.25cqw;
+  line-height: 1.2;
+  letter-spacing: -0.015em;
+  color: #1c1311;
+}
+.bar {
+  position: absolute;
+  inset: 0 3em auto;
+  display: flex;
+  align-items: center;
+  height: 6.4em;
+}
+.logo {
+  display: flex;
+  align-items: center;
+  gap: 0.4em;
+  font-size: 2.1em;
+  font-weight: 640;
+  letter-spacing: -0.045em;
+}
+.logo svg {
+  width: 1.3em;
+  fill: #cf1019;
+}
+.nav {
+  display: flex;
+  gap: 2.4em;
+  margin-left: auto;
+}
+.nav span,
+.bag {
+  font-size: 1.45em;
+}
+.bag {
+  display: flex;
+  align-items: center;
+  gap: 0.35em;
+  margin-left: 2.6em;
+}
+.bag i {
+  display: grid;
+  place-items: center;
+  width: 1.5em;
+  height: 1.5em;
+  border-radius: 50%;
+  font-size: 0.86em;
+  font-style: normal;
+  color: #fff;
+  background: #cf1019;
+  scale: 0;
+  transition: scale 0.4s var(--ease-out);
+}
+.hero {
+  position: absolute;
+  left: 3em;
+  top: 6.6em;
+  width: 39em;
+  height: 40.4em;
+  overflow: hidden;
+  border-radius: 1.1em;
+  background: #2a1d18;
+}
+.hero img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: 50% 56%;
+  scale: 1.32;
+  translate: 0 -2%;
+}
+.words {
+  position: absolute;
+  left: 46em;
+  top: 7.4em;
+  right: 3em;
+}
+.name {
+  font-size: 5.5em;
+  font-weight: 560;
+  line-height: 0.98;
+  letter-spacing: -0.055em;
+}
+.about {
+  margin-top: 1em;
+  font-size: 1.62em;
+  line-height: 1.32;
+  color: #6a5c56;
+}
+.price {
+  display: flex;
+  align-items: baseline;
+  gap: 0.6em;
+  margin-top: 0.85em;
+  font-size: 2.7em;
+  font-weight: 560;
+  letter-spacing: -0.04em;
+}
+.price span {
+  font-size: 0.52em;
+  font-weight: 460;
+  letter-spacing: -0.015em;
+  color: #6a5c56;
+}
+.price b {
+  font-weight: inherit;
+}
+.price b:nth-child(2) {
+  display: none;
+}
+.buy {
+  position: relative;
+  display: grid;
+  place-items: center;
+  width: 9.6em;
+  height: 2.9em;
+  margin-top: 0.75em;
+  border-radius: 0.55em;
+  font-size: 1.95em;
+  font-weight: 560;
+  color: #fff;
+  background: #cf1019;
+  transition: background-color 0.3s;
+}
+.buy span {
+  grid-area: 1 / 1;
+}
+.buy span:last-child {
+  opacity: 0;
+}
+.more {
+  position: absolute;
+  left: 46em;
+  bottom: 3em;
+  display: flex;
+  gap: 1.05em;
+}
+.more img {
+  width: 9.6em;
+  height: 9.6em;
+  border-radius: 0.8em;
+  object-fit: cover;
+}
+
+/* on a phone: fewer things, larger */
+.frame[data-plain] .site {
+  font-size: 2.0834cqw;
+}
+.frame[data-plain] .nav,
+.frame[data-plain] .more,
+.frame[data-plain] .about {
+  display: none;
+}
+.frame[data-plain] .bar {
+  inset-inline: 2em;
+  height: 5.2em;
+}
+.frame[data-plain] .bag {
+  margin-left: auto;
+  font-size: 1.8em;
+}
+.frame[data-plain] .hero {
+  left: 2em;
+  top: 5.2em;
+  width: 21em;
+  height: 22.8em;
+}
+.frame[data-plain] .words {
+  left: 25.2em;
+  top: 5.6em;
+  right: 1em;
+}
+.frame[data-plain] .name {
+  font-size: 4.4em;
+}
+.frame[data-plain] .price {
+  margin-top: 0.7em;
+}
+.frame[data-plain] .price span {
+  font-size: 0.66em;
+}
+.frame[data-plain] .buy {
+  width: 9.4em;
+  font-size: 2.1em;
+}
+
+/* the moment after the order */
+[data-bought] .bag i {
+  scale: 1;
+}
+[data-bought] .price b:first-child,
+[data-bought] .buy span:first-child {
+  display: none;
+}
+[data-bought] .price b:nth-child(2) {
+  display: inline;
+}
+[data-bought] .buy {
+  background: #1c1311;
+}
+[data-bought] .buy span:last-child {
+  opacity: 1;
+}

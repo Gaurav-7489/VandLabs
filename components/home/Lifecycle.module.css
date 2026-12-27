@@ -1,0 +1,147 @@
+/* The drum of the decision lifecycle (components/home/Lifecycle.tsx). Scoped to this module. */
+
+.window {
+  --size: clamp(3.4rem, 1.5rem + 6.6vw, 8rem);
+  --face: calc(var(--size) * 1.72);
+  /* twelve faces, thirty degrees each: the radius that makes them meet */
+  --r: calc(var(--face) * 1.866);
+  position: relative;
+  height: calc(var(--face) * 3.1);
+  overflow: hidden;
+  perspective: calc(var(--face) * 9);
+  perspective-origin: 30% 50%;
+  -webkit-mask-image: linear-gradient(transparent, #000 34%, #000 66%, transparent);
+  mask-image: linear-gradient(transparent, #000 34%, #000 66%, transparent);
+}
+.drum {
+  position: absolute;
+  inset: calc(50% - var(--face) / 2) 0 auto 0;
+  height: var(--face);
+  transform-style: preserve-3d;
+  transform: translateZ(calc(var(--r) * -1)) rotateX(calc(var(--at) * 30deg));
+  transition: transform 1s cubic-bezier(0.6, 0, 0.16, 1);
+}
+.face {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  padding-left: calc(var(--size) * 0.46);
+  border-top: 1px solid var(--color-line-2);
+  backface-visibility: hidden;
+  transform: rotateX(calc(var(--i) * -30deg)) translateZ(var(--r));
+}
+.name {
+  color: var(--color-soft);
+  font-size: var(--size);
+  font-weight: 560;
+  line-height: 0.94;
+  letter-spacing: -0.06em;
+  transition: color 0.5s var(--ease-out);
+}
+.detail {
+  margin: 0.5rem 0 0 0.25rem;
+  color: var(--color-mute);
+  font-size: 17px;
+  opacity: 0;
+  transition: opacity 0.3s var(--ease-out);
+}
+.face[data-front] .name {
+  color: var(--color-fg);
+  transition-delay: 0.35s;
+}
+.face[data-front] .detail {
+  opacity: 1;
+  transition-delay: 0.6s;
+}
+
+/* where the drum stands: a point that becomes a ring while it waits */
+.mark {
+  position: absolute;
+  top: calc(50% - var(--size) * 0.29);
+  left: 0;
+  width: calc(var(--size) * 0.22);
+  height: calc(var(--size) * 0.22);
+  border: calc(var(--size) * 0.11) solid var(--color-signal);
+  border-radius: 50%;
+  transition: border-width 0.4s var(--ease-out) 0.6s;
+}
+.window[data-waiting] .mark {
+  border-width: 2px;
+}
+.window[data-waiting] .mark::after {
+  content: "";
+  position: absolute;
+  inset: -2px;
+  border: 2px solid var(--color-signal);
+  border-radius: 50%;
+  animation: call 1.8s 1s var(--ease-out) infinite both;
+}
+@keyframes call {
+  from { opacity: 0.9; }
+  to { opacity: 0; scale: 2.6; }
+}
+
+/* below it, what the platform does, and what only a person can */
+.gate {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.9rem 1.5rem;
+  align-items: center;
+  justify-content: space-between;
+  min-height: 3.25rem;
+  padding-left: calc(clamp(3.4rem, 1.5rem + 6.6vw, 8rem) * 0.46);
+}
+.gate p {
+  font-size: 18px;
+  font-weight: 540;
+}
+.answer {
+  display: flex;
+  gap: 0.6rem;
+  opacity: 0;
+  visibility: hidden;
+  transform: translate3d(0, 0.6rem, 0);
+  transition: opacity 0.25s var(--ease-out), transform 0.4s var(--ease-out), visibility 0s 0.25s;
+}
+.answer[data-shown] {
+  opacity: 1;
+  visibility: visible;
+  transform: none;
+  transition-delay: 0.75s;
+}
+.answer button {
+  min-height: 3rem;
+  padding-inline: 1.35rem;
+  border: 1px solid var(--color-line-2);
+  font-size: 16px;
+  font-weight: 540;
+  transition: background-color 0.2s, color 0.2s, border-color 0.2s;
+}
+.answer .yes {
+  border-color: var(--color-fg);
+  background: var(--color-fg);
+  color: var(--color-ink);
+}
+@media (hover: hover) {
+  .answer .yes:hover {
+    border-color: var(--color-signal);
+    background: var(--color-signal);
+    color: #fff;
+  }
+  .answer .no:hover {
+    border-color: var(--color-fg);
+  }
+}
+@media (max-width: 639px) {
+  .gate {
+    min-height: 7.5rem;
+    align-content: flex-start;
+  }
+}
+
+.list li {
+  padding-block: 1.1rem;
+  border-top: 1px solid var(--color-line);
+}

@@ -16,6 +16,16 @@
   height: min(38svh, 62vw);
   color: var(--color-fg);
 }
+/* the run has no frame: it comes out of the page on every side */
+.run {
+  position: relative;
+  height: min(42svh, 88vw);
+  margin-inline: calc(clamp(1.25rem, 4.5vw, 5rem) * -1);
+  -webkit-mask-image: linear-gradient(to right, transparent, #000 7%, #000 93%, transparent), linear-gradient(transparent, #000 9%, #000 88%, transparent);
+  mask-image: linear-gradient(to right, transparent, #000 7%, #000 93%, transparent), linear-gradient(transparent, #000 9%, #000 88%, transparent);
+  -webkit-mask-composite: source-in;
+  mask-composite: intersect;
+}
 .stage {
   padding-block: 2.5rem 4.5rem;
   transition: opacity 0.5s var(--ease-out);
@@ -40,6 +50,11 @@
   .field {
     width: 100%;
     height: min(66svh, 640px);
+  }
+  .run {
+    width: calc(100% + clamp(1.25rem, 4.5vw, 5rem) + clamp(1.5rem, 3vw, 3.5rem));
+    height: 100svh;
+    margin-inline: calc(clamp(1.25rem, 4.5vw, 5rem) * -1) calc(clamp(1.5rem, 3vw, 3.5rem) * -1);
   }
   .stages {
     padding-block: 18svh 22svh;

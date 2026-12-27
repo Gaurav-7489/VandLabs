@@ -8,10 +8,13 @@ import { usePointer, useSceneGate } from "@/components/three/gate";
 import { APPROACH, LiquidIntro } from "@/components/home/LiquidIntro";
 import styles from "./GlobeFlight.module.css";
 
-// The whole section, its pinned screen included, is 660svh (540svh on phones; .track in the module), so
+// The whole section, its pinned screen included, is 860svh (700svh on phones; .track in the module), so
 // every scene is held long enough to be read, and Guide offers a way past all of them.
-// This is the share of the scrolling that belongs to the opening; the rest is the city and the flight.
-const INTRO_END = 0.5;
+// The shares of the scrolling: first the opening, then the city and the flight, and last the lights of the
+// Earth that gather into the mark while the headline (Hero, which lies over that part) rises.
+const INTRO_END = 2.8 / 7.6;
+const FLIGHT_END = 5.6 / 7.6;
+const GATHERED = 7.05 / 7.6;
 
 /** A read-only view of a 0–1 progress ref, remapped to the part between from and to. */
 function slice(source: RefObject<number>, from: number, to: number): RefObject<number> {
@@ -50,7 +53,8 @@ class FlightBoundary extends Component<{ children: ReactNode }, { failed: boolea
  * The opening and the globe flight: one tall section with a pinned full screen. The wordmark rises out
  * of a blue liquid, the liquid becomes Studio's work and then Intelligence's network (LiquidIntro), and
  * the network settles into the streets of Newark, from real map data; scrolling on climbs away from the
- * city to the Earth with routes from the studio to each client. The city's caption is written straight to the DOM, and only
+ * city to the Earth with routes from the studio to each client, and at last the lights of its cities leave
+ * the ground and gather into the mark, over which Hero lays the headline. The city's caption is written straight to the DOM, and only
  * while the section is on screen, so the rest of the page pays nothing for it.
  */
 export function GlobeFlight() {
@@ -59,7 +63,8 @@ export function GlobeFlight() {
   // with reduced motion there is no opening: the flight starts at the top
   const opening = !gate.reduced;
   const introProgress = useMemo(() => slice(scroll, 0, INTRO_END), [scroll]);
-  const progress = useMemo(() => (opening ? slice(scroll, INTRO_END, 1) : scroll), [scroll, opening]);
+  const progress = useMemo(() => (opening ? slice(scroll, INTRO_END, FLIGHT_END) : scroll), [scroll, opening]);
+  const end = useMemo(() => slice(scroll, FLIGHT_END, GATHERED), [scroll]);
   const pointer = usePointer();
   const light = useIsLight();
   const captions = useRef<HTMLDivElement>(null);
@@ -98,7 +103,7 @@ export function GlobeFlight() {
       const rise = smooth(0.36, 0.68, p);
       if (backdrop) {
         backdrop.style.setProperty("--flight-sky", String(1 - smooth(0.3, 0.52, p)));
-        backdrop.style.setProperty("--flight-earth", String(rise));
+        backdrop.style.setProperty("--flight-earth", String(rise * (1 - smooth(0.05, 0.4, end.current ?? 0))));
         backdrop.style.setProperty("--flight-y", `${(1 - rise) * 95}%`);
         backdrop.style.setProperty("--flight-scale", String(0.75 + rise * 0.25));
       }
@@ -106,7 +111,7 @@ export function GlobeFlight() {
     };
     raf = requestAnimationFrame(loop);
     return () => cancelAnimationFrame(raf);
-  }, [gate.active, gate.reduced, gateRef, introProgress, progress, scroll, opening]);
+  }, [gate.active, gate.reduced, gateRef, introProgress, progress, end, scroll, opening]);
 
   return (
     <section aria-labelledby="flight-title" data-ambient="0" data-intro data-pin className="relative">
@@ -117,7 +122,7 @@ export function GlobeFlight() {
         <div ref={gateRef} className={`sticky top-0 h-[100svh] overflow-hidden ${styles.screen}`}>
           {gate.mount && !gate.reduced ? (
             <FlightBoundary>
-              <GlobeScene progress={progress} near={near} pointer={pointer} places={reach} active={gate.active && awake} reduced={gate.reduced} low={gate.low} light={light} />
+              <GlobeScene progress={progress} end={end} near={near} pointer={pointer} places={reach} active={gate.active && awake} reduced={gate.reduced} low={gate.low} light={light} />
             </FlightBoundary>
           ) : <FlightBackdrop />}
 

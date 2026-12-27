@@ -487,6 +487,17 @@ export const dayStory = {
     { id: "dusk", at: "18:20", title: "Closing up", body: "The day arrives as a short summary, with anything unusual flagged for a person to decide." },
     { id: "night", at: "23:00", title: "Lights out", body: "Records are backed up, reports are ready, and tomorrow is already in order." },
   ],
+  /** The same street after closing time: one late customer meets all five services. */
+  night: {
+    title: "Five ways we help a business grow.",
+    steps: [
+      { slug: "visual-branding", at: "23:04", body: "The shop is closed. Its name still brings someone across the street." },
+      { slug: "web-design-development", at: "23:05", body: "The door is locked. The website is open, and it takes the order." },
+      { slug: "custom-software", at: "23:06", body: "One order updates the stock, the packing list and the books. Nobody types it twice." },
+      { slug: "ai-automation", at: "23:12", body: "A question is answered at once, from the packing list. An unusual one waits for a person." },
+      { slug: "data-intelligence", at: "06:40", body: "The numbers show when the red one sells. That is why it stays on all night." },
+    ],
+  },
 };
 
 export const pillars = [

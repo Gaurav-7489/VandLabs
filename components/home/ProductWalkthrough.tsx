@@ -3,8 +3,9 @@
 import Image from "next/image";
 import Link from "next/link";
 import { ArrowUpRight } from "lucide-react";
-import { useEffect, useId, useRef, useState } from "react";
+import { useEffect, useId, useRef, useState, type RefObject } from "react";
 import { automotive } from "@/lib/content";
+import { follow } from "@/lib/follow";
 import { useReducedMotion } from "@/lib/hooks";
 import { AnimatePresence, motion } from "motion/react";
 import { EASE, SplitHeading } from "@/components/motion";
@@ -23,17 +24,67 @@ const STEPS = [
 
 const screen = (s: (typeof STEPS)[number]): Piece => [`automotive/screen-${s.image}`, 1600, 1000, `VandLabs Automotive Intelligence, ${s.k}, with sample data`];
 
+/** Where a screen stands in the deck: 0 at the front, then one behind the other, the last just gone past us. */
+const place = (i: number, step: number) => (i - step + STEPS.length) % STEPS.length;
+
 /**
- * Screen 5. The actual dealership workspace, large, standing up out of the page as it arrives. Choosing
- * a part of the product changes the screen and moves one highlight to what the copy is about.
+ * Turns the deck: it stands up out of the depth of the room as the section arrives, leans a little as it
+ * passes, and follows the pointer. Everything is written to variables the styles use.
+ */
+function useTurn(stage: RefObject<HTMLDivElement | null>, still: boolean) {
+  useEffect(() => {
+    const el = stage.current;
+    if (!el || still) return;
+    let raf = 0, last = 0, hx = 0, hy = 0, x = 0, y = 0, at = -1;
+    const aim = (e: PointerEvent) => {
+      if (e.pointerType === "touch") return;
+      hx = (e.clientX / window.innerWidth) * 2 - 1;
+      hy = (e.clientY / window.innerHeight) * 2 - 1;
+    };
+    const draw = (now: number) => {
+      const dt = Math.min(0.05, (now - last) / 1000 || 0.016);
+      last = now;
+      const r = el.getBoundingClientRect(), h = window.innerHeight;
+      // 0 as its top comes in at the bottom of the window, 1 when it has the window to itself, 2 as it leaves
+      const want = Math.min(1, Math.max(0, (h - r.top) / Math.min(h, r.height) / 0.92)) + Math.min(1, Math.max(0, -r.top / r.height));
+      at = at < 0 ? want : follow(at, want, dt, 7, 1.4);
+      x += (hx - x) * (1 - Math.exp(-dt * 4));
+      y += (hy - y) * (1 - Math.exp(-dt * 4));
+      const up = Math.min(1, at), e = 1 - (1 - up) ** 3;
+      el.style.setProperty("--come", e.toFixed(4));
+      el.style.setProperty("--go", Math.max(0, at - 1).toFixed(4));
+      el.style.setProperty("--hx", x.toFixed(4));
+      el.style.setProperty("--hy", y.toFixed(4));
+      raf = requestAnimationFrame(draw);
+    };
+    const io = new IntersectionObserver(([e]) => {
+      cancelAnimationFrame(raf);
+      if (e.isIntersecting) { last = performance.now(); raf = requestAnimationFrame(draw); }
+    }, { rootMargin: "120px" });
+    io.observe(el);
+    window.addEventListener("pointermove", aim, { passive: true });
+    return () => {
+      io.disconnect();
+      cancelAnimationFrame(raf);
+      window.removeEventListener("pointermove", aim);
+    };
+  }, [stage, still]);
+}
+
+/**
+ * The product: its six real screens stand one behind the other in a room. The one at the front leans toward
+ * the reader, and the part the words are about is lifted out of it, still tied to its place by four threads.
+ * Choosing a part sends the front screen past us and brings its own forward.
  */
 export function ProductWalkthrough() {
   const [step, setStep] = useState(0);
   const [auto, setAuto] = useState(true);
   const [visible, setVisible] = useState(false);
   const ref = useRef<HTMLElement>(null);
+  const stage = useRef<HTMLDivElement>(null);
   const reduced = useReducedMotion();
   const base = useId();
+  useTurn(stage, reduced);
 
   useEffect(() => {
     const el = ref.current;
@@ -45,11 +96,9 @@ export function ProductWalkthrough() {
 
   useEffect(() => {
     if (!auto || !visible || reduced) return;
-    const id = window.setTimeout(() => setStep((s) => (s + 1) % STEPS.length), 5500);
+    const id = window.setTimeout(() => setStep((s) => (s + 1) % STEPS.length), 6200);
     return () => window.clearTimeout(id);
   }, [auto, visible, reduced, step]);
-
-  const [left, top, width, height] = STEPS[step].focus;
 
   return (
     <section ref={ref} data-theme="night" data-scene="data" data-ambient="0.4" data-stop="product" aria-labelledby={`${base}-title`} className="overflow-hidden py-24 md:py-36">
@@ -66,31 +115,38 @@ export function ProductWalkthrough() {
         </div>
       </div>
 
-      <div className={`${styles.stage}`}>
-        <Image src="/images/automotive/cinema.webp" alt="" fill loading="eager" sizes="100vw" className={styles.scenery} data-zoom />
-        <div className={styles.dusk} aria-hidden />
+      <div ref={stage} className={styles.stage} data-running={auto && visible && !reduced ? "" : undefined}>
+        <div className={styles.place}>
+          <Image src="/images/automotive/cinema.webp" alt="" fill loading="eager" sizes="100vw" className={styles.scenery} data-zoom />
+          <div className={styles.dusk} aria-hidden />
+        </div>
         <div className={`container-x ${styles.layout}`}>
-          <div id={`${base}-screen`} className={styles.screen} data-settle>
-            <div className={styles.glass}>
-              <AnimatePresence initial={false}>
-                <motion.div
-                  key={step}
-                  className="absolute inset-0"
-                  initial={reduced ? false : { clipPath: "inset(0 0 0 100%)" }}
-                  animate={{ clipPath: "inset(0 0 0 0%)", zIndex: 1 }}
-                  exit={{ opacity: 0.999, zIndex: 0 }}
-                  transition={{ duration: reduced ? 0 : 0.6, ease: EASE }}
-                >
-                  <Shot piece={screen(STEPS[step])} sizes="(min-width: 1024px) 64vw, 94vw" className="h-auto w-full" />
-                </motion.div>
-              </AnimatePresence>
-              <span className={styles.focus} style={{ left: `${left}%`, top: `${top}%`, width: `${width}%`, height: `${height}%` }} aria-hidden />
-              {/* every screen is fetched up front, so a step shows its image the moment it is chosen */}
-              <div className="hidden" aria-hidden>
-                {STEPS.map((s) => (
-                  <Shot key={s.image} piece={screen(s)} sizes="(min-width: 1024px) 64vw, 94vw" />
-                ))}
-              </div>
+          <div id={`${base}-screen`} className={styles.room}>
+            <div className={styles.deck}>
+              {STEPS.map((s, i) => {
+                const [left, top, width, height] = s.focus;
+                const at = place(i, step);
+                const lifted = { left: `${left}%`, top: `${top}%`, width: `${width}%`, height: `${height}%` };
+                return (
+                  <div key={s.k} className={styles.sheet} data-at={at} aria-hidden={at ? true : undefined}>
+                    <div className={styles.glass}>
+                      <Shot piece={screen(s)} sizes="(min-width: 1024px) 62vw, 94vw" className="h-auto w-full" />
+                      <span className={styles.dim} aria-hidden />
+                      <span className={styles.hole} style={lifted} aria-hidden />
+                    </div>
+                    <div className={styles.piece} style={lifted} aria-hidden>
+                      <div className={styles.crop}>
+                        <div style={{ position: "absolute", left: `${(-left / width) * 100}%`, top: `${(-top / height) * 100}%`, width: `${10000 / width}%` }}>
+                          <Shot piece={[screen(s)[0], 1600, 1000, ""]} sizes="(min-width: 1024px) 62vw, 94vw" className="h-auto w-full max-w-none" />
+                        </div>
+                      </div>
+                    </div>
+                    {[[left, top], [left + width, top], [left, top + height], [left + width, top + height]].map(([x, y]) => (
+                      <span key={`${x} ${y}`} className={styles.thread} style={{ left: `${x}%`, top: `${y}%` }} aria-hidden />
+                    ))}
+                  </div>
+                );
+              })}
             </div>
           </div>
 
@@ -103,8 +159,9 @@ export function ProductWalkthrough() {
                     aria-current={i === step ? "step" : undefined}
                     aria-controls={`${base}-screen`}
                     onClick={() => { setAuto(false); setStep(i); }}
-                    className={`block w-full py-2.5 text-left transition-colors duration-200 ${i === step ? "text-fg" : "text-soft hover:text-fg"}`}
+                    className={`relative block w-full py-2.5 text-left transition-colors duration-200 ${i === step ? "text-fg" : "text-soft hover:text-fg"}`}
                   >
+                    {i === step && <span key={step} className={styles.time} aria-hidden />}
                     <span className="block text-[clamp(1.25rem,1rem+0.7vw,1.625rem)] font-[560] leading-tight tracking-[-0.035em]">{s.k}</span>
                     <AnimatePresence initial={false}>
                       {i === step && (

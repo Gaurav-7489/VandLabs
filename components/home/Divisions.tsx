@@ -2,6 +2,7 @@ import Image from "next/image";
 import Link from "next/link";
 import { divisions } from "@/lib/content";
 import { Reveal, SplitHeading } from "@/components/motion";
+import { Crossing } from "./Crossing";
 import styles from "./Divisions.module.css";
 
 const SIDES = [
@@ -9,15 +10,10 @@ const SIDES = [
   { key: "intelligence" as const, image: "/images/divisions/intelligence-tree.webp", day: "/images/divisions/intelligence-tree-day.webp", alt: "A tree of glowing circuit traces growing out of a processor, lit in blue", cta: "Explore Intelligence" },
 ];
 
-/** The way from one to the other: it leaves the nose of the plane and lands in the crown of the tree. */
-const PATH = "M352 262 C 430 300, 470 356, 560 322 S 690 150, 772 214";
-/** By day the plane and the tree stand differently: from the wing over to the crown. */
-const DAY_PATH = "M393 158 C 440 70, 520 40, 622 96";
-
 /**
- * Screen 3. Two environments side by side. Studio's plane and Intelligence's tree share the floor
- * they stand on, and a line of light carries what one makes into what the other runs. Pointing at a side
- * turns the light toward it.
+ * Screen 3. Two environments side by side. A plane leaves Studio's screen and lands in Intelligence's tree,
+ * which lights up from there (Crossing): what one makes, the other runs. Pointing at a side turns the light
+ * toward it.
  */
 export function Divisions() {
   return (
@@ -31,18 +27,23 @@ export function Divisions() {
         </div>
       </div>
 
-      <div className={styles.stage} data-reveal>
+      <Crossing className={styles.stage}>
         {SIDES.map((p) => {
           const d = divisions[p.key];
           return (
             <article key={p.key} className={`${styles.side} ${styles[p.key]}`}>
-              <div className={styles.picture}>
-                <div className={`${styles.light} ${styles.night} ${p.key === "intelligence" ? "sapphire-light" : ""}`}>
-                  <Image loading="lazy" src={p.image} alt={p.alt} fill sizes="(min-width: 768px) 56vw, 100vw" className="object-cover" />
-                </div>
-                <div className={`${styles.light} ${styles.day}`}>
-                  <Image loading="lazy" src={p.day} alt={p.alt} fill sizes="(min-width: 768px) 56vw, 100vw" className="object-cover" />
-                </div>
+              <div className={styles.picture} {...(p.key === "studio" ? { "data-from": "0.5 0.56" } : { "data-to": "0.47 0.42" })}>
+                {/* the tree is there twice: before anything has arrived, and lit */}
+                {(p.key === "studio" ? [""] : [styles.waits, styles.lit]).map((state, i) => (
+                  <div key={state} className={state || undefined}>
+                    <div className={`${styles.light} ${styles.night} ${p.key === "intelligence" ? "sapphire-light" : ""}`}>
+                      <Image loading="lazy" src={p.image} alt={i ? "" : p.alt} fill sizes="(min-width: 768px) 56vw, 100vw" className="object-cover" />
+                    </div>
+                    <div className={`${styles.light} ${styles.day}`}>
+                      <Image loading="lazy" src={p.day} alt={i ? "" : p.alt} fill sizes="(min-width: 768px) 56vw, 100vw" className="object-cover" />
+                    </div>
+                  </div>
+                ))}
               </div>
               <div className={styles.copy}>
                 <h3 className="t-h2">{d.name}</h3>
@@ -59,15 +60,7 @@ export function Divisions() {
             </article>
           );
         })}
-        <svg className={styles.bridge} viewBox="0 0 1000 440" preserveAspectRatio="none" aria-hidden>
-          {[PATH, DAY_PATH].map((d, i) => (
-            <g key={d} className={i ? styles.day : styles.night}>
-              <path className="draw" d={d} pathLength={1200} />
-              <path className={styles.signal} d={d} pathLength={1} />
-            </g>
-          ))}
-        </svg>
-      </div>
+      </Crossing>
     </section>
   );
 }

@@ -1,0 +1,389 @@
+/* One take: the sentence, the day, the evening, the morning (DayStory.tsx, take.ts).
+   --open 0..1 the capsule becomes the screen, --day 0..1 through the day, --dark 0..1 how dark the picture is. */
+.track {
+  position: relative;
+  height: calc(var(--screens) * 100svh + 100svh);
+}
+.mark {
+  position: absolute;
+  left: 0;
+  width: 1px;
+  height: 1px;
+}
+.view {
+  position: sticky;
+  top: 0;
+  height: 100svh;
+  overflow: hidden;
+}
+.sentence {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  padding-top: 2.5rem;
+}
+.stage {
+  --open: 0;
+  --dark: 1;
+  --type: #fff;
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  visibility: hidden;
+  color: var(--type);
+  background: #060a16;
+}
+.picture {
+  position: absolute;
+  inset: 0;
+  transform-origin: 0 0;
+  will-change: transform;
+}
+.picture img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: 68% 50%;
+}
+.picture img:not(:first-child) {
+  opacity: 0;
+}
+.film {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  visibility: hidden;
+}
+.shade {
+  position: absolute;
+  inset: 0;
+  opacity: var(--open);
+  background:
+    linear-gradient(to top, rgb(3 6 15 / 0.86), rgb(3 6 15 / 0.5) 26%, transparent 60%),
+    linear-gradient(100deg, rgb(3 6 15 / 0.7), rgb(3 6 15 / 0.34) 32%, transparent 58%),
+    linear-gradient(to bottom, rgb(3 6 15 / 0.5), transparent 34%);
+}
+/* the white theme: its light hours are aired with white and set in ink; dawn, dusk and night stay night */
+.air {
+  display: none;
+}
+:global(html.light) .stage {
+  --type: color-mix(in srgb, #fff calc(var(--dark) * 100%), #0c1230);
+}
+:global(html.light) .shade {
+  opacity: calc(var(--open) * var(--dark));
+}
+:global(html.light) .air {
+  position: absolute;
+  inset: 0;
+  display: block;
+  opacity: calc(var(--open) * (1 - var(--dark)));
+  background:
+    linear-gradient(to bottom, rgb(40 118 255 / 0.62), rgb(70 144 255 / 0.34) 24%, transparent 50%),
+    linear-gradient(to top, rgb(238 244 255 / 0.86), rgb(238 244 255 / 0.42) 26%, transparent 52%),
+    linear-gradient(100deg, rgb(238 244 255 / 0.86), rgb(238 244 255 / 0.5) 28%, transparent 52%);
+}
+.veil {
+  position: absolute;
+  inset: 0;
+  opacity: 0;
+  background: #04060e;
+}
+
+/* --- the titles, in the sky */
+.sky {
+  position: absolute;
+  inset: max(6rem, 13svh) 0 auto;
+  opacity: 0;
+  visibility: hidden;
+  translate: 0 2rem;
+  transition:
+    opacity 0.4s var(--ease-out),
+    translate 0.7s var(--ease-out),
+    visibility 0s 0.7s;
+}
+.sky[data-on] {
+  opacity: 1;
+  visibility: visible;
+  translate: 0 0;
+  transition:
+    opacity 0.8s 0.1s var(--ease-out),
+    translate 1.1s 0.1s var(--ease-out),
+    visibility 0s;
+}
+.sky#expertise-title > span {
+  display: block;
+  max-width: 9em;
+}
+
+/* --- the words, the clock and the line at the foot */
+.copy {
+  position: absolute;
+  inset: auto 0 0;
+  padding-bottom: clamp(1.5rem, 4.5svh, 3rem);
+  opacity: 0;
+}
+.clock {
+  font-size: clamp(4.5rem, min(2rem + 11vw, 24svh), 13rem);
+  font-weight: 500;
+  line-height: 0.86;
+  letter-spacing: -0.07em;
+  font-variant-numeric: tabular-nums;
+  /* in the evening there is more to say, and the clock makes room */
+  transform: scale(calc(1 - 0.44 * var(--eve, 0)));
+  transform-origin: 0 100%;
+}
+.words {
+  display: grid;
+  margin-top: clamp(1rem, 2.6svh, 1.75rem);
+}
+.words li {
+  grid-area: 1 / 1;
+  max-width: 31rem;
+  opacity: 0;
+  visibility: hidden;
+  translate: 0 -1.25rem;
+  transition:
+    opacity 0.3s var(--ease-out),
+    translate 0.5s var(--ease-out),
+    visibility 0s 0.5s;
+}
+.words li[data-next] {
+  translate: 0 1.75rem;
+}
+.words li[data-on] {
+  opacity: 1;
+  visibility: visible;
+  translate: 0 0;
+  transition:
+    opacity 0.7s 0.16s var(--ease-out),
+    translate 0.9s 0.16s var(--ease-out),
+    visibility 0s;
+}
+.words h3 {
+  font-size: clamp(1.75rem, min(1.2rem + 1.5vw, 5.6svh), 2.75rem);
+  line-height: 1.02;
+}
+.words li > p:not(:first-child) {
+  margin-top: 0.7rem;
+  max-width: 34ch;
+  color: color-mix(in srgb, var(--type) 90%, transparent);
+}
+.words a {
+  margin-top: 0.35rem;
+}
+.foot {
+  position: relative;
+  height: 2.75rem;
+  margin-top: 0.75rem;
+}
+.rail {
+  position: absolute;
+  inset: 0.9rem 0 auto;
+  height: 2px;
+  background: color-mix(in srgb, var(--type) 28%, transparent);
+}
+.rail span {
+  position: absolute;
+  inset: 0;
+  background: var(--type);
+  transform: scaleX(var(--day, 0));
+  transform-origin: 0 50%;
+}
+.names {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  grid-template-columns: repeat(5, 1fr);
+  gap: 0.75rem;
+  visibility: hidden;
+}
+.names button {
+  position: relative;
+  padding-top: 0.85rem;
+  text-align: left;
+  font-size: 0.9375rem;
+  line-height: 1.2;
+  color: rgb(255 255 255 / 0.78);
+  transition: color 0.3s;
+}
+.names button:hover,
+.names button[data-on] {
+  color: #fff;
+}
+.names i {
+  position: absolute;
+  inset: 0.9rem 0 auto;
+  height: 2px;
+  background: linear-gradient(#fff, #fff) 0 0 / calc(var(--through, 0) * 100%) 100% no-repeat rgb(255 255 255 / 0.28);
+  transition: background-color 0.3s;
+}
+.names button > span {
+  display: block;
+  padding-top: 0.7rem;
+}
+.names button:hover i {
+  background-color: rgb(255 255 255 / 0.6);
+}
+.note {
+  margin-top: 0.5rem;
+  font-size: 0.875rem;
+  color: color-mix(in srgb, var(--type) 80%, transparent);
+}
+
+/* --- what happens on the right: the website, the slips, the questions, the chart */
+.room {
+  position: absolute;
+  left: 46%;
+  right: clamp(1.25rem, 4.5vw, 5rem);
+  top: max(5.75rem, 11svh);
+  bottom: max(7.5rem, 15svh);
+  visibility: hidden;
+}
+.site {
+  position: absolute;
+  left: 0;
+  top: 0;
+  overflow: hidden;
+  border-radius: 6px;
+  visibility: hidden;
+  transform-origin: 0 0;
+}
+.site::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: #04060e;
+  opacity: var(--dim, 0);
+  pointer-events: none;
+}
+.site [data-buy] {
+  cursor: pointer;
+}
+.site[data-press] [data-buy] {
+  scale: 0.94;
+}
+.site [data-buy]:hover {
+  background: #a80b13;
+}
+.printer {
+  position: absolute;
+  left: 0;
+  top: 0;
+  visibility: hidden;
+  pointer-events: none;
+}
+.thread {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  visibility: hidden;
+  pointer-events: none;
+}
+.thread path {
+  fill: none;
+  stroke: #fff;
+  stroke-width: 1.75;
+  stroke-dasharray: 1;
+  stroke-dashoffset: 1;
+}
+.piece {
+  position: absolute;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  visibility: hidden;
+  pointer-events: none;
+}
+
+@media (max-width: 767px) {
+  .track {
+    height: calc(var(--screens) * 88svh + 100svh);
+  }
+  .picture img {
+    object-position: 53% 50%;
+  }
+  .copy {
+    padding-bottom: 4.75rem;
+  }
+  .sky {
+    top: 6rem;
+  }
+  .room {
+    left: 1.25rem;
+    right: 1.25rem;
+    top: 5rem;
+  }
+  .shade {
+    background:
+      linear-gradient(to top, rgb(3 6 15 / 0.94), rgb(3 6 15 / 0.8) 34%, rgb(3 6 15 / 0.28) 56%, transparent 70%),
+      linear-gradient(to bottom, rgb(3 6 15 / 0.5), transparent 30%);
+  }
+  .foot {
+    height: 1.9rem;
+  }
+  .names button > span {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+  }
+}
+
+/* --- reduced motion: the same story, standing still */
+.plain h2 {
+  max-width: 16ch;
+}
+.calm {
+  margin-top: 5rem;
+  padding-block: 5rem;
+  color: #fff;
+  background: #060a16;
+}
+.calm img {
+  width: 100%;
+  height: auto;
+  border-radius: 1rem;
+}
+.calm h2 + img {
+  margin-top: 2.5rem;
+}
+.day {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(14rem, 1fr));
+  gap: 2rem;
+  margin: 2.5rem 0 6rem;
+}
+.day p:last-child,
+.steps p {
+  margin-top: 0.6rem;
+  color: rgb(255 255 255 / 0.88);
+}
+.steps {
+  display: grid;
+  gap: 5rem;
+  margin-top: 3.5rem;
+}
+.steps li {
+  display: grid;
+  gap: 2rem;
+}
+.still {
+  position: relative;
+  aspect-ratio: 1.6;
+  overflow: hidden;
+  border-radius: 0.75rem;
+}
+@media (min-width: 900px) {
+  .steps li {
+    grid-template-columns: 5fr 7fr;
+    align-items: center;
+  }
+}

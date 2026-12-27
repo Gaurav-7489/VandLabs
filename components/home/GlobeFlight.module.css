@@ -28,11 +28,11 @@
 /* the pinned screen plus what it takes to scroll through it. Long enough
    for each scene to be watched, not just passed */
 .track {
-  height: 660svh;
+  height: 860svh;
 }
 @media (max-width: 767px) {
   .track {
-    height: 540svh;
+    height: 700svh;
   }
 }
 @media (prefers-reduced-motion: reduce) {

@@ -16,6 +16,7 @@ import { Suspense, useMemo, useRef } from "react";
 import { useFrame } from "@react-three/fiber";
 import { Cloud, Clouds, Html, useTexture } from "@react-three/drei";
 import * as THREE from "three";
+import { Gather } from "./Gather";
 import { NewarkMap } from "./NewarkMap";
 import { SceneCanvas, damp, smooth, type PointerRef, type ProgressRef } from "./shared";
 import type { Place } from "@/lib/content";
@@ -145,11 +146,19 @@ uniform sampler2D uDay;
 uniform sampler2D uNight;
 uniform sampler2D uSpec;
 uniform float uLight;
+uniform float uGone;
 uniform vec3 uSun;
 varying vec2 vUv;
 varying vec3 vNormal;
 varying vec3 vWorld;
 void main() {
+  // when its lights have left, the ground goes out in small tiles, the west first
+  float left = 1.0;
+  if (uGone > 0.0) {
+    vec2 tile = floor(vUv * vec2(300.0, 150.0));
+    left = fract(sin(dot(tile, vec2(12.9898, 78.233))) * 43758.5453) - (uGone * 1.62 - vUv.x * 0.6);
+    if (left < 0.0) discard;
+  }
   vec3 n = normalize(vNormal);
   vec3 v = normalize(cameraPosition - vWorld);
   float d = dot(n, uSun);
@@ -173,6 +182,7 @@ void main() {
     col += vec3(1.0) * pow(max(dot(n, h), 0.0), 60.0) * texture2D(uSpec, vUv).r * 0.16;
     col = mix(col, vec3(0.62, 0.78, 1.0), clamp(pow(1.0 - max(dot(n, v), 0.0), 2.4) * 0.95, 0.0, 1.0));
   }
+  col += (1.0 - smoothstep(0.0, 0.09, left)) * step(0.001, uGone) * (uLight > 0.5 ? vec3(0.1, 0.22, 0.5) : vec3(0.75, 0.36, 0.12));
   gl_FragColor = vec4(col, 1.0);
   #include <colorspace_fragment>
 }`;
@@ -180,6 +190,7 @@ void main() {
 const cloudFrag = /* glsl */ `
 uniform sampler2D uClouds;
 uniform float uLight;
+uniform float uGone;
 uniform vec3 uSun;
 varying vec2 vUv;
 varying vec3 vNormal;
@@ -192,7 +203,7 @@ void main() {
   vec3 col = vec3(1.0, 0.97, 0.94) * lit;
   float seen = smoothstep(0.08, 0.6, a) * (0.15 + 0.8 * smoothstep(-0.25, 0.2, d));
   if (uLight > 0.5) { col = vec3(1.0) * (0.86 + 0.2 * max(d, 0.0)); seen = smoothstep(0.08, 0.6, a) * 0.88; }
-  gl_FragColor = vec4(col, seen);
+  gl_FragColor = vec4(col, seen * (1.0 - uGone));
   #include <colorspace_fragment>
 }`;
 
@@ -205,9 +216,12 @@ void main() {
 
 const glowFrag = /* glsl */ `
 uniform float uLight;
+uniform float uGone;
 varying vec3 vN;
 void main() {
-  float i = pow(max(0.0, 0.62 - dot(vN, vec3(0.0, 0.0, 1.0))), 5.0);
+  float i = pow(max(0.0, 0.62 - dot(vN, vec3(0.0, 0.0, 1.0))), 5.0) * (1.0 - uGone);
+  // only outside the disc: once the ground opens, its inside is dark
+  if (uGone > 0.0) i = min(i, 0.55) * smoothstep(0.84, 0.93, length(vN.xy));
   gl_FragColor = uLight > 0.5 ? vec4(0.42, 0.65, 1.0, min(0.5, i * 2.6)) : vec4(vec3(0.3, 0.58, 1.0) * i * 2.2, 1.0);
 }`;
 
@@ -331,7 +345,7 @@ function Routes({ places, draw, light }: { places: Place[]; draw: { current: num
   );
 }
 
-function Earth({ places, show, draw, reduced, low, light }: { light: boolean; places: Place[]; show: { current: number }; draw: { current: number }; reduced: boolean; low: boolean }) {
+function Earth({ places, show, draw, think, pointer, reduced, low, light }: { light: boolean; places: Place[]; show: { current: number }; draw: { current: number }; think: ProgressRef; pointer: PointerRef; reduced: boolean; low: boolean }) {
   const [day, night, spec, clouds] = useTexture([
     "/textures/earth-day.webp",
     "/textures/earth-night.webp",
@@ -342,16 +356,16 @@ function Earth({ places, show, draw, reduced, low, light }: { light: boolean; pl
   day.anisotropy = 8;
 
   const earthMat = useMemo(
-    () => new THREE.ShaderMaterial({ vertexShader: earthVert, fragmentShader: earthFrag, uniforms: { uDay: { value: day }, uNight: { value: night }, uSpec: { value: spec }, uLight: { value: light ? 1 : 0 }, uSun: { value: SUN } } }),
+    () => new THREE.ShaderMaterial({ vertexShader: earthVert, fragmentShader: earthFrag, uniforms: { uDay: { value: day }, uNight: { value: night }, uSpec: { value: spec }, uLight: { value: light ? 1 : 0 }, uGone: { value: 0 }, uSun: { value: SUN } } }),
     [day, night, spec, light],
   );
   const cloudMat = useMemo(
     () =>
-      new THREE.ShaderMaterial({ vertexShader: earthVert, fragmentShader: cloudFrag, transparent: true, depthWrite: false, uniforms: { uClouds: { value: clouds }, uLight: { value: light ? 1 : 0 }, uSun: { value: SUN } } }),
+      new THREE.ShaderMaterial({ vertexShader: earthVert, fragmentShader: cloudFrag, transparent: true, depthWrite: false, uniforms: { uClouds: { value: clouds }, uLight: { value: light ? 1 : 0 }, uGone: { value: 0 }, uSun: { value: SUN } } }),
     [clouds, light],
   );
   const glowMat = useMemo(
-    () => new THREE.ShaderMaterial({ vertexShader: glowVert, fragmentShader: glowFrag, side: THREE.BackSide, transparent: true, blending: light ? THREE.NormalBlending : THREE.AdditiveBlending, depthWrite: false, uniforms: { uLight: { value: light ? 1 : 0 } } }),
+    () => new THREE.ShaderMaterial({ vertexShader: glowVert, fragmentShader: glowFrag, side: THREE.BackSide, transparent: true, blending: light ? THREE.NormalBlending : THREE.AdditiveBlending, depthWrite: false, uniforms: { uLight: { value: light ? 1 : 0 }, uGone: { value: 0 } } }),
     [light],
   );
 
@@ -364,6 +378,7 @@ function Earth({ places, show, draw, reduced, low, light }: { light: boolean; pl
     return -Math.atan2(v.x, v.z) - 0.55;
   }, [places]);
   const cloudShell = useRef<THREE.Mesh>(null);
+  const body = useRef<THREE.Group>(null);
   useFrame((_, dt) => {
     // The Earth textures have resolved and the scene is rendering. The splash can reveal.
     if (!ready.current) {
@@ -379,12 +394,19 @@ function Earth({ places, show, draw, reduced, low, light }: { light: boolean; pl
       spin.current.rotation.y = home + turned.current;
     }
     if (cloudShell.current) cloudShell.current.rotation.y += dt * 0.012;
+    const k = think.current ?? 0;
+    earthMat.uniforms.uGone.value = smooth(0.05, 0.4, k);
+    cloudMat.uniforms.uGone.value = smooth(0, 0.14, k);
+    glowMat.uniforms.uGone.value = smooth(0.04, 0.3, k);
+    if (body.current) body.current.visible = k < 0.42;
   });
 
   return (
+    <>
     <group rotation={[0.38, 0, -0.12]}>
       {/* starts with the studio facing the camera, so the route sweeps over as it turns */}
       <group ref={spin} rotation-y={home}>
+        <group ref={body}>
         <mesh material={earthMat}>
           <sphereGeometry args={[R, low ? 48 : 96, low ? 32 : 64]} />
         </mesh>
@@ -395,17 +417,20 @@ function Earth({ places, show, draw, reduced, low, light }: { light: boolean; pl
         {places.map((p) => (
           <Marker key={p.name} place={p} show={show} light={light} />
         ))}
+        </group>
       </group>
       <mesh material={glowMat} scale={1.1}>
         <sphereGeometry args={[R, 64, 64]} />
       </mesh>
     </group>
+    {!reduced && <Gather think={think} globe={spin} radius={R} pointer={pointer} low={low} light={light} night={night} sea={spec} />}
+    </>
   );
 }
 
 /* ---------------------------------------------------------------- choreography */
 
-function Flight({ progress, near, pointer, places, reduced, low, compact, light }: { progress: ProgressRef; near: ProgressRef; pointer: PointerRef; places: Place[]; reduced: boolean; low: boolean; compact: boolean; light: boolean }) {
+function Flight({ progress, end, near, pointer, places, reduced, low, compact, light }: { progress: ProgressRef; end?: ProgressRef; near: ProgressRef; pointer: PointerRef; places: Place[]; reduced: boolean; low: boolean; compact: boolean; light: boolean }) {
   const space = useRef(1);
   const leave = useRef(compact || reduced ? 1 : 0);
   // by day the sky is pale (1), deepens to blue on the climb, and is pale again around the Earth; 0 at night
@@ -414,6 +439,7 @@ function Flight({ progress, near, pointer, places, reduced, low, compact, light 
   const draw = useRef(0);
   // the compact globe starts where the flight ends: already in space, with the Earth in frame
   const p = useRef(compact ? 1 : 0);
+  const think = useRef(0);
   const cloudLayer = useRef<THREE.Group>(null);
   const globe = useRef<THREE.Group>(null);
 
@@ -426,8 +452,11 @@ function Flight({ progress, near, pointer, places, reduced, low, compact, light 
     // hold over the city, then climb: the map falls away as the edge of the Earth comes up from below
     leave.current = smooth(0.27, 0.54, k);
     day.current = light && !compact && !reduced ? 1 - 0.42 * smooth(0.3, 0.46, k) * (1 - smooth(0.5, 0.72, k)) : 0;
-    show.current = smooth(0.6, 0.7, k);
-    draw.current = smooth(0.62, 0.84, k);
+    // at the end its lights leave it (Gather), and with them the places and the route
+    think.current = reduced || compact ? 0 : damp(think.current, end?.current ?? 0, 3.4, dt);
+    const stay = 1 - smooth(0, 0.09, think.current);
+    show.current = smooth(0.6, 0.7, k) * stay;
+    draw.current = smooth(0.62, 0.84, k) * stay;
 
     if (cloudLayer.current) {
       const climb = smooth(0.29, 0.58, k);
@@ -491,7 +520,7 @@ function Flight({ progress, near, pointer, places, reduced, low, compact, light 
 
       <group ref={globe} position-y={-8.6}>
         <Suspense fallback={null}>
-          <Earth places={places} show={show} draw={draw} reduced={reduced} low={low} light={light} />
+          <Earth places={places} show={show} draw={draw} think={think} pointer={pointer} reduced={reduced} low={low} light={light} />
         </Suspense>
       </group>
     </>
@@ -500,6 +529,8 @@ function Flight({ progress, near, pointer, places, reduced, low, compact, light 
 
 type Props = {
   progress: ProgressRef;
+  /** 0 to 1: the lights of the Earth gather into the mark */
+  end?: ProgressRef;
   /** 1 once the opening has reached the map of the city */
   near: ProgressRef;
   pointer: PointerRef;
@@ -513,7 +544,7 @@ type Props = {
   compact?: boolean;
 };
 
-export default function GlobeScene({ progress, near, pointer, places, active, reduced, low, compact = false, light = false }: Props) {
+export default function GlobeScene({ progress, end, near, pointer, places, active, reduced, low, compact = false, light = false }: Props) {
   return (
     <SceneCanvas
       active={active}
@@ -521,10 +552,10 @@ export default function GlobeScene({ progress, near, pointer, places, active, re
       low={low}
       className="absolute inset-0"
       camera={{ position: [0, 0, 7.6], fov: 40 }}
-      label={compact ? "The Earth turning, with a route from the VandLabs studio in Newark, Delaware, to each client location." : "A map of Newark, Delaware, drawn street by street. The view climbs from the city up into space, where the Earth turns with a route from the VandLabs studio in Newark, Delaware, to each client location."}
+      label={compact ? "The Earth turning, with a route from the VandLabs studio in Newark, Delaware, to each client location." : "A map of Newark, Delaware, drawn street by street. The view climbs from the city up into space, where the Earth turns with a route from the VandLabs studio in Newark, Delaware, to each client location. At last the lights of its cities gather into the VandLabs mark."}
     >
       <Suspense fallback={null}>
-        <Flight progress={progress} near={near} pointer={pointer} places={places} reduced={reduced} low={low} compact={compact} light={light} />
+        <Flight progress={progress} end={end} near={near} pointer={pointer} places={places} reduced={reduced} low={low} compact={compact} light={light} />
       </Suspense>
     </SceneCanvas>
   );

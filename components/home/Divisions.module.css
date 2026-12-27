@@ -19,8 +19,10 @@
 .picture {
   position: relative;
   aspect-ratio: 4 / 3;
-  -webkit-mask-image: radial-gradient(62% 66% at 50% 48%, #000 52%, transparent 100%);
-  mask-image: radial-gradient(62% 66% at 50% 48%, #000 52%, transparent 100%);
+  -webkit-mask-image: linear-gradient(to right, transparent, #000 16%, #000 84%, transparent), linear-gradient(transparent, #000 12%, #000 78%, transparent);
+  mask-image: linear-gradient(to right, transparent, #000 16%, #000 84%, transparent), linear-gradient(transparent, #000 12%, #000 78%, transparent);
+  -webkit-mask-composite: source-in;
+  mask-composite: intersect;
 }
 .light {
   position: absolute !important;
@@ -34,8 +36,64 @@
   padding: 0 clamp(1.25rem, 4.5vw, 5rem) 4rem;
 }
 
-.bridge {
-  display: none;
+/* the tree waits in the dark, and lights up from where the plane lands */
+.waits,
+.lit {
+  position: absolute;
+  inset: 0;
+}
+.waits {
+  filter: brightness(0.34) saturate(0.25);
+  transition: opacity 0.4s;
+}
+.lit {
+  --edge: calc(var(--lit, 1) * 92%);
+  -webkit-mask-image: radial-gradient(circle farthest-corner at 47% 42%, #000 var(--edge), transparent calc(var(--edge) + var(--lit, 1) * 24%));
+  mask-image: radial-gradient(circle farthest-corner at 47% 42%, #000 var(--edge), transparent calc(var(--edge) + var(--lit, 1) * 24%));
+}
+.stage[data-landed="false"] .lit {
+  visibility: hidden;
+}
+:global(html.light) .waits {
+  filter: grayscale(1) opacity(0.42);
+}
+
+/* the way over, and what flies it */
+.air {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  pointer-events: none;
+}
+.air svg {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+  fill: none;
+  stroke: var(--color-signal);
+  stroke-width: 1.5;
+}
+.air canvas {
+  position: absolute;
+  top: 0;
+  left: 0;
+  visibility: hidden;
+}
+/* once it has landed, light goes the same way again and again */
+.signal {
+  stroke: #fff;
+  stroke-width: 3;
+  stroke-linecap: round;
+  stroke-dasharray: 0.05 1.2;
+  opacity: 0;
+}
+:global(html.light) .signal {
+  stroke: var(--color-sapphire);
+}
+.stage[data-landed="true"] .signal {
+  animation: cross 5.2s 1.2s var(--ease-in-out) infinite both;
 }
 
 @media (min-width: 768px) {
@@ -59,43 +117,16 @@
   .intelligence .copy {
     padding-left: clamp(1.5rem, 5vw, 5.5rem);
   }
-
-  .bridge {
-    display: block;
-    position: absolute;
-    inset: 0 0 auto;
-    z-index: 1;
-    width: 100%;
-    height: auto;
-    aspect-ratio: 1000 / 440;
-    fill: none;
-    stroke: var(--color-crest);
-    stroke-width: 1;
-    pointer-events: none;
-  }
-  .bridge path {
-    vector-effect: non-scaling-stroke;
-  }
-  .bridge path:first-child {
-    stroke-opacity: 0.32;
-    --len: 1200;
-  }
-  .signal {
-    stroke-width: 2.5;
-    stroke-linecap: round;
-    stroke-dasharray: 0.06 1.2;
-    animation: cross 4.6s var(--ease-in-out) infinite;
-  }
 }
 @keyframes cross {
-  0% { stroke-dashoffset: 0.07; opacity: 0; }
+  0% { stroke-dashoffset: 0.06; opacity: 0; }
   12%, 72% { opacity: 1; }
   88%, 100% { stroke-dashoffset: -1.02; opacity: 0; }
 }
 
 /* by night the renders' black floor is the page itself */
-:global(html:not(.light)) .light {
-  mix-blend-mode: lighten;
+:global(html:not(.light)) .picture {
+  mix-blend-mode: screen;
 }
 /* by day there are other pictures, made for it: the same plane and tree in white rooms, standing on
    the page itself with only their shadows */
