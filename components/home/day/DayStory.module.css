@@ -176,6 +176,12 @@
 .words a {
   margin-top: 0.35rem;
 }
+/* in the shop the red lamp stands right beside the words */
+@media (min-aspect-ratio: 9/10) and (min-height: 700px) {
+  .words li:has(> a) > p:not(:first-child) {
+    max-width: 25ch;
+  }
+}
 .foot {
   position: relative;
   height: 2.75rem;
