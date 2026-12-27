@@ -45,7 +45,7 @@ export function buildRun(gl: THREE.WebGLRenderer, low: boolean, light: boolean) 
   group.add(sun, sun.target, new THREE.HemisphereLight(pal.sky, pal.ground, pal.fill));
 
   const many = (geometry: THREE.BufferGeometry, material: THREE.Material, count: number, cast = true, take = true) => {
-    const m = new THREE.InstancedMesh(keep(geometry), material, count);
+    const m = keep(new THREE.InstancedMesh(keep(geometry), material, count));
     m.frustumCulled = false;
     m.castShadow = cast;
     m.receiveShadow = take;

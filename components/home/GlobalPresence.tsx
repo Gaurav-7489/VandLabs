@@ -161,7 +161,8 @@ function useDays(root: React.RefObject<HTMLDivElement | null>, still: boolean) {
     here.observe(el);
     const size = new ResizeObserver(fit);
     size.observe(el);
-    window.addEventListener("scroll", ask, { passive: true });
+    const roll = () => { if (seen) ask(); };
+    window.addEventListener("scroll", roll, { passive: true });
     const tick = window.setInterval(ask, 10_000);
     fit();
     return () => {
@@ -170,7 +171,7 @@ function useDays(root: React.RefObject<HTMLDivElement | null>, still: boolean) {
       near.disconnect();
       here.disconnect();
       size.disconnect();
-      window.removeEventListener("scroll", ask);
+      window.removeEventListener("scroll", roll);
       el.removeEventListener("pointerdown", down);
       el.removeEventListener("pointermove", move);
       el.removeEventListener("pointerup", up);
@@ -220,7 +221,8 @@ export function GlobalPresence() {
           value={0}
           aria-label="Move the time in both places"
           aria-valuetext={times[0] ? `${times[0]} in Newark, ${times[1]} in Kerala` : undefined}
-          onChange={() => {}}
+          // it always stands in the middle: a screen reader on a phone moves it by steps, and the time follows
+          onChange={(e) => act.current.by(Number(e.target.value))}
           onKeyDown={(e) => {
             const by = { ArrowRight: 0.5, ArrowUp: 0.5, ArrowLeft: -0.5, ArrowDown: -0.5, PageUp: 3, PageDown: -3 }[e.key];
             if (by) act.current.by(by);
