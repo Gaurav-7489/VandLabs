@@ -2,7 +2,7 @@
 
 import Image from "next/image";
 import { useEffect, useRef, useState, type ReactNode } from "react";
-import { useIsLight } from "@/lib/hooks";
+import { detectWebGL, useIsLight } from "@/lib/hooks";
 import { loadHouse, type House } from "@/lib/house";
 import { clamp, mix, playScene, span } from "@/lib/scene";
 import styles from "./BuildHouse.module.css";
@@ -68,6 +68,7 @@ export function BuildHouse({ children }: { children: ReactNode }) {
       ([e]) => {
         if (!e.isIntersecting) return;
         io.disconnect();
+        if (!detectWebGL()) return setState("plain");
         loadHouse(cv)
           .then((h) => {
             if (!live) h?.free();
@@ -99,8 +100,11 @@ export function BuildHouse({ children }: { children: ReactNode }) {
   return (
     <div ref={track} data-pin="quiet" data-state={state} className={styles.track}>
       <div ref={stage} className={styles.stage}>
-        <canvas ref={canvas} className={styles.canvas} role="img" aria-label="A two-storey house with a glazed gable entrance and clay-tile roofs, drawn in lines and then built" />
-        {state === "plain" ? <Image src="/images/work/bhoomi/house.webp" alt="" width={2000} height={1044} sizes="100vw" loading="lazy" className={styles.plain} /> : null}
+        {state === "plain" ? (
+          <Image src="/images/work/bhoomi/house.webp" alt="A two-storey house with a glazed gable entrance and clay-tile roofs" width={2000} height={1044} sizes="100vw" loading="lazy" className={styles.plain} />
+        ) : (
+          <canvas ref={canvas} className={styles.canvas} role="img" aria-label="A two-storey house with a glazed gable entrance and clay-tile roofs, drawn in lines and then built" />
+        )}
         <div className={styles.words}>{children}</div>
       </div>
     </div>

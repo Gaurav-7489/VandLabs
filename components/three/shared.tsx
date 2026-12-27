@@ -2,7 +2,7 @@
 
 import { useEffect, useState, type ReactNode, type RefObject } from "react";
 import { Canvas, useThree } from "@react-three/fiber";
-import { AdaptiveDpr, Environment, Lightformer, PerformanceMonitor } from "@react-three/drei";
+import { AdaptiveDpr, PerformanceMonitor } from "@react-three/drei";
 import * as THREE from "three";
 
 export type ProgressRef = RefObject<number>;
@@ -14,19 +14,6 @@ export const COLORS = {
   cyan: new THREE.Color("#ff7a6e"),
   silver: new THREE.Color("#c9ced6"),
 };
-
-/** Studio lighting built from local Lightformers: real reflections, no remote HDR files. */
-export function StudioEnvironment() {
-  return (
-    <Environment resolution={256} frames={1}>
-      <color attach="background" args={["#000000"]} />
-      <Lightformer form="rect" intensity={2.2} color="#e8eef8" position={[0, 5, -4]} scale={[10, 1.2, 1]} />
-      <Lightformer form="rect" intensity={1.2} color="#f63131" position={[-6, 1, 2]} rotation-y={Math.PI / 2} scale={[6, 2, 1]} />
-      <Lightformer form="rect" intensity={1.0} color="#ff7a6e" position={[6, -1, 1]} rotation-y={-Math.PI / 2} scale={[5, 1.5, 1]} />
-      <Lightformer form="ring" intensity={0.8} color="#ffffff" position={[0, -4, 3]} scale={3} />
-    </Environment>
-  );
-}
 
 /** Pauses rendering when not visible and keeps the renderer in sync with the requested loop. */
 function LoopController({ active, reduced }: { active: boolean; reduced: boolean }) {

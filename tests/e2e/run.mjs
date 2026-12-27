@@ -54,6 +54,14 @@ const GL_ARGS = ["--use-angle=swiftshader", "--enable-unsafe-swiftshader", "--ig
 // Messages from headless software rendering that are not application errors.
 const IGNORED = [/GPU stall due to ReadPixels/, /THREE\.Clock: This module has been deprecated/, /WebGL.*Driver Message/];
 
+/** ONLY="routes,contact" runs just the parts whose names begin like that, so that slow ones can run side by side. */
+const ONLY = (process.env.ONLY ?? "").toLowerCase().split(",").map((s) => s.trim()).filter(Boolean);
+const part = (name) => {
+  const on = !ONLY.length || ONLY.some((o) => name.toLowerCase().startsWith(o));
+  if (on) console.log(`\n${name}`);
+  return on;
+};
+
 let failures = 0;
 const fail = (msg) => {
   failures++;
@@ -299,41 +307,41 @@ async function main() {
   const browser = await chromium.launch({ args: GL_ARGS });
   try {
     for (const vp of VIEWPORTS) {
-      console.log(`\nRoutes — ${vp.name}`);
+      if (!part(`Routes — ${vp.name}`)) continue;
       const ctx = await browser.newContext({ viewport: { width: vp.width, height: vp.height }, isMobile: vp.isMobile, hasTouch: vp.hasTouch });
       const page = await ctx.newPage();
       for (const r of ROUTES) await checkPage(page, url, r, vp);
       await ctx.close();
     }
 
-    console.log("\nLinks, redirects, SEO");
-    await checkLinks(url);
-    for (const [from, to] of [
-      ["/works/bhoomi.builders", "/works/bhoomi-builders"],
-      ["/works/simplyes.de", "/works/simplyes"],
-      ["/thank-you", "/contact"],
-    ]) {
-      const r = await fetch(url + from, { redirect: "manual" });
-      const loc = r.headers.get("location") || "";
-      if (r.status >= 300 && r.status < 400 && loc.endsWith(to)) pass(`redirect ${from} → ${to}`);
-      else fail(`redirect ${from} expected → ${to}, got ${r.status} ${loc}`);
-    }
-    const nf = await fetch(url + "/does-not-exist");
-    if (nf.status === 404 && (await nf.text()).includes("This page isn’t here")) pass("custom 404");
-    else fail(`custom 404 status ${nf.status}`);
-    for (const p of ["/sitemap.xml", "/robots.txt", "/opengraph-image"]) {
-      const r = await fetch(url + p);
-      if (r.ok) pass(`${p} 200 (${r.headers.get("content-type")})`);
-      else fail(`${p} → ${r.status}`);
-    }
-    const home = await (await fetch(url + "/")).text();
-    for (const needle of ['application/ld+json', 'property="og:image"', 'rel="canonical"', "Building systems"]) {
-      if (home.includes(needle)) pass(`home HTML contains ${needle}`);
-      else fail(`home HTML missing ${needle}`);
+    if (part("Links, redirects, SEO")) {
+      await checkLinks(url);
+      for (const [from, to] of [
+        ["/works/bhoomi.builders", "/works/bhoomi-builders"],
+        ["/works/simplyes.de", "/works/simplyes"],
+        ["/thank-you", "/contact"],
+      ]) {
+        const r = await fetch(url + from, { redirect: "manual" });
+        const loc = r.headers.get("location") || "";
+        if (r.status >= 300 && r.status < 400 && loc.endsWith(to)) pass(`redirect ${from} → ${to}`);
+        else fail(`redirect ${from} expected → ${to}, got ${r.status} ${loc}`);
+      }
+      const nf = await fetch(url + "/does-not-exist");
+      if (nf.status === 404 && (await nf.text()).includes("This page isn’t here")) pass("custom 404");
+      else fail(`custom 404 status ${nf.status}`);
+      for (const p of ["/sitemap.xml", "/robots.txt", "/opengraph-image"]) {
+        const r = await fetch(url + p);
+        if (r.ok) pass(`${p} 200 (${r.headers.get("content-type")})`);
+        else fail(`${p} → ${r.status}`);
+      }
+      const home = await (await fetch(url + "/")).text();
+      for (const needle of ['application/ld+json', 'property="og:image"', 'rel="canonical"', "Building systems"]) {
+        if (home.includes(needle)) pass(`home HTML contains ${needle}`);
+        else fail(`home HTML missing ${needle}`);
+      }
     }
 
-    console.log("\nNavigation menu");
-    {
+    if (part("Navigation menu")) {
       const ctx = await browser.newContext({ viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true });
       const page = await ctx.newPage();
       await page.goto(url + "/", { waitUntil: "load" });
@@ -353,8 +361,7 @@ async function main() {
       await ctx.close();
     }
 
-    console.log("\nWork page");
-    {
+    if (part("Work page")) {
       const ctx = await browser.newContext({ viewport: { width: 1440, height: 900 } });
       const page = await ctx.newPage();
       await page.goto(url + "/works#mypharma", { waitUntil: "load" });
@@ -374,93 +381,98 @@ async function main() {
       await ctx.close();
     }
 
-    console.log("\nProduct pages");
-    await checkProducts(browser, url);
-
-    console.log("\nService pages");
-    await checkServices(browser, url);
-
-    console.log("\nContact form");
-    {
-      const ctx = await browser.newContext({ viewport: { width: 1440, height: 900 } });
-      const page = await ctx.newPage();
-      await page.goto(url + "/contact", { waitUntil: "load" });
-      await page.waitForTimeout(500);
-      await page.getByRole("button", { name: /send (your )?enquiry/i }).click();
-      await page.getByText("Please enter your full name.").waitFor();
-      pass("server validation errors shown inline");
-      await page.fill('[name="name"]', "Test Person");
-      await page.fill('[name="email"]', "test@example.com");
-      await page.selectOption('[name="service"]', { index: 1 });
-      await page.selectOption('[name="budget"]', { index: 1 });
-      await page.fill('[name="message"]', "We want to understand how automation could help our operations team.");
-      await page.waitForTimeout(2600);
-      await page.getByRole("button", { name: /send (your )?enquiry/i }).click();
-      await page.getByRole("alert").getByText(/temporarily unavailable|couldn.t deliver/i).waitFor();
-      const success = await page.getByText("Your message was delivered").count();
-      if (success) fail("success shown although delivery is not configured");
-      else pass("no false success when email delivery is unavailable");
-      await page.screenshot({ path: path.join(SHOTS, "contact-unavailable.png") });
-      // a delivery that does succeed: only the page's own answer to it is looked at here
-      await page.route("**/api/contact", (r) => r.fulfill({ json: { ok: true, reference: "a1b2c3d4" } }));
-      await page.getByRole("button", { name: /send (your )?enquiry/i }).click();
-      await page.getByRole("status").getByText("Your message was delivered").waitFor();
-      const thanks = await page.evaluate(() => document.activeElement?.textContent);
-      if (thanks === "It’s on its way." && (await page.getByText("Reference a1b2c3d4").count())) pass("a delivered message is confirmed, with the focus on the confirmation");
-      else fail(`after delivery the focus is on: ${thanks}`);
-      await page.getByRole("button", { name: "Write another letter" }).click();
-      await page.waitForFunction(() => document.querySelector('[name="message"]')?.value === "");
-      pass("another letter starts empty");
-      await ctx.close();
-    }
-    {
-      const post = (body) => fetch(url + "/api/contact", { method: "POST", headers: { "content-type": "application/json", "x-forwarded-for": `10.0.0.${Math.floor(Math.random() * 250)}` }, body: JSON.stringify(body) });
-      const valid = { name: "Test", email: "a@b.co", service: "Not sure yet", budget: "Prefer to discuss", message: "x".repeat(30), startedAt: Date.now() - 10_000 };
-      const bot = await post({ ...valid, website: "spam.example" });
-      if (bot.status === 400) pass("honeypot submission rejected (400)");
-      else fail(`honeypot status ${bot.status}`);
-      const fast = await post({ ...valid, startedAt: Date.now() });
-      if (fast.status === 400) pass("instant submission rejected (400)");
-      else fail(`fast submission status ${fast.status}`);
-      const bad = await post({ ...valid, email: "nope" });
-      if (bad.status === 422) pass("invalid email rejected (422)");
-      else fail(`invalid email status ${bad.status}`);
-      const get = await fetch(url + "/api/contact");
-      if (get.status === 405) pass("GET /api/contact → 405");
-      else fail(`GET status ${get.status}`);
-      const ip = { "content-type": "application/json", "x-forwarded-for": "10.9.9.9" };
-      let last = 0;
-      for (let i = 0; i < 6; i++) last = (await fetch(url + "/api/contact", { method: "POST", headers: ip, body: "{}" })).status;
-      if (last === 429) pass("rate limit returns 429");
-      else fail(`rate limit status ${last}`);
+    if (part("Product pages")) {
+      await checkProducts(browser, url);
     }
 
-    console.log("\nWithout WebGL");
-    {
+    if (part("Service pages")) {
+      await checkServices(browser, url);
+    }
+
+    if (part("Contact form")) {
+      {
+        const ctx = await browser.newContext({ viewport: { width: 1440, height: 900 } });
+        const page = await ctx.newPage();
+        await page.goto(url + "/contact", { waitUntil: "load" });
+        await page.waitForTimeout(500);
+        await page.getByRole("button", { name: /send (your )?enquiry/i }).click();
+        await page.getByText("Please enter your full name.").waitFor();
+        pass("server validation errors shown inline");
+        await page.fill('[name="name"]', "Test Person");
+        await page.fill('[name="email"]', "test@example.com");
+        await page.selectOption('[name="service"]', { index: 1 });
+        await page.selectOption('[name="budget"]', { index: 1 });
+        await page.fill('[name="message"]', "We want to understand how automation could help our operations team.");
+        await page.waitForTimeout(2600);
+        await page.getByRole("button", { name: /send (your )?enquiry/i }).click();
+        await page.getByRole("alert").getByText(/temporarily unavailable|couldn.t deliver/i).waitFor();
+        const success = await page.getByText("Your message was delivered").count();
+        if (success) fail("success shown although delivery is not configured");
+        else pass("no false success when email delivery is unavailable");
+        await page.screenshot({ path: path.join(SHOTS, "contact-unavailable.png") });
+        // a delivery that does succeed: only the page's own answer to it is looked at here
+        await page.route("**/api/contact", (r) => r.fulfill({ json: { ok: true, reference: "a1b2c3d4" } }));
+        await page.getByRole("button", { name: /send (your )?enquiry/i }).click();
+        await page.getByRole("status").getByText("Your message was delivered").waitFor();
+        const thanks = await page.evaluate(() => document.activeElement?.textContent);
+        if (thanks === "It’s on its way." && (await page.getByText("Reference a1b2c3d4").count())) pass("a delivered message is confirmed, with the focus on the confirmation");
+        else fail(`after delivery the focus is on: ${thanks}`);
+        await page.getByRole("button", { name: "Write another letter" }).click();
+        await page.waitForFunction(() => document.querySelector('[name="message"]')?.value === "");
+        pass("another letter starts empty");
+        await ctx.close();
+      }
+      {
+        const post = (body) => fetch(url + "/api/contact", { method: "POST", headers: { "content-type": "application/json", "x-forwarded-for": `10.0.0.${Math.floor(Math.random() * 250)}` }, body: JSON.stringify(body) });
+        const valid = { name: "Test", email: "a@b.co", service: "Not sure yet", budget: "Prefer to discuss", message: "x".repeat(30), startedAt: Date.now() - 10_000 };
+        const bot = await post({ ...valid, website: "spam.example" });
+        if (bot.status === 400) pass("honeypot submission rejected (400)");
+        else fail(`honeypot status ${bot.status}`);
+        const fast = await post({ ...valid, startedAt: Date.now() });
+        if (fast.status === 400) pass("instant submission rejected (400)");
+        else fail(`fast submission status ${fast.status}`);
+        const bad = await post({ ...valid, email: "nope" });
+        if (bad.status === 422) pass("invalid email rejected (422)");
+        else fail(`invalid email status ${bad.status}`);
+        const get = await fetch(url + "/api/contact");
+        if (get.status === 405) pass("GET /api/contact → 405");
+        else fail(`GET status ${get.status}`);
+        const ip = { "content-type": "application/json", "x-forwarded-for": "10.9.9.9" };
+        let last = 0;
+        for (let i = 0; i < 6; i++) last = (await fetch(url + "/api/contact", { method: "POST", headers: ip, body: "{}" })).status;
+        if (last === 429) pass("rate limit returns 429");
+        else fail(`rate limit status ${last}`);
+      }
+    }
+
+    if (part("Without WebGL")) {
       const b2 = await chromium.launch({ args: ["--disable-webgl", "--disable-3d-apis"] });
       const page = await b2.newPage({ viewport: { width: 1440, height: 900 } });
       const errs = [];
       page.on("pageerror", (e) => errs.push(e.message));
       await page.goto(url + "/", { waitUntil: "load" });
       await page.waitForTimeout(1500);
-      const canvases = await page.locator("canvas:not(.section-scene canvas):not([data-flat] canvas)").count();
+      // a scene that has not come near yet may still be waiting with its canvas
+      const drawn = () => page.locator("canvas:not(.section-scene canvas):not([data-flat] canvas):not([data-state=waiting] canvas)").count();
+      const canvases = await drawn();
       const text = await page.getByRole("heading", { level: 1 }).textContent();
-      if (canvases === 0 && text?.includes("Building systems") && !errs.length) pass("home renders fully with vector fallback");
-      else fail(`no-WebGL: canvases=${canvases} errors=${errs.join("; ")}`);
+      await page.locator("#work").evaluate((e) => e.scrollIntoView({ behavior: "instant" }));
+      const house = await page.getByRole("img", { name: /two-storey house/ }).first().waitFor({ timeout: 5000 }).then(() => page.locator("#work canvas").count(), () => -1);
+      await page.evaluate(() => window.scrollTo({ top: 0, behavior: "instant" }));
+      if (canvases === 0 && house === 0 && text?.includes("Building systems") && !errs.length) pass("home renders fully with vector fallback");
+      else fail(`no-WebGL: canvases=${canvases}, house=${house}, errors=${errs.join("; ")}`);
       await page.screenshot({ path: path.join(SHOTS, "desktop-home-nowebgl.png") });
       for (const route of SCENES) {
         errs.length = 0;
         await page.goto(url + route, { waitUntil: "load" });
         await page.waitForTimeout(1500);
-        const drawn = await page.locator("h1").isVisible();
-        if (drawn && !errs.length) pass(`${route} opens without WebGL`);
+        if ((await page.locator("h1").isVisible()) && !errs.length) pass(`${route} opens without WebGL`);
         else fail(`${route} without WebGL: ${errs.join("; ")}`);
       }
       await b2.close();
     }
 
-    console.log("\nReduced motion");
-    {
+    if (part("Reduced motion")) {
       const ctx = await browser.newContext({ viewport: { width: 1440, height: 900 }, reducedMotion: "reduce" });
       const page = await ctx.newPage();
       const errs = [];
@@ -470,7 +482,7 @@ async function main() {
       const lenis = await page.evaluate(() => document.documentElement.classList.contains("lenis"));
       if (!lenis && !errs.length) pass("smooth scrolling disabled, no errors");
       else fail(`reduced motion: lenis=${lenis} errors=${errs.join("; ")}`);
-      // every heading and paragraph can be read without a scene playing
+      // every heading and paragraph can be read without a scene playing (answers that are still closed have no height)
       for (const route of SCENES) {
         errs.length = 0;
         await page.goto(url + route, { waitUntil: "load" });
@@ -487,7 +499,7 @@ async function main() {
             for (let t = 0; t < ms && !seen(e); t += 50) await wait(50);
             return seen(e);
           };
-          const texts = [...document.querySelectorAll("main h1, main h2, main h3, main p")].filter((e) => e.checkVisibility() && !e.closest("[aria-hidden=true], [inert], dialog, .sr-only"));
+          const texts = [...document.querySelectorAll("main h1, main h2, main h3, main p")].filter((e) => e.checkVisibility() && e.offsetHeight > 1 && !e.closest("[aria-hidden=true], [inert], dialog, .sr-only"));
           // a first walk starts the short fades, a second one gives whatever is still faint its time
           const late = [];
           for (const e of texts) if (!(await come(e, 50))) late.push(e);

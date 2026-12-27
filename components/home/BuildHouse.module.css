@@ -32,9 +32,6 @@
 .track[data-state="plain"] .stage {
   position: relative;
 }
-.track[data-state="plain"] .canvas {
-  display: none;
-}
 .words {
   position: absolute;
   inset: auto 0 0;
