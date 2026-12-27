@@ -1,36 +1,5 @@
 import { z } from "zod";
-
-export const SERVICE_OPTIONS = [
-  "Brand Identity and Design",
-  "Website Design and Development",
-  "Custom Software and Digital Products",
-  "AI Engineering and Automation",
-  "Data and Business Intelligence",
-  "Automotive Intelligence",
-  "VandLabs Intelligence",
-  "Sales Buddy",
-  "Not sure yet",
-] as const;
-
-/** ?service=<slug> on the contact page preselects the matching option. */
-export const SERVICE_BY_SLUG: Record<string, (typeof SERVICE_OPTIONS)[number]> = {
-  "visual-branding": "Brand Identity and Design",
-  "web-design-development": "Website Design and Development",
-  "custom-software": "Custom Software and Digital Products",
-  "ai-automation": "AI Engineering and Automation",
-  "data-intelligence": "Data and Business Intelligence",
-  "automotive-intelligence": "Automotive Intelligence",
-  "organizational-intelligence": "VandLabs Intelligence",
-  "sales-buddy": "Sales Buddy",
-};
-
-export const BUDGET_OPTIONS = [
-  "Under $5k",
-  "$5k – $15k",
-  "$15k – $40k",
-  "$40k+",
-  "Prefer to discuss",
-] as const;
+import { BUDGET_OPTIONS, SERVICE_OPTIONS, type FieldErrors } from "./contact-options.ts";
 
 /** Minimum time (ms) between form render and submit. Faster submissions are almost always bots. */
 export const MIN_FILL_TIME_MS = 2500;
@@ -53,8 +22,6 @@ export const contactSchema = z.object({
 });
 
 export type ContactInput = z.infer<typeof contactSchema>;
-
-export type FieldErrors = Partial<Record<keyof ContactInput, string>>;
 
 export function validateContact(data: unknown, now = Date.now()):
   | { ok: true; data: ContactInput }

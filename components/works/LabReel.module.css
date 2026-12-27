@@ -17,6 +17,7 @@
   justify-content: flex-end;
 }
 .item {
+  position: relative; /* keeps the hidden words inside the row, so they can't make the page wider */
   display: block;
   width: min(74vw, 38rem);
   text-align: left;

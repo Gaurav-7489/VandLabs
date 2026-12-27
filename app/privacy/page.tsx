@@ -1,5 +1,6 @@
 import { site } from "@/lib/content";
 import { pageMetadata } from "@/lib/seo";
+import { ANALYTICS } from "@/lib/stored";
 import { LegalPage, type Section } from "@/components/legal/LegalPage";
 import { Covered } from "@/components/legal/Pictures";
 
@@ -16,9 +17,17 @@ const SECTIONS: Section[] = [
           (optional), the service and budget range you select and your message.
         </li>
         <li>
+          <strong className="text-fg">Searches.</strong> What you type into the search is sent to our server to be answered. We keep the
+          words and their results for up to a day, so that the next answer is quicker, but not who asked.
+        </li>
+        <li>
           <strong className="text-fg">Technical data.</strong> Our hosting provider processes standard request data such as IP address,
-          browser type and pages requested, to deliver the site securely and to prevent abuse (for example, rate limiting
-          the contact form).
+          browser type and pages requested, to deliver the site securely and to prevent abuse.
+        </li>
+        <li>
+          <strong className="text-fg">Limits.</strong> So that nobody can flood the contact form or the search, we count requests for up to
+          ten minutes. For this we keep a fingerprint calculated from the IP address, not the address itself. In the same way we
+          recognize a letter that was sent twice, without keeping its text.
         </li>
       </ul>
     ),
@@ -36,16 +45,25 @@ const SECTIONS: Section[] = [
     ),
   },
   {
+    title: "Cookies",
+    body: (
+      <p>
+        Everything this website keeps in your browser is listed, by name, on our page about <a href="/cookies">cookies</a>. What isn’t
+        necessary waits for your yes{ANALYTICS ? ", Google Analytics included" : ""}, and you can take that back at the foot of any page.
+      </p>
+    ),
+  },
+  {
     title: "Service providers",
     body: (
       <p>
-        We use trusted providers to host this website and to deliver email. They process data on our behalf and only as
+        We use trusted providers to host this website{ANALYTICS ? "," : " and"} to deliver email{ANALYTICS ? " and, if you agreed to it, to count visits" : ""}. They process data on our behalf and only as
         needed to provide their service.
       </p>
     ),
   },
   { title: "Retention", body: <p>We keep enquiry correspondence only as long as needed to respond and for reasonable business records.</p> },
-  { title: "Your rights", body: <p>You can ask us to access, correct or delete the personal information we hold about you by emailing {mail}.</p> },
+  { title: "Your rights", body: <p>You can ask us to access, correct or delete the personal information we hold about you by emailing {mail}. Depending on where you live, you may have further rights, such as receiving a copy, objecting to its use, or complaining to your data protection authority.</p> },
   { title: "Contact", body: <p>Questions about this policy can be sent to {mail}.</p> },
 ];
 

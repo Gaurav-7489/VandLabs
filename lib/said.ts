@@ -1,9 +1,9 @@
-import { services } from "./content";
-
 export type Said = { slug: string; at: number };
+/** A service and the sentences about what goes wrong without it (`problems` in lib/content.ts). */
+type Known = { slug: string; problems: string[] };
 
 /** Carries what a visitor marked as familiar to the contact form: /contact?service=custom-software&said=custom-software:0.2,ai-automation:1 */
-export function saidLink(marked: Said[]) {
+export function saidLink(services: Known[], marked: Said[]) {
   const found = services.map((s) => ({ slug: s.slug, at: marked.filter((m) => m.slug === s.slug).map((m) => m.at).sort() })).filter((s) => s.at.length);
   if (!found.length) return "/contact";
   const first = found.reduce((a, b) => (b.at.length > a.at.length ? b : a));
@@ -11,7 +11,7 @@ export function saidLink(marked: Said[]) {
 }
 
 /** The sentences behind such a link. Anything it does not know is left out. */
-export function readSaid(service: string | null, said: string | null) {
+export function readSaid(services: Known[], service: string | null, said: string | null) {
   if (!said) return [];
   return said.split(",").flatMap((part) => {
     const [a, b] = part.includes(":") ? part.split(":") : [service ?? "", part];

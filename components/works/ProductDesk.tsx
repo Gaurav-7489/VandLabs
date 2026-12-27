@@ -20,7 +20,7 @@ export function ProductDesk() {
     <ul className={styles.desk}>
       {DESK.map(({ p, at, phone }) => (
         <li key={p.slug} className={`${styles[at]} ${phone ? styles.tall : ""}`}>
-          <OpenProject slug={p.slug} className={styles.item}>
+          <OpenProject slug={p.slug} href={p.href} className={styles.item}>
             <span className={phone ? styles.hand : styles.screen} data-settle={phone ? undefined : ""} data-parallax={phone ? "0.05" : undefined}>
               <Image
                 src={phone ? p.phone! : p.image}

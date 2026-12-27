@@ -2,9 +2,7 @@
 
 import { useEffect, useLayoutEffect, useRef } from "react";
 import { usePathname } from "next/navigation";
-import Lenis from "lenis";
-import { gsap } from "gsap";
-import { ScrollTrigger } from "gsap/ScrollTrigger";
+import type Lenis from "lenis";
 
 /** Where a page sits in the site, so a route change can move the way the reader is going. */
 const ORDER = ["", "studio", "intelligence", "services", "works", "products", "about", "contact"];
@@ -17,28 +15,32 @@ const place = (path: string) => {
 /**
  * Lenis smoothing for wheel/trackpad. It never hijacks or snaps scrolling; native
  * keyboard, touch and scrollbar behaviour are preserved. Disabled for reduced motion.
+ * It is fetched after the page has opened (until then the wheel scrolls as the browser does it),
+ * and does nothing between two scrolls.
  */
 export function SmoothScroll() {
   const pathname = usePathname();
 
   useEffect(() => {
-    document.documentElement.classList.add("js");
     const reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-    gsap.registerPlugin(ScrollTrigger);
     // Lenis only smooths wheel input; touch-only devices scroll natively and skip its per-frame work
     const touchOnly = window.matchMedia("(hover: none) and (pointer: coarse)").matches;
     if (reduce || touchOnly) return;
 
-    // the page goes exactly as far as the wheel asks; each step glides to rest instead of stopping
-    const lenis = new Lenis({ lerp: 0.085, wheelMultiplier: 1, smoothWheel: true, syncTouch: false });
-    (window as unknown as { __lenis?: Lenis }).__lenis = lenis;
-    lenis.on("scroll", ScrollTrigger.update);
-    const tick = (time: number) => lenis.raf(time * 1000);
-    gsap.ticker.add(tick);
-    gsap.ticker.lagSmoothing(0);
+    let lenis: Lenis | null = null, over = false;
+    import("lenis").then(({ default: Smooth }) => {
+      if (over) return;
+      // the page goes exactly as far as the wheel asks; each step glides to rest instead of stopping
+      lenis = new Smooth({ lerp: 0.085, wheelMultiplier: 1, smoothWheel: true, syncTouch: false, autoRaf: true });
+      (window as unknown as { __lenis?: Lenis }).__lenis = lenis;
+    }, () => {});
+    // whoever goes on with the Tab key is taken there: a glide that is still under way must not pull the page back
+    const tab = (e: KeyboardEvent) => { if (e.key === "Tab") lenis?.reset(); };
+    window.addEventListener("keydown", tab, true);
     return () => {
-      gsap.ticker.remove(tick);
-      lenis.destroy();
+      over = true;
+      window.removeEventListener("keydown", tab, true);
+      lenis?.destroy();
       delete (window as unknown as { __lenis?: Lenis }).__lenis;
     };
   }, []);
@@ -97,7 +99,6 @@ export function SmoothScroll() {
     const raf = requestAnimationFrame(() => {
       lenis?.resize();
       land();
-      ScrollTrigger.refresh();
     });
     return () => cancelAnimationFrame(raf);
   }, [pathname]);

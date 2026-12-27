@@ -1,54 +1,56 @@
 "use client";
 
 import { useEffect } from "react";
-import { usePathname } from "next/navigation";
+
+/** What waits for its moment, and how far above the lower edge of the window that is (below it, for a plus). */
+const KINDS = [["[data-reveal]", "12%"], ["[data-rise]", "-8%"]] as const;
+
+/** An attribute, not a class, so that React never takes it away when it writes an element's className again. */
+function show(el: HTMLElement) {
+  if (el.dataset.rise === "list") el.querySelectorAll<HTMLElement>("[data-rise-item]").forEach((item, i) => item.style.setProperty("--i", String(i)));
+  el.dataset.in = "";
+}
 
 /**
- * Marks [data-reveal] elements with `data-in` just before they enter the viewport. An attribute,
- * not a class, so React re-rendering an element's className never hides it again.
- * Elements that a jump (anchor link, programmatic scroll) carries past without ever intersecting
- * are revealed too, so content is never left hidden above the reader.
+ * Says when something comes into sight: [data-reveal] and [data-rise] get `data-in`, once, and the styles do the
+ * rest. The window it watches reaches up without an end, so whatever a jump (a link, the End key) carries past is
+ * shown as well, and nothing has to be measured while the page is scrolled.
  */
 export function RevealObserver() {
-  const pathname = usePathname();
   useEffect(() => {
-    const els = Array.from(document.querySelectorAll<HTMLElement>("[data-reveal]:not([data-in])"));
-    if (!("IntersectionObserver" in window)) {
-      els.forEach((el) => el.setAttribute("data-in", ""));
-      return;
+    const root = document.documentElement;
+    const waiting = KINDS.map(([kind]) => `${kind}:not([data-in])`).join();
+    // the scripts came so late that the page had stopped waiting for them (lib/welcome.ts): what is in sight stays
+    if (!root.classList.contains("js")) {
+      document.querySelectorAll<HTMLElement>(waiting).forEach((el) => { if (el.getBoundingClientRect().top < window.innerHeight) show(el); });
+      root.classList.add("js");
     }
-    const io = new IntersectionObserver(
-      (entries) => {
+    root.dataset.alive = "";
+
+    const watchers = KINDS.map(([kind, line]) => {
+      const io = new IntersectionObserver((entries) => {
         for (const e of entries) {
-          if (e.isIntersecting) {
-            e.target.setAttribute("data-in", "");
-            io.unobserve(e.target);
-          }
+          if (!e.isIntersecting) continue;
+          show(e.target as HTMLElement);
+          io.unobserve(e.target);
         }
-      },
-      { rootMargin: "0px 0px 12% 0px", threshold: 0 },
-    );
-    els.forEach((el) => io.observe(el));
-    let raf = 0;
-    const sweep = () => {
-      raf = 0;
-      const limit = window.innerHeight * 1.12;
-      for (const el of els) {
-        if (!el.hasAttribute("data-in") && el.getBoundingClientRect().top < limit) {
-          el.setAttribute("data-in", "");
-          io.unobserve(el);
-        }
-      }
-    };
-    const onScroll = () => {
-      if (!raf) raf = requestAnimationFrame(sweep);
-    };
-    window.addEventListener("scroll", onScroll, { passive: true });
+      }, { rootMargin: `100000px 0px ${line} 0px` });
+      return { kind, io };
+    });
+    const find = (within: Element) => watchers.forEach(({ kind, io }) => {
+      if (within.matches(`${kind}:not([data-in])`)) io.observe(within);
+      within.querySelectorAll(`${kind}:not([data-in])`).forEach((el) => io.observe(el));
+    });
+    find(document.body);
+    // and in what is put on the page later: the next page, a part that is opened
+    const later = new MutationObserver((changes) => {
+      for (const c of changes) c.addedNodes.forEach((n) => { if (n instanceof Element) find(n); });
+    });
+    later.observe(document.body, { childList: true, subtree: true });
     return () => {
-      io.disconnect();
-      window.removeEventListener("scroll", onScroll);
-      cancelAnimationFrame(raf);
+      later.disconnect();
+      watchers.forEach(({ io }) => io.disconnect());
     };
-  }, [pathname]);
+  }, []);
   return null;
 }

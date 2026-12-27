@@ -2,7 +2,6 @@
 
 import { useEffect, useRef } from "react";
 import { Reveal, SplitHeading } from "@/components/motion";
-import { divisions } from "@/lib/content";
 import { mix, onWay, span } from "@/lib/scene";
 import styles from "./Knots.module.css";
 
@@ -55,7 +54,7 @@ const KNOTS: { t: string; b: string; draw: Draw; chart?: boolean }[] = [
 ];
 
 /** What we are asked to fix on this side: four tangled lines, and each comes straight while it is scrolled past. */
-export function Knots() {
+export function Knots({ body }: { body: string }) {
   const list = useRef<HTMLUListElement>(null);
 
   useEffect(() => {
@@ -74,7 +73,7 @@ export function Knots() {
     <section id="knots" aria-labelledby="knots-title" className={styles.knots}>
       <div className="container-x lead-pair">
         <SplitHeading as="h2" id="knots-title" className="t-display max-w-[11ch]" text="Four knots" accent="we untie." />
-        <Reveal as="p" delay={0.15}>{divisions.intelligence.body}</Reveal>
+        <Reveal as="p" delay={0.15}>{body}</Reveal>
       </div>
       <ul ref={list} className={styles.list}>
         {KNOTS.map((k) => (

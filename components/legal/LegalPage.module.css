@@ -55,21 +55,78 @@
   text-underline-offset: 4px;
 }
 
+.text h3 {
+  color: var(--color-fg);
+}
+.text kbd {
+  padding: 0.05em 0.45em;
+  border: 1px solid var(--color-line-2);
+  color: var(--color-fg);
+  font: inherit;
+}
+
+/* what is kept in the browser, by name */
+.stored + .stored {
+  margin-top: 2.25rem;
+}
+.stored h3 {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 1rem;
+  padding-bottom: 0.6rem;
+  border-bottom: 1px solid var(--color-fg);
+  font-weight: 600;
+}
+.stored h3 span {
+  font-size: 0.9375rem;
+  font-weight: 450;
+  color: var(--color-mute);
+}
+.stored dl > div {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: 0.15rem 1.5rem;
+  padding: 0.95rem 0 1.05rem;
+  border-bottom: 1px solid var(--color-line);
+  font-size: 1rem;
+  line-height: 1.5;
+}
+.stored dt {
+  display: contents;
+  color: var(--color-fg);
+}
+.stored code {
+  font-family: var(--font-mono);
+  font-size: 0.9375rem;
+  letter-spacing: -0.02em;
+  overflow-wrap: anywhere;
+}
+.stored dt span {
+  text-align: right;
+}
+.stored dd {
+  grid-column: 1 / -1;
+  max-width: 34rem;
+}
+.stored .long {
+  color: var(--color-fg);
+}
+.text .settings {
+  margin-block: 1.35rem 1.5rem;
+}
+
 /* Privacy: the letter, and what is covered in it */
 .sheet {
   --high: min(44svh, 27rem);
   width: calc(var(--high) / 1.294);
   height: var(--high);
   padding: calc(var(--high) * 0.075);
-  background: #ffffff;
+  background: #edeff5;
   color: #0c1230;
   font-size: calc(var(--high) * 0.05);
   letter-spacing: -0.03em;
   transform: rotate(-2.4deg);
-  box-shadow: 0 1px 1px rgb(20 40 110 / 0.12), 0 2rem 4rem -1.25rem rgb(20 46 130 / 0.36);
-}
-:global(html) .sheet {
-  background: #edeff5;
   box-shadow: 0 2rem 5rem -1rem rgb(30 70 200 / 0.32);
 }
 .sheet p {
@@ -124,6 +181,59 @@
   background-clip: text;
   -webkit-text-stroke: 2px var(--color-fg);
 }
+
+/* Cookies: eaten bite by bite */
+.eaten {
+  --eaten: calc(var(--read, 0.5) * 6.99);
+  width: min(52svh, 30vw, 30rem);
+  height: auto;
+  margin: 0 0 1.5rem -0.5rem;
+  rotate: calc(var(--read, 0.5) * -26deg);
+  filter: drop-shadow(0 2.5rem 2.5rem rgb(0 0 0 / 0.5));
+}
+
+/* Accessibility: the name in braille */
+.braille {
+  --dot: min(2.9svh, 1.75vw, 1.6rem);
+  display: grid;
+  grid-template-columns: repeat(4, auto);
+  gap: calc(var(--dot) * 1.5) calc(var(--dot) * 2.1);
+}
+.braille > div {
+  --up: clamp(0, var(--read, 1) * 9.2 - var(--i), 1);
+}
+.braille span {
+  display: grid;
+  grid-template-columns: repeat(2, var(--dot));
+  gap: calc(var(--dot) * 0.72);
+}
+.braille i {
+  height: var(--dot);
+  border-radius: 50%;
+  background: radial-gradient(circle at 50% 42%, rgb(255 255 255 / 0.05), rgb(255 255 255 / 0.13));
+}
+.braille i[data-up] {
+  position: relative;
+  background: rgb(255 255 255 / 0.13);
+}
+.braille i[data-up]::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: 50%;
+  background: radial-gradient(circle at 34% 27%, #ff9a8d, #f5382f 22%, #d9120c 58%, #8a0704);
+  box-shadow: 0 0.5em 0.6em rgb(0 0 0 / 0.55);
+  opacity: calc(var(--up) * 4);
+  scale: calc(0.3 + var(--up) * 0.95);
+  translate: 0 calc(var(--up) * -0.18em);
+}
+.braille b {
+  display: block;
+  margin-top: 0.35em;
+  font-size: calc(var(--dot) * 1.5);
+  font-weight: 600;
+  opacity: calc(0.35 + var(--up) * 0.65);
+}
 @media (min-width: 1024px) {
   .page {
     grid-template-columns: minmax(0, 1.05fr) minmax(0, 1fr);
@@ -147,6 +257,12 @@
   .sign {
     font-size: min(62svh, 34vw, 40rem, 108cqh);
   }
+  .eaten {
+    width: min(30vw, 30rem, 88cqh);
+  }
+  .braille {
+    --dot: min(1.75vw, 1.6rem, 6.4cqh);
+  }
   .text {
     padding-top: 3.6rem;
   }
@@ -168,5 +284,12 @@
 @media (max-width: 1023px) {
   .sign {
     font-size: 38svh;
+  }
+  .eaten {
+    --eaten: calc(var(--read, 0.8) * 3.99);
+    width: min(34svh, 62vw);
+  }
+  .braille {
+    --dot: min(2.6svh, 4.6vw);
   }
 }

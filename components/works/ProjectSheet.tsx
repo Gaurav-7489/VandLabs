@@ -4,25 +4,24 @@ import Image from "next/image";
 import Link from "next/link";
 import { createContext, useCallback, useContext, useEffect, useRef, useState, type ReactNode } from "react";
 import type Lenis from "lenis";
-import { projects } from "@/lib/content";
+import type { Project } from "@/lib/content";
 import styles from "./ProjectSheet.module.css";
 
 const Open = createContext<(slug: string) => void>(() => {});
 /** Opens a project in the sheet. Projects with a page of their own are linked to instead. */
 export const useOpenProject = () => useContext(Open);
 
-const inSheet = projects.filter((p) => !p.href);
 const lenis = () => (window as unknown as { __lenis?: Lenis }).__lenis;
 
 /** One native dialog for every project, so focus, Escape and the backdrop come from the browser. */
-export function ProjectSheetProvider({ children }: { children: ReactNode }) {
+export function ProjectSheetProvider({ projects: inSheet, children }: { projects: Omit<Project, "kind" | "more" | "tone" | "href">[]; children: ReactNode }) {
   const [slug, setSlug] = useState<string | null>(null);
   const dialog = useRef<HTMLDialogElement>(null);
   const body = useRef<HTMLDivElement>(null);
 
   const open = useCallback((s: string) => {
     if (inSheet.some((p) => p.slug === s)) setSlug(s);
-  }, []);
+  }, [inSheet]);
 
   // /works#mypharma opens that project directly
   useEffect(() => {
@@ -33,7 +32,7 @@ export function ProjectSheetProvider({ children }: { children: ReactNode }) {
     read();
     window.addEventListener("hashchange", read);
     return () => window.removeEventListener("hashchange", read);
-  }, []);
+  }, [inSheet]);
 
   useEffect(() => {
     const d = dialog.current;
@@ -113,9 +112,8 @@ export function ProjectSheetProvider({ children }: { children: ReactNode }) {
 }
 
 /** Opens a project in the sheet, or its own page if it has one. */
-export function OpenProject({ slug, className, children, label }: { slug: string; className?: string; children: ReactNode; label?: string }) {
+export function OpenProject({ slug, href, className, children, label }: { slug: string; href?: string; className?: string; children: ReactNode; label?: string }) {
   const open = useOpenProject();
-  const href = projects.find((p) => p.slug === slug)?.href;
   if (href) return <Link href={href} className={className} aria-label={label}>{children}</Link>;
   return (
     <button type="button" className={className} aria-label={label} onClick={() => open(slug)}>

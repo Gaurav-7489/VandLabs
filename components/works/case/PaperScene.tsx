@@ -169,8 +169,8 @@ export function PaperScene({ children }: { children: ReactNode }) {
     <section ref={track} data-hero data-pin="" data-ambient="0" aria-labelledby="case-title" className={styles.track} style={{ ["--screens" as string]: SCREENS }}>
       <div ref={stage} className={styles.stage}>
         <div data-site className={styles.site} aria-hidden>
-          <Image src="/images/work/simplyes/site-bare.webp" alt="" fill sizes="60vw" className={styles.bare} loading="eager" />
-          <Image src="/images/work/simplyes/site-bare-m.webp" alt="" fill sizes="390px" className={styles.bareTall} loading="eager" />
+          <Image src="/images/work/simplyes/site-bare.webp" alt="" fill sizes="60vw" className={styles.bare} loading="lazy" />
+          <Image src="/images/work/simplyes/site-bare-m.webp" alt="" fill sizes="390px" className={styles.bareTall} loading="lazy" />
         </div>
         <div className={styles.air} aria-hidden>
           {PAPERS.map((p, i) => (

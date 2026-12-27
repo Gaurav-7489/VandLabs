@@ -2,7 +2,6 @@
 
 import { useEffect, useRef, type ReactNode } from "react";
 import { MARK_BOX, MARK_POLYS } from "@/lib/mark";
-import { principles } from "@/lib/content";
 import { detectWebGL } from "@/lib/hooks";
 import { clamp, fade, mix, playScene, span } from "@/lib/scene";
 import type { Paper } from "@/components/paper/paper";
@@ -10,7 +9,7 @@ import styles from "./StudioScene.module.css";
 
 const SCREENS = 5.4;
 const STEPS = [
-  { head: "It starts with an empty page.", line: principles[0], at: [0.5, 1.12] },
+  { head: "It starts with an empty page.", at: [0.5, 1.12] },
   { head: "Then it gets an order.", line: "What comes first, what can wait, and what can go.", at: [1.3, 1.92] },
   { head: "Then it gets a face.", line: "Type, color and pictures that belong to you and nobody else.", at: [2.1, 2.72] },
   { head: "And then it has to fly.", line: "A page is finished when it works without us in the room.", at: [2.95, 4.05] },
@@ -18,7 +17,7 @@ const STEPS = [
 ];
 
 /** The sheet, printed in three layers: the grid, the type, and the red. */
-function drawing() {
+function drawing(texts: string[]) {
   const c = document.createElement("canvas"), S = 128;
   c.width = 8.5 * S;
   c.height = 11 * S;
@@ -38,7 +37,7 @@ function drawing() {
   g.fillText("clear.", m - 8, m + 3.35 * S);
   if ("letterSpacing" in g) g.letterSpacing = `${-0.004 * S}px`;
   g.font = `480 ${0.235 * S}px ${face}`;
-  principles.slice(1, 3).forEach((t, i) => {
+  texts.forEach((t, i) => {
     let line = "", y = m + 4.25 * S;
     const x = m + i * 3 * col;
     t.split(" ").forEach((word) => {
@@ -56,7 +55,12 @@ function drawing() {
 }
 
 /** One sheet of paper: blank, ruled, printed, folded, and gone. */
-export function StudioScene({ children, picture }: { children: ReactNode; picture: ReactNode }) {
+export function StudioScene({ beliefs, children, picture }: {
+  /** three of our principles: the first is said beside the empty page, the others are printed on it */
+  beliefs: string[];
+  children: ReactNode;
+  picture: ReactNode;
+}) {
   const track = useRef<HTMLElement>(null);
   const stage = useRef<HTMLDivElement>(null);
   const canvas = useRef<HTMLCanvasElement>(null);
@@ -136,12 +140,12 @@ export function StudioScene({ children, picture }: { children: ReactNode; pictur
       if (!made) { view.dataset.flat = "1"; return; }
       kit = k;
       paper = made;
-      paper.print(drawing());
+      paper.print(drawing(beliefs.slice(1)));
       lay();
     }).catch(() => { view.dataset.flat = "1"; });
     const stop = playScene({ track: el, view, measure, draw, top: 0.18 });
     return () => { off = true; stop(); view.removeEventListener("pointermove", move); paper?.free(); };
-  }, []);
+  }, [beliefs]);
 
   return (
     <section ref={track} data-hero data-ambient="0" data-pin="" aria-labelledby="page-title" className={styles.track} style={{ ["--screens" as string]: SCREENS }}>
@@ -151,7 +155,7 @@ export function StudioScene({ children, picture }: { children: ReactNode; pictur
         <div data-intro className={styles.intro}>{children}</div>
         <ol className={styles.steps} aria-label="How a project comes to life">
           {STEPS.map((s) => (
-            <li key={s.head} data-step><h2 className="t-display">{s.head}</h2><p className="t-lead">{s.line}</p></li>
+            <li key={s.head} data-step><h2 className="t-display">{s.head}</h2><p className="t-lead">{s.line ?? beliefs[0]}</p></li>
           ))}
         </ol>
       </div>

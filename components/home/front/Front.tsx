@@ -4,27 +4,23 @@ import dynamic from "next/dynamic";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useEffect, useRef, useState, type CSSProperties, type RefObject } from "react";
+import { Guarded } from "@/components/three/Guarded";
 import { usePointer } from "@/components/three/gate";
-import { services } from "@/lib/content";
 import { useMediaQuery } from "@/lib/hooks";
 import { span } from "@/lib/scene";
+import type { Made } from "./made";
 import type { Touch } from "./opening";
 import { APPROACH, START, makeStory, type Part } from "./story";
 import styles from "./Front.module.css";
 
 const FrontScene = dynamic(() => import("./FrontScene"), { ssr: false });
 
-/** What each letter of "Studio" stands for: a service, in the words of its own page. */
-const MADE = ([["visual-branding", "identity-systems"], ["visual-branding", "brand-strategy"], ["web-design-development", "development"], ["web-design-development", "ux-design"], ["custom-software", "mobile-apps"], ["custom-software", "internal-tools"]] as const).map(([slug, id]) => {
-  const c = services.find((s) => s.slug === slug)!.capabilities.find((x) => x.id === id)!;
-  return { name: c.title, body: c.body, href: `/services/${slug}#${id}` };
-});
-
 /**
  * The front of the site: Studio and Intelligence, each as its own word (FrontScene draws them). The words here
  * change with the story and move on time. Without WebGL the same story is told with stills.
  */
-export function Front({ progress, past, near, wake, open, active, low, webgl, onYes, onPart }: {
+export function Front({ made, progress, past, near, wake, open, active, low, webgl: able, onYes, onPart }: {
+  made: Made[];
   /** 0 to 1 through the opening */
   progress: RefObject<number>;
   /** 1 once the visitor has scrolled on beyond it */
@@ -51,6 +47,8 @@ export function Front({ progress, past, near, wake, open, active, low, webgl, on
   // the scene is fetched once the page itself stands, and sleeps while something else has the screen
   const [load, setLoad] = useState(false);
   const [ready, setReady] = useState(false);
+  const [failed, setFailed] = useState(false);
+  const webgl = able && !failed;
   const [awake, setAwake] = useState(false);
 
   useEffect(() => {
@@ -98,6 +96,8 @@ export function Front({ progress, past, near, wake, open, active, low, webgl, on
     Object.assign(touch.current, { x: ((e.clientX - r.left) / r.width) * 2 - 1, y: 1 - ((e.clientY - r.top) / r.height) * 2, over: !(e.target as Element).closest("a, button, [data-face]") });
   };
   const leave = () => { touch.current.over = false; };
+  // also when there will be none: the welcome must not wait for it
+  const arrived = () => { document.documentElement.dataset.frontReady = "true"; window.dispatchEvent(new Event("vl:front-ready")); };
 
   return (
     <div
@@ -118,24 +118,26 @@ export function Front({ progress, past, near, wake, open, active, low, webgl, on
       }}
       onClick={(e) => {
         if ((e.nativeEvent as PointerEvent).pointerType === "touch" || letter.current < 0 || (e.target as Element).closest("a, button")) return;
-        router.push(MADE[letter.current].href);
+        router.push(made[letter.current].href);
       }}
     >
       <div className={styles.stills} aria-hidden />
       {load && webgl ? (
         <div className={styles.scene}>
-          <FrontScene
-            story={story}
-            pointer={pointer}
-            touch={touch}
-            card={card}
-            active={active && (awake || !ready)}
-            low={low}
-            tall={tall}
-            onTurn={(i) => { if (root.current) root.current.dataset.turn = String(i); }}
-            onPoint={(i) => { letter.current = i; root.current?.toggleAttribute("data-point", i >= 0); }}
-            onReady={() => { setReady(true); document.documentElement.dataset.frontReady = "true"; window.dispatchEvent(new Event("vl:front-ready")); }}
-          />
+          <Guarded onFail={() => { setFailed(true); arrived(); }}>
+            <FrontScene
+              story={story}
+              pointer={pointer}
+              touch={touch}
+              card={card}
+              active={active && (awake || !ready)}
+              low={low}
+              tall={tall}
+              onTurn={(i) => { if (root.current) root.current.dataset.turn = String(i); }}
+              onPoint={(i) => { letter.current = i; root.current?.toggleAttribute("data-point", i >= 0); }}
+              onReady={() => { setReady(true); arrived(); }}
+            />
+          </Guarded>
         </div>
       ) : null}
       <div className={styles.shade} aria-hidden />
@@ -147,13 +149,13 @@ export function Front({ progress, past, near, wake, open, active, low, webgl, on
         </div>
         <div className={styles.now}>
           <ul>
-            {MADE.map((m, i) => (
+            {made.map((m, i) => (
               <li key={m.name} data-i={i}>
                 <Link href={m.href} onPointerEnter={() => { touch.current.name = i; }} onPointerLeave={() => { touch.current.name = -1; }} onFocus={() => { touch.current.name = i; }} onBlur={() => { touch.current.name = -1; }}>{m.name}</Link>
               </li>
             ))}
           </ul>
-          <div className={styles.about}>{MADE.map((m, i) => <p key={m.name} data-i={i}>{m.body}</p>)}</div>
+          <div className={styles.about}>{made.map((m, i) => <p key={m.name} data-i={i}>{m.body}</p>)}</div>
         </div>
       </div>
 

@@ -1,11 +1,11 @@
 "use client";
 
-import dynamic from "next/dynamic";
 import { useEffect, useRef, useState } from "react";
+import { ahead, Part } from "@/components/ui/Part";
+import { toast } from "@/components/ui/Toaster";
 import styles from "./SearchButton.module.css";
 
-const load = () => import("./Search");
-const Search = dynamic(() => load().then((m) => m.Search), { ssr: false });
+const getSearch = () => import("./Search").then((m) => m.Search);
 
 /**
  * Opens the search, also with "/" or Ctrl/⌘ K. This button is all that every page carries of it: the search
@@ -14,6 +14,10 @@ const Search = dynamic(() => load().then((m) => m.Search), { ssr: false });
 export function SearchButton({ tabIndex, onOpen }: { tabIndex?: number; onOpen?: () => void }) {
   const [open, setOpen] = useState(false);
   const button = useRef<HTMLButtonElement>(null);
+  const lost = () => {
+    setOpen(false);
+    toast("The search didn’t load. Please check your connection.");
+  };
   const start = () => {
     onOpen?.();
     setOpen(true);
@@ -34,14 +38,14 @@ export function SearchButton({ tabIndex, onOpen }: { tabIndex?: number; onOpen?:
 
   return (
     <>
-      <button ref={button} type="button" tabIndex={tabIndex} aria-label="Search" aria-haspopup="dialog" aria-keyshortcuts="/ Control+K Meta+K" className={styles.button} data-open={open ? "" : undefined} onPointerEnter={load} onFocus={load} onClick={start}>
+      <button ref={button} type="button" tabIndex={tabIndex} aria-label="Search" aria-haspopup="dialog" aria-keyshortcuts="/ Control+K Meta+K" className={styles.button} data-open={open ? "" : undefined} onPointerEnter={() => ahead(getSearch)} onFocus={() => ahead(getSearch)} onClick={start}>
         <svg viewBox="0 0 20 20" aria-hidden>
           <path d="M12.6 12.6 17 17" />
           <circle cx="8.6" cy="8.6" r="5.4" />
           <circle cx="8.6" cy="8.6" r="2.1" className={styles.dot} />
         </svg>
       </button>
-      {open ? <Search from={button} onClose={() => setOpen(false)} /> : null}
+      {open ? <Part get={getSearch} wanted onFail={lost} props={{ from: button, onClose: () => setOpen(false) }} /> : null}
     </>
   );
 }

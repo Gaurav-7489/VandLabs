@@ -2,7 +2,7 @@
 export const WELCOME_ASSETS = [
   "/textures/earth-poster.webp",
   "/map/newark-poster.webp",
-  "/textures/cloud.png",
+  "/textures/cloud.webp",
   "/textures/earth-day.webp",
   "/textures/earth-night.webp",
   "/textures/earth-specular.webp",
@@ -40,6 +40,10 @@ declare global {
     __vlStartWelcome?: () => void;
   }
 }
+
+/* Things may wait to be revealed only where scripts run. If the site's own scripts have not arrived after a while,
+   nothing waits any longer (components/layout/RevealObserver.tsx). */
+export const arrivalScript = `document.documentElement.classList.add("js");setTimeout(()=>{const r=document.documentElement;if(!("alive" in r.dataset))r.classList.remove("js")},7000);`;
 
 /* A synchronous, tiny bootstrap prevents a flash of the underlying landing page. No third-party assets. */
 export const welcomeInitScript = `(() => {

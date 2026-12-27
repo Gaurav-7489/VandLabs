@@ -2,7 +2,6 @@
 
 import Link from "next/link";
 import { useEffect, useRef, type CSSProperties } from "react";
-import { dayStory, getService } from "@/lib/content";
 import { useReducedMotion } from "@/lib/hooks";
 import { glideTo } from "@/lib/scene";
 import { Sentence } from "../Statement";
@@ -11,8 +10,13 @@ import { Site } from "./Site";
 import { playDay, SCREENS, STOPS } from "./take";
 import styles from "./DayStory.module.css";
 
-const { moments, night } = dayStory;
-const services = night.steps.map((s) => ({ ...s, service: getService(s.slug)! }));
+export type Day = {
+  title: string;
+  note: string;
+  moments: { id: string; at: string; title: string; body: string }[];
+  /** the same street after closing time: one late customer meets all five services */
+  night: { title: string; steps: { slug: string; at: string; body: string; title: string; short: string }[] };
+};
 /** A place in the track, for the skip control and the five buttons. */
 const at = (u: number) => u / SCREENS;
 const mark = (u: number) => ({ top: `calc(${at(u) * 100}% - ${at(u) * 100}svh)` });
@@ -26,14 +30,15 @@ const mark = (u: number) => ({ top: `calc(${at(u) * 100}% - ${at(u) * 100}svh)` 
  * the window, the order, the question, and in the morning the numbers, back where the day began.
  * The engine is in take.ts. With reduced motion the same story is a plain sequence of pictures and texts.
  */
-export function DayStory() {
+export function DayStory({ day }: { day: Day }) {
   const reduced = useReducedMotion();
-  return reduced ? <Plain /> : <Take />;
+  return reduced ? <Plain day={day} /> : <Take day={day} />;
 }
 
-function Take() {
+function Take({ day }: { day: Day }) {
+  const { moments, night } = day;
   const track = useRef<HTMLElement>(null);
-  useEffect(() => playDay(track.current!), []);
+  useEffect(() => playDay(track.current!, [...moments, ...night.steps].map((m) => m.at)), [moments, night]);
   const go = (i: number) => glideTo(track.current!, at(STOPS.steps[i]));
 
   return (
@@ -60,7 +65,7 @@ function Take() {
           <div className={styles.piece} data-piece="talk"><Talk /></div>
           <div className={styles.piece} data-piece="hours"><Hours /></div>
 
-          <h2 className={`t-section container-x ${styles.sky}`} data-sky>{dayStory.title}</h2>
+          <h2 className={`t-section container-x ${styles.sky}`} data-sky>{day.title}</h2>
           <h2 id="expertise-title" className={`t-section container-x ${styles.sky}`} data-sky><span>{night.title}</span></h2>
 
           <div className={`container-x ${styles.copy}`} data-copy>
@@ -73,22 +78,22 @@ function Take() {
                   <p className="t-lead">{m.body}</p>
                 </li>
               ))}
-              {services.map(({ at: time, body, service }, i) => (
-                <li key={service.slug} data-word data-next="" onFocus={(e) => { if (!("on" in e.currentTarget.dataset)) go(i); }}>
+              {night.steps.map(({ at: time, body, slug, title, short }, i) => (
+                <li key={slug} data-word data-next="" onFocus={(e) => { if (!("on" in e.currentTarget.dataset)) go(i); }}>
                   <p className="sr-only">{time}</p>
-                  <h3 className="t-section">{service.title}</h3>
+                  <h3 className="t-section">{title}</h3>
                   <p className="t-lead">{body}</p>
-                  <Link href={`/services/${service.slug}`} className="text-link">{service.short}<span className="arrow" aria-hidden>↗</span></Link>
+                  <Link href={`/services/${slug}`} className="text-link">{short}<span className="arrow" aria-hidden>↗</span></Link>
                 </li>
               ))}
             </ol>
             <div className={styles.foot}>
               <div className={styles.rail} data-rail aria-hidden><span /></div>
               <div className={styles.names} data-names>
-                {services.map(({ service }, i) => <button key={service.slug} type="button" data-name onClick={() => go(i)}><i aria-hidden /><span>{service.short}</span></button>)}
+                {night.steps.map(({ slug, short }, i) => <button key={slug} type="button" data-name onClick={() => go(i)}><i aria-hidden /><span>{short}</span></button>)}
               </div>
             </div>
-            <p className={styles.note}>{dayStory.note}</p>
+            <p className={styles.note}>{day.note}</p>
           </div>
         </div>
       </div>
@@ -97,7 +102,8 @@ function Take() {
 }
 
 /** The same story, standing still. */
-function Plain() {
+function Plain({ day }: { day: Day }) {
+  const { moments, night } = day;
   const pieces = [
     <img key="sign" src="/images/night/wide/36.webp" width={1600} height={900} loading="lazy" decoding="async" alt="The sign of the shop, Corner Lamps, lit at night." />,
     <div key="site" className={styles.still}><Site /></div>,
@@ -110,7 +116,7 @@ function Plain() {
       <div className="container-x"><Sentence /></div>
       <div className={styles.calm}>
         <div className="container-x">
-          <h2 className="t-section" data-stop="day">{dayStory.title}</h2>
+          <h2 className="t-section" data-stop="day">{day.title}</h2>
           <img src="/images/day/dusk.webp" width={1920} height={1080} loading="lazy" decoding="async" alt="A model of a street in the evening: a lamp shop, an office and a warehouse." />
           <ol className={styles.day}>
             {moments.map((m) => (
@@ -119,19 +125,19 @@ function Plain() {
           </ol>
           <h2 id="expertise-title" className="t-section" data-stop="services">{night.title}</h2>
           <ol className={styles.steps}>
-            {services.map(({ at: time, body, service }, i) => (
-              <li key={service.slug}>
+            {night.steps.map(({ at: time, body, slug, title, short }, i) => (
+              <li key={slug}>
                 <div>
                   <p>{time}</p>
-                  <h3 className="t-h2">{service.title}</h3>
+                  <h3 className="t-h2">{title}</h3>
                   <p className="t-lead">{body}</p>
-                  <Link href={`/services/${service.slug}`} className="text-link">{service.short}<span className="arrow" aria-hidden>↗</span></Link>
+                  <Link href={`/services/${slug}`} className="text-link">{short}<span className="arrow" aria-hidden>↗</span></Link>
                 </div>
                 <div>{pieces[i]}</div>
               </li>
             ))}
           </ol>
-          <p className={styles.note}>{dayStory.note}</p>
+          <p className={styles.note}>{day.note}</p>
         </div>
       </div>
     </section>

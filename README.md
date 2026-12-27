@@ -11,8 +11,9 @@ scrolled, and every page can be read in full without WebGL and with reduced moti
 - **Next.js 16** (App Router), **React 19**, **TypeScript**
 - **Tailwind CSS v4**: design tokens live in `app/globals.css` (`@theme`)
 - **three.js** (with **React Three Fiber** and **Drei** on the homepage and the Sales Buddy page), and plain **WebGL** and **canvas** where one shader or one drawing is enough
-- **Lenis** smooth scrolling driven by the **GSAP** ticker, **ScrollTrigger** for effects tied to the scroll
-- **Motion** for the menu and page changes, **Lucide** for icons, **Zod** for validation
+- **Lenis** for smooth scrolling, **GSAP ScrollTrigger** for effects tied to the scroll, **Motion** for the menus. All three
+  are fetched when they are needed, not with the page
+- **Lucide** for icons, **Zod** for validation on the server
 - Contact delivery goes through the **Resend** HTTP API, using server-side environment variables only
 
 ## Getting started
@@ -29,7 +30,7 @@ npm run dev                  # http://localhost:3000
 | `npm run build` / `npm start` | Production build and server |
 | `npm run typecheck` | `tsc --noEmit` |
 | `npm run lint` | ESLint (Next core-web-vitals and TypeScript rules) |
-| `npm test` | Unit tests for contact validation, rate limiting, the products' rules and their pictures (`node --test`) |
+| `npm test` | Unit tests for contact validation, rate limits, cache and Redis, the search, the products' rules and their pictures (`node --test`) |
 | `npm run test:e2e` | Browser tests against the production build (see below) |
 | `npm run check` | typecheck, lint, unit tests and build |
 
@@ -45,7 +46,12 @@ Chromium (`npm i -D playwright && npx playwright install chromium` if you don't 
 - the product pages: every way in, and the parts a visitor can try
 - the service pages: the parts a visitor can try, and that what is marked there begins the first message
 - the contact form: server validation messages, honeypot, minimum fill time, rate limiting, and **no success message unless delivery succeeds**
-- every page with WebGL disabled, and that every heading and paragraph can be read with reduced motion
+- the search: from the button and from the keyboard to the page, results page by page, what happens without a connection, and the API's answers, refusals and limit
+- the question about cookies: nothing is kept before a yes, yes and no look the same, and what is taken back is deleted
+- every page with axe (WCAG 2.2 A and AA), and with the Tab key: whatever has the focus has to be in sight and marked
+- every page with WebGL disabled, that every heading and paragraph can be read with reduced motion, and that pages stand when the code of their scenes never arrives
+
+`ONLY="search,cookies"` runs just the parts whose names begin like that.
 
 Screenshots are written to `tests/e2e/screenshots/`, which is gitignored.
 
@@ -54,9 +60,12 @@ Screenshots are written to `tests/e2e/screenshots/`, which is gitignored.
 ```
 app/                     routes (App Router); every page's text is server-rendered
   api/contact/route.ts   validated, rate-limited contact endpoint
-  sitemap.ts robots.ts opengraph-image.tsx not-found.tsx
+  api/search/route.ts    the search, a page of results at a time; cached and rate-limited
+  .well-known/           security.txt
+  sitemap.ts robots.ts opengraph-image.tsx not-found.tsx error.tsx global-error.tsx
 components/
-  layout/                Nav, Footer, theme switch, smooth scrolling, scroll effects, the particle field behind every page
+  layout/                Nav, Footer, smooth scrolling, scroll effects, the particle field behind every page
+  search/ consent/       the search over the page, and the question about cookies
   home/                  the homepage, section by section: day/ is the street and the evening in the lamp shop, run/ the
                          ball run of the four stages, voices/ what is written with the clients' words.
                          Contact.tsx (the handshake) and Guide.tsx (the arrow that leads from stop to stop) also
@@ -65,17 +74,22 @@ components/
   services/              overview/ for /services, one folder for each service page, parts/ for what they share
   divisions/             /studio and /intelligence
   about/ contact/        /about and /contact
-  legal/ lost/           /privacy and /terms, and the 404 page
+  legal/ lost/           /privacy, /cookies, /terms and /accessibility; the 404 page and the page for errors
   products/              /products and one folder for each product's own page
   paper/                 the sheet of paper that folds into a plane (Studio, Contact, 404)
-  three/                 React Three Fiber scenes, plus gate.ts (when to mount and render)
-  motion/ ui/ visual/    reveal helpers, logo, breadcrumbs, toasts, drawings made of points
+  three/                 React Three Fiber scenes, plus gate.ts (when to mount and render) and Guarded.tsx (a scene
+                         that fails leaves its page standing)
+  motion/ ui/ visual/    reveal helpers (CSS only), logo, breadcrumbs, toasts, drawings made of points
 lib/
   content.ts             the single source of truth for copy, services, work and testimonials
-  contact-schema.ts      zod schema and spam checks, shared by the client and the server
-  rate-limit.ts hooks.ts seo.tsx
+  contact-schema.ts      zod schema and spam checks of the contact form; contact-options.ts holds what it offers to choose
+  search.ts              the index of the search, made from content.ts
+  redis.ts cache.ts rate-limit.ts   shared by all servers if Redis is connected, else in memory
+  stored.ts consent.ts   what is kept in a visitor's browser, and what they agreed to
+  hooks.ts seo.tsx
   scene.ts               playScene: one scroll scene that eases, sleeps off screen and respects reduced motion;
                          onWay: tells an element how far it has come up the screen
+  gsap.ts                fetches GSAP when the first effect that uses it comes near
   gl.ts house.ts pen.ts  one-shader pictures, the house of Bhoomi Builders, pen lines
   products-*.ts          the three products' own rules, for the parts a visitor can try
 docs/                    CONTENT-AUDIT.md, DEPLOYMENT.md, PRODUCT-VISUALS.md (sources of every product picture)
@@ -113,10 +127,14 @@ One idea to a page. Each scene is a section that holds the screen while it is sc
 | About | loose pieces that line up when seen from one place |
 | Contact | a letter that is written, folds itself and flies; then what happens on our desk |
 | Privacy, Terms | a letter that is covered line by line; a paragraph sign that fills while reading |
-| 404 | a paper plane that is still looking for the page |
+| Cookies, Accessibility | a cookie that is eaten while reading; the name in braille, whose dots rise |
+| 404, error | a paper plane that is still looking for the page; the o that dropped out of "broke" |
 
 How they stay light:
 
+- A page downloads its own scripts and styles only. Its scenes are handed the words they show by the server, so
+  `lib/content.ts` never reaches the browser. The menus, the search and the question about cookies are fetched when they are
+  about to be used (`components/ui/Part.tsx`); if one doesn't arrive, the page stands and says so.
 - Scenes load on their own, only where WebGL is available and only near the screen. They stop drawing off screen, in a
   hidden tab and as soon as nothing moves.
 - `lib/scene.ts` eases every scene toward the scroll position and limits its speed, so a hard flick is shown as a quick
@@ -135,14 +153,20 @@ How they stay light:
 - **Particle field** (`components/layout/SectionScene.tsx`): one field behind every page that never restarts. A section
   asks it for a formation with `data-scene`, and sets its strength with `data-ambient` (0 where a scene has the screen).
 - **Scroll effects** (`components/layout/ScrollFx.tsx`): `data-words`, `data-zoom`, `data-grow`, `data-drift` and others
-  are set in the markup and read in one place. `RevealObserver.tsx` does the same for `data-reveal`.
+  are set in the markup and read in one place. `RevealObserver.tsx` tells `data-reveal` and the parts from
+  `components/motion` when they are in sight; how they arrive is written in `app/globals.css`.
 - **Guide** (`components/home/Guide.tsx`): the arrow at the lower right leads to the next stop of a page, so nobody has
   to scroll through a scene to get past it.
 - **Welcome** (`components/layout/Welcome.tsx`): plays once per visit on the homepage, and can be skipped.
 - **From a service to the form**: what a visitor marks under "Does this sound familiar?" is carried to the contact form
   (`lib/said.ts`) and begins the message.
 - **Ink** (`components/layout/InkRipple.tsx`): `.btn` fills with ink from the pointer position.
-- **Toasts** (`components/ui/Toaster.tsx`): copying the email address is confirmed.
+- **Search** (`components/search/`): opens from the bar, with `/` or with Ctrl/⌘ K, and is only downloaded when it is
+  about to be used. The red ball hops along while someone types, and marks the result that is chosen.
+- **Cookies** (`components/consent/`): asked once, after the welcome. The red ball is the cookie: a yes eats it, a no lets
+  it roll away.
+- **Toasts** (`components/ui/Toaster.tsx`): copying the email address, a saved choice about cookies, and a connection
+  that is lost or back.
 - **Previews:** every page has its own Open Graph / Twitter card generated by `opengraph-image.tsx`
   (`lib/og.tsx`), wired through `pageMetadata({ ownImage: true })` in `lib/seo.tsx`.
 - **Rendered pictures** (`scripts/render/`): `street.py` and `lamp.py` make the street of the homepage at five hours,
@@ -153,9 +177,12 @@ How they stay light:
 ## Accessibility and SEO
 
 - Skip link, visible focus styles and semantic landmarks. The menu traps focus, closes on Escape and locks scrolling.
+- Something in a scene that is reached with the Tab key before its time brings the scene to where it can be seen
+  (`data-seen`, read by `playScene`).
 - Canvases sit behind real text and never capture the wheel or pointer.
 - Per-page metadata and canonical URLs, Open Graph and Twitter cards, a generated OG image, `sitemap.xml`,
-  `robots.txt`, and JSON-LD (`Organization`, `Service`, `CreativeWork`).
+  `robots.txt`, and JSON-LD (`Organization`, `WebSite`, `BreadcrumbList`, `Service`, `FAQPage`,
+  `SoftwareApplication`, `CreativeWork`).
 
 See `docs/DEPLOYMENT.md` for deployment and `docs/CONTENT-AUDIT.md` for what was migrated from the old site
 and what still needs confirming.

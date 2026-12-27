@@ -2,11 +2,11 @@
 
 import dynamic from "next/dynamic";
 import Link from "next/link";
-import { Component, useEffect, useMemo, useRef, type ReactNode } from "react";
+import { useEffect, useMemo, useRef } from "react";
+import { Guarded } from "@/components/three/Guarded";
 import { usePointer, useSceneGate } from "@/components/three/gate";
 import { useScrollProgress } from "@/lib/hooks";
 import { MARK_BOX, sampleMark } from "@/lib/mark";
-import { site } from "@/lib/content";
 import styles from "./Hero.module.css";
 
 const HeroScene = dynamic(() => import("@/components/three/HeroScene"), { ssr: false, loading: MarkFallback });
@@ -29,12 +29,6 @@ function MarkFallback() {
   );
 }
 
-class HeroSceneBoundary extends Component<{ children: ReactNode }, { failed: boolean }> {
-  state = { failed: false };
-  static getDerivedStateFromError() { return { failed: true }; }
-  render() { return this.state.failed ? <MarkFallback /> : this.props.children; }
-}
-
 const rise = (text: string, from: number) => text.split(" ").map((word, i) => (
   <span key={word}>{i > 0 && " "}<span className={styles.word}><span style={{ ["--i" as string]: from + i }}>{word}</span></span></span>
 ));
@@ -44,7 +38,7 @@ const rise = (text: string, from: number) => text.split(" ").map((word, i) => (
  * lights of the Earth gather into the mark; as they arrive the headline rises in front of them, and both
  * leave together. With reduced motion, or without WebGL, the mark stands here as a still picture.
  */
-export function Hero() {
+export function Hero({ location }: { location: string }) {
   const [trackRef, progress] = useScrollProgress<HTMLElement>("pinned");
   const [gateRef, gate] = useSceneGate<HTMLDivElement>("0px");
   const pointer = usePointer();
@@ -88,9 +82,9 @@ export function Hero() {
         {(reduced || fallback) && (
           <div className={styles.still}>
             {reduced && gate.mount ? (
-              <HeroSceneBoundary>
+              <Guarded instead={<MarkFallback />}>
                 <HeroScene pointer={pointer} active={active} reduced low={gate.low} />
-              </HeroSceneBoundary>
+              </Guarded>
             ) : <MarkFallback />}
           </div>
         )}
@@ -109,7 +103,7 @@ export function Hero() {
           <div className={`mt-10 flex flex-wrap items-center justify-between gap-x-8 gap-y-1 text-[15px] text-mute lg:mt-14 ${styles.then} ${styles.foot}`}>
             <p>Independent digital engineering studio</p>
             <p className="font-medium text-fg">Innovate. Create. Solve<span className="signal">.</span></p>
-            <p>{site.location}, working worldwide</p>
+            <p>{location}, working worldwide</p>
           </div>
         </div>
       </div>

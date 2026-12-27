@@ -1,6 +1,6 @@
 import Image from "next/image";
 import Link from "next/link";
-import { divisions, manifesto, site } from "@/lib/content";
+import { divisions, manifesto, pillars, principles, site } from "@/lib/content";
 import { pageMetadata } from "@/lib/seo";
 import { Breadcrumbs } from "@/components/ui/Breadcrumbs";
 import { Beliefs } from "@/components/about/Beliefs";
@@ -64,8 +64,8 @@ export default function AboutPage() {
       {/* decorative particle band in the space between the two sections */}
       <ParticleTwist />
 
-      <Beliefs />
-      <Working />
+      <Beliefs principles={principles} />
+      <Working pillars={pillars} />
       <TownMap />
 
       <section id="halves" aria-labelledby="halves-title" className="py-20 md:py-32">

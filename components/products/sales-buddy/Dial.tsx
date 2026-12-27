@@ -2,9 +2,10 @@
 
 import dynamic from "next/dynamic";
 import { useCallback, useEffect, useRef, useState, type PointerEvent } from "react";
-import { callRooms as rooms } from "@/lib/content";
+import type { Room } from "@/lib/content";
 import { useReducedMotion } from "@/lib/hooks";
 import { clamp, glideTo, playScene } from "@/lib/scene";
+import { Guarded } from "@/components/three/Guarded";
 import { useSceneGate } from "@/components/three/gate";
 import type { Mood } from "@/components/three/AriaScene";
 import { Shot } from "@/components/products/Shot";
@@ -14,7 +15,7 @@ import { AriaFace } from "./AriaFace";
 import styles from "./Dial.module.css";
 
 const AriaScene = dynamic(() => import("@/components/three/AriaScene"), { ssr: false });
-const N = rooms.length;
+const N = 6;
 const STEP = 360 / N;
 /** the same place on the dial, by the shorter way round */
 const nearest = (deg: number, from: number) => deg + Math.round((from - deg) / 360) * 360;
@@ -33,7 +34,7 @@ const CORD = Array.from({ length: 200 }, (_, i) => {
  * turns it hole by hole; it can also be turned by hand, or by name. Whatever hole stops at the yellow
  * stop is the screen that is shown.
  */
-export function Dial() {
+export function Dial({ rooms }: { rooms: (Room & { spot: [number, number, number] })[] }) {
   const track = useRef<HTMLDivElement>(null);
   const view = useRef<HTMLDivElement>(null);
   const dial = useRef<HTMLDivElement>(null);
@@ -137,7 +138,7 @@ export function Dial() {
             ))}
             <div className={styles.hub} aria-hidden />
             <div ref={gate} className={styles.aria} data-here={here || flat || undefined}>
-              {flat ? <AriaFace className={styles.flat} /> : scene.mount ? <AriaScene mood={mood} active={scene.active} low={scene.low} ready={ready} className={styles.canvas} /> : null}
+              {flat ? <AriaFace className={styles.flat} /> : scene.mount ? <Guarded instead={<AriaFace className={styles.flat} />} onFail={ready}><AriaScene mood={mood} active={scene.active} low={scene.low} ready={ready} className={styles.canvas} /></Guarded> : null}
             </div>
             <div className={styles.stop} aria-hidden />
             <svg ref={cord} className={styles.cord} viewBox="0 0 100 42" preserveAspectRatio="none" aria-hidden><path d={CORD} /></svg>

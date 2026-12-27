@@ -553,7 +553,7 @@ export const getWork = (slug: string) => works.find((w) => w.slug === slug);
 export type ProductCapability = { title: string; body: string };
 
 /** A picture of a product: [file under /images/products, width, height, what it shows]. */
-type ProductPicture = readonly [src: string, w: number, h: number, alt: string];
+export type ProductPicture = readonly [src: string, w: number, h: number, alt: string];
 
 export const automotive = {
   slug: "automotive-intelligence",

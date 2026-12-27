@@ -2,24 +2,19 @@
 
 import Image from "next/image";
 import { useEffect, useRef, type CSSProperties } from "react";
-import { gsap } from "gsap";
-import { ScrollTrigger } from "gsap/ScrollTrigger";
-import { projects } from "@/lib/content";
+import type { Project } from "@/lib/content";
+import { withGsap } from "@/lib/gsap";
 import { OpenProject } from "@/components/works/ProjectSheet";
 import styles from "./SiteStack.module.css";
-
-const SITES = ["sck-aviation", "mypharma", "asian-automobiles", "best-education-abroad", "loading-systems", "rev-tarot"].map((s) => projects.find((p) => p.slug === s)!);
 
 /**
  * One website to a screen, each in its own colours. A panel holds while its site scrolls inside the
  * frame, then the next one slides over it. The panels are plain sticky blocks, so without scripts or
  * with reduced motion they are simply read one after another.
  */
-export function SiteStack() {
+export function SiteStack({ sites }: { sites: Pick<Project, "slug" | "name" | "line" | "state" | "live" | "href" | "image" | "alt" | "phone" | "more" | "tone">[] }) {
   const root = useRef<HTMLOListElement>(null);
-  useEffect(() => {
-    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
-    gsap.registerPlugin(ScrollTrigger);
+  useEffect(() => withGsap([root.current!], ({ gsap }) => {
     const ctx = gsap.context(() => {
       gsap.utils.toArray<HTMLElement>(`.${styles.item}`).forEach((item) => {
         const reel = item.querySelector(`.${styles.reel}`);
@@ -35,11 +30,11 @@ export function SiteStack() {
       });
     }, root);
     return () => ctx.revert();
-  }, []);
+  }), []);
 
   return (
     <ol ref={root} className={styles.stack}>
-      {SITES.map((p) => {
+      {sites.map((p) => {
         const screens = [p.image, ...(p.more ?? [])];
         return (
           <li
@@ -54,7 +49,7 @@ export function SiteStack() {
                 <h3 className="t-section">{p.name}</h3>
                 <p className={styles.line}>{p.line}</p>
                 <p className={styles.actions}>
-                  <OpenProject slug={p.slug} className={styles.more} label={`Look closer at ${p.name}`}>
+                  <OpenProject slug={p.slug} href={p.href} className={styles.more} label={`Look closer at ${p.name}`}>
                     Look closer
                   </OpenProject>{" "}
                   {p.live ? (
@@ -69,11 +64,11 @@ export function SiteStack() {
                 <div className={styles.frame}>
                   <div className={styles.reel}>
                     {screens.map((src, i) => (
-                      <Image key={src} src={src} alt={i ? "" : p.alt} width={1600} height={1000} sizes="(min-width: 1024px) 64vw, 100vw" loading={i ? "lazy" : "eager"} fetchPriority="low" />
+                      <Image key={src} src={src} alt={i ? "" : p.alt} width={1600} height={1000} sizes="(min-width: 1024px) 64vw, 100vw" loading="lazy" fetchPriority="low" />
                     ))}
                   </div>
                 </div>
-                {p.phone ? <Image src={p.phone} alt="" width={480} height={1040} sizes="(min-width: 1024px) 15vw, 28vw" loading="eager" fetchPriority="low" className={styles.phone} /> : null}
+                {p.phone ? <Image src={p.phone} alt="" width={480} height={1040} sizes="(min-width: 1024px) 15vw, 28vw" loading="lazy" fetchPriority="low" className={styles.phone} /> : null}
               </div>
             </article>
           </li>

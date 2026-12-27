@@ -1,12 +1,11 @@
 import Link from "next/link";
-import { callStand, salesBuddy as p } from "@/lib/content";
+import { callAfter, callBrochure, callHard, callLearned, callRooms, callStand, callStory, salesBuddy as p } from "@/lib/content";
 import { Breadcrumbs } from "@/components/ui/Breadcrumbs";
 import { Guide } from "@/components/home/Guide";
 import { Contact as FinalCta } from "@/components/home/Contact";
 import { NextProduct } from "@/components/products/NextProduct";
 import { Stand } from "@/components/products/Stand";
-import { CallScene } from "./CallScene";
-import { Dial } from "./Dial";
+import { CallScene, Dial } from "@/components/products/Scenes";
 import styles from "./CallScene.module.css";
 
 const STOPS = [
@@ -22,7 +21,7 @@ const STOPS = [
 export function SalesBuddyPage() {
   return (
     <>
-      <CallScene>
+      <CallScene call={{ story: callStory, brochure: callBrochure, learned: callLearned, after: callAfter, hard: callHard }}>
         <div className="container-x pt-[4.75rem] md:pt-[6.2rem] [@media(max-height:479px)]:pt-[4.1rem]">
           <Breadcrumbs items={[{ label: "Products", href: "/products" }, { label: p.short, href: `/products/${p.slug}` }]} />
           <h1 id="product-title" className={`hero-in ${styles.title}`}>Sales Buddy</h1>
@@ -34,7 +33,7 @@ export function SalesBuddyPage() {
           </div>
         </div>
       </CallScene>
-      <Dial />
+      <Dial rooms={callRooms} />
       <Stand rows={callStand} />
       <NextProduct after={p.slug} />
       <Guide stops={STOPS} />

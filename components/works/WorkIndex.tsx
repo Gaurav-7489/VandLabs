@@ -3,7 +3,7 @@
 import Image from "next/image";
 import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
-import { projects, type Project, type ProjectKind } from "@/lib/content";
+import type { Project, ProjectKind } from "@/lib/content";
 import { useOpenProject } from "@/components/works/ProjectSheet";
 import styles from "./WorkIndex.module.css";
 
@@ -16,7 +16,9 @@ const NOTE: Record<(typeof KINDS)[number], string> = {
   Lab: "Hackathon entries, college projects, prototypes and small tools. Where we try things first.",
 };
 
-function Row({ p }: { p: Project }) {
+type Entry = Pick<Project, "slug" | "name" | "kind" | "line" | "state" | "image" | "href">;
+
+function Row({ p }: { p: Entry }) {
   return (
     <>
       <span className={styles.name}>{p.name}</span>{" "}
@@ -28,7 +30,7 @@ function Row({ p }: { p: Project }) {
 }
 
 /** Every project as a line of type. With a mouse, its screen follows the pointer; on touch it sits in the row. */
-export function WorkIndex() {
+export function WorkIndex({ projects }: { projects: Entry[] }) {
   const open = useOpenProject();
   const [kind, setKind] = useState<(typeof KINDS)[number]>("All");
   const [over, setOver] = useState<string | null>(null);

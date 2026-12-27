@@ -19,7 +19,7 @@ function Layer({ on, px, children }: { on: boolean; px: number; children: ReactN
 export function ProductPreview({ depth: withDepth = false }: { depth?: boolean }) {
   return (
     <figure className="group product-room relative isolate aspect-[5/4] overflow-hidden rounded-sm bg-[#121217] text-white sm:aspect-[16/10]">
-      <Image src="/images/automotive/cinema.webp" alt="" fill loading="eager" sizes="(min-width: 1024px) 55vw, 100vw" className="product-scene object-cover object-[50%_69%] opacity-95 transition-transform duration-1000 motion-safe:group-hover:scale-[1.035]" />
+      <Image src="/images/automotive/cinema.webp" alt="" fill loading="lazy" sizes="(min-width: 1024px) 55vw, 100vw" className="product-scene object-cover object-[50%_69%] opacity-95 transition-transform duration-1000 motion-safe:group-hover:scale-[1.035]" />
       <div className="product-air absolute inset-0 bg-gradient-to-b from-[#08122e]/75 via-transparent to-[#03060f]/70" aria-hidden />
       <div className="absolute inset-x-[6%] top-[7%] flex items-center gap-3">
         <LogoMark className="h-5 w-auto sm:h-6" />

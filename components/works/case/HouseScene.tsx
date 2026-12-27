@@ -143,8 +143,8 @@ export function HouseScene({ children }: { children: ReactNode }) {
           {Array.from({ length: 12 }, (_, i) => <span key={i} />)}
         </div>
         <div data-site className={styles.site} aria-hidden>
-          <Image src="/images/work/bhoomi/site-over.webp" alt="" fill sizes="1440px" className={styles.over} loading="eager" />
-          <Image src="/images/work/bhoomi/site-over-m.webp" alt="" fill sizes="390px" className={styles.overTall} loading="eager" />
+          <Image src="/images/work/bhoomi/site-over.webp" alt="" fill sizes="1440px" className={styles.over} loading="lazy" />
+          <Image src="/images/work/bhoomi/site-over-m.webp" alt="" fill sizes="390px" className={styles.overTall} loading="lazy" />
         </div>
         <Image data-phone src="/images/work/bhoomi/phone-services.webp" alt="" width={585} height={1266} sizes="240px" className={styles.phone} />
 

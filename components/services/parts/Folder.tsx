@@ -1,14 +1,14 @@
 "use client";
 
 import { useEffect, useRef } from "react";
-import { methodology, type Service } from "@/lib/content";
+import type { Service } from "@/lib/content";
 import { fade, playScene, span } from "@/lib/scene";
 import styles from "./Folder.module.css";
 
 const SCREENS = 2.8;
 
 /** The way through a project, and what it leaves in your hands: each stage puts sheets into one red folder. */
-export function Folder({ s }: { s: Service }) {
+export function Folder({ s, stages }: { s: Pick<Service, "short" | "approach" | "deliverables">; stages: string[] }) {
   const track = useRef<HTMLElement>(null);
   const view = useRef<HTMLDivElement>(null);
 
@@ -49,9 +49,9 @@ export function Folder({ s }: { s: Service }) {
         <div className={styles.words}>
           <h2 id="way-title" className="t-lead">How it runs, and what you get</h2>
           <ol className={styles.steps}>
-            {methodology.map((m, i) => (
-              <li key={m.title} data-step>
-                <h3 className="t-display">{m.title}</h3>
+            {stages.map((title, i) => (
+              <li key={title} data-step>
+                <h3 className="t-display">{title}</h3>
                 <p className="t-lead">{s.approach[i]}</p>
               </li>
             ))}

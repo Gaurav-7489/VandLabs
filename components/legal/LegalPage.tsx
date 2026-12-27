@@ -3,7 +3,7 @@ import { Breadcrumbs } from "@/components/ui/Breadcrumbs";
 import { ReadAlong } from "./ReadAlong";
 import styles from "./LegalPage.module.css";
 
-export type Section = { title: string; body: ReactNode };
+export type Section = { title: string; id?: string; body: ReactNode };
 
 /** Legal pages: the text is there at once, and a drawing beside it moves along with the reading. */
 export function LegalPage({ title, updated, path, picture, intro, sections }: { title: string; updated: string; path: string; picture: ReactNode; intro: ReactNode; sections: Section[] }) {
@@ -20,7 +20,7 @@ export function LegalPage({ title, updated, path, picture, intro, sections }: { 
       <div className={styles.text}>
         <p className="t-lead text-fg">{intro}</p>
         {sections.map((s) => (
-          <section key={s.title}>
+          <section key={s.title} id={s.id}>
             <h2 className="t-h2">{s.title}</h2>
             {s.body}
           </section>

@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
-import { orgStory } from "@/lib/content";
+import type { ProductPicture } from "@/lib/content";
 import { layStrand } from "@/lib/strand";
 import { Shot } from "@/components/products/Shot";
 import { Reveal, SplitHeading } from "@/components/motion";
@@ -11,7 +11,7 @@ import styles from "./Decision.module.css";
  * What happens to a finding. The thread from the sheet runs on through the real cards of one decision.
  * At the second one it has to wait: it goes on when Noah's button is pressed, or when the reader does.
  */
-export function Decision() {
+export function Decision({ stations }: { stations: { id: string; title: string; body: string; pictures: { who?: string; picture: ProductPicture }[] }[] }) {
   const root = useRef<HTMLElement>(null);
   const thread = useRef<SVGPathElement>(null);
   const shade = useRef<SVGPathElement>(null);
@@ -58,7 +58,7 @@ export function Decision() {
         <path ref={shade} className={styles.shade} />
         <path ref={thread} />
       </svg>
-      {orgStory.thread.map((s) => (
+      {stations.map((s) => (
         <article key={s.id} data-station={s.id} className={`container-x ${styles.station} ${styles[s.id]}`}>
           <div className={styles.words}>
             <SplitHeading as="h2" className="t-display" text={s.title} />
@@ -67,7 +67,7 @@ export function Decision() {
           <div className={styles.cards}>
             {s.pictures.map((c, i) => (
               <figure key={c.picture[0]} data-knot className={styles.card}>
-                {"who" in c ? <figcaption aria-live={i ? "polite" : undefined}>{i && yes ? "Noah said yes" : c.who}</figcaption> : null}
+                {c.who ? <figcaption aria-live={i ? "polite" : undefined}>{i && yes ? "Noah said yes" : c.who}</figcaption> : null}
                 <div className={styles.face}>
                   <Shot piece={c.picture} sizes="(min-width: 900px) 500px, 88vw" />
                   {s.id === "approve" && i ? (

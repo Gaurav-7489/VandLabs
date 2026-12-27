@@ -3,18 +3,12 @@
 import Image from "next/image";
 import Link from "next/link";
 import { useEffect, useRef, type ReactNode } from "react";
-import { projects, type Work } from "@/lib/content";
+import type { Project, Work } from "@/lib/content";
 import { follow } from "@/lib/follow";
 import { SharedCover } from "@/components/motion/PageTransition";
 import { useOpenProject } from "@/components/works/ProjectSheet";
 import styles from "./WorkRing.module.css";
 
-/** Clockwise from the front. The front screen is the lead case study and has a layer of its own. */
-const RING = ["sck-aviation", "money-machine", "asian-automobiles", "ai-hr", "mypharma", "vluce", "seatlock", "sales-buddy", "extrovert", "loading-systems", "valmont-realty", "luxe-motors", "best-education-abroad"]
-  .map((s) => projects.find((p) => p.slug === s)!)
-  .filter(Boolean);
-const N = RING.length + 1;
-const STEP = (Math.PI * 2) / N;
 const PERSPECTIVE = 1500;
 
 const clamp = (v: number) => Math.min(1, Math.max(0, v));
@@ -29,7 +23,14 @@ const ease = (v: number) => v * v * (3 - 2 * v);
  * stand in the middle without a shared 3D context. Reduced motion shows the ring at rest and the case
  * study below it.
  */
-export function WorkRing({ lead, children }: { lead: Work; children: ReactNode }) {
+export function WorkRing({ lead, ring, children }: {
+  /** the front screen: the first case study, which has a layer of its own */
+  lead: Pick<Work, "slug" | "title" | "cover" | "focus" | "summary">;
+  /** the others, clockwise from the front */
+  ring: Pick<Project, "slug" | "name" | "line" | "image" | "href">[];
+  children: ReactNode;
+}) {
+  const count = ring.length + 1;
   const open = useOpenProject();
   const track = useRef<HTMLElement>(null);
   const stage = useRef<HTMLDivElement>(null);
@@ -42,6 +43,7 @@ export function WorkRing({ lead, children }: { lead: Work; children: ReactNode }
   const aim = useRef<(i: number) => void>(() => {});
 
   useEffect(() => {
+    const STEP = (Math.PI * 2) / count;
     const root = track.current!;
     const st = stage.current!;
     const lead0 = first.current!;
@@ -52,7 +54,7 @@ export function WorkRing({ lead, children }: { lead: Work; children: ReactNode }
       vh = st.clientHeight;
       const narrow = vw < 768;
       w = narrow ? Math.min(vw * 0.6, 300) : Math.min(vw * 0.27, vh * 0.52, 460);
-      R = ((w * N) / (Math.PI * 2)) * 1.1;
+      R = ((w * count) / (Math.PI * 2)) * 1.1;
       drop = vh * (narrow ? 0.27 : 0.3);
       // where the line of text reaches under the front screen, the screen stays above it
       const text = title.current!.querySelector("p")!, near = PERSPECTIVE / (PERSPECTIVE + R * 0.12);
@@ -90,7 +92,7 @@ export function WorkRing({ lead, children }: { lead: Work; children: ReactNode }
       const home = Math.round(spin / (Math.PI * 2)) * Math.PI * 2;
       const turn = spin + (home - spin) * settle;
       place(lead0, 0, turn, near, 1 / full);
-      RING.forEach((_, i) => cards.current[i] && place(cards.current[i]!, i + 1, turn, near, 1));
+      for (let i = 0; i < count - 1; i++) if (cards.current[i]) place(cards.current[i]!, i + 1, turn, near, 1);
       const out = ease(clamp((at - 0.26) / 0.2));
       title.current!.style.opacity = String(1 - out);
       title.current!.style.transform = `translate3d(0,${-out * vh * 0.12}px,0)`;
@@ -188,7 +190,7 @@ export function WorkRing({ lead, children }: { lead: Work; children: ReactNode }
       window.removeEventListener("pointerup", up);
       window.removeEventListener("pointercancel", up);
     };
-  }, []);
+  }, [count]);
 
   const pick = (e: React.MouseEvent, slug?: string) => {
     // the end of a drag is not a choice
@@ -205,7 +207,7 @@ export function WorkRing({ lead, children }: { lead: Work; children: ReactNode }
         <div ref={title} className={styles.title}>
           {children}
         </div>
-        {RING.map((p, i) => {
+        {ring.map((p, i) => {
           const card = {
             ref: (el: HTMLElement | null) => { cards.current[i] = el; },
             className: styles.card,
@@ -231,7 +233,7 @@ export function WorkRing({ lead, children }: { lead: Work; children: ReactNode }
         <div ref={story} className={styles.story}>
           <div className="container-x">
             <h2 className="t-display">{lead.title}</h2>
-            <p className="t-lead mt-5 max-w-[36ch]">{lead.brief?.delivered ?? lead.summary}</p>
+            <p className="t-lead mt-5 max-w-[36ch]">{lead.summary}</p>
             <Link href={`/works/${lead.slug}`} className="text-link mt-6">
               Read the case study <span className="arrow" aria-hidden>↗</span>
             </Link>

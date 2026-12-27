@@ -1,12 +1,10 @@
 import Link from "next/link";
-import { automotive as p, carStory } from "@/lib/content";
+import { automotive as p, carDarkRooms, carPlanned, carRooms, carStory } from "@/lib/content";
 import { Breadcrumbs } from "@/components/ui/Breadcrumbs";
 import { Guide } from "@/components/home/Guide";
 import { Contact as FinalCta } from "@/components/home/Contact";
 import { NextProduct } from "@/components/products/NextProduct";
-import { Ageing } from "@/components/products/automotive/Ageing";
-import { Building } from "@/components/products/automotive/Building";
-import { Drive } from "@/components/products/automotive/Drive";
+import { Ageing, Building, Drive } from "@/components/products/Scenes";
 import styles from "./Drive.module.css";
 
 const STOPS = [
@@ -46,7 +44,7 @@ export function AutomotivePage() {
         }
       />
       <Ageing />
-      <Building />
+      <Building rooms={carRooms} dark={carDarkRooms} planned={carPlanned} url={p.url} />
       <NextProduct after={p.slug} />
       <Guide stops={STOPS} />
       <FinalCta />

@@ -3,8 +3,9 @@ import { Archivo } from "next/font/google";
 import localFont from "next/font/local";
 import "./globals.css";
 import { Welcome } from "@/components/layout/Welcome";
-import { welcomeInitScript } from "@/lib/welcome";
+import { arrivalScript, welcomeInitScript } from "@/lib/welcome";
 import { Nav } from "@/components/layout/Nav";
+import { menu } from "@/components/layout/menu";
 import { Footer } from "@/components/layout/Footer";
 import { SmoothScroll } from "@/components/layout/SmoothScroll";
 import { RevealObserver } from "@/components/layout/RevealObserver";
@@ -12,16 +13,17 @@ import { ScrollFx } from "@/components/layout/ScrollFx";
 import { ScrollProgress } from "@/components/layout/ScrollProgress";
 import { SectionScene } from "@/components/layout/SectionScene";
 import { InkRipple } from "@/components/layout/InkRipple";
-import { MotionProvider } from "@/components/motion/MotionProvider";
+import { Consent } from "@/components/consent/Consent";
 import { Toaster } from "@/components/ui/Toaster";
 import { site } from "@/lib/content";
-import { JsonLd, organizationLd } from "@/lib/seo";
+import { JsonLd, organizationLd, websiteLd } from "@/lib/seo";
 
 // Archivo (OFL): a variable grotesque with weight and width axes, so one file gives the plain
 // body face and the large, tightly set headings.
 const display = Archivo({ subsets: ["latin"], axes: ["wdth"], variable: "--font-display", display: "swap" });
 // IBM Plex Mono is self-hosted from the official package: Google's subset drops the "zero"
 // feature, and every mono figure uses slashed zeros. (OFL, see app/fonts/IBMPlexMono-LICENSE.txt)
+// Few pages have any at the top, so it is fetched where it is used and not ahead of everything else.
 const mono = localFont({
   src: [
     { path: "./fonts/IBMPlexMono-Regular-Latin1.woff2", weight: "400", style: "normal" },
@@ -29,6 +31,7 @@ const mono = localFont({
   ],
   variable: "--font-code",
   display: "swap",
+  preload: false,
   fallback: ["ui-monospace", "SFMono-Regular", "Menlo", "monospace"],
 });
 
@@ -76,11 +79,10 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
   return (
     <html lang="en" className={`${display.variable} ${mono.variable}`} suppressHydrationWarning>
       <head>
-        <script dangerouslySetInnerHTML={{ __html: welcomeInitScript }} />
+        <script dangerouslySetInnerHTML={{ __html: arrivalScript + welcomeInitScript }} />
       </head>
       <body className="bg-ink text-fg">
         <Welcome />
-        <MotionProvider>
         <SectionScene />
         <SmoothScroll />
         <RevealObserver />
@@ -88,14 +90,15 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
         <ScrollProgress />
         <InkRipple />
         <Toaster />
-        <Nav />
+        <Consent />
+        <Nav {...menu} />
         <main id="main" tabIndex={-1} className="outline-none">
-          {/* route changes: each new page rises in (app/template.tsx, Framer Motion) */}
+          {/* route changes: each new page rises in (app/template.tsx) */}
           {children}
         </main>
         <Footer />
         <JsonLd data={organizationLd} />
-        </MotionProvider>
+        <JsonLd data={websiteLd} />
       </body>
     </html>
   );

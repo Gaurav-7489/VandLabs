@@ -1,7 +1,7 @@
-import type { ComponentType, ReactNode } from "react";
+import type { ComponentType } from "react";
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { getService, services, site } from "@/lib/content";
+import { getService, methodology, services, site } from "@/lib/content";
 import { JsonLd, pageMetadata } from "@/lib/seo";
 import { Breadcrumbs } from "@/components/ui/Breadcrumbs";
 import { Contact } from "@/components/home/Contact";
@@ -13,27 +13,18 @@ import { Next } from "@/components/services/parts/Next";
 import { Parts } from "@/components/services/parts/Parts";
 import { Proof } from "@/components/services/parts/Proof";
 import { Questions } from "@/components/services/parts/Questions";
-import { ReadScene } from "@/components/services/ai/ReadScene";
+import { Opening, Try } from "@/components/services/Scenes";
 import { Signals } from "@/components/services/ai/Signals";
-import { YourTurn } from "@/components/services/ai/YourTurn";
-import { BrandScene } from "@/components/services/brand/BrandScene";
-import { YourName } from "@/components/services/brand/YourName";
-import { Ask } from "@/components/services/data/Ask";
-import { CountScene } from "@/components/services/data/CountScene";
-import { MoveOne } from "@/components/services/software/Tool";
-import { OrderScene } from "@/components/services/software/OrderScene";
 import { Talks } from "@/components/services/software/Talks";
 import { Measured } from "@/components/services/web/Measured";
-import { PageScene } from "@/components/services/web/PageScene";
-import { Workbench } from "@/components/services/web/Workbench";
 
-/** What makes each page its own: the scene it opens with, the part to try, and the particles behind it. */
-const PAGES: Record<string, { Opening: ComponentType<{ children: ReactNode }>; Try: ComponentType; field?: FieldStyleName; tryName: string }> = {
-  "visual-branding": { Opening: BrandScene, Try: YourName, field: "twist", tryName: "the table with your name" },
-  "web-design-development": { Opening: PageScene, Try: () => <><Workbench /><Measured /></>, field: "lines", tryName: "the part to try" },
-  "ai-automation": { Opening: ReadScene, Try: () => <><YourTurn /><Signals /></>, tryName: "your turn" },
-  "data-intelligence": { Opening: CountScene, Try: Ask, field: "focus", tryName: "the questions" },
-  "custom-software": { Opening: OrderScene, Try: () => <><MoveOne /><Talks /></>, field: "trails", tryName: "the part to try" },
+/** What makes each page its own, besides the scene it opens with and the part to try: what follows on that part, and the particles behind it. */
+const PAGES: Record<string, { After?: ComponentType; field?: FieldStyleName; tryName: string }> = {
+  "visual-branding": { field: "twist", tryName: "the table with your name" },
+  "web-design-development": { After: Measured, field: "lines", tryName: "the part to try" },
+  "ai-automation": { After: Signals, tryName: "your turn" },
+  "data-intelligence": { field: "focus", tryName: "the questions" },
+  "custom-software": { After: Talks, field: "trails", tryName: "the part to try" },
 };
 
 export const dynamicParams = false;
@@ -53,7 +44,7 @@ export default async function ServicePage({ params }: { params: Promise<{ slug: 
   const { slug } = await params;
   const s = getService(slug);
   if (!s) notFound();
-  const { Opening, Try, field, tryName } = PAGES[s.slug] ?? PAGES["web-design-development"];
+  const { After, field, tryName } = PAGES[s.slug];
   const stops: Stop[] = [
     { at: "#familiar", name: "what sounds familiar" },
     { at: "#try", name: tryName },
@@ -67,7 +58,7 @@ export default async function ServicePage({ params }: { params: Promise<{ slug: 
   return (
     <>
       <ServiceParticleField variant={field} />
-      <Opening>
+      <Opening of={s.slug}>
         <div className="container-x pt-[4.75rem] md:pt-[6.2rem]">
           <Breadcrumbs items={[{ label: "Services", href: "/services" }, { label: s.title, href: `/services/${s.slug}` }]} />
         </div>
@@ -80,9 +71,10 @@ export default async function ServicePage({ params }: { params: Promise<{ slug: 
         </div>
       </Opening>
       <Familiar s={s} />
-      <Try />
+      <Try of={s.slug} />
+      {After ? <After /> : null}
       <Parts s={s} />
-      <Folder s={s} />
+      <Folder s={s} stages={methodology.map((m) => m.title)} />
       <Proof s={s} />
       <Questions s={s} />
       <Next related={s.related} from={s.slug} />

@@ -34,9 +34,16 @@ export function Toaster() {
       later(() => setItems((list) => list.map((t) => (t.id === id ? { ...t, leaving: true } : t))), 3200);
       later(() => setItems((list) => list.filter((t) => t.id !== id)), 3650);
     };
+    // a page that is open goes on working without a connection; a new one can't be opened
+    const gone = () => toast("You are offline. This page still works.");
+    const back = () => toast("You are back online.");
     window.addEventListener(EVENT, onToast);
+    window.addEventListener("offline", gone);
+    window.addEventListener("online", back);
     return () => {
       window.removeEventListener(EVENT, onToast);
+      window.removeEventListener("offline", gone);
+      window.removeEventListener("online", back);
       timers.forEach((t) => window.clearTimeout(t));
     };
   }, []);

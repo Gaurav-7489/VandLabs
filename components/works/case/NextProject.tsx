@@ -2,14 +2,12 @@
 
 import Link from "next/link";
 import { useEffect, useRef, type ReactNode } from "react";
-import { getWork } from "@/lib/content";
 import { clamp, mix, playScene } from "@/lib/scene";
 import styles from "./NextProject.module.css";
 
 /** The way on: the next client's name fills the page, and opens like a door as it is scrolled into. */
-export function NextProject({ slug, line, children }: { slug: string; line: string; children: ReactNode }) {
+export function NextProject({ slug, title, line, children }: { slug: string; title: string; line: string; children: ReactNode }) {
   const root = useRef<HTMLElement>(null);
-  const w = getWork(slug)!;
 
   useEffect(() => {
     const el = root.current;
@@ -37,7 +35,7 @@ export function NextProject({ slug, line, children }: { slug: string; line: stri
           <span className={styles.scene}>{children}</span>
           <span className={`container-x ${styles.words}`}>
             <span className="t-lead">Next project</span>{" "}
-            <h2 id="next-title" className="t-hero">{w.title}</h2>{" "}
+            <h2 id="next-title" className="t-hero">{title}</h2>{" "}
             <span className="t-lead">{line} <span className="arrow" aria-hidden>↗</span></span>
           </span>
         </span>

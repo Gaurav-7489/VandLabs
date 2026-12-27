@@ -1,7 +1,6 @@
 "use client";
 
 import { useEffect, useRef } from "react";
-import { principles } from "@/lib/content";
 import { clamp, onWay, span } from "@/lib/scene";
 import styles from "./Beliefs.module.css";
 
@@ -52,7 +51,7 @@ function Ear() {
 }
 
 /** Five beliefs, set large, and each does what it says. */
-export function Beliefs() {
+export function Beliefs({ principles }: { principles: string[] }) {
   const list = useRef<HTMLOListElement>(null);
 
   useEffect(() => {

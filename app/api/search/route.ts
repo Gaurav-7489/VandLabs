@@ -5,7 +5,8 @@ import { clientIp, rateLimit } from "@/lib/rate-limit";
 import { MOST, PAGE, search } from "@/lib/search";
 import { LONGEST, tidy } from "@/lib/search-words";
 
-const DAY = 86_400;
+/** An answer is at most a day old: 12 hours in Redis, then 12 on the CDN, in the second half of which it looks for a newer one. /privacy says so too. */
+const HOUR = 3600;
 const limit = rateLimit("search", 60, 60_000); // 60 searches a minute for one visitor
 
 const asked = z.object({
@@ -27,8 +28,8 @@ export async function GET(req: NextRequest) {
 
   // both questions go to Redis in one request
   const { q, page, size } = query.data;
-  const [turn, found] = await Promise.all([limit(clientIp(req)), cached(`search:${size}:${page}:${q}`, DAY, () => search(q, page, size), after)]);
+  const [turn, found] = await Promise.all([limit(clientIp(req)), cached(`search:${size}:${page}:${q}`, 12 * HOUR, () => search(q, page, size), after)]);
   if (!turn.allowed) return no(429, "That was a lot of searching. Please wait a moment.", { "Retry-After": String(Math.max(1, Math.ceil((turn.resetAt - Date.now()) / 1000))) });
 
-  return NextResponse.json({ ok: true, ...found }, { headers: { "Cache-Control": `public, max-age=300, s-maxage=${DAY}, stale-while-revalidate=${7 * DAY}` } });
+  return NextResponse.json({ ok: true, ...found }, { headers: { "Cache-Control": `public, max-age=300, s-maxage=${6 * HOUR}, stale-while-revalidate=${6 * HOUR}` } });
 }

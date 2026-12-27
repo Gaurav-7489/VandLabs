@@ -37,7 +37,7 @@ export function SimplyesCase() {
       <Paperwork w={w} />
       <Imagined w={w} pick={[0, 2, 3, 4]} />
       <Voice client={w.client} />
-      <NextProject slug="bhoomi-builders" line="A house that is drawn, then built">
+      <NextProject slug="bhoomi-builders" title={getWork("bhoomi-builders")!.title} line="A house that is drawn, then built">
         <HouseDoor />
       </NextProject>
       <Guide stops={STOPS} />

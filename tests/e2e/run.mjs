@@ -8,7 +8,7 @@
  * Screenshots are written to tests/e2e/screenshots (gitignored).
  */
 import { spawn } from "node:child_process";
-import { mkdirSync } from "node:fs";
+import { mkdirSync, readFileSync } from "node:fs";
 import { createRequire } from "node:module";
 import path from "node:path";
 
@@ -39,7 +39,9 @@ const ROUTES = [
   "/services/custom-software",
   "/contact",
   "/privacy",
+  "/cookies",
   "/terms",
+  "/accessibility",
 ];
 
 /** Pages that open with a scene: every one has to work without WebGL, and to be readable without motion. */
@@ -60,6 +62,12 @@ const part = (name) => {
   const on = !ONLY.length || ONLY.some((o) => name.toLowerCase().startsWith(o));
   if (on) console.log(`\n${name}`);
   return on;
+};
+
+/** Does the same with every item of a list, a few at a time. */
+const side = async (list, n, run) => {
+  const left = [...list];
+  await Promise.all(Array.from({ length: n }, async () => { while (left.length) await run(left.shift()); }));
 };
 
 let failures = 0;
@@ -147,6 +155,13 @@ async function checkPage(page, url, route, vp) {
   page.off("response", onResponse);
 }
 
+/** A visitor who has answered the question about cookies already, so that it doesn't lie over what is looked at. */
+async function visit(browser, url, options) {
+  const ctx = await browser.newContext(options);
+  await ctx.addCookies([{ name: "vl_choice", value: "1.0.0", url }]);
+  return ctx;
+}
+
 /** Puts `selector` at the top of the window, plus `screens` further down, without the glide. */
 const jump = (page, selector, screens = 0) =>
   page.evaluate(([s, n]) => {
@@ -157,7 +172,7 @@ const jump = (page, selector, screens = 0) =>
 
 /** The opening: Studio, whose letters stand for services, and Intelligence, which waits for a yes. */
 async function checkOpening(browser, url) {
-  const ctx = await browser.newContext({ viewport: { width: 1280, height: 720 } });
+  const ctx = await visit(browser, url, { viewport: { width: 1280, height: 720 } });
   await ctx.addInitScript(() => { sessionStorage.setItem("vandlabs-welcome-v1", "1"); localStorage.setItem("vl-intro", "1"); });
   const page = await ctx.newPage();
   const errors = [];
@@ -200,7 +215,7 @@ async function checkOpening(browser, url) {
 
 /** The home page, used the way a visitor would. */
 async function checkHome(browser, url) {
-  const ctx = await browser.newContext({ viewport: { width: 1440, height: 900 } });
+  const ctx = await visit(browser, url, { viewport: { width: 1440, height: 900 } });
   await ctx.addInitScript(() => { sessionStorage.setItem("vandlabs-welcome-v1", "1"); localStorage.setItem("vl-intro", "1"); });
   const page = await ctx.newPage();
   const errors = [];
@@ -285,7 +300,7 @@ async function checkHome(browser, url) {
 
 /** The three product pages and their overview, used the way a visitor would. */
 async function checkProducts(browser, url) {
-  const ctx = await browser.newContext({ viewport: { width: 1440, height: 900 } });
+  const ctx = await visit(browser, url, { viewport: { width: 1440, height: 900 } });
   const page = await ctx.newPage();
   const errors = [];
   page.on("pageerror", (e) => errors.push(e.message));
@@ -352,7 +367,7 @@ async function checkProducts(browser, url) {
 
 /** The parts of the service pages a visitor can try, and the way from there into the first message. */
 async function checkServices(browser, url) {
-  const ctx = await browser.newContext({ viewport: { width: 1440, height: 900 } });
+  const ctx = await visit(browser, url, { viewport: { width: 1440, height: 900 } });
   const page = await ctx.newPage();
   const errors = [];
   page.on("pageerror", (e) => errors.push(e.message));
@@ -415,7 +430,7 @@ async function checkServices(browser, url) {
 
 /** The search, from the button to the page it leads to, and what stands behind it. */
 async function checkSearch(browser, url) {
-  const ctx = await browser.newContext({ viewport: { width: 1280, height: 800 } });
+  const ctx = await visit(browser, url, { viewport: { width: 1280, height: 800 } });
   const page = await ctx.newPage();
   const errors = [];
   page.on("pageerror", (e) => errors.push(e.message));
@@ -472,7 +487,7 @@ async function checkSearch(browser, url) {
   const get = async (q, ip = me) => { const r = await fetch(`${url}/api/search?${q}`, from(ip)); return { status: r.status, headers: r.headers, json: await r.json() }; };
   const one = await get("q=design"), two = await get("q=design&page=2"), beyond = await get("q=design&page=99"), three = await get("q=Design%20&size=3");
   const pages = one.json.items.length === 8 && two.json.items.length === 8 && one.json.total === two.json.total && one.json.pages === Math.ceil(one.json.total / 8) && !two.json.items.some((i) => one.json.items.some((j) => j.href === i.href && j.title === i.title)) && beyond.json.items.length === 0 && three.json.items.length === 3 && three.json.items[0].href === one.json.items[0].href;
-  if (pages && /s-maxage=86400/.test(one.headers.get("cache-control") ?? "")) pass("the API answers in pages, and lets the CDN keep them");
+  if (pages && /s-maxage=21600/.test(one.headers.get("cache-control") ?? "")) pass("the API answers in pages, and lets the CDN keep them");
   else fail(`API pages: ${JSON.stringify([one.json.total, one.json.pages, one.json.items.length, two.json.items.length, one.headers.get("cache-control")])}`);
   const wrong = await Promise.all(["", "q=a", `q=${"x".repeat(81)}`, "q=design&page=0", "q=design&size=900"].map((q) => get(q)));
   if (wrong.every((r) => r.status === 400 && r.json.error && r.headers.get("cache-control") === "no-store")) pass("a question that makes no sense is refused (400)");
@@ -480,6 +495,160 @@ async function checkSearch(browser, url) {
   const busy = `10.2.${Math.floor(Math.random() * 250)}.${Math.floor(Math.random() * 250)}`, many = await Promise.all(Array.from({ length: 61 }, () => get("q=logo", busy)));
   if (many.filter((r) => r.status === 200).length === 60 && Number(many.find((r) => r.status === 429)?.headers.get("retry-after")) > 0 && (await get("q=logo")).status === 200) pass("whoever asks more than 60 times a minute waits (429), nobody else does");
   else fail(`API limit: ${many.filter((r) => r.status === 200).length} of 61 answered`);
+}
+
+/** The question about cookies: what is kept before, after a yes, and after it has been taken back. */
+async function checkCookies(browser, url) {
+  const ctx = await browser.newContext({ viewport: { width: 1280, height: 800 } });
+  const page = await ctx.newPage();
+  const errors = [];
+  page.on("pageerror", (e) => errors.push(e.message));
+  const kept = async () => ({ cookies: (await ctx.cookies()).map((c) => `${c.name}=${c.value}`).join(), letter: await page.evaluate(() => localStorage.getItem("vl-letter")), other: await page.evaluate(() => Object.keys(localStorage).filter((k) => k !== "vl-letter").join()) });
+  const ask = page.getByRole("dialog", { name: "Cookies" }), message = page.locator('[name="message"]');
+  await page.goto(url + "/contact", { waitUntil: "load" });
+  await ask.waitFor();
+  const look = (name) => ask.getByRole("button", { name }).evaluate((e) => { const c = getComputedStyle(e), r = e.getBoundingClientRect(); return [c.backgroundColor, c.color, c.fontSize, c.fontWeight, Math.round(r.height)].join(); });
+  if ((await look("Accept all")) === (await look("Only necessary"))) pass("yes and no take one click each, and look the same");
+  else fail(`yes and no differ: ${await look("Accept all")} and ${await look("Only necessary")}`);
+  await message.fill("Orders come in by phone, and every week something gets lost.");
+  const before = await kept();
+  if (!before.cookies && !before.letter && !before.other) pass("nothing is kept before there is an answer");
+  else fail(`kept without a yes: ${JSON.stringify(before)}`);
+
+  await ask.getByRole("button", { name: "Accept all" }).click();
+  await ask.waitFor({ state: "hidden" });
+  await page.getByText("Thank you. You can change this").waitFor();
+  await page.goto(url + "/contact?service=ai-automation", { waitUntil: "load" });
+  await page.getByText("Your letter from last time.").waitFor();
+  await page.waitForTimeout(3500);
+  const back = [await message.inputValue(), await page.locator('[name="service"]').inputValue()];
+  if (back[0].startsWith("Orders come in") && back[1] === "AI Engineering and Automation" && !(await ask.count())) pass("with a yes, a letter that was begun is there again, and nobody is asked twice");
+  else fail(`after a yes: ${JSON.stringify(back)}, asked again: ${await ask.count()}`);
+  await page.getByRole("button", { name: "Start with a blank sheet" }).click();
+  if ((await message.inputValue()) === "" && !(await kept()).letter) pass("a blank sheet forgets the old letter");
+  else fail("the old letter stays");
+
+  await message.fill("Something else that is kept for now.");
+  await page.getByRole("button", { name: "Cookie settings" }).click();
+  await ask.getByRole("switch", { name: /Preferences/ }).uncheck();
+  await ask.getByRole("button", { name: "Save my choice" }).click();
+  await ask.waitFor({ state: "hidden" });
+  const after = await kept();
+  if (/vl_choice=1\.0\.\d/.test(after.cookies) && !after.letter) pass("what is taken back at the foot of the page is deleted at once");
+  else fail(`after taking it back: ${JSON.stringify(after)}`);
+  await page.goto(url + "/cookies", { waitUntil: "load" });
+  await page.getByText(/^On this device you accepted/).waitFor();
+  await ctx.close();
+
+  const quiet = await browser.newContext({ viewport: { width: 1280, height: 800 } });
+  await quiet.addInitScript(() => Object.defineProperty(navigator, "globalPrivacyControl", { value: true }));
+  const calm = await quiet.newPage();
+  await calm.goto(url + "/terms", { waitUntil: "load" });
+  await calm.waitForTimeout(4500);
+  if (await calm.getByRole("dialog", { name: "Cookies" }).count()) fail("a browser that says no is asked all the same");
+  else pass("a browser that already says no (Global Privacy Control) is not asked");
+  await quiet.close();
+  if (errors.length) fail(`cookies: ${[...new Set(errors)].join("; ")}`);
+}
+
+/** Automatic checks (axe, WCAG 2.2 A and AA) on every page. */
+async function checkAxe(browser, url) {
+  const source = readFileSync(require.resolve("axe-core/axe.min.js"), "utf8");
+  await side(ROUTES.concat("/a-page-that-is-not-there"), 3, async (route) => {
+    const ctx = await browser.newContext({ viewport: { width: 1280, height: 800 }, reducedMotion: "reduce" });
+    // on one page with the question about cookies over it
+    if (route !== "/terms") await ctx.addCookies([{ name: "vl_choice", value: "1.0.0", url }]);
+    const page = await ctx.newPage();
+    await page.goto(url + route, { waitUntil: "load" });
+    if (route === "/terms") await page.getByRole("dialog", { name: "Cookies" }).waitFor();
+    await page.waitForTimeout(700);
+    await page.evaluate(source);
+    const found = await page.evaluate(async () => (await window.axe.run(document, { runOnly: ["wcag2a", "wcag2aa", "wcag21a", "wcag21aa", "wcag22aa"] })).violations.map((v) => `${v.id} (${v.nodes.length}): ${v.nodes[0].target.join(" ")}`));
+    if (found.length) fail(`${route}: ${found.join("; ")}`);
+    else pass(`${route} has no findings`);
+    await ctx.close();
+  });
+}
+
+/** Walks through every page with the Tab key: whatever has the focus has to be in sight, on top, and look different for it. */
+async function checkKeyboard(url) {
+  const flat = await chromium.launch({ args: ["--disable-webgl", "--disable-3d-apis"] });
+  await side(ROUTES.concat("/a-page-that-is-not-there"), 4, async (route) => {
+    const ctx = await visit(flat, url, { viewport: { width: 1280, height: 800 } });
+    await ctx.addInitScript(() => sessionStorage.setItem("vandlabs-welcome-v1", "1"));
+    const page = await ctx.newPage();
+    await page.goto(url + route, { waitUntil: "load" });
+    await page.waitForTimeout(1200);
+    // the bar and the foot are the same everywhere: once is enough
+    const whole = route === "/about";
+    if (!whole) await page.evaluate(() => document.querySelector("main").focus({ preventScroll: true }));
+    const lost = [];
+    let n = 0;
+    for (; n < 250; n++) {
+      await page.keyboard.press("Tab");
+      const at = await page.evaluate(async (all) => {
+        const e = document.activeElement;
+        if (!e || e === document.body || e.dataset.walked || (!all && !e.closest("main"))) return null;
+        e.dataset.walked = "1";
+        // a field that is drawn by hand lies unseen over its drawing, or beside it
+        const field = e.matches("input, select, textarea"), drawn = () => {
+          const own = getComputedStyle(e);
+          return field && (Number(own.opacity) < 0.1 || e.offsetWidth < 4 || own.appearance === "none") ? (e.closest("label") ?? document.querySelector(`label[for="${e.id}"]`) ?? e.parentElement) : e;
+        };
+        const look = () => {
+          const box = drawn(), r = box.getBoundingClientRect(), x = r.left + r.width / 2, y = r.top + Math.min(r.height / 2, 200);
+          let faint = 1;
+          for (let p = box; p; p = p.parentElement) faint *= Number(getComputedStyle(p).opacity);
+          if (x < 0 || y < 0 || x > innerWidth || y > innerHeight) return "out of sight";
+          if (faint < 0.5 || getComputedStyle(box).visibility !== "visible") return "invisible";
+          const top = document.elementFromPoint(x, y);
+          if (!top || !(box.contains(top) || top.contains(box) || box.parentElement.contains(top))) return `under ${top?.tagName} ${String(top?.className).slice(0, 40)}`;
+          return "";
+        };
+        let why = look();
+        for (let t = 0; why && t < 3000; t += 60) { await new Promise((r) => setTimeout(r, 60)); why = look(); }
+        const c = getComputedStyle(e), r = drawn().getBoundingClientRect();
+        return {
+          name: (e.getAttribute("aria-label") || e.textContent || e.getAttribute("name") || e.closest("label")?.textContent || e.tagName).trim().slice(0, 34),
+          why,
+          marked: (c.outlineStyle !== "none" && parseFloat(c.outlineWidth) > 0) || c.boxShadow !== "none",
+          clip: { x: Math.max(0, r.left - 24), y: Math.max(0, r.top - 12), width: Math.max(24, Math.min(1280 - Math.max(0, r.left - 24), r.width + 48)), height: Math.max(24, Math.min(800 - Math.max(0, r.top - 12), r.height + 24)) },
+        };
+      }, whole);
+      if (at === null) break;
+      if (!at.why && !at.marked) {
+        // no outline: then it has to look different in some other way
+        const shot = () => page.screenshot({ clip: at.clip, animations: "disabled" }), on = await shot();
+        await page.evaluate(() => { window.walked = document.activeElement; window.walked.blur(); });
+        await page.waitForTimeout(350);
+        if (on.equals(await shot())) at.why = "looks the same with and without the focus";
+        await page.evaluate(() => window.walked.focus({ preventScroll: true }));
+      }
+      if (at.why) lost.push(`${at.name}: ${at.why}`);
+    }
+    if (lost.length) fail(`${route}: ${lost.length} of ${n}: ${lost.slice(0, 8).join("; ")}`);
+    else pass(`${route}: all ${n} places can be reached and seen`);
+    await ctx.close();
+  });
+  await flat.close();
+}
+
+/** Scenes whose code never arrives (a bad connection, or an update of the site while a page was open) must not take the page along. */
+async function checkMissing(browser, url) {
+  await side(["/", "/studio", "/intelligence", "/products", "/products/sales-buddy", "/contact"], 3, async (route) => {
+    const ctx = await visit(browser, url, { viewport: { width: 1280, height: 800 } });
+    await ctx.addInitScript(() => sessionStorage.setItem("vandlabs-welcome-v1", "1"));
+    const page = await ctx.newPage(), first = new Set([...(await (await fetch(url + route)).text()).matchAll(/\/_next\/static\/[^"'\\]+\.js/g)].map((m) => m[0]));
+    let missing = 0;
+    await page.route("**/_next/static/**/*.js", (r) => { if (first.has(new URL(r.request().url()).pathname)) return r.continue(); missing++; return r.abort(); });
+    await page.goto(url + route, { waitUntil: "load" });
+    await page.waitForTimeout(2500);
+    const height = await page.evaluate(() => document.documentElement.scrollHeight);
+    for (let i = 1; i <= 12; i++) { await page.evaluate((y) => window.scrollTo(0, y), (height * i) / 12); await page.waitForTimeout(150); }
+    if (missing && (await page.locator("h1").count()) === 1 && !(await page.getByText("Something broke").count())) pass(`${route} stands without the ${missing} files that did not arrive`);
+    else fail(`${route} without its scenes: ${missing} files held back, ${await page.locator("h1").first().textContent()}`);
+    await ctx.close();
+  });
 }
 
 async function checkLinks(url) {
@@ -509,7 +678,7 @@ async function main() {
   try {
     for (const vp of VIEWPORTS) {
       if (!part(`Routes — ${vp.name}`)) continue;
-      const ctx = await browser.newContext({ viewport: { width: vp.width, height: vp.height }, isMobile: vp.isMobile, hasTouch: vp.hasTouch });
+      const ctx = await visit(browser, url, { viewport: { width: vp.width, height: vp.height }, isMobile: vp.isMobile, hasTouch: vp.hasTouch });
       const page = await ctx.newPage();
       for (const r of ROUTES) await checkPage(page, url, r, vp);
       await ctx.close();
@@ -543,7 +712,7 @@ async function main() {
     }
 
     if (part("Navigation menu")) {
-      const ctx = await browser.newContext({ viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true });
+      const ctx = await visit(browser, url, { viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true });
       const page = await ctx.newPage();
       await page.goto(url + "/", { waitUntil: "load" });
       await page.getByRole("button", { name: /open menu/i }).click();
@@ -563,7 +732,7 @@ async function main() {
     }
 
     if (part("Work page")) {
-      const ctx = await browser.newContext({ viewport: { width: 1440, height: 900 } });
+      const ctx = await visit(browser, url, { viewport: { width: 1440, height: 900 } });
       const page = await ctx.newPage();
       await page.goto(url + "/works#mypharma", { waitUntil: "load" });
       const sheet = page.getByRole("dialog", { name: "Mypharma Laboratories" });
@@ -604,7 +773,7 @@ async function main() {
 
     if (part("Contact form")) {
       {
-        const ctx = await browser.newContext({ viewport: { width: 1440, height: 900 } });
+        const ctx = await visit(browser, url, { viewport: { width: 1440, height: 900 } });
         const page = await ctx.newPage();
         await page.goto(url + "/contact", { waitUntil: "load" });
         await page.waitForTimeout(500);
@@ -658,9 +827,25 @@ async function main() {
       }
     }
 
+    if (part("Cookies")) {
+      await checkCookies(browser, url);
+    }
+
+    if (part("Axe")) {
+      await checkAxe(browser, url);
+    }
+
+    if (part("Keyboard")) {
+      await checkKeyboard(url);
+    }
+
+    if (part("Missing scenes")) {
+      await checkMissing(browser, url);
+    }
+
     if (part("Without WebGL")) {
       const b2 = await chromium.launch({ args: ["--disable-webgl", "--disable-3d-apis"] });
-      const page = await b2.newPage({ viewport: { width: 1440, height: 900 } });
+      const page = await (await visit(b2, url, { viewport: { width: 1440, height: 900 } })).newPage();
       const errs = [];
       page.on("pageerror", (e) => errs.push(e.message));
       await page.goto(url + "/", { waitUntil: "load" });
@@ -687,7 +872,7 @@ async function main() {
     }
 
     if (part("Reduced motion")) {
-      const ctx = await browser.newContext({ viewport: { width: 1440, height: 900 }, reducedMotion: "reduce" });
+      const ctx = await visit(browser, url, { viewport: { width: 1440, height: 900 }, reducedMotion: "reduce" });
       const page = await ctx.newPage();
       const errs = [];
       page.on("pageerror", (e) => errs.push(e.message));

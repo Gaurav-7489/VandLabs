@@ -34,7 +34,7 @@ export function BhoomiCase() {
       <Paperwork w={w} />
       <Imagined w={w} pick={[2, 3, 4, 8, 5]} />
       <Voice client={w.client} />
-      <NextProject slug="simplyes" line="Passports, visas and declarations, put in order">
+      <NextProject slug="simplyes" title={getWork("simplyes")!.title} line="Passports, visas and declarations, put in order">
         <PaperDoor />
       </NextProject>
       <Guide stops={STOPS} />

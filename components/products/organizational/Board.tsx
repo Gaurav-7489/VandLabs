@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useRef } from "react";
-import { orgRooms } from "@/lib/content";
+import type { Room } from "@/lib/content";
 import { layStrand } from "@/lib/strand";
 import { Shot } from "@/components/products/Shot";
 import { RoomButton, Walk } from "@/components/products/Walk";
@@ -9,7 +9,7 @@ import { Reveal, SplitHeading } from "@/components/motion";
 import styles from "./Board.module.css";
 
 /** The product's six screens, pinned to one wall in the order the work goes through them. */
-export function Board() {
+export function Board({ rooms }: { rooms: Room[] }) {
   const wall = useRef<HTMLDivElement>(null);
   const string = useRef<SVGPathElement>(null);
   const shade = useRef<SVGPathElement>(null);
@@ -44,10 +44,10 @@ export function Board() {
         <SplitHeading as="h2" id="board-title" className="t-display" text="It is all" accent="on one wall." />
         <Reveal as="p" delay={0.12} className="t-lead">The real screens, with a made-up company in them. Press one to look closer.</Reveal>
       </div>
-      <Walk rooms={orgRooms}>
+      <Walk rooms={rooms}>
         <div ref={wall} className={styles.wall}>
           <ol className={styles.prints}>
-            {orgRooms.map((r, i) => (
+            {rooms.map((r, i) => (
               <li key={r.id} data-knot className={styles[r.id]}>
                 <RoomButton index={i} className={styles.print}>
                   <span data-room={r.id} className={styles.picture} aria-hidden><Shot piece={r.picture} sizes="(min-width: 900px) 31vw, 80vw" /></span>

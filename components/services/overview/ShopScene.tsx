@@ -2,7 +2,6 @@
 
 import Link from "next/link";
 import { useEffect, useRef, type ReactNode } from "react";
-import { getService } from "@/lib/content";
 import { frames } from "@/lib/frames";
 import { fade, glideTo, lineEnd, playScene, span } from "@/lib/scene";
 import styles from "./ShopScene.module.css";
@@ -15,12 +14,12 @@ const STEPS = [
   { slug: "custom-software", head: "The work fits on one board.", line: "What lay around on paper has one place." },
   { slug: "ai-automation", head: "The mail sorts itself.", line: "And a person still has the last word." },
   { slug: "data-intelligence", head: "You see how it is going.", line: "Counted once, and the same for everyone." },
-].map((s) => ({ ...s, name: getService(s.slug)!.short }));
+];
 const from = (k: number) => 0.32 + k * 1.06; // the moment step k starts to build
 const END = from(5) + 0.1;
 
 /** One small shop and the five services. It is built up while the reader scrolls: everything red is something we built. */
-export function ShopScene({ children }: { children: ReactNode }) {
+export function ShopScene({ names, children }: { names: Record<string, string>; children: ReactNode }) {
   const track = useRef<HTMLElement>(null);
   const stage = useRef<HTMLDivElement>(null);
   const canvas = useRef<HTMLCanvasElement>(null);
@@ -30,7 +29,7 @@ export function ShopScene({ children }: { children: ReactNode }) {
     if (!el || !view || !cv || window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
     const g = cv.getContext("2d")!;
     const [intro] = view.querySelectorAll<HTMLElement>("[data-intro]"), steps = Array.from(view.querySelectorAll<HTMLElement>("[data-step]"));
-    const names = Array.from(view.querySelectorAll<HTMLElement>("[data-name]")), row = view.querySelector<HTMLElement>("[data-names]")!;
+    const buttons = Array.from(view.querySelectorAll<HTMLElement>("[data-name]")), row = view.querySelector<HTMLElement>("[data-names]")!;
     let w = 1, h = 1, wide = true, end = 0, u = 0, painted = -1, late = true, on = 0;
     const small = window.innerWidth < window.innerHeight && window.innerWidth < 900;
     const film = frames(small ? (COUNT + 1) / 2 : COUNT, (i) => `/images/services/shop/night/${small ? "p" : "w"}-${String(small ? i * 2 : i).padStart(3, "0")}.webp`, () => { late = true; }, small ? 7 : 9);
@@ -72,7 +71,7 @@ export function ShopScene({ children }: { children: ReactNode }) {
         n.style.transform = `translateY(${((1 - come) * 30 - go * 24).toFixed(1)}px)`;
       });
       fade(row, span(u, 0.4, 0.62));
-      names.forEach((n, i) => {
+      buttons.forEach((n, i) => {
         n.style.setProperty("--done", span(u, from(i) + 0.1, from(i) + 0.82).toFixed(3));
         n.toggleAttribute("data-now", u > from(i) + 0.3 && u < from(i + 1) + 0.2);
       });
@@ -95,7 +94,7 @@ export function ShopScene({ children }: { children: ReactNode }) {
               </span>
               <h2 className="t-display">{s.head}</h2>
               <p className="t-lead">{s.line}</p>
-              <Link href={`/services/${s.slug}`} className="text-link">{s.name} <span className="arrow" aria-hidden>↗</span></Link>
+              <Link href={`/services/${s.slug}`} className="text-link">{names[s.slug]} <span className="arrow" aria-hidden>↗</span></Link>
             </li>
           ))}
           <li data-step>
@@ -103,9 +102,9 @@ export function ShopScene({ children }: { children: ReactNode }) {
             <p className="t-lead">Most projects use more than one of the five.</p>
           </li>
         </ol>
-        <ul data-names className={styles.names} aria-label="Go to a service in the picture">
+        <ul data-names data-seen={0.7 / SCREENS} className={styles.names} aria-label="Go to a service in the picture">
           {STEPS.map((s, i) => (
-            <li key={s.slug}><button type="button" data-name onClick={() => track.current && glideTo(track.current, (from(i) + 0.86) / SCREENS)}>{s.name}</button></li>
+            <li key={s.slug}><button type="button" data-name onClick={() => track.current && glideTo(track.current, (from(i) + 0.86) / SCREENS)}>{names[s.slug]}</button></li>
           ))}
         </ul>
       </div>

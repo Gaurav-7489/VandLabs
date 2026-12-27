@@ -3,23 +3,23 @@
 import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
 import { SplitHeading } from "@/components/motion";
-import { services } from "@/lib/content";
+import type { Service } from "@/lib/content";
 import { saidLink } from "@/lib/said";
 import styles from "./Wrong.module.css";
 
 /* mixed, so that the answer is not given away by the order */
 const ORDER = [6, 1, 12, 3, 9, 8, 14, 0, 4, 10, 7, 13, 2, 11, 5];
-const ALL = services.flatMap((s) => s.problems.map((text, at) => ({ id: `${s.slug}-${at}`, slug: s.slug, at, text })));
-const ROWS = ORDER.map((i) => ALL[i]);
 const lower = (t: string) => (/^(AI|Data and BI)/.test(t) ? t : t.charAt(0).toLowerCase() + t.slice(1));
 const COUNT = ["none", "one", "two", "three", "four", "all five"];
 
 /** Fifteen things that go wrong in a business. Mark some, and a thread shows which of the five services they need. */
-export function Wrong() {
+export function Wrong({ services }: { services: Pick<Service, "slug" | "short" | "proposition" | "problems">[] }) {
+  const all = services.flatMap((s) => s.problems.map((text, at) => ({ id: `${s.slug}-${at}`, slug: s.slug, at, text })));
+  const rows = ORDER.map((i) => all[i]);
   const [marked, setMarked] = useState<string[]>([]);
   const board = useRef<HTMLDivElement>(null);
   const svg = useRef<SVGSVGElement>(null);
-  const picks = ROWS.filter((r) => marked.includes(r.id));
+  const picks = rows.filter((r) => marked.includes(r.id));
   const needed = services.filter((s) => picks.some((p) => p.slug === s.slug));
 
   /* each thread runs from the end of its sentence to the service */
@@ -50,7 +50,7 @@ export function Wrong() {
           <svg ref={svg} className={styles.threads} aria-hidden>{picks.map((p) => <path key={p.id} data-id={p.id} data-slug={p.slug} pathLength={1} />)}</svg>
           <fieldset className={styles.list}>
             <legend>Mark what goes wrong today.</legend>
-            {ROWS.map((r) => (
+            {rows.map((r) => (
               <label key={r.id}>
                 <input type="checkbox" checked={marked.includes(r.id)} onChange={(e) => setMarked((v) => (e.target.checked ? [...v, r.id] : v.filter((x) => x !== r.id)))} />
                 <span data-from={r.id}>{r.text}</span>
@@ -68,7 +68,7 @@ export function Wrong() {
             </ul>
             <div className={styles.end}>
               <p aria-live="polite">{needed.length ? `This needs ${COUNT[needed.length]} of the five: ${needed.map((s) => lower(s.short)).join(", ").replace(/, ([^,]*)$/, needed.length > 2 ? ", and $1" : " and $1")}.` : "Nothing marked yet."}</p>
-              <Link href={saidLink(picks)} className="btn btn-primary">{needed.length ? "Start with this" : "Start a project"}</Link>
+              <Link href={saidLink(services, picks)} className="btn btn-primary">{needed.length ? "Start with this" : "Start a project"}</Link>
             </div>
           </div>
         </div>

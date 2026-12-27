@@ -3,8 +3,9 @@
 import dynamic from "next/dynamic";
 import Link from "next/link";
 import { useCallback, useEffect, useRef, useState, type FocusEvent, type ReactNode } from "react";
-import { oneLine } from "@/lib/content";
+import type { ProductPicture } from "@/lib/content";
 import { clamp, fade, glideTo, mix, playScene, span } from "@/lib/scene";
+import { Guarded } from "@/components/three/Guarded";
 import { usePointer, useSceneGate } from "@/components/three/gate";
 import type { Mood } from "@/components/three/AriaScene";
 import { Car, TYRES } from "@/components/products/automotive/Car";
@@ -14,11 +15,13 @@ import { drawLine, hop, type Ripple } from "./line";
 import styles from "./OneLine.module.css";
 
 const AriaScene = dynamic(() => import("@/components/three/AriaScene"), { ssr: false });
-const { row: ROW, things: THINGS } = oneLine;
+const COUNT = 3;
+type Sheet = { cells: string[]; waits: string; done: string; alt: string };
+type Thing = { slug: string; name: string; thing: string; link: string; single: boolean; body: string; views: { name: string; picture: ProductPicture }[] };
 
 /** In screens of scroll: the way in, the stay with each of the three, the way from one to the next, and out. */
 const OPEN = 1, HOLD = 1.35, MOVE = 0.95, EXIT = 0.3;
-const SCREENS = OPEN + THINGS.length * HOLD + (THINGS.length - 1) * MOVE + EXIT;
+const SCREENS = OPEN + COUNT * HOLD + (COUNT - 1) * MOVE + EXIT;
 const NARROW = "(max-width: 899px) and (max-aspect-ratio: 23/20)";
 const CAR = 2610 / 820;
 /** Aria's picture is a square: where the line passes her chin, how wide she is and how high she stands on it. */
@@ -40,7 +43,7 @@ const fall = (v: number) => {
  * of a spreadsheet, and then Aria, whose voice makes it move. Scrolling goes up close to each of them,
  * with the product's own screens standing behind, and on along the line to the next.
  */
-export function OneLine({ children }: { children: ReactNode }) {
+export function OneLine({ sheet, things, children }: { sheet: Sheet; things: Thing[]; children: ReactNode }) {
   const track = useRef<HTMLElement>(null);
   const view = useRef<HTMLDivElement>(null);
   const words = useRef<HTMLDivElement>(null);
@@ -162,7 +165,7 @@ export function OneLine({ children }: { children: ReactNode }) {
       const leg = [0, 1].map((i) => clamp((v - HOLD * (i + 1) - MOVE * i) / MOVE));
       const pos = glide(leg[0]) + glide(leg[1]), gone1 = Math.max(0, pos - 1);
       const eye = pos < 1 ? mix(D[0], D[1], pos) : mix(D[1], D[2], pos - 1); // how far along the line we look
-      const part = THINGS.map((_, i) => clamp((v - i * (HOLD + MOVE)) / HOLD) * 3);
+      const part = [0, 1, 2].map((i) => clamp((v - i * (HOLD + MOVE)) / HOLD) * 3);
       const hurry = u > 0.12 ? 5 : 1;
       t += dt;
       T += dt * hurry;
@@ -244,8 +247,8 @@ export function OneLine({ children }: { children: ReactNode }) {
       fade(words.current!, 1 - gone);
       words.current!.style.transform = `translate3d(0,${-gone * 70}px,0)`;
       links.current.forEach((a, i) => {
-        // the last name comes with Aria, but does not wait for her for ever
-        fade(a!, (still ? 1 : i < 2 ? span(T, 1.5 + i / 2, 2.1 + i / 2) : Math.max(span(A, 1.4, 2), span(T, 4.6, 5.2))) * (1 - gone));
+        // the last name comes with Aria, but does not wait for her for ever; one that is pointed at comes at once
+        fade(a!, (still || hot.current === i ? 1 : i < 2 ? span(T, 1.5 + i / 2, 2.1 + i / 2) : Math.max(span(A, 1.4, 2), span(T, 4.6, 5.2))) * (1 - gone));
       });
       if (!still) {
         copies.current.forEach((c, i) => {
@@ -300,22 +303,22 @@ export function OneLine({ children }: { children: ReactNode }) {
             <span className={styles.mirror}><Car beam={false} /></span>
             <Car />
           </div>
-          <div ref={row} className={styles.row} role="img" aria-label={ROW.alt}>
-            {ROW.cells.map((c) => <span key={c} className={styles.cell}>{c}</span>)}
+          <div ref={row} className={styles.row} role="img" aria-label={sheet.alt}>
+            {sheet.cells.map((c) => <span key={c} className={styles.cell}>{c}</span>)}
             <span className={styles.cell} data-last="">
-              <span className={styles.flip}><b>{ROW.waits}</b><b>{ROW.done}</b></span>
+              <span className={styles.flip}><b>{sheet.waits}</b><b>{sheet.done}</b></span>
             </span>
           </div>
           <div ref={aria} className={styles.aria}>
             <div ref={gate} className={styles.peek}>
               <div className={styles.body}>
-                {flat ? <AriaFace className={styles.flat} /> : scene.mount ? <AriaScene mood={mood} active={scene.active && near} low={scene.low} ready={ready} className={styles.canvas} /> : null}
+                {flat ? <AriaFace className={styles.flat} /> : scene.mount ? <Guarded instead={<AriaFace className={styles.flat} />} onFail={ready}><AriaScene mood={mood} active={scene.active && near} low={scene.low} ready={ready} className={styles.canvas} /></Guarded> : null}
               </div>
             </div>
           </div>
           <div ref={words} className={styles.words} onFocus={back}>{children}</div>
           <nav aria-label="Our products" className={styles.things} onFocus={back}>
-            {THINGS.map((p, i) => (
+            {things.map((p, i) => (
               <Link key={p.slug} ref={(e) => { links.current[i] = e; }} href={`/products/${p.slug}`} className={styles.thing} onPointerEnter={() => { hot.current = i; }} onPointerLeave={() => { hot.current = -1; }} onFocus={() => { hot.current = i; }} onBlur={() => { hot.current = -1; }}>
                 <b>{p.thing}</b>{" "}
                 <span>{p.name}</span>
@@ -324,7 +327,7 @@ export function OneLine({ children }: { children: ReactNode }) {
           </nav>
         </div>
         <ol className={styles.chapters}>
-          {THINGS.map((p, i) => (
+          {things.map((p, i) => (
             <li key={p.slug} onFocus={(e) => { if (track.current!.dataset.at !== String(i) && e.target.matches(":focus-visible")) show(i); }}>
               <div ref={(e) => { copies.current[i] = e; }} className={styles.copy} data-right={i === 1 || undefined}>
                 <h2 className={styles.name}>{p.name}</h2>

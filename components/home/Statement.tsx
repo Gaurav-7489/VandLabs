@@ -22,7 +22,7 @@ function Group({ image, order, door, children }: { image: keyof typeof CAPSULES;
             alt=""
             width={1296}
             height={570}
-            loading="eager"
+            loading="lazy"
             sizes="(min-width: 1024px) 420px, 200px"
             className={styles.image}
           />

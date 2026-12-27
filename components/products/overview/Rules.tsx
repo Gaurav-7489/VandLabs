@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useRef } from "react";
-import { productRules, type Proof } from "@/lib/content";
+import type { Proof } from "@/lib/content";
 import { clamp, playScene, span } from "@/lib/scene";
 import { usePointer } from "@/components/three/gate";
 import { TONE } from "@/components/products/sales-buddy/voice";
@@ -14,7 +14,7 @@ const PLACES = [
   [{ x: 4.5, y: 60, w: 31, far: -0.1 }, { x: 38.5, y: 43, w: 29, far: 0.2 }, { x: 70.5, y: 30, w: 25, far: 0.34 }],
   [{ x: 69, y: 31, w: 26.5, far: 0.3 }, { x: 4.5, y: 44, w: 32, far: 0.12 }, { x: 40, y: 56, w: 25, far: -0.1 }],
 ];
-const BEATS = productRules.length + 1;
+const BEATS = PLACES.length + 1;
 /** screens of scroll from one to the next, and a rest at the end */
 const LEG = 1.25, REST = 0.45;
 const SCREENS = (BEATS - 1) * LEG + REST;
@@ -46,7 +46,7 @@ function Piece({ proof: { picture, cut, cutS, mark, single } }: { proof: Proof }
  * What the three products have in common. The view flies forward from rule to rule; around each hang real
  * pieces of the three products, with the words that prove it underlined in red.
  */
-export function Rules() {
+export function Rules({ rules }: { rules: { title: string; proofs: Proof[] }[] }) {
   const track = useRef<HTMLElement>(null);
   const view = useRef<HTMLDivElement>(null);
   const dust = useRef<HTMLCanvasElement>(null);
@@ -123,7 +123,7 @@ export function Rules() {
           <canvas ref={dust} className={styles.dust} aria-hidden />
           <h2 id="rules-title" data-beat={0} className={styles.open}>Three products. <span>The same three rules.</span></h2>
           <ol className={styles.rules}>
-            {productRules.map((r, i) => (
+            {rules.map((r, i) => (
               <li key={r.title}>
                 <h3 data-beat={i + 1} className={styles.rule}>{r.title}</h3>
                 <ul>

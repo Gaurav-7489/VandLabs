@@ -68,7 +68,9 @@ function index(): Entry[] {
     page("/about", "About VandLabs", `${site.description} Based in ${site.location}.`, "team company who address office founder"),
     page("/contact", "Contact", "Write to us about what you want to achieve.", "email mail phone call quote offer price cost budget hire start project enquiry inquiry"),
     page("/privacy", "Privacy policy", "What we know about you, why, and for how long.", "data gdpr protection personal"),
-    page("/terms", "Terms of use", "The rules for using this website.", "legal conditions"),
+    page("/cookies", "Cookies", "Everything this website keeps in your browser, by name, and how to change your mind.", "cookie consent storage tracking settings"),
+    page("/terms", "Terms of use", "The rules for using this website, and where to report a weakness of it.", "legal conditions security vulnerability"),
+    page("/accessibility", "Accessibility", "What we do so that everyone can use this website, and how to tell us what is hard.", "wcag screen reader keyboard motion blind disability"),
     ...services.flatMap((s) => [
       entry({ href: `/services/${s.slug}`, title: s.title, kind: "Service", text: s.proposition }, [s.intro, s.problem, ...s.problems, ...s.audience, ...s.approach, ...s.deliverables, `We work with ${s.technologies.join(", ")}.`], ALSO[s.slug]),
       ...s.capabilities.map((c) => entry({ href: `/services/${s.slug}#${c.id}`, title: c.title, kind: "Service", text: c.body }, [], s.title)),

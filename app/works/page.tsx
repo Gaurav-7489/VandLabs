@@ -1,6 +1,6 @@
 import Image from "next/image";
 import Link from "next/link";
-import { automotive, works, type Work } from "@/lib/content";
+import { automotive, projects, works, type Work } from "@/lib/content";
 import { pageMetadata } from "@/lib/seo";
 import { Breadcrumbs } from "@/components/ui/Breadcrumbs";
 import { PointerDepth } from "@/components/ui/PointerDepth";
@@ -21,6 +21,12 @@ export const metadata = pageMetadata({
   path: "/works",
   ownImage: true,
 });
+
+const pick = (...slugs: string[]) => slugs.map((s) => projects.find((p) => p.slug === s)!).filter(Boolean);
+/** The screens that stand in the ring, clockwise from the front. */
+const RING = pick("sck-aviation", "money-machine", "asian-automobiles", "ai-hr", "mypharma", "vluce", "seatlock", "sales-buddy", "extrovert", "loading-systems", "valmont-realty", "luxe-motors", "best-education-abroad");
+/** The websites that get a screen each. */
+const SITES = pick("sck-aviation", "mypharma", "asian-automobiles", "best-education-abroad", "loading-systems", "rev-tarot");
 
 /**
  * A case study at full width: the picture opens, its name crosses the edge, the story stands beside.
@@ -56,8 +62,8 @@ function Case({ w, className = "", again = false }: { w: Work; className?: strin
 export default function WorksPage() {
   const [lead, ...others] = works.filter((w) => w.published);
   return (
-    <ProjectSheetProvider>
-      <WorkRing lead={lead}>
+    <ProjectSheetProvider projects={projects.filter((p) => !p.href).map(({ slug, name, state, line, about, made, live, image, alt, phone }) => ({ slug, name, state, line, about, made, live, image, alt, phone }))}>
+      <WorkRing lead={{ slug: lead.slug, title: lead.title, cover: lead.cover, focus: lead.focus, summary: lead.brief?.delivered ?? lead.summary }} ring={RING.map(({ slug, name, line, image, href }) => ({ slug, name, line, image, href }))}>
         <div className="container-x flex h-full flex-col pb-6 pt-24 md:pb-10 md:pt-28">
           <Breadcrumbs items={[{ label: "Work", href: "/works" }]} />
           <h1 className="t-hero relative -top-[2.5svh] my-auto text-center hero-in md:-top-[7svh]">
@@ -84,7 +90,7 @@ export default function WorksPage() {
             Six websites, each in its own colors. They scroll as you do.
           </Reveal>
         </div>
-        <SiteStack />
+        <SiteStack sites={SITES} />
       </section>
 
       <section data-scene="structure" data-ambient="0.55" aria-labelledby="software" className="overflow-hidden pt-32 md:pt-48">
@@ -125,7 +131,7 @@ export default function WorksPage() {
         <div className="container-x">
           <SplitHeading as="h2" id="index" className="t-section" text="Everything, by name." />
           <div className="mt-10 md:mt-14">
-            <WorkIndex />
+            <WorkIndex projects={projects.map(({ slug, name, kind, line, state, image, href }) => ({ slug, name, kind, line, state, image, href }))} />
           </div>
         </div>
       </section>

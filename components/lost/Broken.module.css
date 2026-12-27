@@ -1,0 +1,66 @@
+/* The page that has stopped working (Broken.tsx): the line under the words catches the ball. */
+.words {
+  max-width: max-content;
+  padding-bottom: 0.62em;
+  border-bottom: 2px solid var(--color-line-2);
+}
+.o {
+  position: relative;
+  display: inline-block;
+  width: 0.58em;
+}
+.o i {
+  position: absolute;
+  left: 0.02em;
+  bottom: -0.02em;
+  width: 0.54em;
+  height: 0.54em;
+  border-radius: 50%;
+  background: radial-gradient(circle at 34% 27%, #ff9a8d, #f5382f 22%, #d9120c 58%, #8a0704);
+  /* where it comes to rest */
+  translate: 0.95em 0.72em;
+  animation:
+    fall 1.25s 0.7s linear both,
+    roll 1.5s 0.95s cubic-bezier(0.2, 0.6, 0.35, 1) both;
+}
+@keyframes fall {
+  0% {
+    transform: translateY(-0.72em);
+    animation-timing-function: cubic-bezier(0.5, 0, 0.9, 0.6);
+  }
+  28% {
+    transform: translateY(0);
+    animation-timing-function: cubic-bezier(0.1, 0.5, 0.5, 1);
+  }
+  46% {
+    transform: translateY(-0.3em);
+    animation-timing-function: cubic-bezier(0.5, 0, 0.9, 0.6);
+  }
+  64% {
+    transform: translateY(0);
+    animation-timing-function: cubic-bezier(0.1, 0.5, 0.5, 1);
+  }
+  75% {
+    transform: translateY(-0.1em);
+    animation-timing-function: cubic-bezier(0.5, 0, 0.9, 0.6);
+  }
+  86%,
+  100% {
+    transform: translateY(0);
+  }
+}
+@keyframes roll {
+  from {
+    translate: 0 0.72em;
+  }
+}
+.words[data-back] .o i {
+  translate: 0 0;
+  animation: none;
+  transition: translate 0.4s cubic-bezier(0.3, -0.5, 0.4, 1);
+}
+@media (prefers-reduced-motion: reduce) {
+  .o i {
+    animation: none;
+  }
+}

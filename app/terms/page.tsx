@@ -34,6 +34,16 @@ const SECTIONS: Section[] = [
       </p>
     ),
   },
+  {
+    title: "Security",
+    id: "security",
+    body: (
+      <p>
+        If you find a weakness in this site, please tell us first at <a href={`mailto:${site.email}?subject=Security`}>{site.email}</a> and
+        give us time to close it before you write about it. Please don&rsquo;t look at, change or delete what belongs to others.
+      </p>
+    ),
+  },
   { title: "Liability", body: <p>To the extent permitted by law, VandLabs is not liable for any loss arising from your use of this website.</p> },
   { title: "Changes", body: <p>We may update these terms from time to time. The date above shows when they last changed.</p> },
   { title: "Contact", body: <p>Questions about these terms can be sent to <a href={`mailto:${site.email}`}>{site.email}</a>.</p> },

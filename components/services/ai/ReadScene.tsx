@@ -199,7 +199,7 @@ export function ReadScene({ children }: { children: ReactNode }) {
             <li key={t.word} data-step><h2 className="t-section">{t.word}</h2><p className="t-lead">{t.line}</p></li>
           ))}
         </ol>
-        <div data-stopped className={styles.stopped}>
+        <div data-stopped data-seen={3.95 / SCREENS} className={styles.stopped}>
           <h2 className="t-section">{sent ? "Off it goes." : "Then it stops."}</h2>
           <div>
             <p aria-live="polite" className="t-lead">{sent ? "Because you said so." : "The reply is ready, and it waits for a person. Today that is you."}</p>

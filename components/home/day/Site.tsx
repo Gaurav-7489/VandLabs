@@ -26,7 +26,7 @@ export function Site({ plain = false }: { plain?: boolean }) {
           <span className={styles.nav}><span>Lamps</span><span>Repairs</span><span>Visit</span></span>
           <span className={styles.bag}>Bag<i>1</i></span>
         </div>
-        <div className={styles.hero}><img src="/images/night/lamp-table.webp" alt="" width={900} height={900} decoding="async" /></div>
+        <div className={styles.hero}><img src="/images/night/lamp-table.webp" alt="" width={900} height={900} loading="lazy" decoding="async" /></div>
         <div className={styles.words}>
           <p className={styles.name}>The red one</p>
           <p className={styles.about}>Painted steel, and a warm light for the end of the day.</p>
@@ -34,7 +34,7 @@ export function Site({ plain = false }: { plain?: boolean }) {
           <span className={styles.buy} data-buy=""><span>Order</span><span>Ordered</span></span>
         </div>
         <div className={styles.more}>
-          {["cone", "globe", "bell"].map((n) => <img key={n} src={`/images/night/lamp-${n}.webp`} alt="" width={300} height={300} decoding="async" />)}
+          {["cone", "globe", "bell"].map((n) => <img key={n} src={`/images/night/lamp-${n}.webp`} alt="" width={300} height={300} loading="lazy" decoding="async" />)}
         </div>
       </div>
     </div>

@@ -76,12 +76,12 @@ export function OneByOne() {
     <section ref={track} id="services" aria-labelledby="one-title" data-pin="" data-ambient="0" className={styles.track} style={{ ["--screens" as string]: SCREENS }}>
       <div ref={stage} className={styles.stage}>
         <div className={styles.texts}>
-          <div data-text>
+          <div data-text data-seen={0}>
             <h2 id="one-title" className="t-display">One by one.</h2>
             <p className="t-lead">AI reads each message, answers what is routine, and brings you the ones that are new.</p>
             <Link href="/services/ai-automation" className="text-link">AI and automation <span className="arrow" aria-hidden>↗</span></Link>
           </div>
-          <div data-text>
+          <div data-text data-seen={1.6 / SCREENS}>
             <h2 className="t-display">All at once.</h2>
             <p className="t-lead">Data and business intelligence takes the same mail and shows what it has in common.</p>
             <Link href="/services/data-intelligence" className="text-link">Data and BI <span className="arrow" aria-hidden>↗</span></Link>

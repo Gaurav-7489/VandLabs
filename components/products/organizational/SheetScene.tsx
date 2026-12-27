@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useRef, type ReactNode } from "react";
-import { orgStory } from "@/lib/content";
+import type { ProductPicture } from "@/lib/content";
 import { COLUMNS, sheet } from "@/lib/sample-sheet";
 import { clamp, ease, fade, glideTo, mix, playScene, span } from "@/lib/scene";
 import { Shot } from "@/components/products/Shot";
@@ -10,7 +10,8 @@ import styles from "./SheetScene.module.css";
 const ROW = 34; // height of a row at full size
 const PROMISE = 2; // the row that is followed, counted like the product counts: the heading is row 1
 const TASK = 24;
-const FOLLOWED = orgStory.lit.findIndex((l) => l.row === PROMISE);
+const LIT = [PROMISE, 9, 13]; // the rows that light up
+const FOLLOWED = 0;
 const yOf = (row: number) => (row - 0.5) * ROW;
 const cells = (r: readonly string[]) => [r[0], r[1], r[2], r[3], r[4], r[5], r[6], r[7]];
 const NAMES = ["type", "id", "title", "customer", "owner", "due", "status", "waits"];
@@ -40,7 +41,13 @@ type View = { ax: number; ay: number; x: number; y: number; s: number; rx: numbe
  * A real spreadsheet of 64 rows lies in front of the reader like a field. Scrolling lifts it upright,
  * four things light up, and the camera follows a red thread from one promise to the task it waits for.
  */
-export function SheetScene({ children }: { children: ReactNode }) {
+export function SheetScene({ story, observation, notes: said, children }: {
+  story: { title: string; body: string }[];
+  observation: ProductPicture;
+  /** what is wrong with each of the rows that light up */
+  notes: { name: string; why: string[] }[];
+  children: ReactNode;
+}) {
   const track = useRef<HTMLElement>(null);
   const view = useRef<HTMLDivElement>(null);
   const plane = useRef<HTMLDivElement>(null);
@@ -145,7 +152,7 @@ export function SheetScene({ children }: { children: ReactNode }) {
         const w = wires.current[n]!;
         w.style.opacity = narrow ? "0" : String(show);
         if (!narrow && show > 0) {
-          const y = c.y + (yOf(orgStory.lit[n].row) - c.ay) * c.s, x = c.x - c.ax * c.s, { x: x0, y: y0 } = ends[n];
+          const y = c.y + (yOf(LIT[n]) - c.ay) * c.s, x = c.x - c.ax * c.s, { x: x0, y: y0 } = ends[n];
           w.setAttribute("d", `M${x0} ${y0} C${mix(x0, x, 0.55)} ${y0} ${mix(x0, x, 0.45)} ${y} ${x} ${y}`);
           w.style.strokeDashoffset = String(1 - on);
         }
@@ -181,24 +188,24 @@ export function SheetScene({ children }: { children: ReactNode }) {
               <Row row={1} className={styles.heading} />
               {sheet.map((_, i) => <Row key={i} row={i + 2} />)}
             </div>
-            {orgStory.lit.map((l, n) => <Row key={l.row} row={l.row} className={styles.lit} innerRef={(e) => { lit.current[n] = e; }} />)}
+            {LIT.map((row, n) => <Row key={row} row={row} className={styles.lit} innerRef={(e) => { lit.current[n] = e; }} />)}
             <Row row={TASK} className={`${styles.lit} ${styles.late}`} innerRef={(e) => { task.current = e; }} />
             <svg className={styles.thread}><path ref={thread} /></svg>
           </div>
         </div>
         <div ref={horizon} className={styles.horizon} aria-hidden />
         <div ref={veil} className={styles.veil} aria-hidden />
-        <svg className={styles.wires} aria-hidden>{orgStory.lit.map((l, n) => <path key={l.row} ref={(e) => { wires.current[n] = e; }} pathLength={1} />)}</svg>
+        <svg className={styles.wires} aria-hidden>{LIT.map((row, n) => <path key={row} ref={(e) => { wires.current[n] = e; }} pathLength={1} />)}</svg>
         <div ref={words} className={styles.words} onFocus={(e) => { if (e.target.matches(":focus-visible")) glideTo(track.current!); }}>{children}</div>
         <div className={styles.copies}>
-          {orgStory.sheet.map((s, n) => (
+          {story.map((s, n) => (
             <div key={s.title} ref={(e) => { copies.current[n] = e; }} className={styles.copy}>
               <h2 className="t-section">{s.title}</h2>
               {s.body ? <p>{s.body}</p> : null}
               {n === 1 ? (
                 <ul className={styles.notes}>
-                  {orgStory.lit.map((l, k) => (
-                    <li key={l.row} ref={(e) => { notes.current[k] = e; }}>
+                  {said.map((l, k) => (
+                    <li key={l.name} ref={(e) => { notes.current[k] = e; }}>
                       <b>{l.name}</b>
                       {l.why.map((y) => <span key={y}>{y}</span>)}
                     </li>
@@ -209,7 +216,7 @@ export function SheetScene({ children }: { children: ReactNode }) {
           ))}
         </div>
         <div ref={card} className={styles.card}>
-          <Shot piece={orgStory.observation} sizes="(min-width: 900px) 520px, 92vw" />
+          <Shot piece={observation} sizes="(min-width: 900px) 520px, 92vw" />
           <span className={styles.end} data-thread-end aria-hidden />
         </div>
       </div>

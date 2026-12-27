@@ -57,3 +57,14 @@ export const organizationLd = {
     { "@type": "Organization", name: "VandLabs Intelligence" },
   ],
 };
+
+/** The site itself: gives search engines the name to show above its pages. */
+export const websiteLd = {
+  "@context": "https://schema.org",
+  "@type": "WebSite",
+  name: "VandLabs",
+  url: site.url,
+  inLanguage: "en-US",
+  description: site.description,
+  publisher: { "@type": "Organization", name: "VandLabs", url: site.url },
+};

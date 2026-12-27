@@ -2,8 +2,9 @@
 
 import dynamic from "next/dynamic";
 import { useCallback, useEffect, useRef, useState, type ReactNode } from "react";
-import { callAfter, callBrochure, callHard, callLearned, callStory } from "@/lib/content";
+import type { ProductPicture } from "@/lib/content";
 import { clamp, mix, span } from "@/lib/scene";
+import { Guarded } from "@/components/three/Guarded";
 import { usePointer, useSceneGate } from "@/components/three/gate";
 import type { Mood } from "@/components/three/AriaScene";
 import { Shot } from "@/components/products/Shot";
@@ -18,8 +19,15 @@ const AriaScene = dynamic(() => import("@/components/three/AriaScene"), { ssr: f
 /** What the reader's own call asks of her face and of the line. */
 export type Turn = { talk: number; listen: number; glad: number };
 
-/** The card beside the words: one after each thing the customer has said. */
-const CARDS = [...callLearned, ...callHard.map((h) => h.picture)];
+export type Call = {
+  story: { who: "aria" | "you"; text: string }[];
+  /** where she found the price */
+  brochure: { page: number; title: string; lines: string[] };
+  /** the card beside the words: one after each thing the customer has said */
+  learned: ProductPicture[];
+  after: { message: ProductPicture; meeting: ProductPicture };
+  hard: { from: string; ask: string; answer: string; why: string; picture: ProductPicture }[];
+};
 
 function Line({ who, name, text, children }: { who: "aria" | "you"; name: string; text: string; children?: ReactNode }) {
   const words = text.split(" ");
@@ -37,7 +45,9 @@ function Line({ who, name, text, children }: { who: "aria" | "you"; name: string
  * are scrolled; Aria's mouth, her ears and the line follow whoever is speaking. Then a few hard questions,
  * and then the reader takes the customer's place. Nothing here makes a sound.
  */
-export function CallScene({ children }: { children: ReactNode }) {
+export function CallScene({ call, children }: { call: Call; children: ReactNode }) {
+  const { story, brochure, learned, after: written, hard: questions } = call;
+  const pictures = [...learned, ...questions.map((h) => h.picture)], lines = story.length, asked = questions.length;
   const section = useRef<HTMLElement>(null);
   const front = useRef<HTMLDivElement>(null);
   const words = useRef<HTMLDivElement>(null);
@@ -119,7 +129,7 @@ export function CallScene({ children }: { children: ReactNode }) {
       m.ring = u < 0.5 ? (t % 2.7 < 0.42 || (t % 2.7 > 0.62 && t % 2.7 < 1.04) ? 1 : 0) * (1 - begun) : 0;
       m.talk = speaking === "aria" ? 1 : y.talk;
       m.listen = speaking === "you" ? 1 : y.listen;
-      m.glad = Math.max(who === callStory.length - 1 ? 0.8 : 0, done * 0.8, y.glad);
+      m.glad = Math.max(who === lines - 1 ? 0.8 : 0, done * 0.8, y.glad);
       // she looks at the reader's cursor, and at the words while they are spoken
       const gaze = tall ? 0 : speaking || mine > 0.5 ? -0.62 : -0.14;
       m.x = clamp(gaze + pointer.current.x * 0.42, -1, 1);
@@ -130,7 +140,7 @@ export function CallScene({ children }: { children: ReactNode }) {
       voice.ring = near(1 - begun, voice.ring, 6);
       seen.lid = near(Math.max(0, header?.getBoundingClientRect().bottom ?? 0), seen.lid, 9);
       // the card: with the call, and again with each hard question
-      seen.card = near(test > 0.1 ? (heard > callHard.length + 1 ? 1 - mine : 0) : span(u, 0.7, 1.1) * (1 - done), seen.card, 9);
+      seen.card = near(test > 0.1 ? (heard > asked + 1 ? 1 - mine : 0) : span(u, 0.7, 1.1) * (1 - done), seen.card, 9);
 
       // Where she and the line are: large on the line at first, then up and out of the way. The line sinks
       // when nobody is on it, and comes back as the top edge of the reader's own call (on a phone: under her chin).
@@ -175,7 +185,7 @@ export function CallScene({ children }: { children: ReactNode }) {
       io.disconnect();
       ro.disconnect();
     };
-  }, [pointer]);
+  }, [pointer, lines, asked]);
 
   return (
     <section ref={section} data-hero data-ambient="0.3" aria-labelledby="product-title" className={styles.call}>
@@ -186,11 +196,11 @@ export function CallScene({ children }: { children: ReactNode }) {
           <canvas ref={line} className={styles.voice} aria-hidden />
           <p ref={label} className={styles.calling}>Calling Rajesh Mehta, Mehta Motors</p>
           <div ref={cards} className={styles.cards}>
-            {CARDS.map((p, i) => <div key={p[0]} data-on={i === card || undefined} aria-hidden={i !== card}><Shot piece={p} single sizes="360px" /></div>)}
+            {pictures.map((p, i) => <div key={p[0]} data-on={i === card || undefined} aria-hidden={i !== card}><Shot piece={p} single sizes="360px" /></div>)}
           </div>
           <div ref={aria} className={styles.aria}>
             <div ref={gate} className={styles.body} data-here={here || flat || undefined}>
-              {flat ? <AriaFace className={styles.flat} /> : scene.mount ? <AriaScene mood={mood} active={scene.active} low={scene.low} ready={ready} className={styles.canvas} /> : null}
+              {flat ? <AriaFace className={styles.flat} /> : scene.mount ? <Guarded instead={<AriaFace className={styles.flat} />} onFail={ready}><AriaScene mood={mood} active={scene.active} low={scene.low} ready={ready} className={styles.canvas} /></Guarded> : null}
             </div>
           </div>
         </div>
@@ -200,29 +210,29 @@ export function CallScene({ children }: { children: ReactNode }) {
 
       <div data-pin className={styles.column}>
         <ol className={styles.talk} aria-label="The call, word for word">
-          {callStory.map((l, i) => (
+          {story.map((l, i) => (
             <Line key={i} who={l.who} name={l.who === "aria" ? "Aria" : "Rajesh"} text={l.text}>
               {i === 6 ? (
                 <figure className={styles.paper}>
-                  <figcaption>She found the price in the company’s own brochure, on page {callBrochure.page}.</figcaption>
+                  <figcaption>She found the price in the company’s own brochure, on page {brochure.page}.</figcaption>
                   <div>
-                    <b>{callBrochure.title}</b>
-                    {callBrochure.lines.map((t, n) => <span key={t} data-mark={n === 0 || undefined}>{t}</span>)}
+                    <b>{brochure.title}</b>
+                    {brochure.lines.map((t, n) => <span key={t} data-mark={n === 0 || undefined}>{t}</span>)}
                   </div>
                 </figure>
               ) : null}
             </Line>
           ))}
         </ol>
-        <div className={styles.last}><Shot piece={callLearned[4]} single sizes="86vw" /></div>
+        <div className={styles.last}><Shot piece={learned[4]} single sizes="86vw" /></div>
       </div>
 
       <div ref={after} id="send" className={styles.after}>
         <SplitHeading as="h2" className="t-display" text="And a person presses send." />
         <Reveal as="p" delay={0.12} className="t-lead">The meeting is in the book and the message is written. Nobody gets it before somebody at the company has read it.</Reveal>
         <div className={styles.pair}>
-          <Reveal><Shot piece={callAfter.message} single sizes="(min-width: 900px) 460px, 88vw" /></Reveal>
-          <Reveal delay={0.1}><Shot piece={callAfter.meeting} single sizes="(min-width: 900px) 400px, 80vw" /></Reveal>
+          <Reveal><Shot piece={written.message} single sizes="(min-width: 900px) 460px, 88vw" /></Reveal>
+          <Reveal delay={0.1}><Shot piece={written.meeting} single sizes="(min-width: 900px) 400px, 80vw" /></Reveal>
         </div>
       </div>
 
@@ -232,7 +242,7 @@ export function CallScene({ children }: { children: ReactNode }) {
           <Reveal as="p" delay={0.12} className="t-lead">A company can ask her anything before she calls anyone. These are her own answers.</Reveal>
         </div>
         <ol className={styles.talk} aria-label="Three difficult questions">
-          {callHard.map((h) => (
+          {questions.map((h) => (
             <li key={h.ask} className={styles.beat}>
               <ol>
                 <Line who="you" name={h.from} text={h.ask} />

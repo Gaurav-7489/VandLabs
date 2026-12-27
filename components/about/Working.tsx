@@ -2,7 +2,6 @@
 
 import { useEffect, useRef, type CSSProperties } from "react";
 import { SplitHeading } from "@/components/motion";
-import { pillars } from "@/lib/content";
 import { onWay, span } from "@/lib/scene";
 import styles from "./Working.module.css";
 
@@ -52,7 +51,7 @@ const DRAWN = [
 ];
 
 /** Three principles, each with a small drawing that works while it is scrolled past. */
-export function Working() {
+export function Working({ pillars }: { pillars: { title: string; body: string }[] }) {
   const row = useRef<HTMLUListElement>(null);
   useEffect(() => onWay(Array.from(row.current!.children) as HTMLElement[], (el, at) => { el.style.setProperty("--k", span(at, 0.12, 0.56).toFixed(4)); el.style.setProperty("--at", at.toFixed(4)); }), []);
   return (

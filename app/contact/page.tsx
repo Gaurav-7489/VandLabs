@@ -1,4 +1,4 @@
-import { site } from "@/lib/content";
+import { services, site } from "@/lib/content";
 import { pageMetadata } from "@/lib/seo";
 import { Desk } from "@/components/contact/Desk";
 import { Letter } from "@/components/contact/Letter";
@@ -30,7 +30,7 @@ export default function ContactPage() {
               </p>
             </div>
           </div>
-          <Letter />
+          <Letter email={site.email} known={services.map(({ slug, problems }) => ({ slug, problems }))} />
         </div>
       </section>
       <Desk />

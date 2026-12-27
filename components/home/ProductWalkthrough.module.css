@@ -17,6 +17,7 @@
 .scenery {
   object-fit: cover;
   object-position: center 66%;
+  scale: calc(1.16 - 0.16 * var(--pass, 1));
 }
 /* the scene goes down to night blue, so the interface is what is lit */
 .dusk {
@@ -40,6 +41,28 @@
   display: grid;
   gap: 2rem;
   padding-block: 2.5rem;
+}
+
+/* what a part does: opens under its name while its screen is in front */
+.more {
+  display: grid;
+  grid-template-rows: 0fr;
+  visibility: hidden;
+  opacity: 0;
+  transition:
+    grid-template-rows 0.35s var(--ease-out),
+    opacity 0.35s var(--ease-out),
+    visibility 0s 0.35s;
+}
+.more[data-open] {
+  grid-template-rows: 1fr;
+  visibility: visible;
+  opacity: 1;
+  transition-delay: 0s;
+}
+.more > span {
+  min-height: 0;
+  overflow: hidden;
 }
 
 /* ---- the deck: every distance is a share of the front screen's width ---- */

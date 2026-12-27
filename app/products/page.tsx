@@ -1,4 +1,4 @@
-import { oneLine, productStand } from "@/lib/content";
+import { oneLine, productRules, productStand } from "@/lib/content";
 import { pageMetadata } from "@/lib/seo";
 import { Breadcrumbs } from "@/components/ui/Breadcrumbs";
 import { Contact as FinalCta } from "@/components/home/Contact";
@@ -25,14 +25,14 @@ export default function ProductsPage() {
   const [first, ...rest] = oneLine.title.split(" ");
   return (
     <>
-      <OneLine>
+      <OneLine sheet={oneLine.row} things={oneLine.things}>
         <div className="container-x pt-24">
           <Breadcrumbs items={[{ label: "Products", href: "/products" }]} />
           <h1 id="products-title" className={`${styles.title} hero-in`}>{first} <span>{rest.join(" ")}</span></h1>
           <p className={`t-lead ${styles.lead} hero-in`} style={{ ["--i" as string]: 1 }}>{oneLine.lead}</p>
         </div>
       </OneLine>
-      <Rules />
+      <Rules rules={productRules} />
       <Stand rows={productStand} title="Where each one stands today" />
       <Guide stops={STOPS} />
       <FinalCta />

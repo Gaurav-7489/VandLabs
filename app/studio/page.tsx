@@ -1,6 +1,6 @@
 import Image from "next/image";
 import Link from "next/link";
-import { divisions } from "@/lib/content";
+import { divisions, principles } from "@/lib/content";
 import { pageMetadata } from "@/lib/seo";
 import { Contact } from "@/components/home/Contact";
 import { Guide } from "@/components/home/Guide";
@@ -25,6 +25,7 @@ export default function StudioPage() {
   return (
     <>
       <StudioScene
+        beliefs={principles.slice(0, 3)}
         picture={<Image src="/images/divisions/studio-plane.webp" alt="" width={1448} height={1086} />}
       >
         <div className="container-x pt-[4.75rem] md:pt-[6.2rem]">

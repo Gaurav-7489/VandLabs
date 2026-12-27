@@ -501,7 +501,7 @@ function Flight({ progress, end, near, pointer, places, reduced, low, compact, l
       {!compact && (
       <group ref={cloudLayer}>
         <Suspense fallback={null}>
-        <Clouds material={THREE.MeshLambertMaterial} texture="/textures/cloud.png" limit={low ? 160 : 300}>
+        <Clouds material={THREE.MeshLambertMaterial} texture="/textures/cloud.webp" limit={low ? 160 : 300}>
           {/* the sea of cloud, horizon to foreground */}
           <Cloud seed={1} segments={low ? 26 : 50} bounds={[40, 1.2, 12]} volume={10} position={[0, -4.2, -10]} color={cloud} fade={80} speed={0.05} />
           <Cloud seed={4} segments={low ? 10 : 18} bounds={[16, 0.8, 4]} volume={6} position={[0, -3.6, 1]} color={cloud} fade={40} speed={0.07} />

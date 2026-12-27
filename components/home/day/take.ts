@@ -1,12 +1,11 @@
-import { dayStory } from "@/lib/content";
 import { frames } from "@/lib/frames";
 import { clamp, ease, mix, playScene, span } from "@/lib/scene";
 import { tall, wide, type Shots } from "./shots";
 
 /* The take of DayStory.tsx. Every time below is in screens of scrolling from the start of the track. */
 
-const { moments, night } = dayStory;
-const N = moments.length;
+/** The moments of the day, and as many services at night. */
+const N = 5;
 const minutes = (at: string) => Number(at.slice(0, 2)) * 60 + Number(at.slice(3));
 
 /** The capsule in the sentence opens, and the day begins. */
@@ -22,25 +21,27 @@ export const SCREENS = 12.5;
 const EACH = (DAY - OPEN) / N;
 /** When each text stands: the five moments, then the five services. */
 const WORDS: [number, number][] = [
-  ...moments.map((_, i): [number, number] => [i ? OPEN + (i - 0.14) * EACH : OPEN - 0.2, i < N - 1 ? OPEN + (i + 0.86) * EACH : DAY + 0.12]),
+  ...[0, 1, 2, 3, 4].map((i): [number, number] => [i ? OPEN + (i - 0.14) * EACH : OPEN - 0.2, i < N - 1 ? OPEN + (i + 0.86) * EACH : DAY + 0.12]),
   [SIGN - 0.3, LEAVE + 0.1], [WINDOW - 0.25, PRESS + 0.05], [PRESS + 0.05, ASK - 0.05], [ASK - 0.05, MORNING - 0.1], [MORNING + 0.15, CLOSE + 0.05],
 ];
 const SKY: [number, number][] = [[OPEN - 0.14, OPEN + 0.86 * EACH], [DAY + 0.18, SIGN - 0.35]];
 export const STOPS = { day: OPEN, night: DAY + 0.35, steps: [LIT + 0.1, NEAR + 0.1, TORN + 0.2, MORNING - 0.35, DROP + 0.15] };
 
 /** The clock stands while there is something to read, and runs in between. */
-const CLOCK: [number, number][] = moments.flatMap((m, i): [number, number][] => [[OPEN + i * EACH, minutes(m.at)], [OPEN + (i + (i < N - 1 ? 0.45 : 0.9)) * EACH, minutes(m.at)]]);
-night.steps.forEach((s, i) => {
-  const [from, to] = WORDS[N + i];
-  const m = minutes(s.at) + (i === N - 1 ? 1440 : 0);
-  CLOCK.push([from + (i ? 0.1 : 0.2), m], [to - 0.1, m]);
-});
-function clockAt(u: number) {
-  let i = CLOCK.findIndex(([at]) => at > u);
-  if (i < 0) i = CLOCK.length;
-  const a = CLOCK[Math.max(0, i - 1)], b = CLOCK[Math.min(CLOCK.length - 1, i)];
-  const m = Math.round(a === b ? a[1] : mix(a[1], b[1], ease((u - a[0]) / (b[0] - a[0])))) % 1440;
-  return `${String(Math.floor(m / 60)).padStart(2, "0")}:${String(m % 60).padStart(2, "0")}`;
+function clockOf(times: string[]) {
+  const rests = times.flatMap((time, i): [number, number][] => {
+    const m = minutes(time) + (i === 2 * N - 1 ? 1440 : 0); // the last one is the next morning
+    if (i < N) return [[OPEN + i * EACH, m], [OPEN + (i + (i < N - 1 ? 0.45 : 0.9)) * EACH, m]];
+    const [from, to] = WORDS[i];
+    return [[from + (i > N ? 0.1 : 0.2), m], [to - 0.1, m]];
+  });
+  return (u: number) => {
+    let i = rests.findIndex(([at]) => at > u);
+    if (i < 0) i = rests.length;
+    const a = rests[Math.max(0, i - 1)], b = rests[Math.min(rests.length - 1, i)];
+    const m = Math.round(a === b ? a[1] : mix(a[1], b[1], ease((u - a[0]) / (b[0] - a[0])))) % 1440;
+    return `${String(Math.floor(m / 60)).padStart(2, "0")}:${String(m % 60).padStart(2, "0")}`;
+  };
 }
 
 /** The pictures of the flight: at the sign, the sign lit, at the window. */
@@ -50,7 +51,9 @@ const SLICE = 81 / 256;
 
 type Box = { x: number; y: number; w: number };
 
-export function playDay(track: HTMLElement) {
+/** `times`: when each moment of the day and each of the services at night takes place, as "18:20". */
+export function playDay(track: HTMLElement, times: string[]) {
+  const clockAt = clockOf(times);
   const q = <E extends Element = HTMLElement>(s: string) => track.querySelector<E>(s)!;
   const all = (s: string) => Array.from(track.querySelectorAll<HTMLElement>(s));
   const view = q("[data-view]"), door = q("[data-door]"), stage = q("[data-stage]"), picture = q("[data-picture]"), veil = q("[data-veil]"), room = q("[data-room]"), copy = q("[data-copy]");

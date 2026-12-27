@@ -3,21 +3,25 @@
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useCallback, useEffect, useId, useRef, useState } from "react";
-import { AnimatePresence, motion } from "motion/react";
 import { ChevronDown } from "lucide-react";
 import { SearchButton } from "@/components/search/SearchButton";
 import { Logo } from "@/components/ui/Logo";
-import { divisions, expertiseMenu, nav, site } from "@/lib/content";
-import expStyles from "./ExpertisePanel.module.css";
+import { ahead, Part } from "@/components/ui/Part";
+import { toast } from "@/components/ui/Toaster";
+import type { Group, Links } from "./menu";
 
-const EASE = [0.22, 1, 0.36, 1] as const;
+const getPanel = () => import("./ExpertisePanel").then((m) => m.ExpertisePanel);
+const getMenu = () => import("./SiteMenu").then((m) => m.SiteMenu);
 
 /**
  * Primary navigation. Visible from the first frame; hides on fast downward scroll and
  * returns on any upward scroll. Expertise opens a two-column panel (Studio, Intelligence)
  * on hover or click, fully keyboard operable; Escape closes it and returns focus.
+ *
+ * The bar is all that a page brings along at first. What opens from it is fetched once the page has come to
+ * rest, or as soon as a pointer or the focus comes near.
  */
-export function Nav() {
+export function Nav({ links, groups, email }: { links: Links; groups: Group[]; email: string }) {
   const pathname = usePathname();
   const [open, setOpen] = useState(false);
   const [expertise, setExpertise] = useState(false);
@@ -27,11 +31,16 @@ export function Nav() {
   const [over, setOver] = useState(pathname === "/");
   const lastY = useRef(0);
   const toggleRef = useRef<HTMLButtonElement>(null);
-  const panelRef = useRef<HTMLDivElement>(null);
   const expBtn = useRef<HTMLButtonElement>(null);
   const expWrap = useRef<HTMLLIElement>(null);
   const closeTimer = useRef<number | undefined>(undefined);
   const panelId = useId();
+  const closePanel = useCallback(() => setExpertise(false), []);
+  const closeMenu = useCallback(() => setOpen(false), []);
+  const lost = (close: () => void) => () => {
+    close();
+    toast("The menu didn’t load. Please check your connection.");
+  };
 
   useEffect(() => {
     const onScroll = () => {
@@ -79,43 +88,16 @@ export function Nav() {
     };
   }, [expertise]);
 
-  // Mobile menu: lock scroll, trap focus, Escape closes.
   useEffect(() => {
-    const lenis = (window as unknown as { __lenis?: { stop(): void; start(): void } }).__lenis;
-    if (!open) {
-      lenis?.start();
-      document.body.style.overflow = "";
-      return;
-    }
-    lenis?.stop();
-    document.body.style.overflow = "hidden";
-    const panel = panelRef.current;
-    const focusables = () => Array.from(panel?.querySelectorAll<HTMLElement>("a,button") ?? []);
-    requestAnimationFrame(() => focusables()[0]?.focus());
-    const onKey = (e: KeyboardEvent) => {
-      if (e.key === "Escape") {
-        setOpen(false);
-        toggleRef.current?.focus();
-      }
-      if (e.key === "Tab") {
-        const f = [toggleRef.current!, ...focusables()];
-        const i = f.indexOf(document.activeElement as HTMLElement);
-        if (e.shiftKey && i <= 0) {
-          e.preventDefault();
-          f[f.length - 1]?.focus();
-        } else if (!e.shiftKey && i === f.length - 1) {
-          e.preventDefault();
-          f[0]?.focus();
-        }
-      }
-    };
-    document.addEventListener("keydown", onKey);
+    const soon = () => { timer = window.setTimeout(() => (window.matchMedia("(min-width: 1024px)").matches ? ahead(getPanel) : ahead(getMenu)), 2500); };
+    let timer = 0;
+    if (document.readyState === "complete") soon();
+    else window.addEventListener("load", soon, { once: true });
     return () => {
-      document.removeEventListener("keydown", onKey);
-      document.body.style.overflow = "";
-      lenis?.start();
+      window.clearTimeout(timer);
+      window.removeEventListener("load", soon);
     };
-  }, [open]);
+  }, []);
 
   const isActive = (href: string) => pathname === href || pathname.startsWith(href + "/");
   const expertiseActive = ["/services", "/studio", "/intelligence"].some((h) => isActive(h));
@@ -128,8 +110,6 @@ export function Nav() {
     window.clearTimeout(closeTimer.current);
     closeTimer.current = window.setTimeout(() => setExpertise(false), 160);
   }, []);
-
-  const links = nav.filter((n) => n.href !== "/services");
 
   return (
     <>
@@ -163,6 +143,7 @@ export function Nav() {
                     aria-expanded={expertise}
                     aria-controls={panelId}
                     tabIndex={open ? -1 : undefined}
+                    onFocus={() => ahead(getPanel)}
                     onClick={() => setExpertise((v) => !v)}
                     className={`nav-link ${expertiseActive ? "is-active" : ""}`}
                   >
@@ -173,63 +154,7 @@ export function Nav() {
                       aria-hidden
                     />
                   </button>
-                  <AnimatePresence>
-                    {expertise && (
-                      <motion.div
-                        id={panelId}
-                        className={`absolute left-1/2 top-[calc(100%+14px)] w-[min(640px,80vw)] border border-line-2 ${expStyles.panel}`}
-                        initial={{ opacity: 0, y: -6, x: "-50%" }}
-                        animate={{ opacity: 1, y: 0, x: "-50%" }}
-                        exit={{ opacity: 0, y: -4, x: "-50%", transition: { duration: 0.14 } }}
-                        transition={{ duration: 0.26, ease: EASE }}
-                      >
-                        <div className="grid grid-cols-2">
-                          {expertiseMenu.map((group, gi) => (
-                            <div key={group.division} data-tone={group.division} className={`p-6 ${gi ? "border-l border-line" : ""}`}>
-                              <Link
-                                href={group.href}
-                                onClick={() => setExpertise(false)}
-                                className={`group flex items-baseline justify-between gap-3 border-b border-line pb-4 ${expStyles.reveal}`}
-                                style={{ ["--i" as string]: gi * 8 }}
-                              >
-                                <span>
-                                  <span className="block text-[17px] font-semibold tracking-[-0.02em] text-fg">{divisions[group.division].name}</span>
-                                  <span className="mt-1 block text-[13px] leading-snug text-mute">{divisions[group.division].line}</span>
-                                </span>
-                                <span className="text-signal transition-transform duration-200 group-hover:-translate-y-0.5 group-hover:translate-x-0.5" aria-hidden>
-                                  ↗
-                                </span>
-                              </Link>
-                              <ul className="mt-3">
-                                {group.items.map((item, ii) => (
-                                  <li key={item.href} className={expStyles.reveal} style={{ ["--i" as string]: gi * 8 + ii + 1 }}>
-                                    <Link
-                                      href={item.href}
-                                      onClick={() => setExpertise(false)}
-                                      className={`group flex min-h-10 items-center justify-between text-[15px] text-fg ${expStyles.item}`}
-                                    >
-                                      <span className="transition-transform duration-200 group-hover:translate-x-1">{item.label}</span>
-                                      <span className={`text-mute opacity-0 transition-opacity duration-200 group-hover:opacity-100 ${expStyles.arrow}`} aria-hidden>
-                                        →
-                                      </span>
-                                    </Link>
-                                  </li>
-                                ))}
-                              </ul>
-                            </div>
-                          ))}
-                        </div>
-                        <Link
-                          href="/services"
-                          onClick={() => setExpertise(false)}
-                          className={`flex items-center justify-between border-t border-line px-6 py-3.5 text-[14px] text-mute hover:text-fg ${expStyles.reveal}`}
-                          style={{ ["--i" as string]: 16 }}
-                        >
-                          All services <span aria-hidden>→</span>
-                        </Link>
-                      </motion.div>
-                    )}
-                  </AnimatePresence>
+                  <Part get={getPanel} wanted={expertise} onFail={lost(closePanel)} props={{ id: panelId, open: expertise, groups, close: closePanel }} />
                 </li>
                 {links.map((item) => {
                   const active = isActive(item.href);
@@ -257,6 +182,8 @@ export function Nav() {
               <button
                 ref={toggleRef}
                 type="button"
+                onPointerDown={() => ahead(getMenu)}
+                onFocus={() => ahead(getMenu)}
                 onClick={() => setOpen((o) => !o)}
                 aria-expanded={open}
                 aria-controls="site-menu"
@@ -281,171 +208,7 @@ export function Nav() {
         </div>
       </header>
 
-      <AnimatePresence>
-        {open && (
-          <motion.div
-            id="site-menu"
-            ref={panelRef}
-            role="dialog"
-            aria-modal="true"
-            aria-label="Site menu"
-            className="fixed inset-0 z-40 overflow-y-auto bg-ink text-fg"
-            initial={{ clipPath: "inset(0 0 100% 0)" }}
-            animate={{ clipPath: "inset(0 0 0% 0)" }}
-            exit={{ clipPath: "inset(0 0 100% 0)", transition: { duration: 0.28, ease: EASE } }}
-            transition={{ duration: 0.45, ease: EASE }}
-          >
-            <div className="container-x flex min-h-full flex-col gap-10 pb-8 pt-24">
-              <MobileNav links={links} isActive={isActive} expertiseActive={expertiseActive} close={() => setOpen(false)} />
-
-              <motion.div
-                className="mt-auto grid gap-6 sm:grid-cols-2 sm:items-end"
-                initial={{ opacity: 0, y: 12 }}
-                animate={{ opacity: 1, y: 0, transition: { delay: 0.3, duration: 0.5 } }}
-              >
-                <div>
-                  <p className="t-eyebrow mb-2">Email</p>
-                  <a href={`mailto:${site.email}`} className="text-link text-lg">
-                    {site.email}
-                  </a>
-                </div>
-                <Link href="/contact" onClick={() => setOpen(false)} className="btn btn-primary w-full sm:w-auto sm:justify-self-end">
-                  Start a project
-                </Link>
-              </motion.div>
-            </div>
-          </motion.div>
-        )}
-      </AnimatePresence>
+      <Part get={getMenu} wanted={open} onFail={lost(closeMenu)} props={{ open, links, groups, email, isActive, expertiseActive, close: closeMenu, toggle: toggleRef }} />
     </>
-  );
-}
-
-const rowClass = "flex min-h-[4.5rem] w-full items-center justify-between text-left text-[clamp(2rem,9vw,3rem)] font-[560] leading-none tracking-[-0.045em]";
-const reveal = {
-  initial: { height: 0, opacity: 0 },
-  animate: { height: "auto", opacity: 1 },
-  exit: { height: 0, opacity: 0 },
-  transition: { duration: 0.35, ease: EASE },
-} as const;
-
-/**
- * The small-screen menu: four rows. Expertise opens in place to Studio and Intelligence, and
- * each of those opens to its services, so nothing is on screen until it is asked for.
- */
-function MobileNav({
-  links,
-  isActive,
-  expertiseActive,
-  close,
-}: {
-  links: readonly { label: string; href: string }[];
-  isActive: (href: string) => boolean;
-  expertiseActive: boolean;
-  close: () => void;
-}) {
-  const [expOpen, setExpOpen] = useState(false);
-  const [division, setDivision] = useState<string | null>(null);
-  const expId = useId();
-
-  return (
-    <nav aria-label="Site menu">
-      <ul className="border-t border-line">
-        <motion.li
-          className="border-b border-line"
-          initial={{ opacity: 0, y: 12 }}
-          animate={{ opacity: 1, y: 0 }}
-          transition={{ delay: 0.06, duration: 0.5, ease: EASE }}
-        >
-          <button
-            type="button"
-            aria-expanded={expOpen}
-            aria-controls={expId}
-            onClick={() => setExpOpen((v) => !v)}
-            className={`${rowClass} ${expertiseActive || expOpen ? "text-fg" : "text-mute"}`}
-          >
-            Expertise
-            <ChevronDown aria-hidden className={`size-6 transition-transform duration-300 ${expOpen ? "rotate-180" : ""}`} />
-          </button>
-          <AnimatePresence initial={false}>
-            {expOpen && (
-              <motion.div id={expId} key="exp" className="overflow-hidden" {...reveal}>
-                <ul className="pb-4">
-                  {expertiseMenu.map((group) => {
-                    const isOpen = division === group.division;
-                    const listId = `${expId}-${group.division}`;
-                    return (
-                      <li key={group.division} data-tone={group.division} className="border-t border-line first:border-t-0">
-                        <button
-                          type="button"
-                          aria-expanded={isOpen}
-                          aria-controls={listId}
-                          onClick={() => setDivision(isOpen ? null : group.division)}
-                          className="flex min-h-12 w-full items-center justify-between text-left text-[19px] font-semibold"
-                        >
-                          <span className="flex items-center gap-3">
-                            <span className="size-2 bg-accent" aria-hidden />
-                            {divisions[group.division].name}
-                          </span>
-                          <ChevronDown aria-hidden className={`size-5 text-mute transition-transform duration-300 ${isOpen ? "rotate-180" : ""}`} />
-                        </button>
-                        <AnimatePresence initial={false}>
-                          {isOpen && (
-                            <motion.ul id={listId} key="list" className="overflow-hidden pl-5" {...reveal}>
-                              <li>
-                                <Link href={group.href} onClick={close} className="flex min-h-11 items-center justify-between text-[16px] font-medium text-fg">
-                                  {divisions[group.division].name} overview
-                                  <span className="text-accent" aria-hidden>
-                                    ↗
-                                  </span>
-                                </Link>
-                              </li>
-                              {group.items.map((item) => (
-                                <li key={item.href}>
-                                  <Link href={item.href} onClick={close} className="flex min-h-11 items-center text-[16px] text-mute">
-                                    {item.label}
-                                  </Link>
-                                </li>
-                              ))}
-                            </motion.ul>
-                          )}
-                        </AnimatePresence>
-                      </li>
-                    );
-                  })}
-                  <li className="border-t border-line">
-                    <Link href="/services" onClick={close} className="flex min-h-12 items-center justify-between text-[19px] font-semibold">
-                      All services
-                      <span className="text-[1rem] text-mute" aria-hidden>
-                        →
-                      </span>
-                    </Link>
-                  </li>
-                </ul>
-              </motion.div>
-            )}
-          </AnimatePresence>
-        </motion.li>
-        {links.map((item, i) => {
-          const active = isActive(item.href);
-          return (
-            <motion.li
-              key={item.href}
-              className="border-b border-line"
-              initial={{ opacity: 0, y: 12 }}
-              animate={{ opacity: 1, y: 0 }}
-              transition={{ delay: 0.1 + i * 0.04, duration: 0.5, ease: EASE }}
-            >
-              <Link href={item.href} onClick={close} aria-current={active ? "page" : undefined} className={`${rowClass} ${active ? "text-fg" : "text-mute"}`}>
-                {item.label}
-                <span className="text-[1rem] text-mute" aria-hidden>
-                  →
-                </span>
-              </Link>
-            </motion.li>
-          );
-        })}
-      </ul>
-    </nav>
   );
 }

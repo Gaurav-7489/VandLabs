@@ -2,8 +2,8 @@
 
 import Link from "next/link";
 import { useEffect, useRef, useState, type ChangeEvent, type FormEvent, type ReactNode } from "react";
-import { BUDGET_OPTIONS, SERVICE_BY_SLUG, SERVICE_OPTIONS, type FieldErrors } from "@/lib/contact-schema";
-import { site } from "@/lib/content";
+import { forgetLetter, keepLetter, readLetter, useChoice } from "@/lib/consent";
+import { BUDGET_OPTIONS, SERVICE_BY_SLUG, SERVICE_OPTIONS, type FieldErrors } from "@/lib/contact-options";
 import { detectWebGL } from "@/lib/hooks";
 import { readSaid } from "@/lib/said";
 import { Creases } from "./Creases";
@@ -12,7 +12,20 @@ import styles from "./Letter.module.css";
 
 type Values = { name: string; company: string; service: string; message: string; budget: string; email: string };
 const EMPTY: Values = { name: "", company: "", service: "", message: "", budget: "", email: "" };
+/** What was kept of a letter begun earlier, as far as it still fits the form. */
+function before(): Values | null {
+  const old = readLetter();
+  if (!old) return null;
+  const text = (k: keyof Values, most: number) => (typeof old[k] === "string" ? (old[k] as string).slice(0, most) : ""), one = (k: keyof Values, of: readonly string[]) => (of.includes(text(k, 200)) ? text(k, 200) : "");
+  return { name: text("name", 120), company: text("company", 160), service: one("service", SERVICE_OPTIONS), message: text("message", 5000), budget: one("budget", BUDGET_OPTIONS), email: text("email", 200) };
+}
 const still = () => window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+type Props = {
+  email: string;
+  /** the services with their problems, for the sentences a visitor has marked on another page (lib/said.ts) */
+  known: { slug: string; problems: string[] }[];
+};
 
 /** A gap in a sentence. It is as wide as what is written in it. */
 function Blank({ shows, children }: { shows: string; children: ReactNode }) {
@@ -20,23 +33,28 @@ function Blank({ shows, children }: { shows: string; children: ReactNode }) {
 }
 
 /** The enquiry form, written as a letter. */
-function Sheet({ onDelivered }: { onDelivered: (reference: string | null, sheet: HTMLFormElement) => void }) {
+function Sheet({ email, known, onDelivered }: Props & { onDelivered: (reference: string | null, sheet: HTMLFormElement) => void }) {
   const sheet = useRef<HTMLFormElement>(null);
   const [startedAt] = useState(() => Date.now());
   const [values, setValues] = useState(EMPTY);
-  const [begun, setBegun] = useState(false); // with what the visitor marked on a service page
+  const [begun, setBegun] = useState<"" | "marked" | "kept">(""); // with what the visitor marked on a service page, or with the letter from last time
   const [errors, setErrors] = useState<FieldErrors>({});
   const [failure, setFailure] = useState("");
   const [sending, setSending] = useState(false);
 
   // Arriving from a service or product page chooses it (?service=<slug>), and brings along what sounded familiar there (&said=).
+  // A letter that was begun earlier is there again, if the visitor agreed to have it kept.
   useEffect(() => {
-    const q = new URLSearchParams(window.location.search), service = SERVICE_BY_SLUG[q.get("service") ?? ""] ?? "", said = readSaid(q.get("service"), q.get("said"));
-    if (!service && !said.length) return;
-    // eslint-disable-next-line react-hooks/set-state-in-effect -- reads the URL once on the client
-    setValues((v) => ({ ...v, service: v.service || service, message: v.message || (said.length ? `This sounds like us:\n${said.map((s) => `– ${s}`).join("\n")}\n\n` : "") }));
-    setBegun(said.length > 0);
-  }, []);
+    const q = new URLSearchParams(window.location.search), service = SERVICE_BY_SLUG[q.get("service") ?? ""] ?? "", said = readSaid(known, q.get("service"), q.get("said")), old = before();
+    if (!service && !said.length && !old) return;
+    const marked = said.length ? `This sounds like us:\n${said.map((s) => `– ${s}`).join("\n")}` : "", message = old?.message ?? "";
+    // eslint-disable-next-line react-hooks/set-state-in-effect -- reads the URL and the browser's storage once on the client
+    setValues((v) => (v !== EMPTY ? v : { ...(old ?? EMPTY), service: service || old?.service || "", message: !marked || message.includes(marked) ? message : `${message.trim() ? `${message.trimEnd()}\n\n` : ""}${marked}\n\n` }));
+    setBegun(old ? "kept" : said.length ? "marked" : "");
+  }, [known]);
+
+  const choice = useChoice();
+  useEffect(() => { if (choice?.preferences && values !== EMPTY) keepLetter(values); }, [choice, values]);
 
   // The sheet comes in as a paper plane, unless the page was slow: then it just appears.
   useEffect(() => {
@@ -80,7 +98,7 @@ function Sheet({ onDelivered }: { onDelivered: (reference: string | null, sheet:
     try {
       const res = await fetch("/api/contact", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ ...values, website, startedAt }) });
       const json = (await res.json().catch(() => ({}))) as { ok?: boolean; error?: string; fields?: FieldErrors; reference?: string | null };
-      if (res.ok && json.ok) { onDelivered(json.reference ?? null, form); return; }
+      if (res.ok && json.ok) { forgetLetter(); onDelivered(json.reference ?? null, form); return; }
       if (json.fields) {
         setErrors(json.fields);
         const first = Array.from(form.elements).find((f) => json.fields![(f as HTMLInputElement).name as keyof FieldErrors]) as HTMLElement | undefined;
@@ -98,6 +116,12 @@ function Sheet({ onDelivered }: { onDelivered: (reference: string | null, sheet:
     <form ref={sheet} onSubmit={onSubmit} onFocus={(e) => { e.currentTarget.dataset.straight = ""; }} noValidate className={styles.sheet} data-post="still" aria-label="Your letter to us" aria-describedby="form-status">
       <Creases done={sending ? 5 : done} className={styles.creases} />
       <p className={styles.hello}>Hello VandLabs,</p>
+      {begun === "kept" ? (
+        <p className={`${styles.note} ${styles.kept}`} data-skip>
+          Your letter from last time.{" "}
+          <button type="button" onClick={() => { setValues({ ...EMPTY }); setBegun(""); sheet.current!.querySelector("input")!.focus(); }}>Start with a blank sheet</button>
+        </p>
+      ) : null}
 
       <div className={styles.line}>
         <label htmlFor="letter-name">my name is</label>{" "}
@@ -122,7 +146,7 @@ function Sheet({ onDelivered }: { onDelivered: (reference: string | null, sheet:
       <div className={styles.line}>
         <label htmlFor="letter-message">What we want to achieve, and what gets in the way:</label>
         <textarea {...field("message")} required minLength={20} maxLength={5000} rows={5} placeholder="Write it as you would tell a colleague." />
-        {begun ? <span className={styles.note} data-skip>We began with what you marked. Change anything you like.</span> : null}
+        {begun === "marked" ? <span className={styles.note} data-skip>We began with what you marked. Change anything you like.</span> : null}
         {error("message")}
       </div>
       <div className={styles.line}>
@@ -152,14 +176,14 @@ function Sheet({ onDelivered }: { onDelivered: (reference: string | null, sheet:
         <p>Only the company may stay empty. We use your details only to reply to this enquiry. See our <Link href="/privacy">privacy policy</Link>.</p>
       </div>
       <div id="form-status" role="alert" aria-live="assertive" data-skip>
-        {failure ? <p className={styles.failure}>{failure}{Object.keys(errors).length ? null : <> <a href={`mailto:${site.email}`}>Email {site.email}</a></>}</p> : null}
+        {failure ? <p className={styles.failure}>{failure}{Object.keys(errors).length ? null : <> <a href={`mailto:${email}`}>Email {email}</a></>}</p> : null}
       </div>
     </form>
   );
 }
 
 /** Where the letter lies. When it is really delivered it folds itself and flies, and the thanks is left behind. */
-export function Letter() {
+export function Letter({ email, known }: Props) {
   const place = useRef<HTMLDivElement>(null);
   const thanks = useRef<HTMLHeadingElement>(null);
   const [sent, setSent] = useState<{ reference: string | null; flies: boolean } | null>(null);
@@ -189,7 +213,7 @@ export function Letter() {
           {sent.reference ? <p>Reference {sent.reference}</p> : null}
           <button type="button" onClick={again} className="btn btn-ghost">Write another letter</button>
         </div>
-      ) : <Sheet onDelivered={delivered} />}
+      ) : <Sheet email={email} known={known} onDelivered={delivered} />}
     </div>
   );
 }

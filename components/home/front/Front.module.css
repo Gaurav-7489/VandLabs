@@ -2,7 +2,8 @@
    "Studio" is awake, data-asks whether the question is out. Words switch with it and move on time. */
 .root {
   --gutter: clamp(1.25rem, 4.5vw, 5rem);
-  --low: clamp(1.4rem, 5svh, 3rem);
+  /* the words make room for the question about cookies while it is there */
+  --low: calc(clamp(1.4rem, 5svh, 3rem) + var(--lift, 0px));
   position: absolute;
   inset: 0;
   z-index: 1;
@@ -87,6 +88,7 @@
   transition:
     opacity 0.35s var(--ease-out),
     translate 0.5s var(--ease-out),
+    bottom 0.6s var(--ease-out),
     visibility 0s 0.5s;
 }
 .root[data-at="studio"] .studio,
@@ -97,6 +99,7 @@
   transition:
     opacity 0.8s 0.35s var(--ease-out),
     translate 0.9s 0.35s var(--ease-out),
+    bottom 0.6s var(--ease-out),
     visibility 0s;
 }
 .say :global(.t-lead) {
@@ -247,7 +250,10 @@
   .face {
     grid-template-columns: 1fr;
     gap: 0.9rem;
-    inset: auto var(--gutter) max(var(--low), 4.6rem);
+    inset: auto var(--gutter) max(var(--low), calc(4.6rem + var(--lift, 0px)));
+  }
+  :global(html[data-asking]) .about {
+    display: none;
   }
   .now {
     order: -1;
@@ -290,7 +296,7 @@
     left: var(--gutter);
     right: var(--gutter);
     top: auto;
-    bottom: max(var(--low), 4.6rem);
+    bottom: max(var(--low), calc(4.6rem + var(--lift, 0px)));
     width: auto;
     max-width: 26rem;
     padding: 1.35rem 1.4rem 1.4rem;

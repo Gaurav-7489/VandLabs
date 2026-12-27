@@ -1,0 +1,14 @@
+/* The cookie (Cookie.tsx) */
+.cookie {
+  display: block;
+  overflow: visible;
+}
+.bite {
+  scale: clamp(0, var(--eaten, 1) - var(--i), 1);
+}
+.under {
+  translate: 0.9px 1.5px;
+}
+.crumb {
+  opacity: 0;
+}

@@ -4,11 +4,9 @@ import Image from "next/image";
 import Link from "next/link";
 import { ArrowUpRight } from "lucide-react";
 import { useEffect, useId, useRef, useState, type RefObject } from "react";
-import { automotive } from "@/lib/content";
 import { follow } from "@/lib/follow";
 import { useReducedMotion } from "@/lib/hooks";
-import { AnimatePresence, motion } from "motion/react";
-import { EASE, SplitHeading } from "@/components/motion";
+import { SplitHeading } from "@/components/motion";
 import { Shot, type Piece } from "@/components/products/Shot";
 import styles from "./ProductWalkthrough.module.css";
 
@@ -35,7 +33,7 @@ function useTurn(stage: RefObject<HTMLDivElement | null>, still: boolean) {
   useEffect(() => {
     const el = stage.current;
     if (!el || still) return;
-    let raf = 0, last = 0, hx = 0, hy = 0, x = 0, y = 0, at = -1;
+    let raf = 0, last = 0, hx = 0, hy = 0, x = 0, y = 0, at = -1, through = -1;
     const aim = (e: PointerEvent) => {
       if (e.pointerType === "touch") return;
       hx = (e.clientX / window.innerWidth) * 2 - 1;
@@ -53,6 +51,10 @@ function useTurn(stage: RefObject<HTMLDivElement | null>, still: boolean) {
       const up = Math.min(1, at), e = 1 - (1 - up) ** 3;
       el.style.setProperty("--come", e.toFixed(4));
       el.style.setProperty("--go", Math.max(0, at - 1).toFixed(4));
+      // the room behind it comes to rest while the whole of it passes
+      const pass = Math.min(1, Math.max(0, (h - r.top) / (r.height + h * 0.7)));
+      through = through < 0 ? pass : follow(through, pass, dt, 5, 1);
+      el.style.setProperty("--pass", through.toFixed(4));
       el.style.setProperty("--hx", x.toFixed(4));
       el.style.setProperty("--hy", y.toFixed(4));
       raf = requestAnimationFrame(draw);
@@ -76,7 +78,7 @@ function useTurn(stage: RefObject<HTMLDivElement | null>, still: boolean) {
  * the reader, and the part the words are about is lifted out of it, still tied to its place by four threads.
  * Choosing a part sends the front screen past us and brings its own forward.
  */
-export function ProductWalkthrough() {
+export function ProductWalkthrough({ product }: { product: { name: string; status: string; summary: string; slug: string; url: string } }) {
   const [step, setStep] = useState(0);
   const [auto, setAuto] = useState(true);
   const [visible, setVisible] = useState(false);
@@ -108,16 +110,16 @@ export function ProductWalkthrough() {
           <div className="lg:col-span-4 lg:self-end">
             <p className="flex items-baseline gap-2.5 text-[17px] text-mute">
               <span className="size-2 flex-none -translate-y-px rounded-full bg-signal" aria-hidden />
-              {automotive.name}. {automotive.status}.
+              {product.name}. {product.status}.
             </p>
-            <p className="t-lead mt-3">{automotive.summary}</p>
+            <p className="t-lead mt-3">{product.summary}</p>
           </div>
         </div>
       </div>
 
       <div ref={stage} className={styles.stage} data-running={auto && visible && !reduced ? "" : undefined}>
         <div className={styles.place}>
-          <Image src="/images/automotive/cinema.webp" alt="" fill loading="eager" sizes="100vw" className={styles.scenery} data-zoom />
+          <Image src="/images/automotive/cinema.webp" alt="" fill loading="lazy" sizes="100vw" className={styles.scenery} />
           <div className={styles.dusk} aria-hidden />
         </div>
         <div className={`container-x ${styles.layout}`}>
@@ -163,13 +165,9 @@ export function ProductWalkthrough() {
                   >
                     {i === step && <span key={step} className={styles.time} aria-hidden />}
                     <span className="block text-[clamp(1.25rem,1rem+0.7vw,1.625rem)] font-[560] leading-tight tracking-[-0.035em]">{s.k}</span>{" "}
-                    <AnimatePresence initial={false}>
-                      {i === step && (
-                        <motion.span key="body" className="block overflow-hidden" initial={reduced ? false : { height: 0, opacity: 0 }} animate={{ height: "auto", opacity: 1 }} exit={{ height: 0, opacity: 0 }} transition={{ duration: reduced ? 0 : 0.35, ease: EASE }}>
-                          <span className="block max-w-[46ch] pt-1.5 text-[16px] leading-snug text-mute">{s.body}</span>
-                        </motion.span>
-                      )}
-                    </AnimatePresence>
+                    <span className={styles.more} data-open={i === step ? "" : undefined}>
+                      <span><span className="block max-w-[46ch] pt-1.5 text-[16px] leading-snug text-mute">{s.body}</span></span>
+                    </span>
                   </button>
                 </li>
               ))}
@@ -187,9 +185,9 @@ export function ProductWalkthrough() {
       </div>
 
       <div className="container-x mt-8 flex flex-col gap-3 sm:flex-row sm:flex-wrap sm:items-center">
-        <Link href={`/products/${automotive.slug}`} className="btn btn-primary">Explore Automotive Intelligence</Link>
+        <Link href={`/products/${product.slug}`} className="btn btn-primary">Explore Automotive Intelligence</Link>
         <a href="https://vandlabs-automobile-intelligence.vercel.app/showroom" target="_blank" rel="noopener noreferrer" className="btn btn-ghost">View live showroom <ArrowUpRight size={16} aria-hidden /></a>
-        <a href={automotive.url} target="_blank" rel="noopener noreferrer" className="btn btn-ghost">Open dealership app <ArrowUpRight size={16} aria-hidden /></a>
+        <a href={product.url} target="_blank" rel="noopener noreferrer" className="btn btn-ghost">Open dealership app <ArrowUpRight size={16} aria-hidden /></a>
       </div>
     </section>
   );

@@ -37,7 +37,7 @@ export default function IntelligencePage() {
           </div>
         </div>
       </TreeScene>
-      <Knots />
+      <Knots body={d.body} />
       <OneByOne />
       <Seen
         title="Three products we build with it"

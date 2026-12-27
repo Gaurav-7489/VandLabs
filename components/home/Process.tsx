@@ -1,8 +1,8 @@
 "use client";
 
 import dynamic from "next/dynamic";
-import { Component, useEffect, useRef, useState, type ReactNode } from "react";
-import { methodology } from "@/lib/content";
+import { useEffect, useRef, useState } from "react";
+import { Guarded } from "@/components/three/Guarded";
 import { usePointer, useSceneGate } from "@/components/three/gate";
 import { MorphField, type Shape } from "@/components/visual/MorphField";
 import { SplitHeading } from "@/components/motion";
@@ -21,18 +21,12 @@ const STAGES: { shape: Shape; label: string }[] = [
 /** Where the drawing stands beside the text and not over it. The same in Process.module.css. */
 const SIDE = "(min-width: 1024px), (min-width: 600px) and (min-aspect-ratio: 5/4)";
 
-class RunBoundary extends Component<{ children: ReactNode; stand: ReactNode }, { failed: boolean }> {
-  state = { failed: false };
-  static getDerivedStateFromError() { return { failed: true }; }
-  render() { return this.state.failed ? this.props.stand : this.props.children; }
-}
-
 /**
  * Screen 7. One project, followed from start to finish as a ball run that stays beside the text while the
  * four stages scroll past in ordinary page flow: loose balls are sorted into a pattern, a plan is drawn ahead
  * of the red one, the track is built under it, and then there are many (run/).
  */
-export function Process() {
+export function Process({ stages }: { stages: { title: string; body: string; detail: string }[] }) {
   const [stage, setStage] = useState(0);
   const list = useRef<HTMLOListElement>(null);
   const visual = useRef<HTMLDivElement>(null);
@@ -89,15 +83,15 @@ export function Process() {
             {flat ? drawing : (
               <div ref={gateRef} className={styles.run}>
                 {gate.mount && (
-                  <RunBoundary stand={drawing}>
+                  <Guarded instead={drawing}>
                     <RunScene progress={way} pointer={pointer} active={gate.active} low={gate.low} />
-                  </RunBoundary>
+                  </Guarded>
                 )}
               </div>
             )}
           </div>
           <ol ref={list} className={styles.stages}>
-            {methodology.map((m, i) => (
+            {stages.map((m, i) => (
               <li key={m.title} data-stage={i} data-current={i === stage ? "" : undefined} className={styles.stage}>
                 <h3 className="t-display">{m.title}</h3>
                 <p className="t-lead mt-5 max-w-[30ch]">{m.body}</p>

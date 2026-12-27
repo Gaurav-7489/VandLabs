@@ -203,6 +203,15 @@
   font-weight: 450;
   color: var(--color-mute);
 }
+.kept {
+  padding: 0 0 0.75rem;
+}
+.kept button {
+  min-height: 2rem;
+  font-weight: 560;
+  text-decoration: underline;
+  text-underline-offset: 4px;
+}
 
 /* the name at the end, written with a pen, on the line where one signs */
 .sign {

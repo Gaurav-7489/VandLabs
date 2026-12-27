@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { services } from "@/lib/content";
 import { pageMetadata } from "@/lib/seo";
 import { Contact } from "@/components/home/Contact";
 import { Guide } from "@/components/home/Guide";
@@ -18,7 +19,7 @@ export const metadata = pageMetadata({
 export default function ServicesPage() {
   return (
     <>
-      <ShopScene>
+      <ShopScene names={Object.fromEntries(services.map((s) => [s.slug, s.short]))}>
         <div className="container-x pt-[4.75rem] md:pt-[6.2rem]">
           <Breadcrumbs items={[{ label: "Services", href: "/services" }]} />
         </div>
@@ -30,7 +31,7 @@ export default function ServicesPage() {
           </div>
         </div>
       </ShopScene>
-      <Wrong />
+      <Wrong services={services.map(({ slug, short, proposition, problems }) => ({ slug, short, proposition, problems }))} />
       <Five />
       <Guide stops={[{ at: "#wrong", name: "what goes wrong" }, { at: "#five", name: "all five services" }, { at: "[aria-labelledby=cta-title]", name: "contact" }]} />
       <Contact />

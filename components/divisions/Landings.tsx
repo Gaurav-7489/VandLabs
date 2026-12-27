@@ -1,22 +1,10 @@
-"use client";
-
 import Image from "next/image";
 import Link from "next/link";
-import { useEffect, useRef, useState } from "react";
 import { Reveal, SplitHeading } from "@/components/motion";
 import { MiniSite } from "@/components/services/web/MiniSite";
-import { Board } from "@/components/services/software/Tool";
 import { divisions, getService } from "@/lib/content";
-import { onWay } from "@/lib/scene";
+import { WorkingBoard } from "./WorkingBoard";
 import styles from "./Landings.module.css";
-
-/** The board from Custom Software, one step further each time it has come higher up the screen. */
-function Working() {
-  const box = useRef<HTMLDivElement>(null);
-  const [step, setStep] = useState(0);
-  useEffect(() => onWay([box.current!], (_, at) => setStep(Math.max(0, Math.min(3, Math.floor((at - 0.16) / 0.15)))), 0.3), []);
-  return <div ref={box} className={styles.tool}><Board step={step} /></div>;
-}
 
 const ROWS = [
   { slug: "visual-branding", where: "On the street." },
@@ -47,7 +35,7 @@ export function Landings() {
                   <Image src="/images/services/brand/done-night-wide.webp" alt="A shop sign, poster, bag, box, phone, letter and cards that share one mark, one color and one typeface" width={2100} height={1312} sizes="(min-width: 768px) 84vw, 140vw" data-zoom />
                 )}
                 {i === 1 && <div className={styles.window} aria-hidden><MiniSite /></div>}
-                {i === 2 && <Working />}
+                {i === 2 && <WorkingBoard className={styles.tool} />}
               </div>
             </li>
           );

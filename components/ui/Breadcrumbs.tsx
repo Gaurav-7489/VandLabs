@@ -9,7 +9,8 @@ export function Breadcrumbs({ items }: { items: Crumb[] }) {
   const all = [{ label: "Home", href: "/" }, ...items];
   return (
     <>
-      <nav aria-label="Breadcrumb">
+      {/* above the title: the lines of a very large one reach up over it */}
+      <nav aria-label="Breadcrumb" className="relative z-[1]">
         <ol className="flex flex-wrap items-center gap-x-2 gap-y-1 text-[14px] text-mute">
           {all.map((c, i) => {
             const last = i === all.length - 1;

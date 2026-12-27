@@ -1,10 +1,17 @@
 import Link from "next/link";
 import { divisions, products, services, site } from "@/lib/content";
+import { CookieSettings } from "@/components/consent/CookieSettings";
 import { BackToTop } from "@/components/layout/BackToTop";
 import { LiveWordmark } from "@/components/ui/LiveWordmark";
 import { CopyEmail } from "@/components/ui/Toaster";
 import { Item, Reveal, Stagger } from "@/components/motion";
 
+const SMALL = [
+  { label: "Privacy", href: "/privacy" },
+  { label: "Cookies", href: "/cookies" },
+  { label: "Terms", href: "/terms" },
+  { label: "Accessibility", href: "/accessibility" },
+];
 const COMPANY = [
   { label: "Work", href: "/works" },
   { label: "Services", href: "/services" },
@@ -93,12 +100,12 @@ export function Footer() {
             <span className="signal">.</span>
           </p>
           <div className="flex flex-wrap items-center gap-x-6 gap-y-2">
-            <Link href="/privacy" className="flex min-h-10 items-center text-[14px] text-mute hover:text-fg">
-              Privacy policy
-            </Link>
-            <Link href="/terms" className="flex min-h-10 items-center text-[14px] text-mute hover:text-fg">
-              Terms
-            </Link>
+            {SMALL.map((n) => (
+              <Link key={n.href} href={n.href} className="flex min-h-10 items-center text-[14px] text-mute hover:text-fg">
+                {n.label}
+              </Link>
+            ))}
+            <CookieSettings className="flex min-h-10 items-center text-[14px] text-mute hover:text-fg" />
             <p className="text-[14px] text-mute">© {new Date().getFullYear()} VandLabs</p>
             <BackToTop className="flex min-h-10 items-center text-[14px] text-mute hover:text-fg" />
           </div>

@@ -66,6 +66,7 @@ export function playScene({ track, view, measure, draw, rate = 6, top = 0.3, wat
   let vh = 1;
   let raf = 0;
   let last = 0;
+  let hurry = 0;
   const target = () => {
     const r = track.getBoundingClientRect();
     return clamp(-r.top / Math.max(1, r.height - vh));
@@ -83,7 +84,8 @@ export function playScene({ track, view, measure, draw, rate = 6, top = 0.3, wat
     if (!track.isConnected) return; // the reader has just left the page
     const dt = last ? Math.min((now - last) / 1000, 0.05) : 0.016;
     last = now;
-    at = follow(at, target(), dt, rate, top);
+    const pace = (hurry -= dt) > 0 ? 3 : 1;
+    at = follow(at, target(), dt, rate * pace, top * pace);
     draw(at, dt);
     raf = requestAnimationFrame(frame);
   };
@@ -96,6 +98,18 @@ export function playScene({ track, view, measure, draw, rate = 6, top = 0.3, wat
   // after a skip (components/home/Guide.tsx) the scene already stands at the new place when the fade lifts
   const land = () => { if (!still) draw((at = target()), 0); };
   window.addEventListener("vl:jump", land);
+  // whoever comes with the Tab key should not have to wait to see where they are: the scene catches up quickly, and
+  // goes to where the thing that is reached can be seen (data-seen, 0 to 1)
+  const reach = (e: FocusEvent) => {
+    const to = e.target as HTMLElement, part = to.closest<HTMLElement>("[data-seen]");
+    if (still || !to.matches(":focus-visible")) return;
+    hurry = 1.5;
+    if (!part) return;
+    let shows = 1;
+    for (let n: HTMLElement | null = to; n && n !== track; n = n.parentElement) shows *= Number(getComputedStyle(n).opacity);
+    if (shows < 0.9) glideTo(track, Number(part.dataset.seen));
+  };
+  track.addEventListener("focusin", reach);
   const ro = new ResizeObserver(() => {
     if (!track.isConnected) return;
     size();
@@ -107,16 +121,17 @@ export function playScene({ track, view, measure, draw, rate = 6, top = 0.3, wat
     io.disconnect();
     ro.disconnect();
     window.removeEventListener("vl:jump", land);
+    track.removeEventListener("focusin", reach);
   };
 }
 
 type Lenis = { scrollTo: (y: number, o?: object) => void };
-/** Glides to a share of a track (0 to 1), or to an element. */
+/** Glides to a share of a track (0 to 1), or to an element. Half as long for whoever uses the keyboard. */
 export function glideTo(el: HTMLElement, share = 0) {
   const r = el.getBoundingClientRect();
   const y = r.top + window.scrollY + share * Math.max(0, r.height - window.innerHeight);
   const lenis = (window as unknown as { __lenis?: Lenis }).__lenis;
-  if (lenis) lenis.scrollTo(y, { duration: 1.4 });
+  if (lenis) lenis.scrollTo(y, { duration: document.activeElement?.matches(":focus-visible") ? 0.7 : 1.4 });
   else window.scrollTo({ top: y, behavior: window.matchMedia("(prefers-reduced-motion: reduce)").matches ? "instant" : "smooth" });
 }
 

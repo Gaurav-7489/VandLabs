@@ -1,12 +1,14 @@
 "use client";
 
 import dynamic from "next/dynamic";
-import { Component, useEffect, useMemo, useRef, useState, type CSSProperties, type ReactNode, type RefObject } from "react";
-import { reach } from "@/lib/content";
+import { useEffect, useMemo, useRef, useState, type CSSProperties, type RefObject } from "react";
+import type { Place } from "@/lib/content";
 import { useScrollProgress } from "@/lib/hooks";
 import { glideTo } from "@/lib/scene";
+import { Guarded } from "@/components/three/Guarded";
 import { usePointer, useSceneGate } from "@/components/three/gate";
 import { Front } from "@/components/home/front/Front";
+import type { Made } from "@/components/home/front/made";
 import { APPROACH, SCREENS, START, type Part } from "@/components/home/front/story";
 import { LiquidIntro } from "@/components/home/LiquidIntro";
 import styles from "./GlobeFlight.module.css";
@@ -48,12 +50,6 @@ function FlightBackdrop() {
 
 const GlobeScene = dynamic(() => import("@/components/three/GlobeScene"), { ssr: false, loading: FlightBackdrop });
 
-class FlightBoundary extends Component<{ children: ReactNode }, { failed: boolean }> {
-  state = { failed: false };
-  static getDerivedStateFromError() { return { failed: true }; }
-  render() { return this.state.failed ? <FlightBackdrop /> : this.props.children; }
-}
-
 /**
  * The opening and the globe flight: one tall section with a pinned full screen. The wordmark rises out of a blue
  * liquid (LiquidIntro); on it stands "Studio", and through its o lies "Intelligence" (front/Front.tsx), whose
@@ -62,7 +58,7 @@ class FlightBoundary extends Component<{ children: ReactNode }, { failed: boolea
  * the mark, over which Hero lays the headline. The city's caption is written straight to the DOM, and only while the
  * section is on screen, so the rest of the page pays nothing for it.
  */
-export function GlobeFlight() {
+export function GlobeFlight({ made, places }: { made: Made[]; places: Place[] }) {
   const [trackRef, scroll] = useScrollProgress<HTMLDivElement>("pinned");
   const [gateRef, gate] = useSceneGate<HTMLDivElement>("450px");
   // with reduced motion there is no opening: the flight starts at the top
@@ -128,16 +124,16 @@ export function GlobeFlight() {
       >
         <div ref={gateRef} className={`sticky top-0 h-[100svh] overflow-hidden ${styles.screen}`}>
           {gate.mount && !gate.reduced ? (
-            <FlightBoundary>
+            <Guarded instead={<FlightBackdrop />}>
               <div className={awake ? undefined : "invisible"}>
-                <GlobeScene progress={progress} end={end} near={near} pointer={pointer} places={reach} active={gate.active && awake} reduced={gate.reduced} low={gate.low} />
+                <GlobeScene progress={progress} end={end} near={near} pointer={pointer} places={places} active={gate.active && awake} reduced={gate.reduced} low={gate.low} />
               </div>
-            </FlightBoundary>
+            </Guarded>
           ) : <FlightBackdrop />}
 
           {opening && (
             <LiquidIntro progress={introProgress} active={gate.active} low={gate.low} webgl={!gate.fallback}>
-              <Front progress={introProgress} past={past} near={near} wake={wake} open={open} active={gate.active} low={gate.low} webgl={!gate.fallback} onYes={() => goTo((START.act + 0.07) * INTRO_END)} onPart={(part: Part) => goTo((START[part] + 0.02) * INTRO_END)} />
+              <Front made={made} progress={introProgress} past={past} near={near} wake={wake} open={open} active={gate.active} low={gate.low} webgl={!gate.fallback} onYes={() => goTo((START.act + 0.07) * INTRO_END)} onPart={(part: Part) => goTo((START[part] + 0.02) * INTRO_END)} />
             </LiquidIntro>
           )}
           {/* the opening is drawn, so its message is also given as text */}
