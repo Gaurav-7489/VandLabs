@@ -5,6 +5,7 @@ import { usePathname } from "next/navigation";
 import { useCallback, useEffect, useId, useRef, useState } from "react";
 import { AnimatePresence, motion } from "motion/react";
 import { ChevronDown } from "lucide-react";
+import { SearchButton } from "@/components/search/SearchButton";
 import { Logo } from "@/components/ui/Logo";
 import { divisions, expertiseMenu, nav, site } from "@/lib/content";
 import expStyles from "./ExpertisePanel.module.css";
@@ -249,6 +250,7 @@ export function Nav() {
             </nav>
 
             <div className="flex items-center justify-self-end gap-2">
+              <SearchButton tabIndex={open ? -1 : undefined} onOpen={() => setOpen(false)} />
               <Link href="/contact" tabIndex={open ? -1 : undefined} className="btn btn-primary !hidden h-10 sm:!inline-flex">
                 Start a project
               </Link>

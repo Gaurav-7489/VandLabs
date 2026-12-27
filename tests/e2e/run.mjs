@@ -413,6 +413,75 @@ async function checkServices(browser, url) {
   await ctx.close();
 }
 
+/** The search, from the button to the page it leads to, and what stands behind it. */
+async function checkSearch(browser, url) {
+  const ctx = await browser.newContext({ viewport: { width: 1280, height: 800 } });
+  const page = await ctx.newPage();
+  const errors = [];
+  page.on("pageerror", (e) => errors.push(e.message));
+  await page.goto(url + "/about", { waitUntil: "load" });
+  await page.waitForLoadState("networkidle");
+  const sheet = page.getByRole("dialog", { name: "Search" }), rows = sheet.getByRole("listitem").getByRole("link");
+  const look = async (text) => {
+    await sheet.waitFor({ state: "visible" });
+    await sheet.getByRole("textbox").fill(text);
+    await rows.first().waitFor();
+  };
+  await page.getByRole("button", { name: "Search", exact: true }).click();
+  await look("design");
+  const first = await rows.allTextContents();
+  await sheet.getByRole("button", { name: /^Show \d+ more/ }).click();
+  await page.waitForFunction((n) => document.querySelectorAll("dialog[open] ol li").length > n, first.length);
+  const all = await rows.allTextContents();
+  if (first.length === 8 && all.length === 16 && new Set(all).size === 16 && (await rows.nth(8).evaluate((e) => e === document.activeElement))) pass("results come a page at a time, and reading goes on where the new ones begin");
+  else fail(`search pages: ${first.length} then ${all.length}`);
+  await page.keyboard.press("Escape");
+  await sheet.waitFor({ state: "hidden" });
+  await page.keyboard.press("/");
+  await look("brand strategy");
+  await page.keyboard.press("Enter");
+  await page.waitForURL(url + "/services/visual-branding#brand-strategy");
+  await page.waitForFunction(() => { const r = document.getElementById("brand-strategy")?.getBoundingClientRect(); return r && r.top > -5 && r.top < innerHeight * 0.75; });
+  if (await sheet.count()) fail("the search stays open over the page it led to");
+  else pass("from the keyboard straight to the part of the page that was meant");
+  await page.waitForLoadState("networkidle");
+  for (const from of ["another page", "the page itself"]) {
+    await page.keyboard.press("Control+k");
+    await look("seatlock");
+    await rows.first().click();
+    await page.getByRole("dialog", { name: "SeatLock" }).waitFor({ state: "visible" });
+    await page.keyboard.press("Escape");
+    await page.getByRole("dialog", { name: "SeatLock" }).waitFor({ state: "hidden" });
+    await page.waitForFunction(() => window.location.hash === "", null, { timeout: 3000 });
+    pass(`a project opens from ${from}`);
+  }
+  await page.keyboard.press("/");
+  await sheet.waitFor({ state: "visible" });
+  await page.route("**/api/search**", (r) => r.abort());
+  await sheet.getByRole("textbox").fill("data");
+  await sheet.getByRole("alert").getByText(/check your connection/).waitFor();
+  await page.unroute("**/api/search**");
+  await sheet.getByRole("button", { name: "Try again" }).click();
+  await rows.first().waitFor();
+  pass("a search that could not be answered says so, and can be tried again");
+  if (errors.length) fail(`search: ${[...new Set(errors)].join("; ")}`);
+  await ctx.close();
+
+  // the API behind it
+  const from = (ip) => ({ headers: { "x-forwarded-for": ip } }), me = `10.1.${Math.floor(Math.random() * 250)}.${Math.floor(Math.random() * 250)}`;
+  const get = async (q, ip = me) => { const r = await fetch(`${url}/api/search?${q}`, from(ip)); return { status: r.status, headers: r.headers, json: await r.json() }; };
+  const one = await get("q=design"), two = await get("q=design&page=2"), beyond = await get("q=design&page=99"), three = await get("q=Design%20&size=3");
+  const pages = one.json.items.length === 8 && two.json.items.length === 8 && one.json.total === two.json.total && one.json.pages === Math.ceil(one.json.total / 8) && !two.json.items.some((i) => one.json.items.some((j) => j.href === i.href && j.title === i.title)) && beyond.json.items.length === 0 && three.json.items.length === 3 && three.json.items[0].href === one.json.items[0].href;
+  if (pages && /s-maxage=86400/.test(one.headers.get("cache-control") ?? "")) pass("the API answers in pages, and lets the CDN keep them");
+  else fail(`API pages: ${JSON.stringify([one.json.total, one.json.pages, one.json.items.length, two.json.items.length, one.headers.get("cache-control")])}`);
+  const wrong = await Promise.all(["", "q=a", `q=${"x".repeat(81)}`, "q=design&page=0", "q=design&size=900"].map((q) => get(q)));
+  if (wrong.every((r) => r.status === 400 && r.json.error && r.headers.get("cache-control") === "no-store")) pass("a question that makes no sense is refused (400)");
+  else fail(`API refusals: ${wrong.map((r) => r.status)}`);
+  const busy = `10.2.${Math.floor(Math.random() * 250)}.${Math.floor(Math.random() * 250)}`, many = await Promise.all(Array.from({ length: 61 }, () => get("q=logo", busy)));
+  if (many.filter((r) => r.status === 200).length === 60 && Number(many.find((r) => r.status === 429)?.headers.get("retry-after")) > 0 && (await get("q=logo")).status === 200) pass("whoever asks more than 60 times a minute waits (429), nobody else does");
+  else fail(`API limit: ${many.filter((r) => r.status === 200).length} of 61 answered`);
+}
+
 async function checkLinks(url) {
   const seen = new Set();
   const res = await fetch(url + "/");
@@ -527,6 +596,10 @@ async function main() {
 
     if (part("Service pages")) {
       await checkServices(browser, url);
+    }
+
+    if (part("Search")) {
+      await checkSearch(browser, url);
     }
 
     if (part("Contact form")) {

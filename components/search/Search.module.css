@@ -1,0 +1,302 @@
+/* The search (Search.tsx): a sheet that comes down over the page, in the dark blue of the opening. */
+.sheet {
+  --type: clamp(2rem, 1.1rem + 4.1vw, 4.75rem);
+  position: fixed;
+  inset: 0;
+  width: 100%;
+  max-width: none;
+  height: 100dvh;
+  max-height: none;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  overflow: hidden;
+  background: #030815;
+  color: var(--color-fg);
+}
+.sheet::backdrop {
+  background: none;
+}
+.sheet[open] {
+  animation: come 0.55s var(--ease-out) both;
+}
+.sheet[data-leaving] {
+  opacity: 0;
+  transition: opacity 0.18s linear;
+}
+@keyframes come {
+  from {
+    clip-path: inset(0 0 100% 0);
+  }
+  to {
+    clip-path: inset(0);
+  }
+}
+.scroll {
+  height: 100%;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+}
+.top {
+  display: flex;
+  height: 4rem;
+  align-items: center;
+  justify-content: flex-end;
+}
+.close {
+  min-height: 2.75rem;
+  margin-right: -0.75rem;
+  padding: 0 0.75rem;
+  font-weight: 600;
+}
+/* with nothing typed the line waits in the middle of the sheet; it makes room for what it finds */
+.stage {
+  position: relative;
+  padding-bottom: 5rem;
+  transition: translate 0.55s var(--ease-out);
+}
+.stage[data-empty] {
+  translate: 0 17svh;
+}
+.close:hover {
+  color: var(--color-accent);
+}
+
+/* the line one types in, and its double that says how long the words are */
+.line {
+  position: relative;
+  margin-top: clamp(0.25rem, 3svh, 2.5rem);
+  border-bottom: 1px solid var(--color-line-2);
+}
+.line input,
+.mirror {
+  display: block;
+  padding: 0.12em 0;
+  font-size: var(--type);
+  font-weight: 620;
+  line-height: 1.2;
+  letter-spacing: -0.045em;
+}
+.line input {
+  width: 100%;
+  padding-right: 0.5em;
+  background: none;
+  border: 0;
+  outline: none;
+  color: var(--color-fg);
+  caret-color: var(--color-signal);
+}
+.line input::placeholder {
+  color: #7d8597;
+  opacity: 1;
+}
+.line:focus-within {
+  border-color: rgb(255 255 255 / 0.6);
+}
+.mirror {
+  position: absolute;
+  top: 0;
+  left: 0;
+  white-space: pre;
+  visibility: hidden;
+  pointer-events: none;
+}
+
+/* the ball: a full stop, a pointer, and what one looks at while waiting */
+.ball {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: calc(var(--type) * 0.24);
+  height: calc(var(--type) * 0.24);
+  transition: translate 0.34s cubic-bezier(0.3, 0.7, 0.3, 1);
+  pointer-events: none;
+}
+.ball b {
+  display: block;
+  height: 100%;
+  border-radius: 50%;
+  background: radial-gradient(circle at 35% 28%, #ffc1b8 0 5%, #f5382f 20%, #dc120c 52%, #7d0503 100%);
+  transform-origin: 50% 100%;
+}
+.stage[data-busy] .ball {
+  animation: wait 0.62s 0.25s infinite;
+}
+@keyframes wait {
+  0%,
+  100% {
+    transform: translateY(0) scale(1.1, 0.9);
+    animation-timing-function: cubic-bezier(0.2, 0.7, 0.4, 1);
+  }
+  45% {
+    transform: translateY(-190%) scale(0.97, 1.03);
+    animation-timing-function: cubic-bezier(0.6, 0, 0.8, 0.4);
+  }
+}
+
+.count {
+  min-height: 1.5rem;
+  margin-top: 0.9rem;
+  font-size: 0.9375rem;
+  color: var(--color-mute);
+}
+
+/* before anything is typed */
+.try {
+  margin-top: clamp(1rem, 5svh, 3rem);
+}
+.try p {
+  color: var(--color-mute);
+}
+.try ul {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0 clamp(1.5rem, 3vw, 2.75rem);
+  margin-top: 0.75rem;
+}
+.try li,
+.list li {
+  animation: rise 0.5s calc(var(--i) * 32ms + 40ms) var(--ease-out) both;
+}
+.try li {
+  animation-delay: calc(var(--i) * 45ms + 260ms);
+}
+.try button {
+  min-height: 3.25rem;
+  font-size: clamp(1.35rem, 1.1rem + 0.9vw, 1.9rem);
+  font-weight: 560;
+  letter-spacing: -0.03em;
+  background: linear-gradient(var(--color-signal), var(--color-signal)) 0 calc(100% - 0.6rem) / 0 2px no-repeat;
+  transition: background-size var(--dur-component) var(--ease-out);
+}
+.try button:is(:hover, :focus-visible) {
+  background-size: 100% 2px;
+}
+@keyframes rise {
+  from {
+    opacity: 0;
+    translate: 0 0.9rem;
+  }
+}
+.empty {
+  max-width: 40rem;
+  margin-top: 0.5rem;
+  font-size: clamp(1.15rem, 1rem + 0.6vw, 1.5rem);
+  letter-spacing: -0.02em;
+}
+.empty :global(.text-link) {
+  margin-top: 0.5rem;
+  font-size: 1rem;
+  letter-spacing: -0.01em;
+}
+
+/* what was found */
+.list {
+  margin-top: 0.75rem;
+  border-top: 1px solid var(--color-line);
+}
+.stage[data-busy] .list {
+  opacity: 0.55;
+  transition: opacity 0.3s 0.25s;
+}
+.list a {
+  position: relative;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: 0.2rem 2rem;
+  margin: 0 -1.1rem;
+  padding: 1.05rem 1.1rem 1.15rem;
+  outline: none;
+}
+/* the row the ball is at: that is also where the focus is */
+.list a::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: rgb(255 255 255 / 0.055);
+  opacity: 0;
+  transition: opacity 0.2s;
+}
+.list a[data-on]::before {
+  opacity: 1;
+}
+.list li {
+  border-bottom: 1px solid var(--color-line);
+}
+.list :is(.title, .text) {
+  transition: translate 0.34s var(--ease-out);
+}
+.list a[data-on] :is(.title, .text) {
+  translate: calc(var(--type) * 0.24 + 1rem) 0;
+}
+.spot {
+  position: absolute;
+  top: 1.05rem;
+  left: 1.1rem;
+  width: 1px;
+  height: 1.9rem;
+}
+.title {
+  font-size: clamp(1.2rem, 1.05rem + 0.6vw, 1.55rem);
+  font-weight: 580;
+  line-height: 1.9rem;
+  letter-spacing: -0.028em;
+}
+.kind {
+  align-self: center;
+  font-size: 0.9375rem;
+  color: var(--color-mute);
+}
+.text {
+  grid-column: 1 / -1;
+  max-width: 46rem;
+  color: var(--color-mute);
+  line-height: 1.5;
+}
+.list mark {
+  background: none;
+  color: inherit;
+}
+.title mark {
+  text-decoration: underline 2px var(--color-signal);
+  text-underline-offset: 0.2em;
+}
+.text mark {
+  color: var(--color-fg);
+}
+.more {
+  margin-top: 1.75rem;
+}
+@media (max-width: 640px) {
+  .sheet {
+    --type: clamp(1.75rem, 9.6vw, 2.75rem);
+  }
+  .stage[data-empty] {
+    translate: 0 3svh;
+  }
+  .kind {
+    align-self: start;
+    line-height: 1.9rem;
+  }
+  .list a[data-on] :is(.title, .text) {
+    translate: calc(var(--type) * 0.24 + 0.65rem) 0;
+  }
+  .text {
+    padding-right: 1.25rem;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .sheet[open],
+  .stage[data-busy] .ball,
+  .try li,
+  .list li {
+    animation: none;
+  }
+  .ball,
+  .stage,
+  .list a::before,
+  .list :is(.title, .text),
+  .sheet[data-leaving] {
+    transition: none;
+  }
+}

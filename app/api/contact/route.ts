@@ -1,16 +1,28 @@
+import { createHash } from "node:crypto";
 import { NextResponse, after } from "next/server";
 import { validateContact, escapeHtml, type ContactInput } from "@/lib/contact-schema";
-import { createRateLimiter } from "@/lib/rate-limit";
+import { clientIp, rateLimit } from "@/lib/rate-limit";
+import { redis } from "@/lib/redis";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
 
-const limiter = createRateLimiter(5, 10 * 60 * 1000); // 5 submissions / 10 min / IP
+const WINDOW = 10 * 60 * 1000;
+const limiter = rateLimit("contact", 5, WINDOW); // 5 submissions / 10 min / visitor
 
-function clientIp(req: Request): string {
-  const fwd = req.headers.get("x-forwarded-for");
-  if (fwd) return fwd.split(",")[0]!.trim();
-  return req.headers.get("x-real-ip") || "unknown";
+/** The same letter sent again, by a second click or after a lost connection. Only a fingerprint of it is kept, for ten minutes. */
+const delivered = new Map<string, { reference: string; until: number }>();
+const letterKey = (d: ContactInput) => `vl:letter:${createHash("sha256").update(JSON.stringify([d.name, d.email, d.company, d.service, d.budget, d.message])).digest("base64url")}`;
+async function alreadyDelivered(key: string): Promise<string | undefined> {
+  const here = delivered.get(key);
+  if (here && here.until > Date.now()) return here.reference;
+  const there = await redis("GET", key);
+  return typeof there === "string" ? there : undefined;
+}
+function rememberDelivery(key: string, reference: string) {
+  for (const [k, v] of delivered) if (v.until <= Date.now()) delivered.delete(k);
+  delivered.set(key, { reference, until: Date.now() + WINDOW });
+  after(() => redis("SET", key, reference, "PX", WINDOW));
 }
 
 async function sendEmail(payload: { from: string; to: string[]; reply_to?: string; subject: string; html: string; text: string }) {
@@ -47,8 +59,7 @@ function enquiryEmail(d: ContactInput) {
 }
 
 export async function POST(req: Request) {
-  const ip = clientIp(req);
-  const rl = limiter(ip);
+  const rl = await limiter(clientIp(req));
   if (!rl.allowed) {
     return NextResponse.json(
       { ok: false, error: "Too many submissions. Please try again in a few minutes or email hello@vandlabs.com." },
@@ -81,8 +92,11 @@ export async function POST(req: Request) {
     );
   }
 
-  const d = result.data;
+  const d = result.data, key = letterKey(d);
   try {
+    const before = await alreadyDelivered(key);
+    if (before !== undefined) return NextResponse.json({ ok: true, reference: before || null });
+
     const { html, text } = enquiryEmail(d);
     const sent = await sendEmail({
       from: CONTACT_FROM_EMAIL,
@@ -109,7 +123,9 @@ export async function POST(req: Request) {
       ));
     }
 
-    return NextResponse.json({ ok: true, reference: sent.id?.slice(0, 8) ?? null });
+    const reference = sent.id?.slice(0, 8) ?? "";
+    rememberDelivery(key, reference);
+    return NextResponse.json({ ok: true, reference: reference || null });
   } catch (err) {
     console.error("[contact] delivery failed:", err instanceof Error ? err.message : err);
     return NextResponse.json(
