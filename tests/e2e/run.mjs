@@ -165,6 +165,7 @@ async function checkHome(browser, url) {
   await page.goto(url + "/", { waitUntil: "load" });
 
   // from the keyboard the headline's links are reached before anyone has scrolled to them
+  await page.waitForTimeout(1500);
   const work = page.locator("[aria-labelledby=hero-title]").getByRole("link").first();
   await work.focus();
   await page.waitForFunction(() => { const r = document.activeElement?.getBoundingClientRect(); return r && r.top > 0 && r.bottom < window.innerHeight && Number(getComputedStyle(document.activeElement).opacity) > 0.9; }, null, { timeout: 15000 });
@@ -202,21 +203,28 @@ async function checkHome(browser, url) {
   pass("the decision waits for a person, who can send it back or approve it");
 
   await jump(page, "[aria-labelledby=presence-title]", 0.4);
-  const times = () => page.locator("[aria-labelledby=presence-title] time").allTextContents();
-  await page.waitForFunction(() => /\d/.test(document.querySelector("[aria-labelledby=presence-title] time")?.textContent ?? ""));
+  // the day comes to rest at its own pace, so wait until the clocks stand still
+  const times = async () => {
+    for (let last = "", i = 0; i < 40; i++) {
+      const all = await page.locator("[aria-labelledby=presence-title] time").allTextContents();
+      if (all.join() === last && /\d/.test(last)) return all;
+      last = all.join();
+      await page.waitForTimeout(700);
+    }
+    throw new Error("the clocks never came to rest");
+  };
   const slider = page.getByRole("slider", { name: "Move the time in both places" });
-  await page.waitForTimeout(1500);
   const now = await times();
   await slider.focus();
   await page.keyboard.press("PageUp");
   const back = page.getByRole("button", { name: "Back to now" });
   await back.waitFor({ timeout: 15000 });
-  await page.waitForTimeout(1500);
   const later = await times();
   await back.click();
-  await page.waitForFunction((t) => document.querySelector("[aria-labelledby=presence-title] time").textContent.slice(0, 2) === t, now[0].slice(0, 2), { timeout: 15000 });
-  if (later.every((t, i) => t !== now[i])) pass("both clocks move through the day together, and come back to now");
-  else fail(`the clocks went from ${now} to ${later}`);
+  await back.waitFor({ state: "hidden", timeout: 15000 });
+  const again = await times(), minutes = (t) => Number(t.slice(0, 2)) * 60 + Number(t.slice(3, 5));
+  if (later.every((t, i) => t !== now[i]) && again.every((t, i) => (minutes(t) - minutes(now[i]) + 1440) % 1440 < 10)) pass("both clocks move through the day together, and come back to now");
+  else fail(`the clocks went from ${now} to ${later} and back to ${again}`);
 
   // what each client said is written on the picture beside it, and it is all there to read
   let written = 0;
