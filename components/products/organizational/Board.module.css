@@ -14,7 +14,6 @@
   background-blend-mode: normal, multiply, normal;
   mask-image: linear-gradient(transparent, #000 24%, #000 84%, transparent);
 }
-
 .head {
   position: relative;
   display: grid;
@@ -49,7 +48,6 @@
   opacity: 0.5;
   translate: 5px 9px;
 }
-
 .prints {
   position: relative;
 }
@@ -68,8 +66,8 @@
   transition: transform 0.7s var(--ease-out), box-shadow 0.7s var(--ease-out);
   cursor: pointer;
 }
-
-.print:hover, .print:focus-visible {
+.print:hover,
+.print:focus-visible {
   transform: rotate(calc(var(--r) * 0.2)) translateY(4px) scale(1.025);
 }
 .picture {
@@ -106,7 +104,6 @@
   box-shadow: 5px 8px 6px -1px rgb(0 0 0 / 0.5);
   translate: -50% 0;
 }
-
 /* a print is pinned up when the string gets to it, and swings a little on its pin */
 :global(html.js) .prints li:not([data-on]) :is(.print, .pin) {
   opacity: 0;

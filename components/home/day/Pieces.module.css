@@ -1,6 +1,8 @@
-/* The pieces of the evening (Pieces.tsx). They lie on the dimmed picture of the shop in both themes, so their
+/* The pieces of the evening (Pieces.tsx). They lie on the dimmed picture of the shop, so their
    colors are their own: warm paper, dark ink, and the red of the lamp. */
-.strip, .talk, .hours {
+.strip,
+.talk,
+.hours {
   --paper: #fbf7f1;
   --print: #1d1311;
   --quiet: #75655e;
@@ -61,7 +63,8 @@
   stroke: var(--red);
   stroke-width: 3;
 }
-.roll, .time {
+.roll,
+.time {
   align-self: end;
   font-size: 2.9em;
   font-weight: 540;
@@ -268,12 +271,16 @@
   .talk {
     gap: 0.55em;
   }
-  .closing, .axis, .caption {
+  .closing,
+  .axis,
+  .caption {
     font-size: 0.8125rem;
   }
 }
 @media (prefers-reduced-motion: reduce) {
-  .roll span, .paid, .big .box path {
+  .roll span,
+  .paid,
+  .big .box path {
     transition: none;
   }
 }

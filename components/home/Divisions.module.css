@@ -24,7 +24,11 @@
   -webkit-mask-composite: source-in;
   mask-composite: intersect;
 }
-
+.light {
+  position: absolute !important;
+  inset: 0;
+  transition: scale 1s var(--ease-out), filter 0.7s var(--ease-out);
+}
 
 .copy {
   position: relative;
@@ -33,7 +37,8 @@
 }
 
 /* the tree waits in the dark, and lights up from where the plane lands */
-.waits, .lit {
+.waits,
+.lit {
   position: absolute;
   inset: 0;
 }
@@ -49,7 +54,6 @@
 .stage[data-landed="false"] .lit {
   visibility: hidden;
 }
-
 
 /* the way over, and what flies it */
 .air {
@@ -82,7 +86,6 @@
   stroke-dasharray: 0.05 1.2;
   opacity: 0;
 }
-
 .stage[data-landed="true"] .signal {
   animation: cross 5.2s 1.2s var(--ease-in-out) infinite both;
 }
@@ -116,7 +119,7 @@
 }
 
 /* by night the renders' black floor is the page itself */
-.picture {
+:global(html) .picture {
   mix-blend-mode: screen;
 }
 /* by day there are other pictures, made for it: the same plane and tree in white rooms, standing on
@@ -125,20 +128,18 @@
   display: none;
 }
 
-
-
-
 /* pointing at one side leans the light toward it; both stay readable */
 @media (hover: hover) and (pointer: fine) and (min-width: 768px) {
-  
-  
-  
-  
+  .side:hover .light {
+    scale: 1.035;
+    filter: brightness(1.14);
+  }
+  .stage:has(.side:hover) .side:not(:hover) .light {
+    filter: brightness(0.5) saturate(0.7);
+  }
 }
 @media (prefers-reduced-motion: reduce) {
   .signal {
     display: none;
   }
 }
-
-

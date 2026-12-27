@@ -29,7 +29,6 @@
   background: radial-gradient(closest-side, rgb(58 104 255 / 0.2), transparent);
   pointer-events: none;
 }
-
 /* near screens stack above 100, far ones below: the title stands between them */
 .title {
   position: absolute;
@@ -37,10 +36,12 @@
   z-index: 100;
   pointer-events: none;
 }
-.title a, .title button {
+.title a,
+.title button {
   pointer-events: auto;
 }
-.card, .first {
+.card,
+.first {
   position: absolute;
   left: 50%;
   top: 50%;
@@ -60,7 +61,8 @@
   box-shadow: 0 30px 70px -24px rgb(0 0 0 / 0.75);
 }
 /* far screens sink into the page's own colour */
-.card::after, .first::after {
+.card::after,
+.first::after {
   content: "";
   position: absolute;
   inset: 0;
@@ -72,7 +74,6 @@
 .card:hover img {
   filter: brightness(1.08);
 }
-
 .first {
   overflow: hidden;
 }

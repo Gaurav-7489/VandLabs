@@ -12,7 +12,9 @@
   overflow: hidden;
   overflow: clip;
 }
-.stage:not([data-ready]) .inbox, .stage:not([data-ready]) .panel, .stage:not([data-ready]) .texts {
+.stage:not([data-ready]) .inbox,
+.stage:not([data-ready]) .panel,
+.stage:not([data-ready]) .texts {
   visibility: hidden;
 }
 
@@ -82,7 +84,9 @@
   inset: 0;
   pointer-events: none;
 }
-.mail, .reply, .sorted {
+.mail,
+.reply,
+.sorted {
   position: absolute;
   font-weight: 560;
   letter-spacing: -0.045em;
@@ -97,11 +101,13 @@
   opacity: 0;
   transform-origin: 0 0;
 }
-.mail span, .reply span {
+.mail span,
+.reply span {
   display: inline-block;
   white-space: nowrap;
 }
-.mail > span, .reply > span {
+.mail > span,
+.reply > span {
   display: inline;
 }
 .mail [data-a]:not([data-a=""]) {
@@ -149,7 +155,8 @@
 .reply [data-b]:not([data-b=""]) {
   visibility: hidden;
 }
-.reply [data-b=""], .reply [data-end] {
+.reply [data-b=""],
+.reply [data-end] {
   opacity: 0;
 }
 .eye {
@@ -188,7 +195,8 @@
   inset: 0;
   pointer-events: none;
 }
-.steps li, .stopped {
+.steps li,
+.stopped {
   position: absolute;
   inset: auto var(--side) 9svh;
   display: flex;
@@ -296,14 +304,16 @@
   }
 }
 @media (max-height: 520px) and (min-aspect-ratio: 1/1) {
-  .steps p, .stopped p {
+  .steps p,
+  .stopped p {
     font-size: 1rem;
   }
 }
 
 /* read as a page */
 @media (prefers-reduced-motion: reduce) {
-  .track, .stage {
+  .track,
+  .stage {
     height: auto;
   }
   .stage {
@@ -311,13 +321,26 @@
     display: grid;
     padding-bottom: 4rem;
   }
-  .stage:not([data-ready]) .inbox, .stage:not([data-ready]) .texts {
+  .stage:not([data-ready]) .inbox,
+  .stage:not([data-ready]) .texts {
     visibility: visible;
   }
-  .inbox, .panel, .line, .eye, .away, .stopped button {
+  .inbox,
+  .panel,
+  .line,
+  .eye,
+  .away,
+  .stopped button {
     display: none;
   }
-  .intro, .texts, .steps, .steps li, .stopped, .mail, .reply, .sorted {
+  .intro,
+  .texts,
+  .steps,
+  .steps li,
+  .stopped,
+  .mail,
+  .reply,
+  .sorted {
     position: static;
     width: auto;
     max-width: 64rem;
@@ -327,7 +350,9 @@
     max-width: none;
     gap: 5rem;
   }
-  .texts, .steps, .stopped {
+  .texts,
+  .steps,
+  .stopped {
     display: grid;
     gap: 3.5rem;
     padding: 3rem var(--side) 0;
@@ -342,7 +367,9 @@
     order: 4;
     gap: 1rem;
   }
-  .mail, .reply, .sorted {
+  .mail,
+  .reply,
+  .sorted {
     font-size: clamp(1.75rem, 1rem + 2.4vw, 3rem);
   }
   .mail { order: 0; }
@@ -350,6 +377,8 @@
   .reply { order: 2; }
   .mail [data-a]:not([data-a=""]) { --hot: 1; }
   .sorted > div { opacity: 1; --draw: 1; }
-  .sorted dd span, .reply [data-b]:not([data-b=""]) { visibility: visible; color: var(--color-accent); }
-  .reply [data-b=""], .reply [data-end] { opacity: 1; }
+  .sorted dd span,
+  .reply [data-b]:not([data-b=""]) { visibility: visible; color: var(--color-accent); }
+  .reply [data-b=""],
+  .reply [data-end] { opacity: 1; }
 }

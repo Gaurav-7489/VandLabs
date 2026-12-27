@@ -54,7 +54,8 @@
   letter-spacing: -0.02em;
   will-change: transform, clip-path;
 }
-.mail span, .mail b {
+.mail span,
+.mail b {
   opacity: var(--words);
 }
 .mail b {
@@ -97,7 +98,6 @@
   left: var(--side);
   bottom: 5svh;
 }
-
 @media (max-aspect-ratio: 1/1) {
   .stage {
     --side: max(1.25rem, 4.5vw);
@@ -125,7 +125,8 @@
 }
 /* read as a page */
 @media (prefers-reduced-motion: reduce) {
-  .track, .stage {
+  .track,
+  .stage {
     height: auto;
   }
   .stage {

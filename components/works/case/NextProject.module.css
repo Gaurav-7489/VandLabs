@@ -38,7 +38,7 @@
 .link:hover .words :global(.arrow) {
   transform: translate(0.2em, -0.2em);
 }
-/* a photograph is dark in both themes, so the words on it are light in both */
+/* a photograph is dark, so the words on it are light */
 .photo {
   display: block;
   width: 100%;

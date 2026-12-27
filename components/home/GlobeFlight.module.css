@@ -4,17 +4,9 @@
 .screen {
   background: #0b0c0f;
 }
-/* The day version (html.light) is its own film: a pale city, a clear sky, the Earth in full daylight. */
 .sky {
   color: #fff;
 }
-
-
-
-
-/* no WebGL: the still map, in paper colours */
-
-
 /* the pinned screen plus what it takes to scroll through it. Long enough
    for each scene to be watched, not just passed */
 .track {

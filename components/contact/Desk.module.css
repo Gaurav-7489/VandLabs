@@ -20,7 +20,7 @@
   letter-spacing: -0.024em;
   box-shadow: 0 1px 1px rgb(20 40 110 / 0.12), 0 2rem 4rem -1.25rem rgb(20 46 130 / 0.36);
 }
-.paper {
+:global(html) .paper {
   --sheet: #edeff5;
   box-shadow: 0 2.5rem 6rem -1rem rgb(30 70 200 / 0.3);
 }
@@ -63,7 +63,8 @@
   transform: rotate(-3deg);
   transform-origin: 0 100%;
 }
-.notes svg, .yours svg {
+.notes svg,
+.yours svg {
   height: calc(var(--wide) * 0.077);
   overflow: visible;
   fill: none;
@@ -72,7 +73,8 @@
   stroke-linecap: round;
   stroke-linejoin: round;
 }
-.notes path, .yours path {
+.notes path,
+.yours path {
   stroke-dasharray: 1;
   stroke-dashoffset: calc(1 - var(--k));
   opacity: calc(var(--k) * 200);
@@ -113,7 +115,8 @@
 .plan dd {
   line-height: 1.35;
 }
-.plan dt, .plan dd {
+.plan dt,
+.plan dd {
   opacity: var(--k);
   transform: translateY(calc((1 - var(--k)) * 0.7em));
 }
@@ -123,7 +126,8 @@
   margin-top: auto;
   padding-left: 1.2em;
 }
-.yours::before, .yours::after {
+.yours::before,
+.yours::after {
   content: "";
   position: absolute;
   left: 0;

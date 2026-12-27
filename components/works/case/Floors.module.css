@@ -31,7 +31,6 @@
   box-shadow: 0 0 0 1px rgb(157 189 255 / 0.28), 0 30px 50px -24px rgb(0 0 0 / 0.75);
   will-change: transform;
 }
-
 .floor img {
   display: block;
   width: 100%;
@@ -86,7 +85,8 @@
     font-size: 15px;
     transition: color 0.25s;
   }
-  .list button:hover, .list button[aria-current] {
+  .list button:hover,
+  .list button[aria-current] {
     color: var(--color-fg);
   }
   .list button[aria-current] {
@@ -110,7 +110,8 @@
   }
 }
 @media (prefers-reduced-motion: reduce) {
-  .track, .stage {
+  .track,
+  .stage {
     height: auto;
   }
   .stage {
@@ -120,7 +121,9 @@
     gap: 2.5rem;
     padding: 5rem var(--side);
   }
-  .head, .words, .space {
+  .head,
+  .words,
+  .space {
     position: static;
     width: auto;
     padding: 0;

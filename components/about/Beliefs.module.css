@@ -56,7 +56,8 @@
   position: relative;
   display: inline-block;
 }
-.small [data-word]::before, .small [data-word]::after {
+.small [data-word]::before,
+.small [data-word]::after {
   content: "";
   position: absolute;
   inset: 0;
@@ -122,13 +123,15 @@
 .clear p {
   max-width: 14.5em;
 }
-.clear span, .clear b {
+.clear span,
+.clear b {
   font-weight: inherit;
   filter: blur(0.13em);
   opacity: 0.55;
   transition: filter 0.22s var(--ease-out), opacity 0.22s, color 0.22s;
 }
-.clear[data-clear] span, .clear[data-clear] b {
+.clear[data-clear] span,
+.clear[data-clear] b {
   filter: blur(0);
   opacity: 1;
 }
@@ -199,7 +202,8 @@
     min-height: 0;
     padding-block: 3.5rem;
   }
-  .clear span, .clear b {
+  .clear span,
+  .clear b {
     transition: none;
   }
 }

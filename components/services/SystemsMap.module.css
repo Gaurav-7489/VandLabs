@@ -10,7 +10,8 @@
   color: #fff;
 }
 
-.field, .svg {
+.field,
+.svg {
   position: absolute;
   inset: 0;
   width: 100%;
@@ -254,7 +255,11 @@
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .live .traceFlow, .live .status, .live .gateHalo, .live .coreOrbit, .live .coreGlow {
+  .live .traceFlow,
+  .live .status,
+  .live .gateHalo,
+  .live .coreOrbit,
+  .live .coreGlow {
     animation: none;
   }
 }

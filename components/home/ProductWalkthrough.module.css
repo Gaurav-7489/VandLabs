@@ -36,10 +36,6 @@
   }
 }
 
-/* by day the same room is flooded with light */
-
-
-
 .layout {
   display: grid;
   gap: 2rem;
@@ -79,7 +75,9 @@
 .sheet[data-at="5"] { transform: translate3d(-34cqw, 8cqw, 46cqw) rotateY(24deg); }
 
 /* the fading is on the parts, so that a screen keeps its depth while it goes */
-.glass, .piece, .thread {
+.glass,
+.piece,
+.thread {
   opacity: 0;
   transition: opacity 0.45s var(--ease-out);
 }
@@ -95,7 +93,8 @@
 .sheet[data-at="1"] .glass { opacity: 0.8; }
 .sheet[data-at="2"] .glass { opacity: 0.5; }
 .sheet[data-at="3"] .glass { opacity: 0.24; }
-.sheet[data-at="4"] .glass, .sheet[data-at="5"] .glass { visibility: hidden; transition: opacity 0.4s var(--ease-out), visibility 0s 0.4s; }
+.sheet[data-at="4"] .glass,
+.sheet[data-at="5"] .glass { visibility: hidden; transition: opacity 0.4s var(--ease-out), visibility 0s 0.4s; }
 
 .dim {
   position: absolute;
@@ -118,7 +117,7 @@
   background: #eef1ef;
   box-shadow: 0 0 0 0.2cqw #6f9bff, 0 0 5cqw rgb(77 128 245 / 0.32), 0 3cqw 5cqw -1cqw rgb(0 4 20 / 0.8);
 }
-.crop img {
+:global(html) .crop img {
   filter: brightness(1.22) contrast(1.05);
 }
 .hole {
@@ -152,12 +151,6 @@
   opacity: 1;
   transition-delay: 0.6s;
 }
-
-
-
-
-
-
 
 /* how long this part stays, while the preview runs */
 .time {
@@ -216,7 +209,13 @@
   }
 }
 @media (prefers-reduced-motion: reduce) {
-  .sheet, .glass, .dim, .hole, .piece, .thread, .sheet[data-at] > * {
+  .sheet,
+  .glass,
+  .dim,
+  .hole,
+  .piece,
+  .thread,
+  .sheet[data-at] > * {
     transition: none !important;
   }
 }

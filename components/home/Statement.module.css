@@ -139,7 +139,8 @@
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .layer, .image {
+  .layer,
+  .image {
     transition: none;
     animation: none;
   }

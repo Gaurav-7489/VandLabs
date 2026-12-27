@@ -4,7 +4,6 @@
   padding-block: clamp(5rem, 13svh, 9rem);
   background: linear-gradient(transparent, rgb(8 18 46 / 0.7) 26%, rgb(10 26 68 / 0.85) 74%, transparent);
 }
-
 .words {
   display: grid;
   gap: 1.25rem;
@@ -29,7 +28,8 @@
   inset: auto calc(var(--tag) / 2) 0;
   height: 1.6rem;
 }
-.today, .until {
+.today,
+.until {
   position: absolute;
   bottom: 0;
   font-size: 1rem;
@@ -39,12 +39,12 @@
 .until {
   color: var(--color-mute);
 }
-.ahead, .lane::after {
+.ahead,
+.lane::after {
   background: rgb(43 95 220 / 0.2);
   border-left: 1px solid var(--color-fg);
   border-right: 1px solid var(--color-line-2);
 }
-
 .ahead {
   display: none;
   position: absolute;
@@ -98,7 +98,6 @@
   line-height: 1.3;
   text-shadow: 0 0 4px var(--halo), 0 0 6px var(--halo), 0 0 9px var(--halo), 0 0 12px var(--halo);
 }
-
 .label p span {
   display: block;
   color: var(--color-mute);
@@ -194,7 +193,6 @@
   box-shadow: var(--shadow-lift);
   animation: arrive 0.55s var(--ease-out);
 }
-
 .finding > p {
   margin-top: 0.55rem;
   font-size: 1.0625rem;
@@ -247,7 +245,8 @@
     inset: 0 calc(var(--tag) / 2);
     height: auto;
   }
-  .today, .until {
+  .today,
+  .until {
     inset: 0 auto auto;
   }
   .ahead {

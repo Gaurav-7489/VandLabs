@@ -11,7 +11,8 @@
   overflow: hidden;
   overflow: clip;
 }
-.picture, .canvas {
+.picture,
+.canvas {
   position: absolute;
   inset: 0;
   width: 100%;
@@ -43,7 +44,8 @@
   transform-origin: 0 0;
   pointer-events: none;
 }
-.over, .overTall {
+.over,
+.overTall {
   object-fit: contain;
   object-position: 0 0;
 }
@@ -60,7 +62,6 @@
   box-shadow: 0 0 0 5px #17181c, 0 40px 80px -24px rgb(0 0 0 / 0.7);
   opacity: 0;
 }
-
 .intro {
   position: absolute;
   inset: 0;
@@ -85,7 +86,8 @@
   justify-content: space-between;
   gap: 1rem 3rem;
 }
-.step h2, .step p {
+.step h2,
+.step p {
   transform: translateY(calc(var(--y, 0) * 1px));
 }
 .step p {
@@ -180,7 +182,8 @@
   }
 }
 @media (prefers-reduced-motion: reduce) {
-  .track, .stage {
+  .track,
+  .stage {
     height: auto;
   }
   .stage {
@@ -189,21 +192,27 @@
     flex-direction: column;
     padding-top: 6rem;
   }
-  .canvas, .grid, .site, .phone {
+  .canvas,
+  .grid,
+  .site,
+  .phone {
     display: none;
   }
   .plain {
     display: block;
     margin-top: 3rem;
   }
-  .intro, .steps, .picture {
+  .intro,
+  .steps,
+  .picture {
     position: static;
     height: auto;
   }
   .intro {
     order: -1;
   }
-  .step, .step:last-child {
+  .step,
+  .step:last-child {
     position: static;
     display: block;
     padding-block: 1.75rem;

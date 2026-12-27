@@ -49,7 +49,8 @@
   height: auto;
   transition: scale 1.2s var(--ease-out);
 }
-.door :global(.arrow), .screen :global(.arrow) {
+.door :global(.arrow),
+.screen :global(.arrow) {
   display: inline-block;
   color: var(--color-accent);
   transition: transform 0.4s var(--ease-out);
@@ -60,7 +61,8 @@
 @media (hover: hover) {
   .screen:hover .shot img { scale: 1.025; }
   .door:hover .scene { transform: scale(1.025); }
-  .door:hover :global(.arrow), .screen:hover :global(.arrow) { transform: translate(0.2em, -0.2em); }
+  .door:hover :global(.arrow),
+  .screen:hover :global(.arrow) { transform: translate(0.2em, -0.2em); }
 }
 @media (min-width: 900px) {
   .row[data-many] {

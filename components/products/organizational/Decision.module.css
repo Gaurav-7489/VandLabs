@@ -24,7 +24,6 @@
   opacity: 0.4;
   translate: 5px 7px;
 }
-
 .station {
   position: relative;
   display: grid;
@@ -63,7 +62,6 @@
   box-shadow: var(--shadow-lift);
   transition: opacity 0.9s var(--ease-out), transform 1.2s var(--ease-out);
 }
-
 .face img {
   width: 100%;
   height: auto;
@@ -93,7 +91,8 @@
 .card[data-on] .yes:not(:disabled)::before {
   animation: ask 1.9s 0.6s var(--ease-out) infinite;
 }
-.yes:hover::before, .yes:focus-visible::before {
+.yes:hover::before,
+.yes:focus-visible::before {
   inset: -9px;
   animation: none;
 }
@@ -134,7 +133,8 @@
     justify-items: center;
   }
   /* the request comes down on the right, and goes over to the one who may say yes */
-  .approve .words, .approve .cards {
+  .approve .words,
+  .approve .cards {
     display: contents;
   }
   .approve {
@@ -191,7 +191,8 @@
   }
 }
 @media (prefers-reduced-motion: reduce) {
-  .face, :global(html.js) .card:not([data-on]) .face {
+  .face,
+  :global(html.js) .card:not([data-on]) .face {
     opacity: 1;
     transform: none;
     transition: none;

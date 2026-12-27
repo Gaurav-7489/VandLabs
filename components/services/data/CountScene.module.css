@@ -107,7 +107,8 @@
 
 /* read as a page */
 @media (prefers-reduced-motion: reduce) {
-  .track, .stage {
+  .track,
+  .stage {
     height: auto;
   }
   .stage {
@@ -115,7 +116,9 @@
     display: grid;
     overflow: visible;
   }
-  .intro, .steps, .steps li {
+  .intro,
+  .steps,
+  .steps li {
     position: static;
     width: auto;
     opacity: 1;

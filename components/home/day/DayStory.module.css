@@ -74,9 +74,6 @@
 .air {
   display: none;
 }
-
-
-
 .veil {
   position: absolute;
   inset: 0;
@@ -204,7 +201,8 @@
   color: rgb(255 255 255 / 0.78);
   transition: color 0.3s;
 }
-.names button:hover, .names button[data-on] {
+.names button:hover,
+.names button[data-on] {
   color: #fff;
 }
 .names i {
@@ -413,7 +411,8 @@
   max-width: 16ch;
 }
 /* the pictures of the street, not the ones inside the pieces */
-.calm > div > img, .steps li > div > img {
+.calm > div > img,
+.steps li > div > img {
   width: 100%;
   height: auto;
   border-radius: 1rem;
@@ -427,7 +426,8 @@
   gap: 2rem;
   margin: 2.5rem 0 6rem;
 }
-.day p:last-child, .steps li > div:first-child p {
+.day p:last-child,
+.steps li > div:first-child p {
   margin-top: 0.6rem;
   color: rgb(255 255 255 / 0.88);
 }

@@ -17,9 +17,6 @@
   }
 }
 
-/* the day version: pale water, and ink */
-
-
 /* carries the words where they cross the picture */
 .shade {
   position: absolute;
@@ -27,9 +24,6 @@
   opacity: 0;
   background: radial-gradient(90% 80% at 0% 100%, rgb(var(--under) / 0.86), rgb(var(--under) / 0.6) 40%, transparent);
   transition: opacity 0.8s var(--ease-out);
-}
-@media (min-width: 1024px) {
-  
 }
 .root:is([data-stage="1"], [data-stage="2"]) .shade {
   opacity: 1;
@@ -118,15 +112,18 @@
   opacity: 0;
   transition: opacity 0.3s var(--ease-out);
 }
-.root[data-stage="1"] .studio .line > span, .root[data-stage="2"] .intelligence .line > span {
+.root[data-stage="1"] .studio .line > span,
+.root[data-stage="2"] .intelligence .line > span {
   transform: none;
   transition: transform 0.95s 0.08s var(--ease-out);
 }
-.root[data-stage="1"] .studio .note, .root[data-stage="2"] .intelligence .note {
+.root[data-stage="1"] .studio .note,
+.root[data-stage="2"] .intelligence .note {
   opacity: 1;
   transition: opacity 0.7s 0.3s var(--ease-out);
 }
-.root:is([data-stage="2"], [data-stage="3"]) .studio .line > span, .root[data-stage="3"] .intelligence .line > span {
+.root:is([data-stage="2"], [data-stage="3"]) .studio .line > span,
+.root[data-stage="3"] .intelligence .line > span {
   transform: translate3d(0, -118%, 0);
 }
 
@@ -233,7 +230,8 @@
     width: 8px;
     height: 8px;
   }
-  .approach li:not(:last-child)::after, .body {
+  .approach li:not(:last-child)::after,
+  .body {
     display: none;
   }
 }

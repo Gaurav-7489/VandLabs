@@ -60,7 +60,8 @@
   .rows {
     --side: max(1.25rem, 4.5vw);
   }
-  .rows li, .rows [data-side="left"] {
+  .rows li,
+  .rows [data-side="left"] {
     grid-template-columns: 1fr;
     gap: 1.75rem;
     padding: 0 var(--side);

@@ -37,7 +37,6 @@
   box-shadow: 0 40px 90px -30px rgb(0 0 0 / 0.8), 0 0 0 1px rgb(255 255 255 / 0.08);
   overflow: hidden;
 }
-
 .intro {
   position: absolute;
   inset: 0;
@@ -77,7 +76,8 @@
 }
 /* read as a page */
 @media (prefers-reduced-motion: reduce) {
-  .track, .stage {
+  .track,
+  .stage {
     height: auto;
   }
   .stage {
@@ -86,7 +86,9 @@
     flex-direction: column;
     padding-top: 5rem;
   }
-  .space, .intro, .steps {
+  .space,
+  .intro,
+  .steps {
     position: static;
   }
   .stage:not([data-ready]) .space {

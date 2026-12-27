@@ -87,7 +87,8 @@
 
 /* read as a page */
 @media (prefers-reduced-motion: reduce) {
-  .track, .stage {
+  .track,
+  .stage {
     height: auto;
   }
   .stage {
@@ -103,7 +104,9 @@
     height: 76svh;
     inset: 12svh 0 auto 38%;
   }
-  .intro, .steps, .steps li {
+  .intro,
+  .steps,
+  .steps li {
     position: relative;
     left: auto;
     right: auto;

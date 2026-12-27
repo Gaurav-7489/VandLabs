@@ -8,7 +8,8 @@
   text-align: left;
   cursor: pointer;
 }
-.screen, .hand {
+.screen,
+.hand {
   display: block;
   overflow: hidden;
   background: var(--color-ink-3);
@@ -68,7 +69,8 @@
   }
 }
 @media (max-width: 767px) {
-  .c .hand, .e .hand {
+  .c .hand,
+  .e .hand {
     margin-left: auto;
   }
 }

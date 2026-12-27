@@ -1,4 +1,4 @@
-/* The enquiry form as a letter (Letter.tsx). The sheet is white paper in both themes, so it brings its own colors. */
+/* The enquiry form as a letter (Letter.tsx). The sheet is white paper, so it brings its own colors. */
 .place {
   position: relative;
 }
@@ -29,7 +29,7 @@
   transition: transform 0.7s var(--ease-out);
   animation: appear 0.5s 1.2s both;
 }
-.sheet {
+:global(html) .sheet {
   background: #edeff5;
   box-shadow: 0 3rem 7rem -1rem rgb(30 70 200 / 0.34);
 }
@@ -107,7 +107,8 @@
   min-width: 0;
   padding-right: 1.15em;
 }
-.blank > *, .line textarea {
+.blank > *,
+.line textarea {
   min-width: 0;
   width: 100%;
   margin: 0;
@@ -157,7 +158,8 @@
   transform: rotate(45deg);
   pointer-events: none;
 }
-.line ::placeholder, .line [data-empty] {
+.line ::placeholder,
+.line [data-empty] {
   color: var(--color-soft);
   font-weight: 450;
   opacity: 1;
@@ -186,7 +188,8 @@
 .line textarea[aria-invalid] {
   box-shadow: -0.35rem 0 0 var(--color-accent);
 }
-.error, .note {
+.error,
+.note {
   display: block;
   padding-bottom: 0.4rem;
   font-size: 1rem;
@@ -206,7 +209,8 @@
   height: clamp(5rem, 7.4vw, 7.5rem);
   margin-top: 0.1em;
 }
-.sign::before, .sign::after {
+.sign::before,
+.sign::after {
   content: "";
   position: absolute;
   left: 0;
@@ -223,7 +227,8 @@
   background: linear-gradient(45deg, transparent 44%, var(--color-accent) 0 56%, transparent 0), linear-gradient(-45deg, transparent 44%, var(--color-accent) 0 56%, transparent 0);
   transition: opacity 0.3s;
 }
-.sign:has(path)::after, .sign:has(.typed)::after {
+.sign:has(path)::after,
+.sign:has(.typed)::after {
   opacity: 0;
 }
 .signature {
@@ -273,7 +278,8 @@
   letter-spacing: -0.008em;
   color: var(--color-mute);
 }
-.foot a, .failure a {
+.foot a,
+.failure a {
   text-decoration: underline;
   text-underline-offset: 4px;
 }
@@ -337,7 +343,9 @@
   }
 }
 @media (prefers-reduced-motion: reduce) {
-  .sheet, .signature path, .sent[data-flies] > * {
+  .sheet,
+  .signature path,
+  .sent[data-flies] > * {
     animation: none;
   }
 }

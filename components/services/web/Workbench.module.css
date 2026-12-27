@@ -31,7 +31,6 @@
   border-radius: 10px;
   box-shadow: 0 34px 80px -34px rgb(0 0 0 / 0.9), 0 0 0 1px rgb(255 255 255 / 0.1);
 }
-
 .edge {
   position: absolute;
   inset: 0 -1.75rem 0 auto;
@@ -52,13 +51,15 @@
   background: var(--color-accent);
   transition: scale 0.5s var(--ease-out);
 }
-.edge i::before, .edge i::after {
+.edge i::before,
+.edge i::after {
   content: "";
   width: 2px;
   height: 1.4rem;
   background: var(--color-accent-ink);
 }
-.edge:hover i, .edge:active i {
+.edge:hover i,
+.edge:active i {
   scale: 1.14;
 }
 .where {
@@ -197,7 +198,8 @@
     inset: -5rem -1.25rem -1.75rem;
     background: linear-gradient(var(--color-ink) 95%, transparent);
   }
-  .edge, .where {
+  .edge,
+  .where {
     display: none;
   }
 }

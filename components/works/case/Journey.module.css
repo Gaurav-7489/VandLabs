@@ -119,8 +119,6 @@
 .step[data-on] .words {
   opacity: 1;
 }
-
-
 @media (max-width: 767px) {
   .step {
     grid-template-columns: 1fr;
@@ -140,7 +138,8 @@
     justify-self: end;
     text-align: right;
   }
-  .step .words, .step[data-who="both"] .words {
+  .step .words,
+  .step[data-who="both"] .words {
     margin-top: -0.5rem;
     max-width: 17rem;
   }

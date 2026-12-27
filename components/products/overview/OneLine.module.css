@@ -27,8 +27,15 @@
   inset: 0;
 }
 /* sky and floor; the horizon is the middle of it and is moved onto the line */
-
-
+.light {
+  position: absolute;
+  inset: -100svh 0 auto;
+  height: 200svh;
+  background:
+    radial-gradient(85% 36% at 50% 50%, rgb(43 95 220 / 0.4), rgb(43 95 220 / 0.23) 26%, rgb(43 95 220 / 0.09) 54%, rgb(43 95 220 / 0.025) 78%, transparent),
+    linear-gradient(transparent 50%, rgb(13 28 74 / 0.8) 50%, transparent 72%);
+  will-change: transform;
+}
 .line {
   position: absolute;
   left: 0;
@@ -39,7 +46,9 @@
 }
 
 /* ---------- what stands on the line */
-.car, .row, .aria {
+.car,
+.row,
+.aria {
   position: absolute;
   left: 0;
   top: 0;
@@ -47,7 +56,8 @@
   visibility: hidden;
   will-change: transform;
 }
-.view[data-ready] .row, .view[data-ready] .aria {
+.view[data-ready] .row,
+.view[data-ready] .aria {
   visibility: visible;
 }
 .car {
@@ -92,7 +102,6 @@
   height: 0.9em;
   background: linear-gradient(rgb(207 218 243 / 0.26), transparent);
 }
-
 .cell:first-child {
   background: linear-gradient(#4a7bf5, #2b5fdc 40%, #1c45ae);
   color: #fff;
@@ -247,7 +256,8 @@
   text-underline-offset: 0.3em;
   transition: color var(--dur-hover), text-decoration-color var(--dur-hover);
 }
-.thing:hover span, .thing:focus-visible span {
+.thing:hover span,
+.thing:focus-visible span {
   color: var(--color-fg);
   text-decoration-color: var(--color-accent);
 }
@@ -291,7 +301,8 @@
   display: flex;
   margin-top: clamp(1.2rem, 4svh, 2.6rem);
 }
-.views::before, .views::after {
+.views::before,
+.views::after {
   content: "";
   position: absolute;
   left: 0;
@@ -319,7 +330,8 @@
   cursor: pointer;
   transition: color var(--dur-hover);
 }
-.views button:hover, .views button[aria-current] {
+.views button:hover,
+.views button[aria-current] {
   color: var(--color-fg);
 }
 .go {
@@ -342,7 +354,6 @@
   height: calc(var(--sh) + 160px);
   background: radial-gradient(closest-side, rgb(82 130 255 / 0.34), transparent);
 }
-
 .frame {
   position: relative;
   z-index: 1;
@@ -352,7 +363,6 @@
   background: var(--color-ink-2);
   box-shadow: 0 0 0 1px rgb(255 255 255 / 0.09), 0 40px 80px -34px rgb(0 0 0 / 0.9);
 }
-
 .reel {
   position: relative;
   transform: translate3d(0, var(--reel, 0), 0);
@@ -384,7 +394,6 @@
   inset: calc(var(--sh) - 14px) 15% 0;
   border-inline: 7px solid #23272f;
 }
-
 
 /* low, wide windows */
 @media (max-height: 699px) and (min-aspect-ratio: 23/20) {
@@ -438,14 +447,14 @@
     height: 3.75rem;
     background: linear-gradient(rgb(24 54 140 / 0.62), transparent);
   }
-  
   .thing b {
     font-size: clamp(1.25rem, 3.4vw, 2rem);
   }
   .thing span {
     font-size: clamp(1.0625rem, 2.5vw, 1.375rem);
   }
-  .copy, .copy[data-right] {
+  .copy,
+  .copy[data-right] {
     inset: 72px var(--side) 14px;
     display: flex;
     width: auto;
@@ -471,7 +480,8 @@
 
 /* ---------- read as a plain sequence */
 @media (prefers-reduced-motion: reduce) {
-  .track, .stage {
+  .track,
+  .stage {
     height: auto;
   }
   .stage {
@@ -494,13 +504,16 @@
     display: grid;
     gap: 2.5rem;
   }
-  .copy, .copy[data-right] {
+  .copy,
+  .copy[data-right] {
     position: static;
     width: auto;
     opacity: 1;
     transform: none;
   }
-  .views, .legs, .board::before {
+  .views,
+  .legs,
+  .board::before {
     display: none;
   }
   .go {

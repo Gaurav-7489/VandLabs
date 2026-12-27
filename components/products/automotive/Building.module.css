@@ -21,7 +21,6 @@
   background-color: #20264b;
   background-blend-mode: normal, multiply;
 }
-
 /* the edge of the roof */
 .wall::before {
   content: "";
@@ -31,7 +30,6 @@
   background: linear-gradient(#3a4270, #1b2040);
   box-shadow: 0 14px 26px -8px rgb(0 0 0 / 0.6);
 }
-
 .floors {
   position: relative;
   z-index: 1;
@@ -39,7 +37,9 @@
   grid-template-columns: repeat(2, minmax(0, 1fr));
   gap: 2.5rem 1.1rem;
 }
-.desk, .showroom, .follow {
+.desk,
+.showroom,
+.follow {
   grid-column: 1 / -1;
 }
 .room {
@@ -64,7 +64,6 @@
   background: linear-gradient(#4b5383, #242a50);
   box-shadow: 0 14px 16px -6px rgb(0 0 0 / 0.55);
 }
-
 .glass {
   position: relative;
   display: block;
@@ -112,7 +111,6 @@
 .room:hover .frame[data-lit]::before {
   opacity: 0.85;
 }
-
 /* the light comes on like a tube: twice weak, then for good */
 :global(html.js) .room .glass > span {
   opacity: 0.08;
@@ -128,11 +126,11 @@
   62% { opacity: 0.72; }
   100% { opacity: 1; }
 }
-.name, .line {
+.name,
+.line {
   display: block;
   color: #e6eaf6;
 }
-
 .name {
   margin-top: clamp(1.3rem, 2.1vw, 2rem);
   font-size: clamp(1.25rem, 1rem + 1.1vw, 2.125rem);
@@ -153,14 +151,12 @@
     linear-gradient(115deg, transparent 38%, rgb(157 189 255 / 0.13) 39% 47%, transparent 48% 52%, rgb(157 189 255 / 0.08) 53% 56%, transparent 57%),
     linear-gradient(#0b1024, #05070f);
 }
-
 /* drawn on the wall, not built */
 .chalk {
   display: block;
   aspect-ratio: 1.6;
   border: 2.5px dashed rgb(230 234 246 / 0.75);
 }
-
 
 /* ---------- street level, from the photograph */
 .street {
@@ -171,7 +167,6 @@
   margin-top: calc(var(--street) * -0.055);
   background: url("/images/products/automotive/street-night.webp") 0 0 / 100% 100%;
 }
-
 .door {
   position: absolute;
   left: 29.4%;
@@ -194,20 +189,23 @@
 .road {
   z-index: 1;
 }
-
 @media (min-width: 900px) {
   .floors {
     grid-template-columns: repeat(12, minmax(0, 1fr));
     gap: clamp(3rem, 4.6vw, 5rem) clamp(1.5rem, 2.3vw, 2.5rem);
     align-items: end;
   }
-  .desk, .showroom {
+  .desk,
+  .showroom {
     grid-column: span 7;
   }
-  .cars, .follow {
+  .cars,
+  .follow {
     grid-column: span 5;
   }
-  .customers, .money, .reports {
+  .customers,
+  .money,
+  .reports {
     grid-column: span 4;
   }
   .off {

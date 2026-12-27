@@ -9,7 +9,6 @@
   overflow: hidden;
   overflow: clip;
 }
-
 .town canvas {
   position: absolute;
   inset: 0;

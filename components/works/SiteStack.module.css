@@ -52,7 +52,8 @@
   font-size: 17px;
   font-weight: 600;
 }
-.more, .visit {
+.more,
+.visit {
   display: inline-flex;
   align-items: center;
   gap: 0.4rem;
@@ -69,10 +70,12 @@
   text-decoration-thickness: 1px;
   text-underline-offset: 0.3em;
 }
-.more:hover, .visit:hover {
+.more:hover,
+.visit:hover {
   opacity: 0.82;
 }
-.more:focus-visible, .visit:focus-visible {
+.more:focus-visible,
+.visit:focus-visible {
   outline: 2px solid var(--fg);
   outline-offset: 3px;
 }
@@ -140,7 +143,8 @@
   }
 }
 @media (prefers-reduced-motion: reduce) {
-  .item, .item + .item {
+  .item,
+  .item + .item {
     height: auto;
     margin-top: 0;
   }

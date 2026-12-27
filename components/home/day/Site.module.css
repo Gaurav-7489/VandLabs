@@ -39,7 +39,8 @@
   gap: 2.4em;
   margin-left: auto;
 }
-.nav span, .bag {
+.nav span,
+.bag {
   font-size: 1.45em;
 }
 .bag {
@@ -158,7 +159,9 @@
 .frame[data-plain] .site {
   font-size: 2.0834cqw;
 }
-.frame[data-plain] .nav, .frame[data-plain] .more, .frame[data-plain] .about {
+.frame[data-plain] .nav,
+.frame[data-plain] .more,
+.frame[data-plain] .about {
   display: none;
 }
 .frame[data-plain] .bar {
@@ -198,7 +201,8 @@
 [data-bought] .bag i {
   scale: 1;
 }
-[data-bought] .price b:first-child, [data-bought] .buy span:first-child {
+[data-bought] .price b:first-child,
+[data-bought] .buy span:first-child {
   display: none;
 }
 [data-bought] .price b:nth-child(2) {

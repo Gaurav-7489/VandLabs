@@ -4,10 +4,8 @@
   inset: 0;
   background: url("/images/products/automotive/car-night.webp") 0 0 / 100% 100% no-repeat;
 }
-
 @media (max-width: 767px) {
   .car { background-image: url("/images/products/automotive/car-night-s.webp"); }
-  
 }
 /* the headlights reach along the road at night */
 .beam {
@@ -20,9 +18,9 @@
   mask-image: radial-gradient(100% 120% at 0 32%, #000 8%, rgb(0 0 0 / 0.4) 45%, transparent 92%);
   mix-blend-mode: screen;
 }
-
 /* wheels: centre and size as shares of the car's picture */
-.rear, .front {
+.rear,
+.front {
   position: absolute;
   aspect-ratio: 1;
   translate: -50% -50%;
@@ -37,7 +35,8 @@
   top: 74.15%;
   width: 11.95%;
 }
-.rear i, .front i {
+.rear i,
+.front i {
   position: absolute;
   inset: 0;
   background-size: 100% 100%;
@@ -47,7 +46,3 @@
 .front i { background-image: url("/images/products/automotive/rim-front-night.webp"); }
 .rear i[data-spin] { background-image: url("/images/products/automotive/spin-rear-night.webp"); opacity: 0; }
 .front i[data-spin] { background-image: url("/images/products/automotive/spin-front-night.webp"); opacity: 0; }
-
-
-
-

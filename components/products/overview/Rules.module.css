@@ -28,19 +28,21 @@
   background: radial-gradient(56% 58% at 50% 48%, rgb(43 95 220 / 0.3), rgb(43 95 220 / 0.17) 34%, rgb(43 95 220 / 0.05) 68%, transparent);
   mask-image: linear-gradient(transparent, #000 16%, #000 80%, transparent);
 }
-
 .dust {
   position: absolute;
   inset: 0;
   width: 100%;
   height: 100%;
 }
-.open, .rule, .proof {
+.open,
+.rule,
+.proof {
   position: absolute;
   opacity: 0;
   will-change: transform, opacity;
 }
-.open, .rule {
+.open,
+.rule {
   font-weight: 560;
   letter-spacing: -0.056em;
 }
@@ -95,7 +97,6 @@
   aspect-ratio: calc(var(--iw) / (var(--ih) * (var(--t) - var(--f)) / 100));
   box-shadow: 0 0 0 1px rgb(255 255 255 / 0.1), 0 40px 80px -34px #000;
 }
-
 .cut > div {
   position: absolute;
   inset: calc(var(--f) / (var(--t) - var(--f)) * -100%) 0 auto;
@@ -114,7 +115,6 @@
   transform-origin: 0 50%;
   transition: transform 0.55s calc((var(--m) * 0.22 + var(--n) * 0.4) * 1s) var(--ease-out);
 }
-
 .proof[data-on="1"] i {
   transform: none;
 }
@@ -163,19 +163,24 @@
 
 /* ---------- read as a plain sequence */
 @media (prefers-reduced-motion: reduce) {
-  .track, .stage {
+  .track,
+  .stage {
     height: auto;
   }
-  .stage, .view {
+  .stage,
+  .view {
     position: relative;
   }
   .view {
     padding: 6rem var(--side);
   }
-  .view::before, .dust {
+  .view::before,
+  .dust {
     display: none;
   }
-  .open, .rule, .proof {
+  .open,
+  .rule,
+  .proof {
     position: static;
     width: auto;
     translate: none;
@@ -192,7 +197,8 @@
     gap: 2.5rem 2rem;
     margin-top: 2.5rem;
   }
-  .cut, .cut i {
+  .cut,
+  .cut i {
     transform: none;
     transition: none;
   }

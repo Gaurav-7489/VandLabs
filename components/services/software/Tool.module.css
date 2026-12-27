@@ -30,7 +30,8 @@
   line-height: 1.05;
   letter-spacing: -0.045em;
 }
-.face b, .face span {
+.face b,
+.face span {
   width: fit-content;
 }
 .quiet .face {
@@ -56,7 +57,8 @@
   background: var(--color-ink-2);
   transition: background-color 0.5s;
 }
-.column > button, .column > p {
+.column > button,
+.column > p {
   display: block;
   height: 2.75rem;
   padding: 0.5rem 0.4rem;
@@ -74,7 +76,8 @@
   border-radius: inherit;
   cursor: pointer;
 }
-.column[data-on] > button, .column[data-on] > p {
+.column[data-on] > button,
+.column[data-on] > p {
   color: var(--color-fg);
 }
 .slot {
@@ -104,7 +107,6 @@
   transition: translate 0.9s cubic-bezier(0.3, 1.25, 0.4, 1);
   filter: drop-shadow(0 14px 18px rgb(0 0 0 / 0.35));
 }
-
 .try .red {
   cursor: grab;
   touch-action: pan-y;
@@ -172,7 +174,9 @@
   font-weight: 640;
   font-variant-numeric: tabular-nums;
 }
-.shelf, .invoice, .message {
+.shelf,
+.invoice,
+.message {
   height: 8.5rem;
   margin-block: 1.1rem 1rem;
 }
@@ -264,7 +268,8 @@
     align-items: center;
     align-content: center;
   }
-  .column > button, .column > p {
+  .column > button,
+  .column > p {
     height: auto;
     font-size: 1.375rem;
   }
@@ -297,13 +302,19 @@
     height: auto;
     max-width: 21rem;
   }
-  .invoice, .message {
+  .invoice,
+  .message {
     height: 7rem;
     max-width: 21rem;
   }
 }
 @media (prefers-reduced-motion: reduce) {
-  .red, .red > *, .panel::before, .invoice > *, .message span, .shelf i {
+  .red,
+  .red > *,
+  .panel::before,
+  .invoice > *,
+  .message span,
+  .shelf i {
     transition: none !important;
   }
 }
