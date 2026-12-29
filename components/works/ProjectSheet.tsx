@@ -23,7 +23,7 @@ export function ProjectSheetProvider({ projects: inSheet, children }: { projects
     if (inSheet.some((p) => p.slug === s)) setSlug(s);
   }, [inSheet]);
 
-  // /works#mypharma opens that project directly
+  // /works#sck-aviation opens that project directly
   useEffect(() => {
     const read = () => {
       const h = window.location.hash.slice(1);

@@ -53,24 +53,16 @@
     grid-column: 10 / 13;
   }
   .c {
-    grid-column: 1 / 4;
+    grid-column: 1 / 9;
+    margin-left: calc(-1 * clamp(0rem, 3vw, 3rem));
   }
   .d {
     grid-column: 5 / 13;
     margin-right: calc(-1 * clamp(0rem, 3vw, 3rem));
   }
-  .f {
-    grid-column: 1 / 8;
-    order: 5;
-  }
-  .e {
-    grid-column: 9 / 12;
-    order: 6;
-  }
 }
 @media (max-width: 767px) {
-  .c .hand,
-  .e .hand {
+  .b .hand {
     margin-left: auto;
   }
 }

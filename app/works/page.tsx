@@ -17,16 +17,16 @@ import { WorkIndex } from "@/components/works/WorkIndex";
 
 export const metadata = pageMetadata({
   title: "Work",
-  description: "Websites, products, showrooms and experiments from VandLabs: Bhoomi Builders, SimplYes, SCK Aviation, Mypharma, our own dealership platform and more.",
+  description: "Websites, products, showrooms and experiments from VandLabs: Bhoomi Builders, SimplYes, SCK Aviation, our own dealership platform and more.",
   path: "/works",
   ownImage: true,
 });
 
 const pick = (...slugs: string[]) => slugs.map((s) => projects.find((p) => p.slug === s)!).filter(Boolean);
 /** The screens that stand in the ring, clockwise from the front. */
-const RING = pick("sck-aviation", "money-machine", "asian-automobiles", "ai-hr", "mypharma", "vluce", "seatlock", "sales-buddy", "extrovert", "loading-systems", "valmont-realty", "luxe-motors", "best-education-abroad");
+const RING = pick("sck-aviation", "asian-automobiles", "ai-hr", "vluce", "seatlock", "sales-buddy", "extrovert", "valmont-realty", "luxe-motors", "best-education-abroad");
 /** The websites that get a screen each. */
-const SITES = pick("sck-aviation", "mypharma", "asian-automobiles", "best-education-abroad", "loading-systems", "rev-tarot");
+const SITES = pick("sck-aviation", "asian-automobiles", "best-education-abroad", "rev-tarot");
 
 /**
  * A case study at full width: the picture opens, its name crosses the edge, the story stands beside.

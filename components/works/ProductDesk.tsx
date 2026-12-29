@@ -8,10 +8,8 @@ const get = (s: string) => projects.find((p) => p.slug === s)!;
 const DESK = [
   { p: get("sales-buddy"), at: "a", phone: false },
   { p: get("extrovert"), at: "b", phone: true },
-  { p: get("money-machine"), at: "c", phone: true },
-  { p: get("easywork"), at: "d", phone: false },
-  { p: get("aiswarya-billing"), at: "e", phone: true },
-  { p: get("used-car-platform"), at: "f", phone: false },
+  { p: get("easywork"), at: "c", phone: false },
+  { p: get("used-car-platform"), at: "d", phone: false },
 ];
 
 /** Software, shown at the size it is used: tools on wide screens, apps on a phone. */

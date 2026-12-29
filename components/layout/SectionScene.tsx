@@ -405,6 +405,8 @@ export function SectionScene() {
     const canvas = canvasRef.current;
     const ctx = canvas?.getContext("2d");
     if (!el || !canvas || !ctx) return;
+    // it is shown when a section asks for it (wake), so a page with nothing to draw does not drift in the background
+    el.hidden = true;
     const reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
     const modest = (navigator.hardwareConcurrency ?? 8) <= 4;
 
@@ -534,6 +536,8 @@ export function SectionScene() {
       if (level === 0 && intensity < 0.01) {
         running = false;
         cancelAnimationFrame(raf);
+        // out of sight the layer is not drawn, and its drift is not composited on every frame of the page
+        el.hidden = true;
         return;
       }
 
@@ -628,6 +632,7 @@ export function SectionScene() {
     const wake = () => {
       if (running || document.hidden || (level === 0 && intensity < 0.01)) return;
       running = true;
+      el.hidden = false;
       last = performance.now();
       raf = requestAnimationFrame(frame);
     };

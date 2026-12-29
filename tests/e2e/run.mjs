@@ -800,8 +800,8 @@ async function main() {
     if (part("Work page")) {
       const ctx = await visit(browser, url, { viewport: { width: 1440, height: 900 } });
       const page = await ctx.newPage();
-      await page.goto(url + "/works#mypharma", { waitUntil: "load" });
-      const sheet = page.getByRole("dialog", { name: "Mypharma Laboratories" });
+      await page.goto(url + "/works#sck-aviation", { waitUntil: "load" });
+      const sheet = page.getByRole("dialog", { name: "SCK Aviation" });
       await sheet.waitFor({ state: "visible" });
       pass("a project link opens its sheet");
       await page.keyboard.press("Escape");
@@ -812,7 +812,7 @@ async function main() {
       await page.getByRole("button", { name: "Lab", exact: true }).click();
       const rows = page.locator("#everything li");
       const names = await rows.allInnerTexts();
-      if (names.length && names.some((n) => n.startsWith("SeatLock")) && !names.some((n) => n.startsWith("Mypharma"))) pass("index filters by kind");
+      if (names.length && names.some((n) => n.startsWith("SeatLock")) && !names.some((n) => n.startsWith("SCK Aviation"))) pass("index filters by kind");
       else fail(`index filter: ${names.length} rows`);
       await ctx.close();
     }

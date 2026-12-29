@@ -57,9 +57,10 @@ export function Crossing({ children, className }: { children: ReactNode; classNa
       pulse.setAttribute("d", d);
       long = way.getTotalLength();
       way.style.strokeDasharray = `${long} ${long}`;
-      // from where it stands low in the window to where the tree has come up to the middle
-      start = a[1] - window.innerHeight * 0.88;
-      land = Math.max(start + window.innerHeight * (wide ? 0.5 : 0.8), b[1] - window.innerHeight * 0.56);
+      // the plane takes off once the tree has come up near the bottom of the window (or the studio's launch point
+      // has, if that is first), and lands when the tree's crown is in the middle: the light comes up at half screen
+      start = Math.min(a[1] - window.innerHeight * 0.88, b[1] - window.innerHeight * 0.9);
+      land = Math.max(start + window.innerHeight * 0.25, b[1] - window.innerHeight * 0.5);
       size = wide ? clamp(w * 0.15, 150, 250) : 128;
       cv.style.width = cv.style.height = `${size}px`;
       paper?.size(size, size);

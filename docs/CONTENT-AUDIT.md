@@ -59,8 +59,8 @@ The `projects` list in `lib/content.ts` was written from each project's own publ
 `public/images/projects` are captures of that code running locally, or screenshots kept in the repository. Records
 on screen are sample data. Each entry's `state` says what it is: redesign, preview, demo, template, college project.
 
-- **Confirm permission** to name and show SCK Aviation, Mypharma Laboratories, Asian Automobiles, Best Education
-  Abroad, Loading Systems, Aiswarya Food Products and Deventure (EasyWork) before this goes live. The repositories
+- **Confirm permission** to name and show SCK Aviation, Asian Automobiles, Best Education
+  Abroad and Deventure (EasyWork) before this goes live. The repositories
   do not say whether each one was commissioned, so the page does not call them clients.
 - **Confirm the college projects** (AI HR, SkillBridge AI, AI Study Planner, TalkWise) may be shown.
 - **Live links** come from the repositories' homepage fields and were not opened.
