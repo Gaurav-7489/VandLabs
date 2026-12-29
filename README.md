@@ -14,7 +14,7 @@ scrolled, and every page can be read in full without WebGL and with reduced moti
 - **Lenis** for smooth scrolling, **GSAP ScrollTrigger** for effects tied to the scroll, **Motion** for the menus. All three
   are fetched when they are needed, not with the page
 - **Lucide** for icons, **Zod** for validation on the server
-- Enquiries are made in the visitor's browser and sent by the visitor (WhatsApp, email, phone): see [docs/CLIENT-CONNECT.md](docs/CLIENT-CONNECT.md). **jsPDF** is fetched when a PDF is asked for
+- The contact letter opens WhatsApp or the visitor's mail program with a short message (`lib/enquiry.ts`); the visitor sends it. Address and numbers are in `lib/channels.ts`
 
 ## Getting started
 
@@ -45,7 +45,7 @@ Chromium (`npm i -D playwright && npx playwright install chromium` if you don't 
 - the homepage: the plane that lights the tree, the five services from the keyboard, the product's screens, the decision that waits for a person, the two clocks, and the clients' words
 - the product pages: every way in, and the parts a visitor can try
 - the service pages: the parts a visitor can try, and that what is marked there begins the first message
-- Client Connect: the letter and the detailed pages, the flight, the picture and the PDF, sharing and closing the share sheet, the links for WhatsApp, email and phone, editing, and that **nothing is sent to a server and nothing claims to be sent**
+- the contact letter: what is missing, the flight, the messages for WhatsApp and email, and that **nothing is sent to a server and nothing claims to be sent**
 - the legacy contact endpoint: honeypot, minimum fill time and rate limiting
 - the search: from the button and from the keyboard to the page, results page by page, what happens without a connection, and the API's answers, refusals and limit
 - the question about cookies: nothing is kept before a yes, yes and no look the same, and what is taken back is deleted
@@ -76,7 +76,6 @@ components/
   services/              overview/ for /services, one folder for each service page, parts/ for what they share
   divisions/             /studio and /intelligence
   about/ contact/        /about and /contact
-  client-connect/        the detailed pages of an enquiry, and the finished brief
   legal/ lost/           /privacy, /cookies, /terms and /accessibility; the 404 page and the page for errors
   products/              /products and one folder for each product's own page
   paper/                 the sheet of paper that folds into a plane (Studio, Contact, 404)
@@ -87,7 +86,7 @@ lib/
   content.ts             the single source of truth for copy, services, work and testimonials
   contact-schema.ts      zod schema and spam checks of the contact form; contact-options.ts holds what it offers to choose
   channels.ts            email, phone and WhatsApp, for the whole site
-  client-connect/        from an enquiry to a brief, as picture, PDF and text
+  enquiry.ts             the message the contact letter becomes, and its WhatsApp and email links
   search.ts              the index of the search, made from content.ts
   redis.ts cache.ts rate-limit.ts   shared by all servers if Redis is connected, else in memory
   stored.ts consent.ts   what is kept in a visitor's browser, and what they agreed to
@@ -134,7 +133,7 @@ One idea to a page. Each scene is a section that holds the screen while it is sc
 | Intelligence | a tree of light whose leaves are records |
 | Products | the three products as places; each product has a page with its real screens |
 | About | loose pieces that line up when seen from one place |
-| Contact | a letter that is written, folds itself and flies, and leaves a project brief behind; then what happens on our desk |
+| Contact | a letter that is written, folds itself and flies; then what happens on our desk |
 | Privacy, Terms | a letter that is covered line by line; a paragraph sign that fills while reading |
 | Cookies, Accessibility | a cookie that is eaten while reading; the name in braille, whose dots rise |
 | 404, error | a paper plane that is still looking for the page; the o that dropped out of "broke" |

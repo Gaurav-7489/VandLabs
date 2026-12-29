@@ -8,7 +8,6 @@
 | Variable | Required | Example | Notes |
 | --- | --- | --- | --- |
 | `NEXT_PUBLIC_SITE_URL` | yes | `https://www.vandlabs.com` | Canonical URLs, sitemap, OG |
-| `NEXT_PUBLIC_WHATSAPP_NUMBER` | recommended | `917900000000` | Opens our WhatsApp chat directly. Confirm the number first, see [CLIENT-CONNECT.md](CLIENT-CONNECT.md). |
 | `RESEND_API_KEY` | no, legacy | `re_…` | Server-only. Never prefix it with `NEXT_PUBLIC_`. |
 | `CONTACT_TO_EMAIL` | no, legacy | `hello@vandlabs.com` | Inbox that receives enquiries |
 | `CONTACT_FROM_EMAIL` | no, legacy | `VandLabs Website <website@vandlabs.com>` | Must use a domain verified in Resend |
@@ -16,7 +15,7 @@
 | `KV_REST_API_URL`, `KV_REST_API_TOKEN` | no | set by Vercel | Redis, see below. Server-only. |
 | `NEXT_PUBLIC_GA_ID` | no | `G-XXXXXXXXXX` | Google Analytics, only for visitors who agree, see below |
 
-3. **Enquiries** need no server settings. The three email variables belong to the old endpoint `/api/contact`, which no page
+3. **Enquiries** need no server settings: the visitor sends them by WhatsApp or email. The number and the address are in `lib/channels.ts`. The three email variables belong to the old endpoint `/api/contact`, which no page
    uses any more.
 4. **Domain:** in Vercel, add `www.vandlabs.com` and `vandlabs.com`, redirect the apex to `www`, then update
    DNS at your registrar as Vercel instructs. Do this only after the new site has been reviewed on its
@@ -71,7 +70,7 @@ loads from somewhere else (a video, a chat, a map), add its host there, or the b
 ## Pre-launch checklist
 
 - [ ] `npm run check` and `npm run test:e2e` pass
-- [ ] WhatsApp number confirmed and set, and a real brief received by WhatsApp and by email
+- [ ] A real message received by WhatsApp and by email
 - [ ] Redis connected (optional, see above)
 - [ ] Items in `docs/CONTENT-AUDIT.md` confirmed (testimonials, socials, case studies)
 - [ ] Privacy policy, cookie page, terms and accessibility statement reviewed by someone qualified

@@ -13,9 +13,9 @@ const SECTIONS: Section[] = [
     body: (
       <ul>
         <li>
-          <strong className="text-fg">Enquiries.</strong> Your project brief is made in your browser, from what you enter on the
-          contact page. It isn’t sent to our server. We receive it when you send it to us yourself, by WhatsApp, by email or in another
-          app you choose, and then we receive what is in it: your name, how to reach you, and what you told us about your project.
+          <strong className="text-fg">Enquiries.</strong> The contact page turns what you enter into a message, in your browser. It isn’t sent
+          to our server. We receive it when you send it yourself, by WhatsApp or by email: what you wrote, and the number or address you
+          send it from.
         </li>
         <li>
           <strong className="text-fg">Searches.</strong> What you type into the search is sent to our server to be answered. We keep the
@@ -59,9 +59,8 @@ const SECTIONS: Section[] = [
     body: (
       <p>
         We use trusted providers to host this website{ANALYTICS ? "," : " and"} to deliver email{ANALYTICS ? " and, if you agreed to it, to count visits" : ""}. They process data on our behalf and only as
-        needed to provide their service. WhatsApp and your own email provider are not among them: when you send your brief through one
-        of them, they process it under their own terms and privacy policies. A brief you download is an ordinary file, without
-        encryption, and anybody you give it to can pass it on.
+        needed to provide their service. WhatsApp and your own email provider are not among them: when you write to us through one
+        of them, they process your message under their own terms and privacy policies.
       </p>
     ),
   },

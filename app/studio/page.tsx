@@ -35,7 +35,7 @@ export default function StudioPage() {
           <h1 id="page-title" className="t-hero hero-in"><span className="sr-only">VandLabs </span>Studio</h1>
           <p className="t-lead hero-in mt-5 max-w-[30ch]" style={{ ["--i" as string]: 1 }}>{d.line}</p>
           <div className="btn-row hero-in mt-7" style={{ ["--i" as string]: 2 }}>
-            <Link href="/contact?division=studio" className="btn btn-primary">Start a project</Link>
+            <Link href="/contact" className="btn btn-primary">Start a project</Link>
           </div>
         </div>
       </StudioScene>
@@ -46,7 +46,7 @@ export default function StudioPage() {
         <OtherHalf to="intelligence" />
       </Flight>
       <Guide stops={[{ at: "#services", name: "what we make" }, { at: "#letters", name: "what we fix" }, { at: "[aria-labelledby=projects]", name: "recent projects" }, { at: "[aria-labelledby=cta-title]", name: "contact" }]} />
-      <Contact about="division=studio" />
+      <Contact />
     </>
   );
 }

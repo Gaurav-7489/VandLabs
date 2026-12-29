@@ -33,7 +33,7 @@ export default function IntelligencePage() {
           <h1 id="page-title" className="t-hero hero-in"><span className="sr-only">VandLabs </span>Intelligence</h1>
           <p className="t-lead hero-in mt-5 max-w-[30ch]" style={{ ["--i" as string]: 1 }}>{d.line}</p>
           <div className="btn-row hero-in mt-7" style={{ ["--i" as string]: 2 }}>
-            <Link href="/contact?division=intelligence" className="btn btn-primary">Start a project</Link>
+            <Link href="/contact" className="btn btn-primary">Start a project</Link>
           </div>
         </div>
       </TreeScene>
@@ -49,7 +49,7 @@ export default function IntelligencePage() {
       />
       <OtherHalf to="studio" />
       <Guide stops={[{ at: "#knots", name: "what we untie" }, { at: "#services", name: "the two services" }, { at: "[aria-labelledby=projects]", name: "our products" }, { at: "[aria-labelledby=cta-title]", name: "contact" }]} />
-      <Contact about="division=intelligence" />
+      <Contact />
     </>
   );
 }

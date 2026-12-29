@@ -1,6 +1,5 @@
-import { services, site } from "@/lib/content";
+import { services, site, works } from "@/lib/content";
 import { channels } from "@/lib/channels";
-import { catalogue } from "@/lib/client-connect/catalogue";
 import { pageMetadata } from "@/lib/seo";
 import { Desk } from "@/components/contact/Desk";
 import { Letter } from "@/components/contact/Letter";
@@ -36,7 +35,7 @@ export default function ContactPage() {
               </p>
             </div>
           </div>
-          <Letter catalogue={catalogue} known={services.map(({ slug, problems }) => ({ slug, problems }))} />
+          <Letter works={works.filter((w) => w.published).map(({ slug, title }) => ({ slug, title }))} known={services.map(({ slug, problems }) => ({ slug, problems }))} />
         </div>
       </section>
       <Desk />

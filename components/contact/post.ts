@@ -146,7 +146,7 @@ export function copy(sheet: HTMLElement) {
     }
   }
   // what the visitor wrote
-  sheet.querySelectorAll<HTMLInputElement | HTMLSelectElement | HTMLTextAreaElement>("input:not([type=checkbox], [type=radio]), select, textarea").forEach((f) => {
+  sheet.querySelectorAll<HTMLInputElement | HTMLSelectElement | HTMLTextAreaElement>("input:not([name=website]), select, textarea").forEach((f) => {
     const r = f.getBoundingClientRect(), px = pen(f, INK), s = getComputedStyle(f), left = r.left - o.left + parseFloat(s.paddingLeft);
     if (f.tagName !== "TEXTAREA") { g.fillText(f.value, left, base(r, px), r.width); return; }
     const high = parseFloat(s.lineHeight), wide = r.width - parseFloat(s.paddingLeft) - parseFloat(s.paddingRight);

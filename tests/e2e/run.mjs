@@ -548,130 +548,64 @@ async function checkSearch(browser, url) {
   else fail(`API limit: ${many.filter((r) => r.status === 200).length} of 61 answered`);
 }
 
-/** An enquiry from the first word to the finished brief, and everything that can be done with it. */
-async function checkConnect(browser, url) {
-  const source = readFileSync(require.resolve("axe-core/axe.min.js"), "utf8");
+/** The letter on /contact: what is missing, the flight, and the message that WhatsApp or the mail program opens with. */
+async function checkLetter(browser, url) {
   const words = "We want to understand how automation could help our operations team.";
-  const make = (page) => page.getByRole("button", { name: "Make my project brief" }).click();
-  const drawn = (page) => page.locator("[data-brief] [data-state=ready]").waitFor({ timeout: 20000 });
-  /** a page that notes every request that is not for a file of this site, and every error */
-  const open = async (options, mock) => {
+  const open = async (route, options) => {
     const ctx = await visit(browser, url, { viewport: { width: 1440, height: 900 }, ...options });
-    await ctx.grantPermissions(["clipboard-read", "clipboard-write"], { origin: url });
-    if (mock) await ctx.addInitScript(mock);
+    await ctx.addInitScript(() => { window.opened = []; window.open = (u) => { window.opened.push(u); return null; }; });
     const page = await ctx.newPage(), wrong = [];
     page.on("pageerror", (e) => wrong.push(e.message));
     page.on("console", (m) => { if (m.type() === "error" && !IGNORED.some((re) => re.test(m.text()))) wrong.push(m.text()); });
-    page.on("request", (r) => { if (r.method() !== "GET" || r.url().includes("/api/") || (!r.url().startsWith(url) && !/^(blob|data):/.test(r.url()))) wrong.push(`${r.method()} ${r.url()}`); });
+    page.on("request", (r) => { if (r.method() !== "GET" || r.url().includes("/api/")) wrong.push(`${r.method()} ${r.url()}`); });
+    await page.goto(url + route, { waitUntil: "load" });
+    await page.waitForFunction(() => document.querySelector("form[data-post]")?.dataset.post === "", null, { timeout: 15000 });
     return { ctx, page, wrong };
   };
-  const quick = async (page) => {
-    await page.fill('[name="name"]', "Test Person");
-    await page.fill('[name="phone"]', "+44 20 7946 0000");
-    await page.fill('[name="message"]', words);
-  };
-  const axe = async (page, what) => {
-    await page.evaluate(source);
-    const found = await page.evaluate(async () => (await window.axe.run(document, { runOnly: ["wcag2a", "wcag2aa", "wcag21a", "wcag21aa", "wcag22aa"] })).violations.map((v) => `${v.id}: ${v.nodes[0].target.join(" ")}`));
-    if (found.length) fail(`${what}: ${found.join("; ")}`); else pass(`${what} has no findings (axe)`);
-  };
-
   await Promise.all([
-    (async () => { // with motion: the letter flies, and nothing claims to be sent
-      const { ctx, page, wrong } = await open();
-      await page.goto(url + "/contact?service=ai-automation", { waitUntil: "load" });
-      await page.waitForFunction(() => document.querySelector("form[data-post]")?.dataset.post === "", null, { timeout: 15000 });
+    (async () => {
+      const { ctx, page, wrong } = await open("/contact?service=ai-automation");
+      const send = () => page.getByRole("button", { name: "Send by WhatsApp" }).click();
       if ((await page.locator('[name="service"]').inputValue()) === "AI Engineering and Automation") pass("the service comes along from its page"); else fail("the service is not chosen");
-      await make(page);
+      await send();
       await page.getByText("Please enter your name.").waitFor();
-      if (await page.evaluate(() => document.activeElement.id === "letter-name")) pass("what is missing is said, and has the focus"); else fail("the focus is not on the first error");
-      await quick(page);
-      await make(page);
+      if (await page.evaluate(() => document.activeElement.id === "letter-name" && !window.opened.length)) pass("what is missing is said, and has the focus"); else fail("the focus is not on the first error");
+      await page.fill('[name="name"]', "Test Person");
+      await page.fill('[name="message"]', words);
+      await send();
       await page.locator("body > canvas[aria-hidden]").waitFor({ state: "attached" });
       pass("the letter folds and flies");
-      await drawn(page);
-      const said = await page.locator("[data-brief]").innerText();
-      if (/Nothing has been sent/.test(said) && !/delivered|was sent|on its way|submitted|received/i.test(said)) pass("nothing claims that the brief was sent"); else fail(`the brief says: ${said.slice(0, 200)}`);
-      if (await page.evaluate(() => document.activeElement.id === "brief-ready")) pass("the focus is on the finished brief"); else fail("the focus is lost after the flight");
-      const wa = new URL(await page.getByRole("link", { name: "Continue to WhatsApp" }).getAttribute("href")), mail = await page.getByRole("link", { name: "Email enquiry" }).getAttribute("href");
-      if (wa.host === "wa.me" && wa.searchParams.get("text").includes(words) && mail.startsWith("mailto:hello@vandlabs.com?subject=") && decodeURIComponent(mail).includes(words)) pass("WhatsApp and email carry the message"); else fail(`links: ${wa} ${mail}`);
-      if ((await page.locator('[data-brief] a[href^="tel:"]').getAttribute("href")) === "tel:+917907380419") pass("the phone link is right"); else fail("phone link");
-      await page.getByRole("button", { name: "Copy WhatsApp message" }).click();
-      const copied = await page.evaluate(() => navigator.clipboard.readText());
-      if (copied === wa.searchParams.get("text")) pass("the copied message is the one in the link"); else fail("copy differs");
-      const [png] = await Promise.all([page.waitForEvent("download"), page.getByRole("button", { name: "Download PNG" }).click()]), bytes = readFileSync(await png.path());
-      if (/^VandLabs-Project-Brief-VL-INT-\w{5}\.png$/.test(png.suggestedFilename()) && bytes.readUInt32BE(16) === 1080 && bytes.readUInt32BE(20) > 1400) pass(`the picture is a PNG, 1080 by ${bytes.readUInt32BE(20)}`); else fail(`picture ${png.suggestedFilename()}`);
-      const [pdf] = await Promise.all([page.waitForEvent("download"), page.getByRole("button", { name: "Download PDF" }).click()]);
-      if (readFileSync(await pdf.path()).subarray(0, 5).toString() === "%PDF-") pass("the PDF is a PDF"); else fail("PDF");
-      const ref = /VL-INT-\w{5}/.exec(copied)[0];
-      await page.getByRole("button", { name: "Edit details" }).click();
-      if ((await page.locator('[name="message"]').inputValue()) === words) pass("editing brings everything back"); else fail("editing lost the letter");
-      await page.fill('[name="message"]', "Something else entirely, after a second thought.");
-      await make(page);
-      await drawn(page);
-      const text = await page.locator("[data-brief] pre").textContent();
-      if (text.includes("second thought") && !text.includes(words) && text.includes(ref)) pass("the brief is made again, under the same reference"); else fail("the edited brief is wrong");
-      await page.getByRole("button", { name: "Start a new enquiry" }).click();
-      if ((await page.locator('[name="message"]').inputValue()) === "") pass("a new enquiry starts empty"); else fail("the old words stay");
+      await page.getByRole("heading", { name: "Now press Send." }).waitFor();
+      const [href, ...more] = await page.evaluate(() => window.opened), wa = new URL(href);
+      if (!more.length && wa.origin + wa.pathname === "https://wa.me/4915216627596" && wa.searchParams.get("text") === `Hello VandLabs, I’m Test Person. It’s about AI Engineering and Automation.\n\n${words}`) pass("WhatsApp opens our chat with the short message"); else fail(`WhatsApp: ${href}`);
+      const last = page.locator("[data-last]");
+      if ((await last.getByRole("link").getAttribute("href")) === href && !/delivered|was sent|on its way|received/i.test(await last.innerText())) pass("nothing claims that the message was sent"); else fail("the last step");
+      if (await page.evaluate(() => document.activeElement.textContent === "Now press Send.")) pass("the focus is on the last step"); else fail("the focus is lost after the flight");
+      await page.getByRole("button", { name: "Back to my letter" }).click();
+      if ((await page.locator('[name="message"]').inputValue()) === words) pass("the letter is still there"); else fail("the letter is lost");
       if (wrong.length) fail(`requests or errors: ${wrong.join("; ")}`); else pass("no server is asked, and there are no errors");
       await ctx.close();
     })(),
-    (async () => { // the pages, on a phone that can share, without a connection at the end
-      const { ctx, page, wrong } = await open({ viewport: { width: 360, height: 740 }, isMobile: true, hasTouch: true, reducedMotion: "reduce" }, () => {
-        window.shared = [];
-        Object.defineProperty(navigator, "canShare", { value: (d) => !!d?.files?.length });
-        Object.defineProperty(navigator, "share", { value: (d) => { window.shared.push({ name: d.files[0].name, type: d.files[0].type, size: d.files[0].size, active: navigator.userActivation.isActive }); return window.shared.length === 1 ? Promise.reject(new DOMException("", "AbortError")) : Promise.resolve(); } });
-      });
-      await page.goto(url + "/contact?like=simplyes", { waitUntil: "load" });
-      await page.getByText("Inspired by our work for SimplYes.").waitFor();
-      await page.getByRole("button", { name: "Add more detail" }).click();
-      const next = () => page.getByRole("button", { name: "Next page" }).click();
-      await page.locator("#d-name").waitFor();
-      await axe(page, "the first page of the detailed brief");
-      await next();
-      await page.getByText("Please leave an email address or a phone number.").waitFor();
-      await page.fill("#d-name", "Test Person"); await page.fill("#d-email", "test@example.com"); await next();
-      await page.getByLabel("Website Design and Development", { exact: true }).check();
-      await axe(page, "the page of services"); await next();
-      await page.fill("#d-message", words);
-      const shop = page.getByRole("group", { name: "What does the shop need?" }), before = await shop.count();
-      await page.getByLabel("Online shop", { exact: true }).check();
-      if (!before && (await shop.count())) pass("questions follow the answers"); else fail("the question about the shop");
-      await axe(page, "the page of questions");
+    (async () => {
+      const { ctx, page, wrong } = await open("/contact?like=simplyes", { viewport: { width: 360, height: 740 }, isMobile: true, hasTouch: true, reducedMotion: "reduce" });
+      await page.getByText("You liked our work for SimplYes.").waitFor();
+      await page.fill('[name="name"]', "Test Person"); await page.fill('[name="company"]', "Test Ltd"); await page.fill('[name="message"]', words);
+      await page.selectOption('[name="service"]', "Not sure yet"); await page.selectOption('[name="budget"]', { index: 1 });
+      await page.getByRole("button", { name: "Send by email" }).click();
+      const mail = await page.getByRole("link", { name: "Open the email again" }).getAttribute("href"), text = decodeURIComponent(mail);
+      if (mail.startsWith("mailto:hello@vandlabs.com?subject=") && ["from Test Ltd", "SimplYes", words, "Budget: Under $5k"].every((x) => text.includes(x))) pass("the email carries the case study, the words and the budget"); else fail(`email: ${text}`);
+      await page.addScriptTag({ content: readFileSync(require.resolve("axe-core/axe.min.js"), "utf8") });
+      const found = await page.evaluate(async () => (await window.axe.run(document, { runOnly: ["wcag2a", "wcag2aa", "wcag21a", "wcag21aa", "wcag22aa"] })).violations.map((v) => v.id));
+      if (found.length) fail(`the last step: ${found.join("; ")}`); else pass("the last step has no findings (axe)");
       const wide = await page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth);
-      if (wide > 1) fail(`the pages are ${wide}px too wide on a phone`); else pass("the pages fit a small phone");
-      await next(); await axe(page, "the page of preferences");
-      await make(page); await drawn(page); await axe(page, "the finished brief");
-      const share = page.getByRole("button", { name: "Share project brief" });
-      await share.click(); await page.getByText("Sharing was closed. Your brief is still here.").waitFor();
-      await share.click(); await page.getByText("Handed over to the app you chose.").waitFor();
-      const [one] = await page.evaluate(() => window.shared);
-      if (one.type === "image/png" && one.size > 50000 && one.active && /VL-WEB/.test(one.name)) pass("the picture is shared straight from the click, and a cancelled share is not a success"); else fail(`shared: ${JSON.stringify(one)}`);
-      await page.getByRole("button", { name: "Enlarge your project brief" }).click();
-      await page.getByRole("dialog", { name: "Your project brief" }).waitFor();
-      await page.keyboard.press("Escape");
-      if (await page.evaluate(() => !document.querySelector("dialog[open]") && document.activeElement.getAttribute("aria-label") === "Enlarge your project brief")) pass("Escape closes the large picture and gives the focus back"); else fail("the large picture");
-      const text = await page.locator("[data-brief] pre").textContent();
-      if (text.includes("SimplYes (VandLabs case study)") && text.includes("Online shop")) pass("the case study and the answers are in the brief"); else fail("the brief lacks answers");
-      if (await page.evaluate(() => !Object.keys(localStorage).length)) pass("nothing is kept on the device without a yes"); else fail("something is kept");
+      if (wide > 1) fail(`${wide}px too wide on a phone`); else pass("it fits a small phone");
       if (wrong.length) fail(`requests or errors: ${wrong.join("; ")}`);
       await ctx.close();
     })(),
-    (async () => { // where a brief can't be opened, the visitor is not left alone
-      const { ctx, page } = await open({ reducedMotion: "reduce" });
-      await page.goto(url + "/contact", { waitUntil: "load" });
-      await page.waitForTimeout(600);
-      await ctx.setOffline(true);
-      await page.selectOption('[name="service"]', { label: "Not sure yet" });
-      await quick(page); await make(page);
-      await page.getByText("This part of the page did not load.").waitFor();
-      pass("without a connection the page says so and offers the email address");
-      await ctx.close();
-      for (const [route, to] of [["/services/ai-automation", "service=ai-automation"], ["/products/sales-buddy", "service=sales-buddy"], ["/works/bhoomi-builders", "like=bhoomi-builders"], ["/studio", "division=studio"], ["/intelligence", "division=intelligence"]]) {
-        if ((await (await fetch(url + route)).text()).includes(`href="/contact?${to}"`)) pass(`${route} says where the visitor comes from`); else fail(`${route} has no link with ${to}`);
-      }
-    })(),
   ]);
+  for (const [route, to] of [["/services/ai-automation", "service=ai-automation"], ["/products/sales-buddy", "service=sales-buddy"], ["/works/bhoomi-builders", "like=bhoomi-builders"]]) {
+    if ((await (await fetch(url + route)).text()).includes(`href="/contact?${to}"`)) pass(`${route} says where the visitor comes from`); else fail(`${route} has no link with ${to}`);
+  }
 }
 
 /** The question about cookies: what is kept before, after a yes, and after it has been taken back. */
@@ -987,8 +921,8 @@ async function main() {
       }
     }
 
-    if (part("Client Connect")) {
-      await checkConnect(browser, url);
+    if (part("Letter")) {
+      await checkLetter(browser, url);
     }
 
     if (part("Cookies")) {

@@ -8,7 +8,7 @@ import { HandsStage } from "@/components/sections/HandsStage";
 /**
  * The end of every page. The background's particles run in from both sides, and in front of them two
  * streams of light meet as a handshake: the visitor and the studio.
- * `about` tells the contact page where the visitor was, such as "service=ai-automation" (lib/client-connect/context.ts).
+ * `about` tells the contact page where the visitor was: "service=<slug>" or "like=<slug of a case study>".
  */
 export function Contact({ about, ask = "Start a project" }: { about?: string; ask?: string }) {
   return (

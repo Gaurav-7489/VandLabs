@@ -1,7 +1,6 @@
 /* The enquiry form as a letter (Letter.tsx). The sheet is white paper, so it brings its own colors. */
 .place {
   position: relative;
-  scroll-margin-top: 6rem;
 }
 .sheet {
   --tilt: 1.3deg;
@@ -284,21 +283,6 @@
   letter-spacing: -0.008em;
   color: var(--color-mute);
 }
-.foot a,
-.failure a {
-  text-decoration: underline;
-  text-underline-offset: 4px;
-}
-.failure {
-  margin-top: 1.25rem;
-  padding: 0.9rem 1.1rem;
-  border-left: 0.35rem solid var(--color-accent);
-  background: rgb(211 18 26 / 0.07);
-  font-size: 1.0625rem;
-  line-height: 1.45;
-  letter-spacing: -0.012em;
-}
-
 .ways {
   display: flex;
   flex-wrap: wrap;
@@ -308,6 +292,39 @@
   min-height: 1.5rem;
   text-decoration: underline;
   text-underline-offset: 4px;
+}
+.foot a {
+  text-decoration: underline;
+  text-underline-offset: 4px;
+}
+
+/* what is left when the letter has gone */
+.sent {
+  position: sticky;
+  top: 22svh;
+  display: grid;
+  justify-items: start;
+  gap: 1.5rem;
+  padding-block: 2rem;
+}
+.sent h2 {
+  max-width: 7ch;
+  outline: none;
+}
+.sent p {
+  max-width: 34ch;
+}
+.sent[data-flies] > * {
+  animation: rise 0.9s 1.3s var(--ease-out) both;
+}
+.sent[data-flies] > :nth-child(n + 2) {
+  animation-delay: 1.55s;
+}
+@keyframes rise {
+  from {
+    opacity: 0;
+    transform: translateY(1.5rem);
+  }
 }
 @media (min-width: 1024px) {
   .sheet {
@@ -332,7 +349,8 @@
 }
 @media (prefers-reduced-motion: reduce) {
   .sheet,
-  .signature path {
+  .signature path,
+  .sent[data-flies] > * {
     animation: none;
   }
 }
