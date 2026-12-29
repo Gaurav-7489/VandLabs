@@ -206,19 +206,24 @@ async function checkOpening(browser, url) {
   await at("connect");
   pass("scrolling back up plays the opening backward");
 
-  // the globe: the studio and its client are both in sight, and it can be turned by hand
+  // the globe: the studio and Dubai are both in sight, and it can be turned by hand
   await jump(page, "[data-intro]", 6.9);
   const place = (name) => page.evaluate((n) => [...document.querySelectorAll("[data-intro] p")].find((p) => p.textContent === n)?.getBoundingClientRect().x, name);
-  await page.waitForFunction(() => [...document.querySelectorAll("[data-intro] p")].filter((p) => ["Newark", "Kerala"].includes(p.textContent) && Number(p.parentElement.style.opacity) > 0.9).length === 2, null, { timeout: 60_000 });
-  const { width, height } = page.viewportSize(), kerala = await place("Kerala");
-  await page.mouse.move(width * 0.5, height * 0.45);
+  await page.waitForFunction(() => [...document.querySelectorAll("[data-intro] p")].filter((p) => ["Newark", "Dubai"].includes(p.textContent) && Number(p.parentElement.style.opacity) > 0.9).length === 2, null, { timeout: 60_000 });
+  const { width, height } = page.viewportSize(), dubai = await place("Dubai");
+  // the ball takes a press only once the globe has come up: move over it until the hand shows
+  for (let i = 0; i < 100; i++) {
+    await page.mouse.move(width * 0.5, height * 0.45);
+    if (await page.evaluate(() => document.querySelector("[data-intro] canvas")?.style.cursor === "grab")) break;
+    await page.waitForTimeout(100);
+  }
   await page.mouse.down();
   await page.mouse.move(width * 0.36, height * 0.45, { steps: 8 });
   await page.waitForTimeout(400);
-  const turned = kerala - (await place("Kerala"));
+  const turned = dubai - (await place("Dubai"));
   await page.mouse.up();
-  if (turned > 70) pass("the globe shows the studio and its client, and turns under the hand");
-  else fail(`dragging the globe moved Kerala by ${turned} pixels`);
+  if (turned > 70) pass("the globe shows the studio and Dubai, and turns under the hand");
+  else fail(`dragging the globe moved Dubai by ${turned} pixels`);
 
   await page.getByRole("button", { name: "Skip to what we do" }).click();
   await page.waitForFunction(() => Math.abs(document.querySelector("[data-stop=hero]").getBoundingClientRect().top) < 4, null, { timeout: 30_000 });

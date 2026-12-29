@@ -9,7 +9,7 @@ import styles from "./GlobalPresence.module.css";
 
 const PLACES = [
   { place: "Newark, Delaware", city: "Newark", zone: "America/New_York", note: "Our studio" },
-  { place: "Kerala, India", city: "Kerala", zone: "Asia/Kolkata", note: "Our clients" },
+  { place: "Dubai", city: "Dubai", zone: "Asia/Dubai", note: "United Arab Emirates" },
 ];
 /**
  * The light of an hour. Night lies under everything; over it comes one picture of the street after the other: the hour
@@ -256,7 +256,7 @@ export function GlobalPresence() {
           step={0.25}
           value={0}
           aria-label="Move the time in both places"
-          aria-valuetext={times[0] ? `${times[0]} in Newark, ${times[1]} in Kerala` : undefined}
+          aria-valuetext={times[0] ? `${times[0]} in ${PLACES[0].city}, ${times[1]} in ${PLACES[1].city}` : undefined}
           // it always stands in the middle: a screen reader on a phone moves it by steps, and the time follows
           onChange={(e) => act.current.by(Number(e.target.value))}
           onKeyDown={(e) => {

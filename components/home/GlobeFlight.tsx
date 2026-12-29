@@ -39,7 +39,7 @@ const smooth = (a: number, b: number, v: number) => {
 };
 
 /** Where the places are in the still picture of the globe, in hundredths of it (scripts/globe/still.mjs tells). */
-const STILL: Record<string, [number, number]> = { Newark: [25.8, 27.7], Kerala: [81.9, 55.4] };
+const STILL: Record<string, [number, number]> = { Newark: [25.6, 30.0], Dubai: [79.6, 48.4] };
 
 /** The flight as two still pictures: while nothing moves (reduced motion), and where 3D can't be drawn. */
 function FlightBackdrop({ places = [] }: { places?: Place[] }) {
@@ -152,7 +152,7 @@ export function GlobeFlight({ made, places }: { made: Made[]; places: Place[] })
             </LiquidIntro>
           )}
           {/* the opening is drawn, so its message is also given as text */}
-          <h2 id="flight-title" className="sr-only">From the studio in Newark, Delaware, to clients in Kerala, India</h2>
+          <h2 id="flight-title" className="sr-only">From the studio in Newark, Delaware, to Dubai, United Arab Emirates</h2>
           <p className="sr-only">
             VandLabs Studio: brands, websites and digital products. VandLabs Intelligence: AI, data and automation. {APPROACH.map((s) => `${s.name}: ${s.body}`).join(" ")}
           </p>

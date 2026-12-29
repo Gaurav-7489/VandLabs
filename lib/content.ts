@@ -532,15 +532,14 @@ export const principles = [
 ];
 
 /**
- * Places shown on the homepage globe. Only verified locations: the studio itself and
- * clients whose location is public (Bhoomi Builders lists Thrissur, Kerala on its site).
- * Add an entry here for each new client country and the globe draws a route to it.
+ * Places shown on the homepage globe: the studio itself, and Dubai. Dubai is not a client.
+ * Add an entry here for each new place and the globe draws a route to it.
  */
 export type Place = { name: string; detail: string; lat: number; lon: number; hq?: boolean };
 
 export const reach: Place[] = [
   { name: "Newark", detail: "Delaware, United States · Studio", lat: 39.68, lon: -75.75, hq: true },
-  { name: "Kerala", detail: "India · Bhoomi Builders", lat: 10.52, lon: 76.21 },
+  { name: "Dubai", detail: "United Arab Emirates", lat: 25.2, lon: 55.27 },
 ];
 
 export const getService = (slug: string) => services.find((s) => s.slug === slug);
