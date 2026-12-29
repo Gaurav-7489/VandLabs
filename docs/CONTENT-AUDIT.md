@@ -27,7 +27,7 @@ in the workspace are unrelated templates (a real-estate template, and a portfoli
 | Statistics (99.8%, −40%, +160%) | Could not be verified, and appear to come from the template |
 | "2.5x increase in engagement velocity" in the SimplYes testimonial | Unverifiable number, so it was removed from the quote |
 | Social links | The old site pointed at platform homepages (instagram.com, linkedin.com, x.com), not real profiles |
-| Phone / WhatsApp number | The displayed number (+91 79073 80419) doesn't match the link target (+91 79073 90419) |
+| WhatsApp number | The displayed number (+91 79073 80419) doesn't match the link target (+91 79073 90419). The displayed one was given as the phone number and is shown on /contact |
 | Stock avatar photos next to testimonials | Not real client photos |
 | `contact@horizons.studio` mailto | Template leftover |
 | Google Analytics | Not added without a consent decision (see DEPLOYMENT.md) |
@@ -45,7 +45,7 @@ in the workspace are unrelated templates (a real-estate template, and a portfoli
 4. **Outcomes.** No case study shows outcomes yet, because none were verified. Add only figures the client
    has confirmed.
 5. **Social profiles.** Supply the real LinkedIn, Instagram and X URLs, if they exist.
-6. **Phone number.** Confirm which number is correct if it should be shown.
+6. **WhatsApp number.** Confirm it, then set `NEXT_PUBLIC_WHATSAPP_NUMBER` (docs/CLIENT-CONNECT.md).
 7. **Client logos.** None were found as standalone assets, so client names are set as text. Supply vector
    logos, with permission, if you want logos instead.
 8. **Design references.** The brief mentioned four reference images, but none were attached. The art

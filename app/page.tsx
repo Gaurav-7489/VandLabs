@@ -40,7 +40,7 @@ export default function HomePage() {
         <GlobalPresence />
         <Testimonials />
         <SelectedWork />
-        <Contact />
+        <Contact about="from=home" />
       </ToneScope>
       <Guide />
     </>

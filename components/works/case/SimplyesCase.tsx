@@ -41,7 +41,7 @@ export function SimplyesCase() {
         <HouseDoor />
       </NextProject>
       <Guide stops={STOPS} />
-      <Contact />
+      <Contact about="like=simplyes" ask="Ask for something similar" />
     </>
   );
 }

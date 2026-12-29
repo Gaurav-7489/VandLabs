@@ -38,7 +38,7 @@ export function BhoomiCase() {
         <PaperDoor />
       </NextProject>
       <Guide stops={STOPS} />
-      <Contact />
+      <Contact about="like=bhoomi-builders" ask="Ask for something similar" />
     </>
   );
 }

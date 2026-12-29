@@ -8,11 +8,13 @@
  *   the field is left empty and the UI omits it.
  */
 
+import { channels } from "./channels.ts";
+
 export const site = {
   name: "VandLabs",
   legalName: "VandLabs Studio",
   url: (process.env.NEXT_PUBLIC_SITE_URL || "https://vandlabs.com").replace(/\/$/, ""),
-  email: "hello@vandlabs.com",
+  email: channels.email,
   location: "Newark, Delaware, United States",
   tagline: "Innovate. Create. Solve.",
   headline: "Building systems that think.",

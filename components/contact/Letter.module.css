@@ -1,6 +1,7 @@
 /* The enquiry form as a letter (Letter.tsx). The sheet is white paper, so it brings its own colors. */
 .place {
   position: relative;
+  scroll-margin-top: 6rem;
 }
 .sheet {
   --tilt: 1.3deg;
@@ -277,7 +278,7 @@
 }
 .foot p {
   flex: 1 1 17rem;
-  max-width: 44ch;
+  max-width: 58ch;
   font-size: 0.9375rem;
   line-height: 1.45;
   letter-spacing: -0.008em;
@@ -298,33 +299,15 @@
   letter-spacing: -0.012em;
 }
 
-/* what is left when the letter has gone */
-.sent {
-  position: sticky;
-  top: 22svh;
-  display: grid;
-  justify-items: start;
-  gap: 1.5rem;
-  padding-block: 2rem;
+.ways {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.6rem;
 }
-.sent h2 {
-  max-width: 7ch;
-  outline: none;
-}
-.sent p {
-  max-width: 34ch;
-}
-.sent[data-flies] > * {
-  animation: rise 0.9s 1.3s var(--ease-out) both;
-}
-.sent[data-flies] > :nth-child(n + 2) {
-  animation-delay: 1.55s;
-}
-@keyframes rise {
-  from {
-    opacity: 0;
-    transform: translateY(1.5rem);
-  }
+.small {
+  min-height: 1.5rem;
+  text-decoration: underline;
+  text-underline-offset: 4px;
 }
 @media (min-width: 1024px) {
   .sheet {
@@ -349,8 +332,7 @@
 }
 @media (prefers-reduced-motion: reduce) {
   .sheet,
-  .signature path,
-  .sent[data-flies] > * {
+  .signature path {
     animation: none;
   }
 }

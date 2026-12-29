@@ -1,0 +1,208 @@
+/* The finished brief and the ways to hand it over (Review.tsx) */
+.review {
+  display: grid;
+  gap: 2rem clamp(1.5rem, 2.6vw, 3rem);
+}
+.review h2 {
+  max-width: 11ch;
+  outline: none;
+}
+.review header p {
+  max-width: 36ch;
+  margin-top: 1rem;
+  color: var(--color-mute);
+}
+.sheet {
+  min-width: 0;
+}
+.sheet > p {
+  display: grid;
+  place-items: center;
+  min-height: 20rem;
+  padding: 2rem;
+  border: 1px solid var(--color-line-2);
+  background: var(--color-midnight);
+  text-align: center;
+}
+.sheet[data-state="drawing"] > p {
+  animation: wait 1.4s ease-in-out infinite alternate;
+}
+@keyframes wait {
+  to {
+    background: #0e1c44;
+  }
+}
+.open {
+  position: relative;
+  display: block;
+  width: 100%;
+  max-height: min(68svh, 44rem);
+  overflow: hidden;
+  box-shadow: 0 2rem 5rem -1rem rgb(30 70 200 / 0.4);
+  animation: come 0.7s var(--ease-out) both;
+}
+.open img {
+  width: 100%;
+  height: auto;
+}
+.open span {
+  position: absolute;
+  right: 0.75rem;
+  bottom: 0.75rem;
+  padding: 0.5rem 0.9rem;
+  background: var(--color-fg);
+  color: var(--color-ink);
+  font-size: 0.9375rem;
+  font-weight: 550;
+}
+.sheet figcaption {
+  margin-top: 0.9rem;
+  font-size: 0.9375rem;
+  line-height: 1.45;
+  color: var(--color-mute);
+}
+.large {
+  width: 100%;
+  max-width: none;
+  height: 100%;
+  max-height: none;
+  margin: 0;
+  padding: 1.25rem;
+  border: 0;
+  overflow: auto;
+  overscroll-behavior: contain;
+  background: rgb(3 6 15 / 0.94);
+}
+.large::backdrop {
+  background: transparent;
+}
+.large button {
+  position: sticky;
+  z-index: 1;
+  top: 0;
+  display: flex;
+  margin: 0 0 1rem auto;
+}
+.large img {
+  width: min(100%, 760px);
+  height: auto;
+  margin-inline: auto;
+}
+.ways {
+  display: grid;
+  align-content: start;
+  gap: 1.25rem;
+  min-width: 0;
+}
+.first {
+  display: grid;
+  gap: 0.6rem;
+}
+.first p,
+.fine {
+  font-size: 0.9375rem;
+  line-height: 1.5;
+  color: var(--color-mute);
+}
+.said {
+  padding-left: 0.9rem;
+  border-left: 0.3rem solid var(--color-accent);
+  line-height: 1.45;
+}
+.said:empty {
+  display: none;
+}
+.more {
+  border-top: 1px solid var(--color-line-2);
+}
+.more li {
+  border-bottom: 1px solid var(--color-line);
+  padding-block: 0.3rem;
+}
+.more :is(a, button) {
+  display: flex;
+  align-items: center;
+  width: 100%;
+  min-height: 2.75rem;
+  font-size: 1.0625rem;
+  font-weight: 540;
+  text-align: left;
+  transition: color var(--dur-hover);
+}
+.more :is(a, button):hover {
+  color: var(--color-accent);
+}
+.more :disabled {
+  opacity: 0.55;
+}
+.more small {
+  display: block;
+  padding-bottom: 0.5rem;
+  font-size: 0.875rem;
+  line-height: 1.4;
+  color: var(--color-mute);
+}
+.back {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.5rem 1.25rem;
+}
+.again {
+  min-height: 2.75rem;
+  text-decoration: underline;
+  text-underline-offset: 4px;
+}
+.text {
+  border-top: 1px solid var(--color-line-2);
+}
+.text summary {
+  min-height: 3.25rem;
+  padding-block: 0.9rem;
+  font-weight: 550;
+  cursor: pointer;
+}
+.text p {
+  color: var(--color-mute);
+}
+.text pre {
+  max-height: 32rem;
+  margin-top: 1rem;
+  padding: 1.25rem;
+  overflow: auto;
+  background: var(--color-ink-2);
+  font-family: var(--font-sans);
+  font-size: 1rem;
+  line-height: 1.5;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+/* it comes up while the letter flies away */
+.review[data-flies] > * {
+  animation: come 0.9s 1.2s var(--ease-out) both;
+}
+.review[data-flies] > :nth-child(n + 2) {
+  animation-delay: 1.45s;
+}
+@keyframes come {
+  from {
+    opacity: 0;
+    transform: translateY(1.5rem);
+  }
+}
+@media (min-width: 700px) {
+  .review {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  }
+  .review header,
+  .text {
+    grid-column: 1 / -1;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .review[data-flies] > *,
+  .open,
+  .sheet > p {
+    animation: none;
+  }
+}
