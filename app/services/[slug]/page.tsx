@@ -79,7 +79,7 @@ export default async function ServicePage({ params }: { params: Promise<{ slug: 
       <Questions s={s} />
       <Next related={s.related} from={s.slug} />
       <Guide stops={stops} />
-      <Contact />
+      <Contact about={`service=${s.slug}`} />
       <JsonLd
         data={{
           "@context": "https://schema.org",

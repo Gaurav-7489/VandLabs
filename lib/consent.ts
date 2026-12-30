@@ -45,7 +45,7 @@ export const useChoice = () => useSyncExternalStore(listen, readChoice, () => nu
 /** A browser that asks not to be tracked (Global Privacy Control) has already answered. */
 export const saysNo = () => (navigator as unknown as { globalPrivacyControl?: boolean }).globalPrivacyControl === true;
 
-/* The letter on /contact that has been begun, but not sent */
+/* The letter on /contact that has been begun. The page never learns whether it was sent, so it stays until a new one is started. */
 const LETTER = "vl-letter";
 const MONTH = 1000 * 60 * 60 * 24 * 30;
 

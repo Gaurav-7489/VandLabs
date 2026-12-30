@@ -37,7 +37,7 @@ export function SalesBuddyPage() {
       <Stand rows={callStand} />
       <NextProduct after={p.slug} />
       <Guide stops={STOPS} />
-      <FinalCta />
+      <FinalCta about={`service=${p.slug}`} />
     </>
   );
 }

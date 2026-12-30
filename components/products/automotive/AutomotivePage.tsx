@@ -47,7 +47,7 @@ export function AutomotivePage() {
       <Building rooms={carRooms} dark={carDarkRooms} planned={carPlanned} url={p.url} />
       <NextProduct after={p.slug} />
       <Guide stops={STOPS} />
-      <FinalCta />
+      <FinalCta about={`service=${p.slug}`} />
     </>
   );
 }

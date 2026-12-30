@@ -43,7 +43,7 @@ export function OrganizationalPage() {
       <Stand rows={orgStand} />
       <NextProduct after={p.slug} />
       <Guide stops={STOPS} />
-      <FinalCta />
+      <FinalCta about={`service=${p.slug}`} />
     </>
   );
 }

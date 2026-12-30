@@ -8,8 +8,9 @@ import { HandsStage } from "@/components/sections/HandsStage";
 /**
  * The end of every page. The background's particles run in from both sides, and in front of them two
  * streams of light meet as a handshake: the visitor and the studio.
+ * `about` tells the contact page where the visitor was: "service=<slug>" or "like=<slug of a case study>".
  */
-export function Contact() {
+export function Contact({ about, ask = "Start a project" }: { about?: string; ask?: string }) {
   return (
     <section data-theme="contact" data-scene="meet" data-ambient="0.7" aria-labelledby="cta-title" className="relative overflow-hidden">
       <div className="container-x pointer-events-none relative z-[1] pt-28 md:pt-44 [&_a]:pointer-events-auto [&_button]:pointer-events-auto">
@@ -19,8 +20,8 @@ export function Contact() {
             Tell us what you’re trying to achieve. We’ll help you figure out the right way forward.
           </Reveal>
           <div className="flex flex-wrap items-center gap-x-8 gap-y-5 lg:col-span-7 lg:justify-end">
-            <Link href="/contact" className="btn btn-primary">
-              Start a project
+            <Link href={about ? `/contact?${about}` : "/contact"} className="btn btn-primary">
+              {ask}
             </Link>
             <span className="flex items-center gap-2">
               <a href={`mailto:${site.email}`} className="text-link text-[18px]">

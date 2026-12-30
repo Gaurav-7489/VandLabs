@@ -14,13 +14,13 @@ scrolled, and every page can be read in full without WebGL and with reduced moti
 - **Lenis** for smooth scrolling, **GSAP ScrollTrigger** for effects tied to the scroll, **Motion** for the menus. All three
   are fetched when they are needed, not with the page
 - **Lucide** for icons, **Zod** for validation on the server
-- Contact delivery goes through the **Resend** HTTP API, using server-side environment variables only
+- The contact letter opens WhatsApp or the visitor's mail program with a short message (`lib/enquiry.ts`); the visitor sends it. Address and numbers are in `lib/channels.ts`
 
 ## Getting started
 
 ```bash
 npm install
-cp .env.example .env.local   # fill in the email settings to test the contact form
+cp .env.example .env.local   # optional
 npm run dev                  # http://localhost:3000
 ```
 
@@ -45,7 +45,8 @@ Chromium (`npm i -D playwright && npx playwright install chromium` if you don't 
 - the homepage: the plane that lights the tree, the five services from the keyboard, the product's screens, the decision that waits for a person, the two clocks, and the clients' words
 - the product pages: every way in, and the parts a visitor can try
 - the service pages: the parts a visitor can try, and that what is marked there begins the first message
-- the contact form: server validation messages, honeypot, minimum fill time, rate limiting, and **no success message unless delivery succeeds**
+- the contact letter: what is missing, the flight, the messages for WhatsApp and email, and that **nothing is sent to a server and nothing claims to be sent**
+- the legacy contact endpoint: honeypot, minimum fill time and rate limiting
 - the search: from the button and from the keyboard to the page, results page by page, what happens without a connection, and the API's answers, refusals and limit
 - the question about cookies: nothing is kept before a yes, yes and no look the same, and what is taken back is deleted
 - every page with axe (WCAG 2.2 A and AA), and with the Tab key: whatever has the focus has to be in sight and marked
@@ -59,7 +60,7 @@ Screenshots are written to `tests/e2e/screenshots/`, which is gitignored.
 
 ```
 app/                     routes (App Router); every page's text is server-rendered
-  api/contact/route.ts   validated, rate-limited contact endpoint
+  api/contact/route.ts   legacy: validated, rate-limited contact endpoint, used by no page
   api/search/route.ts    the search, a page of results at a time; cached and rate-limited
   .well-known/           security.txt
   sitemap.ts robots.ts opengraph-image.tsx not-found.tsx error.tsx global-error.tsx
@@ -84,6 +85,8 @@ components/
 lib/
   content.ts             the single source of truth for copy, services, work and testimonials
   contact-schema.ts      zod schema and spam checks of the contact form; contact-options.ts holds what it offers to choose
+  channels.ts            email, phone and WhatsApp, for the whole site
+  enquiry.ts             the message the contact letter becomes, and its WhatsApp and email links
   search.ts              the index of the search, made from content.ts
   redis.ts cache.ts rate-limit.ts   shared by all servers if Redis is connected, else in memory
   stored.ts consent.ts   what is kept in a visitor's browser, and what they agreed to

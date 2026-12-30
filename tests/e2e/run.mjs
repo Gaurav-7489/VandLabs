@@ -548,6 +548,66 @@ async function checkSearch(browser, url) {
   else fail(`API limit: ${many.filter((r) => r.status === 200).length} of 61 answered`);
 }
 
+/** The letter on /contact: what is missing, the flight, and the message that WhatsApp or the mail program opens with. */
+async function checkLetter(browser, url) {
+  const words = "We want to understand how automation could help our operations team.";
+  const open = async (route, options) => {
+    const ctx = await visit(browser, url, { viewport: { width: 1440, height: 900 }, ...options });
+    await ctx.addInitScript(() => { window.opened = []; window.open = (u) => { window.opened.push(u); return null; }; });
+    const page = await ctx.newPage(), wrong = [];
+    page.on("pageerror", (e) => wrong.push(e.message));
+    page.on("console", (m) => { if (m.type() === "error" && !IGNORED.some((re) => re.test(m.text()))) wrong.push(m.text()); });
+    page.on("request", (r) => { if (r.method() !== "GET" || r.url().includes("/api/")) wrong.push(`${r.method()} ${r.url()}`); });
+    await page.goto(url + route, { waitUntil: "load" });
+    await page.waitForFunction(() => document.querySelector("form[data-post]")?.dataset.post === "", null, { timeout: 15000 });
+    return { ctx, page, wrong };
+  };
+  await Promise.all([
+    (async () => {
+      const { ctx, page, wrong } = await open("/contact?service=ai-automation");
+      const send = () => page.getByRole("button", { name: "Send by WhatsApp" }).click();
+      if ((await page.locator('[name="service"]').inputValue()) === "AI Engineering and Automation") pass("the service comes along from its page"); else fail("the service is not chosen");
+      await send();
+      await page.getByText("Please enter your name.").waitFor();
+      if (await page.evaluate(() => document.activeElement.id === "letter-name" && !window.opened.length)) pass("what is missing is said, and has the focus"); else fail("the focus is not on the first error");
+      await page.fill('[name="name"]', "Test Person");
+      await page.fill('[name="message"]', words);
+      await send();
+      await page.locator("body > canvas[aria-hidden]").waitFor({ state: "attached" });
+      pass("the letter folds and flies");
+      await page.getByRole("heading", { name: "Now press Send." }).waitFor();
+      const [href, ...more] = await page.evaluate(() => window.opened), wa = new URL(href);
+      if (!more.length && wa.origin + wa.pathname === "https://wa.me/4915216627596" && wa.searchParams.get("text") === `Hello VandLabs, I’m Test Person. It’s about AI Engineering and Automation.\n\n${words}`) pass("WhatsApp opens our chat with the short message"); else fail(`WhatsApp: ${href}`);
+      const last = page.locator("[data-last]");
+      if ((await last.getByRole("link").getAttribute("href")) === href && !/delivered|was sent|on its way|received/i.test(await last.innerText())) pass("nothing claims that the message was sent"); else fail("the last step");
+      if (await page.evaluate(() => document.activeElement.textContent === "Now press Send.")) pass("the focus is on the last step"); else fail("the focus is lost after the flight");
+      await page.getByRole("button", { name: "Back to my letter" }).click();
+      if ((await page.locator('[name="message"]').inputValue()) === words) pass("the letter is still there"); else fail("the letter is lost");
+      if (wrong.length) fail(`requests or errors: ${wrong.join("; ")}`); else pass("no server is asked, and there are no errors");
+      await ctx.close();
+    })(),
+    (async () => {
+      const { ctx, page, wrong } = await open("/contact?like=simplyes", { viewport: { width: 360, height: 740 }, isMobile: true, hasTouch: true, reducedMotion: "reduce" });
+      await page.getByText("You liked our work for SimplYes.").waitFor();
+      await page.fill('[name="name"]', "Test Person"); await page.fill('[name="company"]', "Test Ltd"); await page.fill('[name="message"]', words);
+      await page.selectOption('[name="service"]', "Not sure yet"); await page.selectOption('[name="budget"]', { index: 1 });
+      await page.getByRole("button", { name: "Send by email" }).click();
+      const mail = await page.getByRole("link", { name: "Open the email again" }).getAttribute("href"), text = decodeURIComponent(mail);
+      if (mail.startsWith("mailto:hello@vandlabs.com?subject=") && ["from Test Ltd", "SimplYes", words, "Budget: Under $5k"].every((x) => text.includes(x))) pass("the email carries the case study, the words and the budget"); else fail(`email: ${text}`);
+      await page.addScriptTag({ content: readFileSync(require.resolve("axe-core/axe.min.js"), "utf8") });
+      const found = await page.evaluate(async () => (await window.axe.run(document, { runOnly: ["wcag2a", "wcag2aa", "wcag21a", "wcag21aa", "wcag22aa"] })).violations.map((v) => v.id));
+      if (found.length) fail(`the last step: ${found.join("; ")}`); else pass("the last step has no findings (axe)");
+      const wide = await page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth);
+      if (wide > 1) fail(`${wide}px too wide on a phone`); else pass("it fits a small phone");
+      if (wrong.length) fail(`requests or errors: ${wrong.join("; ")}`);
+      await ctx.close();
+    })(),
+  ]);
+  for (const [route, to] of [["/services/ai-automation", "service=ai-automation"], ["/products/sales-buddy", "service=sales-buddy"], ["/works/bhoomi-builders", "like=bhoomi-builders"]]) {
+    if ((await (await fetch(url + route)).text()).includes(`href="/contact?${to}"`)) pass(`${route} says where the visitor comes from`); else fail(`${route} has no link with ${to}`);
+  }
+}
+
 /** The question about cookies: what is kept before, after a yes, and after it has been taken back. */
 async function checkCookies(browser, url) {
   const ctx = await browser.newContext({ viewport: { width: 1280, height: 800 } });
@@ -839,38 +899,6 @@ async function main() {
 
     if (part("Contact form")) {
       {
-        const ctx = await visit(browser, url, { viewport: { width: 1440, height: 900 } });
-        const page = await ctx.newPage();
-        await page.goto(url + "/contact", { waitUntil: "load" });
-        await page.waitForTimeout(500);
-        await page.getByRole("button", { name: /send (your )?enquiry/i }).click();
-        await page.getByText("Please enter your full name.").waitFor();
-        pass("server validation errors shown inline");
-        await page.fill('[name="name"]', "Test Person");
-        await page.fill('[name="email"]', "test@example.com");
-        await page.selectOption('[name="service"]', { index: 1 });
-        await page.selectOption('[name="budget"]', { index: 1 });
-        await page.fill('[name="message"]', "We want to understand how automation could help our operations team.");
-        await page.waitForTimeout(2600);
-        await page.getByRole("button", { name: /send (your )?enquiry/i }).click();
-        await page.getByRole("alert").getByText(/temporarily unavailable|couldn.t deliver/i).waitFor();
-        const success = await page.getByText("Your message was delivered").count();
-        if (success) fail("success shown although delivery is not configured");
-        else pass("no false success when email delivery is unavailable");
-        await page.screenshot({ path: path.join(SHOTS, "contact-unavailable.png") });
-        // a delivery that does succeed: only the page's own answer to it is looked at here
-        await page.route("**/api/contact", (r) => r.fulfill({ json: { ok: true, reference: "a1b2c3d4" } }));
-        await page.getByRole("button", { name: /send (your )?enquiry/i }).click();
-        await page.getByRole("status").getByText("Your message was delivered").waitFor();
-        const thanks = await page.evaluate(() => document.activeElement?.textContent);
-        if (thanks === "It’s on its way." && (await page.getByText("Reference a1b2c3d4").count())) pass("a delivered message is confirmed, with the focus on the confirmation");
-        else fail(`after delivery the focus is on: ${thanks}`);
-        await page.getByRole("button", { name: "Write another letter" }).click();
-        await page.waitForFunction(() => document.querySelector('[name="message"]')?.value === "");
-        pass("another letter starts empty");
-        await ctx.close();
-      }
-      {
         const post = (body) => fetch(url + "/api/contact", { method: "POST", headers: { "content-type": "application/json", "x-forwarded-for": `10.0.0.${Math.floor(Math.random() * 250)}` }, body: JSON.stringify(body) });
         const valid = { name: "Test", email: "a@b.co", service: "Not sure yet", budget: "Prefer to discuss", message: "x".repeat(30), startedAt: Date.now() - 10_000 };
         const bot = await post({ ...valid, website: "spam.example" });
@@ -891,6 +919,10 @@ async function main() {
         if (last === 429) pass("rate limit returns 429");
         else fail(`rate limit status ${last}`);
       }
+    }
+
+    if (part("Letter")) {
+      await checkLetter(browser, url);
     }
 
     if (part("Cookies")) {
