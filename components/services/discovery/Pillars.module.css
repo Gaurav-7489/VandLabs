@@ -1,0 +1,57 @@
+/* The five parts of Search and Discovery (Pillars.tsx). */
+.pillars {
+  padding-top: clamp(5rem, 9vw, 9rem);
+}
+.list {
+  margin-top: clamp(3rem, 6vw, 6rem);
+}
+.pillar {
+  position: relative;
+  display: grid;
+  gap: 1.75rem 5vw;
+  padding-block: clamp(2rem, 4vw, 4rem);
+  border-top: 1px solid var(--color-line-2);
+  scroll-margin-top: 6rem;
+}
+@media (min-width: 900px) {
+  .pillar {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1.15fr);
+  }
+}
+.pillar > div > p {
+  max-width: 38ch;
+  margin-top: 1rem;
+  font-size: 1.0625rem;
+  line-height: 1.55;
+  color: var(--color-mute);
+}
+.pillar dl {
+  display: grid;
+  gap: 1.1rem;
+  align-content: start;
+}
+.pillar dl > div {
+  display: grid;
+  grid-template-columns: 8.5rem minmax(0, 1fr);
+  gap: 1rem;
+  align-items: baseline;
+}
+.pillar dt {
+  font-size: 1.125rem;
+  font-weight: 580;
+  letter-spacing: -0.02em;
+}
+.pillar dd {
+  line-height: 1.5;
+  color: var(--color-mute);
+}
+.pillar dd strong {
+  font-weight: 500;
+  color: var(--color-fg);
+}
+@media (max-width: 479px) {
+  .pillar dl > div {
+    grid-template-columns: 1fr;
+    gap: 0.15rem;
+  }
+}

@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { divisions, products, services, site } from "@/lib/content";
+import { discovery, divisions, products, services, site } from "@/lib/content";
 import { CookieSettings } from "@/components/consent/CookieSettings";
 import { BackToTop } from "@/components/layout/BackToTop";
 import { LiveWordmark } from "@/components/ui/LiveWordmark";
@@ -35,7 +35,7 @@ export function Footer() {
                 {divisions[d].name}
               </Link>
               <ul className="mt-4">
-                {services
+                {[...services, discovery]
                   .filter((s) => s.division === d)
                   .map((s) => (
                     <Item as="li" key={s.slug}>

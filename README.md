@@ -123,7 +123,7 @@ One idea to a page. Each scene is a section that holds the screen while it is sc
 | Work | a ring of real screens; every website in its own colors |
 | Bhoomi Builders | the house is drawn, then built; the site as a building with floors |
 | SimplYes | loose papers are sorted into one case |
-| Services | one small shop, built up by five services |
+| Services | one small shop, built up by five services; the sixth, Search and Discovery, has a page of its own without a scene |
 | Brand identity | a table of printed things under one mark; the visitor's own name on them |
 | Websites | a page taken apart into four layers; a page to pull, rewrite and compare |
 | Custom software | an order that travels through notes and sheets, then through one tool |

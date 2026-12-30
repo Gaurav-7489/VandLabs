@@ -13,7 +13,7 @@ import { channels } from "./channels.ts";
 export const site = {
   name: "VandLabs",
   legalName: "VandLabs Studio",
-  url: (process.env.NEXT_PUBLIC_SITE_URL || "https://vandlabs.com").replace(/\/$/, ""),
+  url: (process.env.NEXT_PUBLIC_SITE_URL || "https://www.vandlabs.com").replace(/\/$/, ""),
   email: channels.email,
   location: "Newark, Delaware, United States",
   tagline: "Innovate. Create. Solve.",
@@ -263,6 +263,78 @@ export const services: Service[] = [
   },
 ];
 
+/**
+ * The sixth service. It has a page of its own (app/services/search-discovery) and stands apart from `services`,
+ * because each of those is also drawn as a scene, and this one is not.
+ */
+export const discovery: Service = {
+  slug: "search-discovery",
+  index: "06",
+  title: "Search and Discovery",
+  short: "Search and discovery",
+  division: "studio",
+  proposition: "Be found wherever people ask: in search, in AI answers and on social media.",
+  intro:
+    "People no longer look in one place. They search, ask an assistant, scroll a feed or open a map. We make your business easy to find and to understand in each of them, and turn the visit into an enquiry.",
+  problem:
+    "A good business stays invisible when machines cannot read its website, when its facts differ from place to place, or when nothing it publishes answers what people ask.",
+  problems: ["We only appear when somebody types our exact name", "AI assistants recommend our competitors, not us", "People visit the website and leave without asking"],
+  audience: ["Local businesses that depend on being found", "Online shops with products worth searching for", "Companies launching a new site or entering a new market"],
+  approach: [
+    "Measure where you are found today, and for which questions",
+    "Fix what keeps search engines and assistants from reading the site",
+    "Publish clear answers to the questions customers ask",
+    "Measure enquiries, not only visits, and improve from there",
+  ],
+  deliverables: ["Visibility audit", "Technical search foundations", "Content and answer plan", "Structured data", "Conversion review and reporting"],
+  capabilities: [
+    { id: "search-visibility", title: "Search visibility", body: "The base for everything else: a fast, readable site with one clear page for each thing you offer." },
+    { id: "ai-visibility", title: "AI visibility", body: "Clear, consistent facts that an assistant can find, understand and name you for." },
+    { id: "answer-visibility", title: "Answer visibility", body: "Short, direct answers to real questions, marked up so that machines recognise them as answers." },
+    { id: "social-visibility", title: "Social visibility", body: "Profiles, titles and captions written in the words people search for inside each platform." },
+    { id: "conversion-intelligence", title: "Conversion intelligence", body: "What happens after the click: we find where visitors hesitate and make the next step obvious." },
+  ],
+  technologies: ["Google Search Console", "Bing Webmaster Tools", "schema.org structured data", "Core Web Vitals", "Google Business Profile", "consent-based analytics"],
+  faqs: [
+    { q: "What is the difference between SEO, GEO and AEO?", a: "SEO helps a page rank in search engines such as Google and Bing. GEO helps a business get named and cited in answers written by AI assistants such as ChatGPT, Gemini and Claude. AEO helps a page become the direct answer to a question, for example in Google’s AI Overviews or a voice assistant. They share one base: a readable site with clear, consistent facts." },
+    { q: "Can you guarantee a first place, or a mention in ChatGPT?", a: "No, and nobody honestly can. Search engines and AI companies decide what they show. We work on what can be influenced: how readable, clear and trustworthy your information is, and we measure what changes." },
+    { q: "Do we need all of it?", a: "Rarely. A local business may need maps and search first, an online shop its product pages. We start with where your customers look and leave out the rest." },
+    { q: "How long does it take?", a: "Technical fixes can be made in days. Search engines then need time to visit the site again, and trust grows over months, so we agree on what to measure before we begin." },
+  ],
+  related: ["web-design-development", "ai-automation"],
+  image: { src: "/images/disciplines/web-a.webp", alt: "Layered website screens floating in a dark studio" },
+  environment: { label: "Points finding their focus", meaning: "Scattered points gather into one clear place: a business that can be found." },
+};
+
+/** What each kind of optimisation is, by the part of the service (the id of its capability) it belongs to. */
+export const discoveryTerms: Record<string, { short: string; name: string; what: string }[]> = {
+  "search-visibility": [
+    { short: "SEO", name: "Search engine optimisation", what: "Ranking in Google and Bing." },
+    { short: "MEO", name: "Map engine optimisation", what: "Being found on Google Maps and in local searches." },
+    { short: "E-commerce SEO", name: "Product search", what: "Products that show up in search and on marketplaces." },
+    { short: "PR SEO", name: "Digital PR", what: "Mentions and links from sites people trust." },
+    { short: "ASO", name: "App store optimisation", what: "Being found in the App Store and on Google Play." },
+  ],
+  "ai-visibility": [
+    { short: "GEO", name: "Generative engine optimisation", what: "Being named and cited in answers by ChatGPT, Gemini and Claude." },
+    { short: "LLMO", name: "Large language model optimisation", what: "Helping language models understand who you are and what you do." },
+    { short: "AIO", name: "Artificial intelligence optimisation", what: "Content that AI-driven discovery can read and use." },
+    { short: "AISO", name: "AI search optimisation", what: "Visibility across search platforms that run on AI." },
+  ],
+  "answer-visibility": [
+    { short: "AEO", name: "Answer engine optimisation", what: "Being the direct answer, as in Google’s AI Overviews." },
+    { short: "VSO", name: "Voice search optimisation", what: "Being the answer that Alexa, Siri or Google Assistant reads out." },
+  ],
+  "social-visibility": [
+    { short: "SCO", name: "Social search optimisation", what: "Being found inside Instagram, TikTok and YouTube." },
+    { short: "YouTube SEO", name: "Video search", what: "Videos that are found and recommended." },
+  ],
+  "conversion-intelligence": [
+    { short: "CRO", name: "Conversion rate optimisation", what: "Turning more visitors into customers." },
+    { short: "SXO", name: "Search experience optimisation", what: "A page that keeps the promise the search result made." },
+  ],
+};
+
 export const divisions = {
   studio: {
     name: "VandLabs Studio",
@@ -291,6 +363,7 @@ export const expertiseMenu: { division: Division; href: string; items: { label: 
       { label: "Website Development", href: "/services/web-design-development" },
       { label: "Digital Products", href: "/services/custom-software#digital-products" },
       { label: "Custom Software", href: "/services/custom-software" },
+      { label: "Search and Discovery", href: "/services/search-discovery" },
     ],
   },
   {

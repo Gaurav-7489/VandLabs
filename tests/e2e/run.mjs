@@ -37,6 +37,7 @@ const ROUTES = [
   "/products/organizational-intelligence",
   "/products/sales-buddy",
   "/services/custom-software",
+  "/services/search-discovery",
   "/contact",
   "/privacy",
   "/cookies",
@@ -810,7 +811,7 @@ async function main() {
       const nf = await fetch(url + "/does-not-exist");
       if (nf.status === 404 && (await nf.text()).includes("This page isn’t here")) pass("custom 404");
       else fail(`custom 404 status ${nf.status}`);
-      for (const p of ["/sitemap.xml", "/robots.txt", "/opengraph-image"]) {
+      for (const p of ["/llms.txt", "/sitemap.xml", "/robots.txt", "/opengraph-image"]) {
         const r = await fetch(url + p);
         if (r.ok) pass(`${p} 200 (${r.headers.get("content-type")})`);
         else fail(`${p} → ${r.status}`);
