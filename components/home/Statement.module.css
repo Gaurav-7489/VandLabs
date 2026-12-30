@@ -3,53 +3,41 @@
 /* The type size lives on the stage so the container query below can measure in the same em. */
 .stage {
   container-type: inline-size;
-  font-size: clamp(2.5rem, min(0.8rem + 6.1vw, 15.5svh), 8rem);
+  font-size: min(0.5rem + 10vw, 10svh, 5.25rem);
+}
+@media (min-width: 1200px) {
+  .stage {
+    font-size: clamp(2.5rem, min(0.8rem + 6.1vw, 15.5svh), 8rem);
+  }
 }
 
 .statement {
-  max-width: 11em;
   font-size: 1em;
   font-weight: 560;
-  line-height: 1.06;
+  line-height: 1.12;
   letter-spacing: -0.056em;
-  text-wrap: balance;
+  text-align: center;
   color: var(--color-fg);
 }
 
-/* On wide screens the sentence is set in three deliberate lines, one clause each; narrower
-   screens let it wrap naturally. */
-.wideBreak {
+/* The lines are deliberate: four on a wide screen, six on a narrow one. */
+.wide {
   display: none;
 }
 @media (min-width: 1200px) {
   .statement {
-    max-width: none;
+    line-height: 1.06;
   }
-  .wideBreak {
+  .wide {
     display: inline;
   }
-  .group .capsule {
-    width: 1.9em;
+  .narrow {
+    display: none;
   }
 }
 
-/* The three lines step across the page rather than stacking at one edge. */
-@media (min-width: 1200px) {
-  .step1 { margin-left: 1.55em; }
-  .step2 { margin-left: 0.6em; }
-}
-
-/* A capsule and the word after it never part; the group itself is short enough for 320px. */
-.group {
-  white-space: nowrap;
-}
-
-/* With very large text on a narrow screen a capsule and its word no longer fit on one line:
-   let them part, and let an over-long word break, rather than push the page sideways. */
-@container (max-width: 8.5em) {
-  .group {
-    white-space: normal;
-  }
+/* With very large text on a narrow screen, let an over-long word break rather than push the page sideways. */
+@container (max-width: 6.5em) {
   .statement {
     overflow-wrap: anywhere;
     hyphens: auto;
@@ -63,9 +51,25 @@
   display: inline-block;
   width: 1.8em;
   height: 0.74em;
-  margin-inline: 0.06em 0.02em;
+  margin-inline: 0.06em;
   vertical-align: baseline;
   border-radius: 999px;
+}
+/* As if dropped into the sentence: no two are as wide, as high in the line or as straight. The last one opens
+   into the whole screen (day/take.ts measures it), so that one is never tilted. */
+.brand {
+  width: 1.45em;
+  translate: 0 -0.05em;
+  rotate: -5deg;
+}
+.software {
+  width: 2.15em;
+  translate: 0 0.06em;
+  rotate: 3deg;
+}
+.systems {
+  width: 1.75em;
+  translate: 0 -0.02em;
 }
 /* A hairline in the site's line colour keeps dark images from dissolving into the page. */
 .capsule::after {
@@ -122,18 +126,18 @@
 }
 
 @media (hover: hover) and (pointer: fine) {
-  .group:hover .image {
+  .capsule:hover .image {
     transform: scale(1);
   }
   /* the picture opens over its surroundings; the capsule keeps its place in the line, so no word moves */
-  .group:hover .layer {
+  .capsule:hover .layer {
     inset: -0.17em -0.12em;
     z-index: 1;
   }
-  .group:hover .capsule {
+  .capsule:hover {
     z-index: 1;
   }
-  .group:hover .capsule::after {
+  .capsule:hover::after {
     opacity: 0;
   }
 }
@@ -148,7 +152,7 @@
     opacity: 1;
     clip-path: inset(0 round 999px);
   }
-  .group:hover .image {
+  .capsule:hover .image {
     transform: scale(1.12);
   }
 }

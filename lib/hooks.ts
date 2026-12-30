@@ -53,6 +53,18 @@ export function useTurn() {
   return useReducer((n: number) => n + 1, 0) as [number, () => void];
 }
 
+const watchWelcome = (cb: () => void) => {
+  const watch = new MutationObserver(cb);
+  watch.observe(document.documentElement, { attributeFilter: ["data-welcome", "data-welcome-lit"] });
+  return () => watch.disconnect();
+};
+/** Setting up a 3D scene holds everything up for a moment: true once the welcome (Welcome.tsx) no longer moves, or is not there. */
+export const useAfterWelcome = () => useSyncExternalStore(
+  watchWelcome,
+  () => { const d = document.documentElement.dataset; return !d.welcome || "welcomeLit" in d; },
+  () => false,
+);
+
 /** Tracks whether an element is near the viewport (used to pause off-screen rendering). */
 export function useInView<T extends Element>(rootMargin = "200px") {
   const ref = useRef<T | null>(null);

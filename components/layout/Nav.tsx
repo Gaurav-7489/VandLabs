@@ -138,11 +138,11 @@ export function Nav({ links, groups, email }: { links: Links; groups: Group[]; e
           data-over={over && !open ? "" : undefined}
           className={`nav-bar border-b ${scrolled || open || expertise ? "border-line" : "border-transparent"}`}
         >
-          <div className="container-x grid h-16 grid-cols-[1fr_auto] items-center gap-6 lg:h-[72px] lg:grid-cols-[1fr_auto_1fr]">
+          <div className="container-x grid h-16 grid-cols-[1fr_auto] items-center gap-2 sm:gap-6 lg:h-[72px] lg:grid-cols-[1fr_auto_1fr]">
             <Link
               href="/"
               aria-label="VandLabs home"
-              className="nav-logo relative z-10 flex h-11 items-center justify-self-start"
+              className="nav-logo relative z-10 flex h-11 items-center justify-self-start max-[389px]:[&_span_span]:hidden"
             >
               <Logo />
             </Link>
@@ -187,10 +187,14 @@ export function Nav({ links, groups, email }: { links: Links; groups: Group[]; e
               </ul>
             </nav>
 
-            <div className="flex items-center justify-self-end gap-2">
+            <div className="flex items-center justify-self-end sm:gap-2">
               <SearchButton tabIndex={open ? -1 : undefined} onOpen={() => setOpen(false)} />
               <Link href="/contact" tabIndex={open ? -1 : undefined} className="btn btn-primary !hidden h-10 sm:!inline-flex">
                 Start a project
+              </Link>
+              {/* a phone has no room for the links or the longer words; the smallest ones show the logo without its name */}
+              <Link href="/contact" tabIndex={open ? -1 : undefined} className="btn btn-primary h-10 !px-3 before:!hidden sm:!hidden">
+                Contact
               </Link>
               <button
                 ref={toggleRef}

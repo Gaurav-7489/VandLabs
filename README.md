@@ -168,7 +168,7 @@ How they stay light:
   `components/motion` when they are in sight; how they arrive is written in `app/globals.css`.
 - **Guide** (`components/home/Guide.tsx`): the arrow at the lower right leads to the next stop of a page, so nobody has
   to scroll through a scene to get past it.
-- **Welcome** (`components/layout/Welcome.tsx`): plays once per visit on the homepage, and can be skipped.
+- **Welcome** (`components/layout/Welcome.tsx`): plays once per visit on the homepage, and can be skipped. Its letters open left to right; the 3D scenes behind it are set up only after that (`useAfterWelcome`), so they never interrupt a movement.
 - **From a service to the form**: what a visitor marks under "Does this sound familiar?" is carried to the contact form
   (`lib/said.ts`) and begins the message.
 - **Ink** (`components/layout/InkRipple.tsx`): `.btn` fills with ink from the pointer position.

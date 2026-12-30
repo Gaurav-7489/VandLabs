@@ -176,6 +176,8 @@ export function LiquidIntro({ progress, active, low, webgl, children }: { progre
     };
     // drawn at less than full resolution on devices that cannot keep up (see the loop)
     let detail = 1;
+    // behind the welcome one still picture of the water is enough, and it is there before the dark lifts off it
+    let still = false;
     const resize = () => {
       if (!el) return;
       const dpr = Math.min(window.devicePixelRatio || 1, low ? 1 : 1.5) * detail;
@@ -184,6 +186,7 @@ export function LiquidIntro({ progress, active, low, webgl, children }: { progre
       if (w !== el.width || h !== el.height) {
         el.width = w;
         el.height = h;
+        still = false;
       }
       if (played.current < RISE) drawWord();
     };
@@ -220,7 +223,7 @@ export function LiquidIntro({ progress, active, low, webgl, children }: { progre
     let drawnAt = 0;
     let frames = 0;
     let spent = 0;
-    const start = prev;
+    let time = 20;
     const loop = (now: number) => {
       raf = requestAnimationFrame(loop);
       const real = Math.min(0.5, (now - prev) / 1000);
@@ -250,8 +253,11 @@ export function LiquidIntro({ progress, active, low, webgl, children }: { progre
       // modest devices draw every other frame: the motion is slow enough to carry it
       if (low && now - drawnAt < 30) return;
       drawnAt = now;
-      // nothing can be seen behind the welcome, and it needs the frame time
-      if (html.dataset.welcome === "loading" || html.dataset.welcome === "ready") return;
+      // the welcome needs the frame time: the water moves once it has gone
+      if (html.dataset.welcome) {
+        if (still || (html.dataset.welcome === "loading" && !("welcomeLit" in html.dataset))) return;
+        still = true;
+      } else time += dt;
       // the liquid is soft by nature, so when frames run long it gives up sharpness before smoothness
       spent += real;
       if (++frames === 16) {
@@ -268,7 +274,7 @@ export function LiquidIntro({ progress, active, low, webgl, children }: { progre
       const k = played.current / RISE;
       gl.viewport(0, 0, el.width, el.height);
       gl.uniform2f(u.uRes, el.width, el.height);
-      gl.uniform1f(u.uTime, (now - start) / 1000 + 20);
+      gl.uniform1f(u.uTime, time);
       gl.uniform3f(u.uPointer, pointer.ex, pointer.ey, pointer.stir);
       gl.uniform1f(u.uRise, 1 - Math.pow(1 - k, 2.4));
       gl.uniform1f(u.uWord, k < 1 && !html.dataset.welcome ? 1 : 0);

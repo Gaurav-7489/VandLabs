@@ -104,7 +104,7 @@ const reveal = {
 } as const;
 
 /**
- * The small-screen menu: four rows. Expertise opens in place to Studio and Intelligence, and
+ * The small-screen menu. Expertise opens in place to Studio and Intelligence, and
  * each of those opens to its services, so nothing is on screen until it is asked for.
  */
 function MobileNav({

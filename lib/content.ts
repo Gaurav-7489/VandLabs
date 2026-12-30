@@ -32,6 +32,7 @@ export const nav = [
   { label: "Work", href: "/works" },
   { label: "Products", href: "/products" },
   { label: "About", href: "/about" },
+  { label: "Contact", href: "/contact" },
 ] as const;
 
 export type Division = "studio" | "intelligence";
