@@ -35,7 +35,7 @@ const mono = localFont({
   fallback: ["ui-monospace", "SFMono-Regular", "Menlo", "monospace"],
 });
 
-const defaultTitle = "VandLabs — Building systems that think";
+const defaultTitle = "VandLabs | AI Automation, Software & Digital Design";
 
 export const metadata: Metadata = {
   metadataBase: new URL(site.url),

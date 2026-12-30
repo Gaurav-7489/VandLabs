@@ -45,16 +45,18 @@ export function JsonLd({ data }: { data: Record<string, unknown> }) {
 export const organizationLd = {
   "@context": "https://schema.org",
   "@type": "Organization",
+  "@id": `${site.url}/#organization`,
   name: "VandLabs",
   legalName: "VandLabs Studio",
   url: site.url,
   logo: `${site.url}/brand/mark-512.png`,
   email: site.email,
   description: site.description,
+  ...(site.socials.length ? { sameAs: site.socials.map((profile) => profile.href) } : {}),
   address: { "@type": "PostalAddress", addressLocality: "Newark", addressRegion: "DE", addressCountry: "US" },
   department: [
-    { "@type": "Organization", name: "VandLabs Studio" },
-    { "@type": "Organization", name: "VandLabs Intelligence" },
+    { "@type": "Organization", "@id": `${site.url}/studio#organization`, name: "VandLabs Studio", url: `${site.url}/studio` },
+    { "@type": "Organization", "@id": `${site.url}/intelligence#organization`, name: "VandLabs Intelligence", url: `${site.url}/intelligence` },
   ],
 };
 
@@ -62,9 +64,10 @@ export const organizationLd = {
 export const websiteLd = {
   "@context": "https://schema.org",
   "@type": "WebSite",
+  "@id": `${site.url}/#website`,
   name: "VandLabs",
   url: site.url,
   inLanguage: "en-US",
   description: site.description,
-  publisher: { "@type": "Organization", name: "VandLabs", url: site.url },
+  publisher: { "@id": `${site.url}/#organization` },
 };

@@ -94,7 +94,7 @@ export function Hero({ location }: { location: string }) {
             <span className="block text-accent">{rise("that think.", 2)}</span>
           </h1>
           <div className={`mt-8 flex flex-col gap-7 lg:mt-[-5.6rem] lg:ml-auto lg:w-[38%] xl:w-[34rem] ${styles.then}`}>
-            <p className="t-lead max-w-[34ch]">We design brands, build software and automate business operations with AI.</p>
+            <p className="t-lead max-w-[34ch]">We build websites and custom software, design brands, and improve business operations with AI and data.</p>
             <div className="btn-row">
               <Link href="/contact" className="btn btn-primary">Start a project</Link>
               <Link href="/works" className="btn btn-ghost">Explore our work</Link>

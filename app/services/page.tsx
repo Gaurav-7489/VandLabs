@@ -9,7 +9,7 @@ import { Wrong } from "@/components/services/overview/Wrong";
 import { Breadcrumbs } from "@/components/ui/Breadcrumbs";
 
 export const metadata = pageMetadata({
-  title: "Services",
+  title: "AI, Software & Digital Design Services",
   description:
     "Brand identity, website design and development, custom software, AI engineering and automation, and data and business intelligence, from one team.",
   path: "/services",

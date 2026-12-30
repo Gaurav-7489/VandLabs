@@ -33,11 +33,21 @@ export function generateStaticParams() {
   return services.map((s) => ({ slug: s.slug }));
 }
 
+// Search descriptions name the actual deliverables rather than repeating general sales copy.
+const SERVICE_SEO: Record<string, { title: string; description: string }> = {
+  "visual-branding": { title: "Brand Identity & Visual Design Services", description: "Brand strategy, logos, visual identity systems, typography, art direction and brand guidelines for growing businesses." },
+  "web-design-development": { title: "Website Design & Development Services", description: "Custom website design, UI/UX and web development for businesses that need a fast, accessible and maintainable digital presence." },
+  "custom-software": { title: "Custom Software & App Development", description: "Custom software development, web and mobile apps, customer portals, internal tools and integrations built around your business workflows." },
+  "ai-automation": { title: "AI Automation & AI Agent Development", description: "Build AI assistants, agents and workflow automation that connect your CRM, documents and business systems with human oversight." },
+  "data-intelligence": { title: "Data & Business Intelligence Services", description: "Connect your business data with data engineering, BI dashboards, analytics and automated reporting for clearer operational decisions." },
+};
+
 export async function generateMetadata({ params }: { params: Promise<{ slug: string }> }) {
   const { slug } = await params;
   const s = getService(slug);
   if (!s) return {};
-  return pageMetadata({ title: s.title, description: `${s.proposition} ${s.problem}`, path: `/services/${s.slug}`, ownImage: true });
+  const search = SERVICE_SEO[s.slug];
+  return pageMetadata({ title: search?.title ?? s.title, description: search?.description ?? s.proposition, path: `/services/${s.slug}`, ownImage: true });
 }
 
 export default async function ServicePage({ params }: { params: Promise<{ slug: string }> }) {
@@ -87,7 +97,7 @@ export default async function ServicePage({ params }: { params: Promise<{ slug: 
           name: s.title,
           description: s.intro,
           serviceType: s.title,
-          provider: { "@type": "Organization", name: "VandLabs", url: site.url },
+          provider: { "@id": `${site.url}/#organization` },
           areaServed: "Worldwide",
           url: `${site.url}/services/${s.slug}`,
         }}
