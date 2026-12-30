@@ -47,6 +47,8 @@ export const welcomeInitScript = `(() => {
   const urls = ${JSON.stringify(WELCOME_ASSETS)};
   window.__vlStartWelcome = () => {
     if (location.pathname !== "/" || window.__vlWelcome) return;
+    // vandlabs.si opens on the Intelligence page (a rule on Vercel), which has nothing for the welcome to open onto
+    if (/(^|\\.)vandlabs\\.si$/.test(location.hostname)) return;
     try { if (sessionStorage.getItem(key)) return; } catch {}
     try { sessionStorage.setItem(key, "1"); } catch {}
     const reduced = matchMedia("(prefers-reduced-motion: reduce)").matches;
