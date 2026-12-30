@@ -24,9 +24,9 @@ export const metadata = pageMetadata({
 
 const pick = (...slugs: string[]) => slugs.map((s) => projects.find((p) => p.slug === s)!).filter(Boolean);
 /** The screens that stand in the ring, clockwise from the front. */
-const RING = pick("sck-aviation", "asian-automobiles", "ai-hr", "vluce", "seatlock", "sales-buddy", "extrovert", "valmont-realty", "luxe-motors", "best-education-abroad");
+const RING = pick("sck-aviation", "valmont-realty", "ai-hr", "vluce", "seatlock", "sales-buddy", "extrovert", "luxe-motors", "best-education-abroad");
 /** The websites that get a screen each. */
-const SITES = pick("sck-aviation", "asian-automobiles", "best-education-abroad", "rev-tarot");
+const SITES = pick("sck-aviation", "valmont-realty", "best-education-abroad", "rev-tarot");
 
 /**
  * A case study at full width: the picture opens, its name crosses the edge, the story stands beside.
