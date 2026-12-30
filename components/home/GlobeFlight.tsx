@@ -3,7 +3,7 @@
 import dynamic from "next/dynamic";
 import { useEffect, useMemo, useRef, useState, type CSSProperties, type RefObject } from "react";
 import type { Place } from "@/lib/content";
-import { useAfterWelcome, useScrollProgress } from "@/lib/hooks";
+import { useScrollProgress } from "@/lib/hooks";
 import { glideTo } from "@/lib/scene";
 import { Guarded } from "@/components/three/Guarded";
 import { usePointer, useSceneGate } from "@/components/three/gate";
@@ -76,7 +76,6 @@ const GlobeScene = dynamic(() => import("@/components/three/GlobeScene"), { ssr:
 export function GlobeFlight({ made, places }: { made: Made[]; places: Place[] }) {
   const [trackRef, scroll] = useScrollProgress<HTMLDivElement>("pinned");
   const [gateRef, gate] = useSceneGate<HTMLDivElement>("450px");
-  const settled = useAfterWelcome();
   // with reduced motion there is no opening: the flight starts at the top
   const opening = !gate.reduced;
   const introProgress = useMemo(() => slice(scroll, 0, INTRO_END), [scroll]);
@@ -139,7 +138,7 @@ export function GlobeFlight({ made, places }: { made: Made[]; places: Place[] })
         style={{ "--screens": ALL } as CSSProperties}
       >
         <div ref={gateRef} className={`sticky top-0 h-[100svh] overflow-hidden ${styles.screen}`}>
-          {gate.mount && settled && !gate.reduced ? (
+          {gate.mount && !gate.reduced ? (
             <Guarded instead={<FlightBackdrop places={places} />}>
               <div className={awake ? undefined : "invisible"}>
                 <GlobeScene progress={progress} end={end} near={near} pointer={pointer} places={places} active={gate.active && awake} reduced={gate.reduced} low={gate.low} />

@@ -123,7 +123,7 @@ One idea to a page. Each scene is a section that holds the screen while it is sc
 | Work | a ring of real screens; every website in its own colors |
 | Bhoomi Builders | the house is drawn, then built; the site as a building with floors |
 | SimplYes | loose papers are sorted into one case |
-| Services | one small shop, built up by five services; the sixth, Search and Discovery, has a page of its own without a scene |
+| Services | one small shop, built up by five services |
 | Brand identity | a table of printed things under one mark; the visitor's own name on them |
 | Websites | a page taken apart into four layers; a page to pull, rewrite and compare |
 | Custom software | an order that travels through notes and sheets, then through one tool |
@@ -168,7 +168,7 @@ How they stay light:
   `components/motion` when they are in sight; how they arrive is written in `app/globals.css`.
 - **Guide** (`components/home/Guide.tsx`): the arrow at the lower right leads to the next stop of a page, so nobody has
   to scroll through a scene to get past it.
-- **Welcome** (`components/layout/Welcome.tsx`): plays once per visit on the homepage, and can be skipped. Its letters open left to right; the 3D scenes behind it are set up only after that (`useAfterWelcome`), so they never interrupt a movement.
+- **Welcome** (`components/layout/Welcome.tsx`): plays once per visit on the homepage, and can be skipped.
 - **From a service to the form**: what a visitor marks under "Does this sound familiar?" is carried to the contact form
   (`lib/said.ts`) and begins the message.
 - **Ink** (`components/layout/InkRipple.tsx`): `.btn` fills with ink from the pointer position.

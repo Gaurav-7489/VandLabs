@@ -1,5 +1,5 @@
 import type { MetadataRoute } from "next";
-import { discovery, products, services, site, works } from "@/lib/content";
+import { products, services, site, works } from "@/lib/content";
 
 export default function sitemap(): MetadataRoute.Sitemap {
   const now = new Date();
@@ -12,7 +12,7 @@ export default function sitemap(): MetadataRoute.Sitemap {
       changeFrequency: "monthly" as const,
       priority: p === "" ? 1 : small.includes(p) ? 0.3 : 0.8,
     })),
-    ...[...services, discovery].map((s) => ({ url: `${site.url}/services/${s.slug}`, lastModified: now, changeFrequency: "monthly" as const, priority: 0.7 })),
+    ...services.map((s) => ({ url: `${site.url}/services/${s.slug}`, lastModified: now, changeFrequency: "monthly" as const, priority: 0.7 })),
     ...products.map((p) => ({ url: `${site.url}/products/${p.slug}`, lastModified: now, changeFrequency: "monthly" as const, priority: 0.7 })),
     ...works
       .filter((w) => w.published)

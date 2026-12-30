@@ -1,4 +1,4 @@
-import { automotive, discovery, divisions, organizationalIntelligence, products, projects, services, site, works } from "./content.ts";
+import { automotive, divisions, organizationalIntelligence, products, projects, services, site, works } from "./content.ts";
 import { plain, words } from "./search-words.ts";
 
 /**
@@ -36,7 +36,6 @@ const ALSO: Record<string, string> = {
   "custom-software": "app apps ios android program platform portal crm erp tool",
   "ai-automation": "chatbot bot gpt llm ml machine learning assistant workflow",
   "data-intelligence": "bi dashboards reports reporting kpi excel spreadsheets warehouse",
-  "search-discovery": "seo geo aeo aio llmo aiso vso aso sxo cro sco meo google ranking maps marketing optimization optimisation visibility",
   "automotive-intelligence": "car dealer dealership vehicle showroom",
   "organizational-intelligence": "organisational company operations decisions",
   "sales-buddy": "voice call caller phone telephone agent aria",
@@ -63,7 +62,7 @@ function index(): Entry[] {
   made = [
     page("/studio", divisions.studio.name, divisions.studio.line, "design agency brand website"),
     page("/intelligence", divisions.intelligence.name, divisions.intelligence.line, "ai data automation agency"),
-    page("/services", "Services", "Everything we do, in six services.", "offer expertise"),
+    page("/services", "Services", "Everything we do, in five services.", "offer expertise"),
     page("/works", "Work", "Websites, products, showrooms and experiments we have made.", "portfolio projects references clients examples"),
     page("/products", "Products", "Software we design and build ourselves.", "saas platform"),
     page("/about", "About VandLabs", `${site.description} Based in ${site.location}.`, "team company who address office founder"),
@@ -72,7 +71,7 @@ function index(): Entry[] {
     page("/cookies", "Cookies", "Everything this website keeps in your browser, by name, and how to change your mind.", "cookie consent storage tracking settings"),
     page("/terms", "Terms of use", "The rules for using this website, and where to report a weakness of it.", "legal conditions security vulnerability"),
     page("/accessibility", "Accessibility", "What we do so that everyone can use this website, and how to tell us what is hard.", "wcag screen reader keyboard motion blind disability"),
-    ...[...services, discovery].flatMap((s) => [
+    ...services.flatMap((s) => [
       entry({ href: `/services/${s.slug}`, title: s.title, kind: "Service", text: s.proposition }, [s.intro, s.problem, ...s.problems, ...s.audience, ...s.approach, ...s.deliverables, `We work with ${s.technologies.join(", ")}.`], ALSO[s.slug]),
       ...s.capabilities.map((c) => entry({ href: `/services/${s.slug}#${c.id}`, title: c.title, kind: "Service", text: c.body }, [], s.title)),
     ]),
@@ -80,7 +79,7 @@ function index(): Entry[] {
     ...works.filter((w) => w.published).map((w) => entry({ href: `/works/${w.slug}`, title: w.title, kind: "Case study", text: w.brief?.delivered ?? w.summary }, [...listed(`/works/${w.slug}`), w.summary, ...w.challenge, ...w.solution], `${w.industry} ${w.services.join(" ")}`)),
     // a project with a page of its own is already in the list
     ...projects.filter((p) => !p.href).map((p) => entry({ href: `/works#${p.slug}`, title: p.name, kind: "Project", text: p.line }, [p.about, `${p.state}. Made with ${p.made.join(", ")}.`], p.kind)),
-    ...[...services, discovery].flatMap((s) => s.faqs.filter((f) => !asked.has(f.q) && asked.add(f.q)).map((f) => entry({ href: `/services/${s.slug}#questions`, title: f.q, kind: "Question", text: f.a }))),
+    ...services.flatMap((s) => s.faqs.filter((f) => !asked.has(f.q) && asked.add(f.q)).map((f) => entry({ href: `/services/${s.slug}#questions`, title: f.q, kind: "Question", text: f.a }))),
   ];
   return made;
 }

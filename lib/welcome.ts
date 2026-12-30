@@ -1,22 +1,19 @@
 /** The welcome, once per visit: the head script starts these downloads before hydration. */
 export const WELCOME_ASSETS = [
-  // the pictures in the letters, in the order in which they open; they are fetched ahead of the others
-  "/images/front/studio.webp",
-  "/images/day/dusk.webp",
-  "/images/day/dawn.webp",
-  "/images/globe.webp",
-  "/images/day/noon.webp",
-  "/images/handshake.webp",
-  "/images/statement/mark.webp",
-  "/images/day/night.webp",
-  // and what the scenes behind it need
   "/map/newark-poster.webp",
   "/textures/cloud.webp",
+  "/images/globe.webp",
+  "/images/front/studio.webp",
   "/images/front/site.webp",
   "/images/front/phones.webp",
+  "/images/handshake.webp",
+  "/images/statement/mark.webp",
+  "/images/day/dawn.webp",
   "/images/day/morning.webp",
+  "/images/day/noon.webp",
+  "/images/day/dusk.webp",
+  "/images/day/night.webp",
 ];
-const WINDOWS = 8;
 
 export const WELCOME_KEY = "vandlabs-welcome-v1";
 /** on a slow connection the visitor is let in after this long, whatever is still on its way */
@@ -56,21 +53,15 @@ export const welcomeInitScript = `(() => {
     const runtime = { started: performance.now(), loaded: 0, total: urls.length, images: [], done: {} };
     window.__vlWelcome = runtime;
     if (!reduced) document.documentElement.dataset.welcome = "loading";
-    runtime.assets = Promise.allSettled(urls.map((url, i) => new Promise(resolve => {
+    runtime.assets = Promise.allSettled(urls.map(url => new Promise(resolve => {
       const image = new Image();
-      image.fetchPriority = i < ${WINDOWS} ? "high" : "low";
       runtime.images.push(image);
       image.onload = () => { (image.decode ? image.decode().catch(() => {}) : Promise.resolve()).then(() => { runtime.loaded++; runtime.done[url] = true; resolve(); }); };
       image.onerror = () => { runtime.loaded++; runtime.done[url] = true; resolve(); };
       image.src = url;
     }))).then(() => {});
     // Even if hydration or asset loading fails, don't ever block the site indefinitely.
-    runtime.timer = window.setTimeout(() => {
-      const root = document.documentElement;
-      if (root.dataset.welcome !== "loading") return;
-      root.dataset.welcome = "lost";
-      window.setTimeout(() => { delete root.dataset.welcome; }, 750);
-    }, ${WELCOME_TIMEOUT});
+    runtime.timer = window.setTimeout(() => { delete document.documentElement.dataset.welcome; }, ${WELCOME_TIMEOUT});
   };
   window.__vlStartWelcome();
 })();`;

@@ -1,6 +1,5 @@
 import type { Metadata } from "next";
-import { discovery, services, site } from "./content";
-import { channels } from "./channels";
+import { site } from "./content";
 
 export function pageMetadata({
   title,
@@ -46,7 +45,6 @@ export function JsonLd({ data }: { data: Record<string, unknown> }) {
 export const organizationLd = {
   "@context": "https://schema.org",
   "@type": "Organization",
-  "@id": `${site.url}/#organization`,
   name: "VandLabs",
   legalName: "VandLabs Studio",
   url: site.url,
@@ -54,17 +52,6 @@ export const organizationLd = {
   email: site.email,
   description: site.description,
   address: { "@type": "PostalAddress", addressLocality: "Newark", addressRegion: "DE", addressCountry: "US" },
-  slogan: site.tagline,
-  contactPoint: { "@type": "ContactPoint", contactType: "sales", email: site.email, telephone: channels.phone.tel, url: `${site.url}/contact` },
-  knowsAbout: [...services, discovery].flatMap((s) => [s.title, ...s.capabilities.map((c) => c.title)]),
-  hasOfferCatalog: {
-    "@type": "OfferCatalog",
-    name: "Services",
-    itemListElement: [...services, discovery].map((s) => ({
-      "@type": "Offer",
-      itemOffered: { "@type": "Service", name: s.title, description: s.proposition, url: `${site.url}/services/${s.slug}` },
-    })),
-  },
   department: [
     { "@type": "Organization", name: "VandLabs Studio" },
     { "@type": "Organization", name: "VandLabs Intelligence" },
@@ -79,5 +66,5 @@ export const websiteLd = {
   url: site.url,
   inLanguage: "en-US",
   description: site.description,
-  publisher: { "@id": organizationLd["@id"] },
+  publisher: { "@type": "Organization", name: "VandLabs", url: site.url },
 };

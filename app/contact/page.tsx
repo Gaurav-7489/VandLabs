@@ -1,4 +1,4 @@
-import { discovery, services, site, works } from "@/lib/content";
+import { services, site, works } from "@/lib/content";
 import { channels } from "@/lib/channels";
 import { pageMetadata } from "@/lib/seo";
 import { Desk } from "@/components/contact/Desk";
@@ -35,7 +35,7 @@ export default function ContactPage() {
               </p>
             </div>
           </div>
-          <Letter works={works.filter((w) => w.published).map(({ slug, title }) => ({ slug, title }))} known={[...services, discovery].map(({ slug, problems }) => ({ slug, problems }))} />
+          <Letter works={works.filter((w) => w.published).map(({ slug, title }) => ({ slug, title }))} known={services.map(({ slug, problems }) => ({ slug, problems }))} />
         </div>
       </section>
       <Desk />

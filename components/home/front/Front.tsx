@@ -6,7 +6,7 @@ import { useRouter } from "next/navigation";
 import { useEffect, useRef, useState, type CSSProperties, type RefObject } from "react";
 import { Guarded } from "@/components/three/Guarded";
 import { usePointer } from "@/components/three/gate";
-import { useAfterWelcome, useMediaQuery } from "@/lib/hooks";
+import { useMediaQuery } from "@/lib/hooks";
 import { span } from "@/lib/scene";
 import type { Made } from "./made";
 import type { Touch } from "./opening";
@@ -46,19 +46,18 @@ export function Front({ made, progress, past, near, wake, open, active, low, web
   const tall = useMediaQuery("(max-aspect-ratio: 4/5)");
   // the scene is fetched once the page itself stands, and sleeps while something else has the screen
   const [load, setLoad] = useState(false);
-  const settled = useAfterWelcome();
   const [ready, setReady] = useState(false);
   const [failed, setFailed] = useState(false);
   const webgl = able && !failed;
   const [awake, setAwake] = useState(false);
 
   useEffect(() => {
-    if (!webgl || !settled) return;
+    if (!webgl) return;
     const go = () => setLoad(true);
     if (!("requestIdleCallback" in window)) { const t = setTimeout(go, 300); return () => clearTimeout(t); }
     const id = window.requestIdleCallback(go, { timeout: 1200 });
     return () => window.cancelIdleCallback(id);
-  }, [webgl, settled]);
+  }, [webgl]);
 
   useEffect(() => {
     if (!active) return;

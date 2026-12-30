@@ -888,15 +888,11 @@ html[data-nav="up"]::view-transition-new(.page) { animation-name: page-in-up; }
 /* The welcome (components/layout/Welcome.tsx). The head bootstrap shows it before hydration. The word
    stands exactly where the opening's own wordmark will rise, so one hands over to the other. */
 .vl-welcome { display: none; }
-/* the scrollbar keeps its place, so that nothing shifts when it comes back */
-html[data-welcome] { overflow: hidden !important; scrollbar-gutter: stable; }
-/* clip and not hidden: what is hidden can still be scrolled, and the focus would do so */
-html[data-welcome] .vl-welcome {
-  position: fixed; inset: 0; z-index: 10000; display: block; overflow: clip; isolation: isolate;
-  color: var(--color-fg); outline: none;
+html[data-welcome="loading"], html[data-welcome="ready"], html[data-welcome="leaving"] { overflow: hidden !important; }
+html:is([data-welcome="loading"], [data-welcome="ready"], [data-welcome="leaving"]) .vl-welcome {
+  position: fixed; inset: 0; z-index: 10000; display: block; overflow: hidden; isolation: isolate;
+  background: var(--color-ink); color: var(--color-fg); outline: none;
 }
-/* the dark behind the word; its lower edge is soft, so that it lifts off the page like a shadow */
-.vl-ground { position: absolute; inset: 0 0 -30svh; z-index: -1; background: linear-gradient(to top, transparent, var(--color-ink) 30svh); }
 .vl-word {
   position: absolute; left: clamp(1.25rem, 4.5vw, 5rem); top: 50%; translate: 0 -54%; margin-left: -0.055em;
   font-size: min(21.4vw, 21.5rem); font-weight: 600; line-height: 1; white-space: nowrap; user-select: none;
@@ -909,21 +905,16 @@ html[data-welcome] .vl-welcome {
   transition: translate .7s var(--ease-out);
 }
 .vl-letter:first-child { margin-right: -0.095em; }
-/* A window opens upward, like a blind: the frame rises while what is in it moves down by as much, so the letter
-   stands still. Two transforms and nothing to repaint, so it stays smooth while the scripts are busy. */
-.vl-blind { position: absolute; inset: -0.2em -0.12em; overflow: hidden; transform: translateY(100%); }
-.vl-window, .vl-solid { position: absolute; inset: 0; padding: 0.2em 0.12em; transform: translateY(-100%); }
 .vl-window {
-  color: transparent; background-color: var(--color-fg); background-size: auto 150%; background-position: 22% 30%;
+  position: absolute; inset: -0.2em -0.12em; padding: 0.2em 0.12em;
+  color: transparent; background-color: var(--color-fg); background-size: auto 150%; background-position: 30% 40%;
   -webkit-background-clip: text; background-clip: text;
+  /* the window opens upward, like a blind */
+  clip-path: inset(100% 0 0 0);
+  transition: clip-path 1s var(--ease-in-out-quart);
 }
-.vl-solid { color: #fff; }
-.vl-letter[data-lit] .vl-picture, .vl-letter[data-lit] .vl-window { animation: vl-lift .9s var(--ease-in-out-quart) both; }
-/* the pictures drift only while the visitor is asked in: until then the 3D scenes need the time */
-html:is([data-welcome="ready"], [data-welcome="leaving"]) .vl-letter[data-lit] .vl-window { animation: vl-lift .9s var(--ease-in-out-quart) both, vl-look 11s ease-in-out infinite alternate; }
-html[data-welcome="leaving"] .vl-letter[data-lit] .vl-window { animation-play-state: running, paused; }
-@keyframes vl-lift { to { transform: none; } }
-@keyframes vl-look { to { background-position: 74% 62%; } }
+.vl-letter[data-lit] .vl-window { clip-path: inset(0); animation: vl-look 11s calc(var(--i) * -1.3s) ease-in-out infinite alternate; }
+@keyframes vl-look { from { background-position: 22% 30%; } to { background-position: 74% 62%; } }
 @keyframes vl-letter-in { from { opacity: 0; translate: 0 .16em; } }
 /* what each window needs to read clearly in either theme */
 .vl-letter:nth-of-type(1) .vl-window { background-size: auto 330%; filter: brightness(1.45); }
@@ -941,21 +932,18 @@ html .vl-letter:is(:nth-of-type(2), :nth-of-type(3)) .vl-window { filter: bright
   transition: opacity .35s, translate .6s var(--ease-out);
 }
 .vl-welcome-line { font-size: 1.25rem; font-weight: 500; letter-spacing: -.02em; color: var(--color-mute); animation: vl-welcome-in .5s var(--ease-out) both; }
-/* the windows are open and the scenes are being set up: a slow breath, which the busy scripts cannot stop */
-html[data-welcome="loading"][data-welcome-lit] .vl-welcome-line { animation: vl-breath 1.1s ease-in-out infinite alternate; }
-@keyframes vl-breath { from { opacity: 1; } to { opacity: .35; } }
 .vl-welcome-choices { display: none; flex-wrap: wrap; align-items: center; justify-content: flex-end; gap: 1rem 1.5rem; }
 html[data-welcome="ready"] .vl-welcome-choices, html[data-welcome="leaving"] .vl-welcome-choices { display: flex; animation: vl-welcome-in .8s .1s var(--ease-out) both; }
 @keyframes vl-welcome-in { from { opacity: 0; translate: 0 .8rem; } }
-/* leaving: white rises through the letters from left to right, then the dark lifts off the water while the letters
-   travel to where the opening's wordmark stands (the travel is measured, see Welcome.tsx) */
-html[data-welcome="leaving"] :is(.vl-fill, .vl-solid) { animation: vl-lift .7s calc(var(--i) * 45ms) var(--ease-in-out-quart) both; }
-html[data-welcome="leaving"] .vl-picture { opacity: 0; transition: opacity .15s calc(.72s + var(--i) * 45ms); }
-html[data-welcome="leaving"] .vl-welcome { pointer-events: none; }
-html[data-welcome="leaving"] .vl-ground { animation: vl-ground-off 1.15s .4s cubic-bezier(.65, 0, .25, 1) both; }
-@keyframes vl-ground-off { to { transform: translateY(-101%); } }
-/* the site's scripts never came: nothing can be handed over, so it fades (lib/welcome.ts) */
-html[data-welcome="lost"] .vl-welcome { opacity: 0; pointer-events: none; transition: opacity .7s ease; }
+/* leaving: solid colour rises through every letter while the ground clears to show the water, and the
+   letters travel to where the opening's wordmark stands (the travel is measured, see Welcome.tsx) */
+.vl-solid {
+  position: absolute; inset: -0.2em -0.12em; padding: 0.2em 0.12em; color: #fff; clip-path: inset(100% 0 0 0);
+}
+html[data-welcome="leaving"] .vl-solid { clip-path: inset(0); transition: clip-path .75s calc(var(--i) * 40ms) var(--ease-in-out-quart); }
+html[data-welcome="leaving"] .vl-letter { color: transparent; transition: color .3s; }
+html[data-welcome="leaving"] .vl-window { opacity: 0; transition: opacity .2s calc(.72s + var(--i) * 40ms); }
+html[data-welcome="leaving"] .vl-welcome { pointer-events: none; background-color: transparent; transition: background-color 1s .3s ease; }
 html[data-welcome="leaving"] .vl-welcome-foot { opacity: 0; translate: 0 1rem; }
 .vl-word br { display: none; }
 @media (max-width: 767px) {
