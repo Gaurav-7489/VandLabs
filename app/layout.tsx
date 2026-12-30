@@ -9,7 +9,7 @@ import { ScrollFx } from "@/components/layout/ScrollFx";
 import { ScrollProgress } from "@/components/layout/ScrollProgress";
 import { Cursor } from "@/components/layout/Cursor";
 import { site } from "@/lib/content";
-import { JsonLd, organizationLd } from "@/lib/seo";
+import { JsonLd, organizationLd, websiteLd } from "@/lib/seo";
 
 const display = Geist({ subsets: ["latin"], variable: "--font-display", display: "swap" });
 const mono = IBM_Plex_Mono({ subsets: ["latin"], weight: ["400", "500"], variable: "--font-code", display: "swap" });
@@ -19,9 +19,9 @@ export const metadata: Metadata = {
   title: { default: "VandLabs — Building systems that think", template: "%s — VandLabs" },
   description: site.description,
   applicationName: "VandLabs",
-  alternates: { canonical: site.url },
-  openGraph: { type: "website", siteName: "VandLabs", url: site.url, title: "VandLabs — Building systems that think", description: site.description },
-  twitter: { card: "summary_large_image" },
+  // No canonical here: a root canonical would be inherited by pages that do not set their own.
+  openGraph: { type: "website", siteName: "VandLabs", url: site.url, title: "VandLabs — Building systems that think", description: site.description, images: ["/opengraph-image"] },
+  twitter: { card: "summary_large_image", images: ["/opengraph-image"] },
   icons: {
     icon: [{ url: "/icon.svg", type: "image/svg+xml" }, { url: "/brand/mark-64.png", sizes: "64x64" }],
     apple: "/brand/apple-touch-icon.png",
@@ -48,6 +48,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
         </main>
         <Footer />
         <JsonLd data={organizationLd} />
+        <JsonLd data={websiteLd} />
       </body>
     </html>
   );

@@ -192,6 +192,44 @@ async function main() {
       else fail(`home HTML missing ${needle}`);
     }
 
+    console.log("\nSecurity headers, discovery and metadata");
+    {
+      const r = await fetch(url + "/");
+      const csp = r.headers.get("content-security-policy") || "";
+      if (["default-src 'self'", "object-src 'none'", "frame-ancestors 'self'", "base-uri 'self'"].every((d) => csp.includes(d))) pass("Content-Security-Policy set");
+      else fail(`Content-Security-Policy missing or incomplete: ${csp}`);
+      if ((r.headers.get("strict-transport-security") || "").includes("max-age=")) pass("Strict-Transport-Security set");
+      else fail("Strict-Transport-Security missing");
+      const home = await r.text();
+      if (/rel="canonical" href="[^"]*vandlabs\.com\/?"/.test(home) && home.includes("WebSite")) pass("home has canonical and WebSite schema");
+      else fail("home missing canonical or WebSite schema");
+
+      const llms = await fetch(url + "/llms.txt");
+      const llmsText = await llms.text();
+      if (llms.ok && llmsText.startsWith("# VandLabs") && llmsText.includes("/services/visual-branding")) pass("/llms.txt served");
+      else fail(`/llms.txt ${llms.status}`);
+
+      const robotsTxt = (await (await fetch(url + "/robots.txt")).text()).toLowerCase();
+      const missing = ["gptbot", "claudebot", "perplexitybot", "oai-searchbot"].filter((b) => !robotsTxt.includes(`user-agent: ${b}`));
+      if (!missing.length && robotsTxt.includes("disallow: /api/")) pass("robots.txt names AI crawlers and blocks /api/");
+      else fail(`robots.txt missing: ${missing.join(", ")}`);
+
+      const studio = await (await fetch(url + "/studio")).text();
+      if (studio.includes('property="og:image"')) pass("/studio has og:image");
+      else fail("/studio missing og:image");
+
+      const svc = await (await fetch(url + "/services/ai-automation")).text();
+      const desc = svc.match(/name="description" content="([^"]*)"/)?.[1] ?? "";
+      if (desc && desc.length <= 160) pass(`service description within SERP length (${desc.length})`);
+      else fail(`service description length ${desc.length}`);
+      if (svc.includes('"BreadcrumbList"')) pass("service page has BreadcrumbList");
+      else fail("service page missing BreadcrumbList");
+
+      const nf = await (await fetch(url + "/does-not-exist")).text();
+      if (nf.includes("noindex") && !nf.includes('rel="canonical"')) pass("404 is noindex with no inherited canonical");
+      else fail("404 page has a canonical or is indexable");
+    }
+
     console.log("\nTablet layout");
     {
       const page = await browser.newPage({ viewport: { width: 1024, height: 768 }, reducedMotion: "reduce" });
@@ -271,6 +309,23 @@ async function main() {
       for (let i = 0; i < 6; i++) last = (await fetch(url + "/api/contact", { method: "POST", headers: ip, body: "{}" })).status;
       if (last === 429) pass("rate limit returns 429");
       else fail(`rate limit status ${last}`);
+
+      // A client that rotates the left-most X-Forwarded-For hop must not escape the limit.
+      const edge = `203.0.113.${Math.floor(Math.random() * 250) + 1}`;
+      let spoofed = 0;
+      for (let i = 0; i < 6; i++) {
+        spoofed = (await fetch(url + "/api/contact", { method: "POST", headers: { "content-type": "application/json", "x-forwarded-for": `${i + 1}.${i}.${i}.1, ${edge}` }, body: "{}" })).status;
+      }
+      if (spoofed === 429) pass("rotating client-supplied X-Forwarded-For cannot bypass the rate limit");
+      else fail(`spoofed X-Forwarded-For bypassed the rate limit (last status ${spoofed})`);
+
+      const oversized = await fetch(url + "/api/contact", {
+        method: "POST",
+        headers: { "content-type": "application/json", "x-forwarded-for": `198.51.100.${Math.floor(Math.random() * 250) + 1}` },
+        body: JSON.stringify({ message: "x".repeat(25_000) }),
+      });
+      if (oversized.status === 413) pass("oversized contact payload rejected (413)");
+      else fail(`oversized payload status ${oversized.status}`);
     }
 
     console.log("\nWithout WebGL");

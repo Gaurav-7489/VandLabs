@@ -3,7 +3,7 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { ArrowLeft, ArrowUpRight } from "lucide-react";
 import { getService, getWork, site, works } from "@/lib/content";
-import { JsonLd, pageMetadata } from "@/lib/seo";
+import { JsonLd, ORGANIZATION_ID, breadcrumbLd, pageMetadata } from "@/lib/seo";
 import { FinalCta } from "@/components/sections/FinalCta";
 
 export const dynamicParams = false;
@@ -16,7 +16,7 @@ export async function generateMetadata({ params }: { params: Promise<{ slug: str
   const { slug } = await params;
   const w = getWork(slug);
   if (!w) return {};
-  const meta = pageMetadata({ title: w.title, description: w.summary.slice(0, 180), path: `/works/${w.slug}`, image: w.cover?.src });
+  const meta = pageMetadata({ title: w.title, description: w.summary, path: `/works/${w.slug}`, image: w.cover?.src });
   return w.published ? meta : { ...meta, robots: { index: false, follow: true } };
 }
 
@@ -201,10 +201,19 @@ export default async function WorkPage({ params }: { params: Promise<{ slug: str
             description: w.summary,
             url: `${site.url}/works/${w.slug}`,
             image: w.cover ? `${site.url}${w.cover.src}` : undefined,
-            creator: { "@type": "Organization", name: "VandLabs", url: site.url },
+            creator: { "@id": ORGANIZATION_ID },
             about: w.industry,
             dateCreated: w.year,
           }}
+        />
+      )}
+      {w.published && (
+        <JsonLd
+          data={breadcrumbLd([
+            { name: "Home", path: "/" },
+            { name: "Work", path: "/works" },
+            { name: w.title, path: `/works/${w.slug}` },
+          ])}
         />
       )}
     </>

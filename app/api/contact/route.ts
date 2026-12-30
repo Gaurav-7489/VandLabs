@@ -1,17 +1,14 @@
 import { NextResponse, after } from "next/server";
 import { validateContact, escapeHtml, type ContactInput } from "@/lib/contact-schema";
 import { createRateLimiter } from "@/lib/rate-limit";
+import { clientIp } from "@/lib/client-ip";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
 
 const limiter = createRateLimiter(5, 10 * 60 * 1000); // 5 submissions / 10 min / IP
-
-function clientIp(req: Request): string {
-  const fwd = req.headers.get("x-forwarded-for");
-  if (fwd) return fwd.split(",")[0]!.trim();
-  return req.headers.get("x-real-ip") || "unknown";
-}
+/** A valid enquiry is well under 10 KB; anything larger is refused before it is parsed. */
+const MAX_BODY_BYTES = 20_000;
 
 async function sendEmail(payload: { from: string; to: string[]; reply_to?: string; subject: string; html: string; text: string }) {
   const res = await fetch("https://api.resend.com/emails", {
@@ -47,13 +44,18 @@ function enquiryEmail(d: ContactInput) {
 }
 
 export async function POST(req: Request) {
-  const ip = clientIp(req);
+  const ip = clientIp(req.headers);
   const rl = limiter(ip);
   if (!rl.allowed) {
     return NextResponse.json(
       { ok: false, error: "Too many submissions. Please try again in a few minutes or email hello@vandlabs.com." },
       { status: 429, headers: { "Retry-After": String(Math.ceil((rl.resetAt - Date.now()) / 1000)) } },
     );
+  }
+
+  const declared = Number(req.headers.get("content-length") ?? 0);
+  if (declared > MAX_BODY_BYTES) {
+    return NextResponse.json({ ok: false, error: "Message is too large." }, { status: 413 });
   }
 
   let body: unknown;

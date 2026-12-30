@@ -2,7 +2,11 @@ import Link from "next/link";
 import { ArrowUpRight } from "lucide-react";
 import { CoreSchematic } from "@/components/ui/Schematics";
 
-export const metadata = { title: "Page not found", robots: { index: false } };
+export const metadata = {
+  title: "Page not found",
+  description: "This page is not part of the VandLabs website.",
+  robots: { index: false, follow: true },
+};
 
 export default function NotFound() {
   return (

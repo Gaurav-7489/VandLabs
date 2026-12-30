@@ -2,7 +2,7 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { ArrowLeft, ArrowUpRight } from "lucide-react";
 import { getService, services, site, works } from "@/lib/content";
-import { JsonLd, pageMetadata } from "@/lib/seo";
+import { JsonLd, ORGANIZATION_ID, breadcrumbLd, pageMetadata } from "@/lib/seo";
 import { PageHero } from "@/components/ui/PageHero";
 import { ServiceVisual } from "@/components/sections/ServiceVisual";
 import { FinalCta } from "@/components/sections/FinalCta";
@@ -115,12 +115,20 @@ export default async function ServicePage({ params }: { params: Promise<{ slug: 
         data={{
           "@context": "https://schema.org",
           "@type": "Service",
+          "@id": `${site.url}/services/${s.slug}#service`,
           name: s.title,
           description: s.intro,
           serviceType: s.title,
-          provider: { "@type": "Organization", name: "VandLabs", url: site.url },
+          provider: { "@id": ORGANIZATION_ID },
           url: `${site.url}/services/${s.slug}`,
         }}
+      />
+      <JsonLd
+        data={breadcrumbLd([
+          { name: "Home", path: "/" },
+          { name: "Services", path: "/services" },
+          { name: s.title, path: `/services/${s.slug}` },
+        ])}
       />
     </>
   );
