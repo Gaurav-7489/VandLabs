@@ -13,7 +13,7 @@ import { Seen } from "@/components/services/parts/Proof";
 import { Breadcrumbs } from "@/components/ui/Breadcrumbs";
 
 export const metadata = pageMetadata({
-  title: "VandLabs Studio",
+  title: "Studio | Web Design & Software Development",
   description:
     "Digital experiences, visual branding, website development, product design and software engineering: how businesses present themselves and interact with customers.",
   path: "/studio",

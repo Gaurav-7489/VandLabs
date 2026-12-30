@@ -13,13 +13,15 @@ import { channels } from "./channels.ts";
 export const site = {
   name: "VandLabs",
   legalName: "VandLabs Studio",
-  url: (process.env.NEXT_PUBLIC_SITE_URL || "https://vandlabs.com").replace(/\/$/, ""),
+  url: (process.env.NEXT_PUBLIC_SITE_URL || "https://www.vandlabs.com")
+    .replace(/\/$/, "")
+    .replace(/^https:\/\/vandlabs\.com$/, "https://www.vandlabs.com"),
   email: channels.email,
   location: "Newark, Delaware, United States",
   tagline: "Innovate. Create. Solve.",
   headline: "Building systems that think.",
   description:
-    "VandLabs is an independent digital engineering studio. We design brands, build websites and software, and automate business operations with AI and data.",
+    "VandLabs is a digital engineering studio for AI automation, business intelligence, custom software, website development and brand design.",
   // Only verified profiles go here. The previous site linked to generic platform
   // homepages (instagram.com, linkedin.com, x.com), which are not real profiles,
   // so they are intentionally omitted until the real handles are confirmed.

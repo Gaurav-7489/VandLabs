@@ -14,7 +14,7 @@ import { Guide } from "@/components/home/Guide";
 import { Reveal, SplitHeading } from "@/components/motion";
 
 export const metadata = pageMetadata({
-  title: "About",
+  title: "About Our Digital Engineering Studio",
   description:
     "VandLabs is an independent digital engineering studio in Newark, Delaware. We understand businesses, identify operational opportunities and engineer the systems that help them grow.",
   path: "/about",

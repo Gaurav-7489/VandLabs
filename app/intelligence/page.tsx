@@ -12,7 +12,7 @@ import { Seen } from "@/components/services/parts/Proof";
 import { Breadcrumbs } from "@/components/ui/Breadcrumbs";
 
 export const metadata = pageMetadata({
-  title: "VandLabs Intelligence",
+  title: "Intelligence | AI Automation & Business Intelligence",
   description:
     "Artificial intelligence, business intelligence, intelligent automation, data infrastructure and connected enterprise systems: how businesses operate, understand data and automate decisions.",
   path: "/intelligence",
