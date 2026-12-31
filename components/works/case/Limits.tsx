@@ -22,7 +22,7 @@ const DOES_NOT = [
   "Act on behalf of any embassy or consulate.",
 ];
 
-/** Every promise starts on the line, and then has to choose a side. */
+/** Every promise starts at the line, and then steps away to its side. */
 export function Limits() {
   const root = useRef<HTMLDivElement>(null);
   useEffect(() => {
@@ -39,7 +39,9 @@ export function Limits() {
       items.forEach((n, i) => {
         n.style.transform = "none";
         const r = n.getBoundingClientRect();
-        shift[i] = (o.width / 2 - (r.left - o.left + r.width / 2)) * (o.width < 600 ? 0.14 : 1); // from its place to the line
+        // from its place to the line, and never over it: the two sides take turns, so they would lie on each other
+        const middle = o.left + o.width / 2;
+        shift[i] = r.left < middle ? Math.max(0, middle - 10 - r.right) : Math.min(0, middle + 10 - r.left);
         tops[i] = r.top - o.top;
       });
     };

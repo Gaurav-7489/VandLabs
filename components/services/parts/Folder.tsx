@@ -25,19 +25,20 @@ export function Folder({ s, stages }: { s: Pick<Service, "short" | "approach" | 
       draw: (at) => {
         const u = at * SCREENS;
         steps.forEach((n, i) => {
-          const come = i ? span(u, i * 0.7 - 0.08, i * 0.7 + 0.12) : 1, go = i < 3 ? span(u, (i + 1) * 0.7 - 0.2, (i + 1) * 0.7 - 0.04) : 0;
+          // one stage is gone before the next one comes, and it leaves without reaching the line above it
+          const come = i ? span(u, i * 0.7 - 0.06, i * 0.7 + 0.12) : 1, go = i < 3 ? span(u, (i + 1) * 0.7 - 0.22, (i + 1) * 0.7 - 0.07) : 0;
           fade(n, come * (1 - go));
-          n.style.transform = `translateY(${((1 - come) * 40 - go * 30).toFixed(1)}px)`;
+          n.style.transform = `translateY(${((1 - come) * 32 - go * 8).toFixed(1)}px)`;
         });
         sheets.forEach((n, i) => {
           const t = span(u, 0.08 + i * 0.5, 0.52 + i * 0.5);
-          n.style.transform = `translate3d(${((1 - t) * (i % 2 ? 9 : -7)).toFixed(2)}%,${(-(1 - t) * h * 1.02).toFixed(1)}px,0) rotate(${((1 - t) * (i % 2 ? 13 : -11) + (i % 2 ? 0.5 : -0.4)).toFixed(2)}deg)`;
+          n.style.transform = `translate(${((1 - t) * (i % 2 ? 9 : -7)).toFixed(2)}%, ${(-(1 - t) * h * 1.02).toFixed(1)}px) rotate(${((1 - t) * (i % 2 ? 13 : -11)).toFixed(2)}deg)`;
           n.style.opacity = t > 0.001 ? "1" : "0";
         });
         // each sheet that lands is felt by the folder
         const bump = sheets.reduce((sum, _, i) => sum + Math.max(0, 1 - Math.abs(u - (0.55 + i * 0.5)) * 9), 0);
         folder.style.transform = `translateY(${(bump * 7).toFixed(1)}px) rotateX(${(8 - span(u, 0, 2.7) * 8).toFixed(2)}deg)`;
-        front.style.transform = `rotateX(${(-26 + span(u, 2.45, 2.75) * 24 - bump * 3).toFixed(2)}deg)`;
+        front.style.transform = `perspective(1600px) rotateX(${(-26 + span(u, 2.45, 2.75) * 24 - bump * 3).toFixed(2)}deg)`;
       },
       top: 0.4,
     });

@@ -48,8 +48,8 @@
   position: relative;
   width: var(--w);
   height: calc(var(--w) * 0.78);
+  /* no preserve-3d: iOS sorts such layers by depth, not by z-index, and the sheets vanish behind the back */
   transform-origin: 50% 100%;
-  transform-style: preserve-3d;
   font-size: calc(var(--w) / 30);
 }
 .back,
@@ -80,7 +80,7 @@
 }
 .sheet {
   position: absolute;
-  inset: calc(4% + (4 - var(--n)) * 10.5%) calc(4% + (4 - var(--n)) * 0.35%) 3%;
+  inset: calc(4% + (4 - var(--n)) * 10.5%) 4.5% 3%;
   /* the first sheet in is the one nearest to the front */
   z-index: calc(5 - var(--n));
   padding: 0.62em 0.95em;
@@ -136,20 +136,19 @@
     grid-template-columns: 1fr;
     grid-template-rows: 1fr auto;
     align-items: end;
-    padding-block: 5.5rem 6.5rem;
+    padding-block: 5.5rem;
   }
   .scene {
-    --w: min(100%, 50svh, 34rem);
+    --w: min(100%, 54svh, 34rem);
     order: -1;
+    /* on the same left edge as the words */
+    justify-items: start;
     width: 100%;
     padding-bottom: 0;
     container-type: inline-size;
   }
   .folder {
-    --w: min(100cqw, 50svh, 34rem);
-  }
-  .steps {
-    min-height: 11.5rem;
+    --w: min(100cqw, 54svh, 34rem);
   }
   .steps p {
     margin-top: 0.6rem;
