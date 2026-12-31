@@ -79,7 +79,7 @@
 }
 .line input {
   width: 100%;
-  padding-right: 0.5em;
+  padding-right: calc(0.5em + 3.25rem);
   background: none;
   border: 0;
   outline: none;
@@ -100,6 +100,32 @@
   white-space: pre;
   visibility: hidden;
   pointer-events: none;
+}
+
+.go {
+  position: absolute;
+  right: 0;
+  bottom: calc(var(--type) * 0.72 - 1.375rem);
+  display: grid;
+  width: 2.75rem;
+  height: 2.75rem;
+  place-items: center;
+  border-radius: 50%;
+  background: var(--color-fg);
+  color: #030815;
+  transition: background-color var(--dur-ui), color var(--dur-ui);
+}
+.go:is(:hover, :focus-visible) {
+  background: var(--color-signal);
+  color: #fff;
+}
+.go svg {
+  width: 1.25rem;
+  height: 1.25rem;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.7;
+  stroke-linecap: round;
 }
 
 /* the ball: a full stop, a pointer, and what one looks at while waiting */
@@ -188,6 +214,74 @@
   margin-top: 0.5rem;
   font-size: 1rem;
   letter-spacing: -0.01em;
+}
+
+/* nothing: the ball has jumped into the word, where its o should be */
+.nothing {
+  font-size: calc(var(--type) * 0.9);
+  font-weight: 620;
+  line-height: 1.15;
+  letter-spacing: -0.045em;
+}
+.nothing i {
+  display: inline-block;
+  width: 0.58em;
+  height: 0.53em;
+}
+.stage[data-none] .ball {
+  width: calc(var(--type) * 0.48);
+  height: calc(var(--type) * 0.48);
+}
+.nothing + p {
+  margin-top: 0.75rem;
+}
+.ask {
+  margin-top: 1.5rem;
+  font-size: 1rem;
+}
+.empty .ask :global(.text-link) {
+  margin-top: 0;
+}
+.count b {
+  color: var(--color-fg);
+  font-weight: 600;
+}
+
+/* where else to look */
+.near {
+  margin-top: 2rem;
+  letter-spacing: 0;
+}
+.near p {
+  font-size: 0.9375rem;
+  color: var(--color-mute);
+}
+.near div {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  margin-top: 0.75rem;
+}
+.near a {
+  display: inline-flex;
+  min-height: 2.75rem;
+  align-items: center;
+  gap: 0.6rem;
+  padding: 0.4rem 1rem;
+  border: 1px solid var(--color-line-2);
+  font-size: 1rem;
+  font-weight: 560;
+  letter-spacing: -0.015em;
+  animation: rise 0.5s calc(var(--i) * 45ms + 80ms) var(--ease-out) both;
+  transition: border-color var(--dur-ui);
+}
+.near a:is(:hover, :focus-visible) {
+  border-color: var(--color-signal);
+}
+.near a span {
+  font-size: 0.875rem;
+  font-weight: 400;
+  color: var(--color-mute);
 }
 
 /* what was found */
@@ -289,6 +383,7 @@
   .sheet[open],
   .stage[data-busy] .ball,
   .try li,
+  .near a,
   .list li {
     animation: none;
   }

@@ -1,6 +1,6 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { MOST, search } from "../../lib/search.ts";
+import { MOST, NEAR, search } from "../../lib/search.ts";
 import { TRY, tidy } from "../../lib/search-words.ts";
 
 const first = (q: string) => search(q).items[0]?.href;
@@ -53,4 +53,43 @@ test("the words we suggest all find something", () => {
 
 test("the same search typed differently is one search", () => {
   assert.equal(tidy("  Brand   Identity "), "brand identity");
+});
+
+test("misspelled words are read as what this site calls them", () => {
+  const wanted: Record<string, string> = {
+    brnding: "/services/visual-branding",
+    "webste desgn": "/services/web-design-development",
+    websitedesign: "/services/web-design-development",
+    "artifical inteligence": "/intelligence",
+    rbanding: "/services/visual-branding",
+    kontakt: "/contact",
+    "bhomi bilder": "/works/bhoomi-builders",
+    "sels budy": "/products/sales-buddy",
+    deelership: "/products/automotive-intelligence",
+  };
+  for (const [q, href] of Object.entries(wanted)) {
+    assert.equal(first(q), href, q);
+    assert.ok(search(q).reread, q);
+  }
+  assert.equal(search("logo").reread, false);
+});
+
+test("a long text is brought down to what matters in it", () => {
+  const theory = search("The theory of how machine learning can help a business understand its customers and automate daily tasks");
+  assert.equal(theory.items[0].href, "/services/ai-automation");
+  assert.ok(theory.words.includes("machine") && theory.words.length <= 8 && !theory.words.some((w) => ["theory", "the", "help", "how"].includes(w)));
+  assert.equal(first("I own a small restaurant and nobody remembers us because our logo looks very old, can you help?"), "/services/visual-branding");
+});
+
+test("what is not on this site is not found, and there are up to five other places to go", () => {
+  for (const q of ["pizza", "football", "paris", "burger", "cooking recipe", "weather in paris", "explain the theory of relativity", "photosynthesis process in plants"]) {
+    const none = search(q);
+    assert.equal(none.total, 0, `${q}: ${none.items[0]?.title}`);
+    assert.ok(none.near.length > 0 && none.near.length <= NEAR, q);
+  }
+  assert.ok(search("video editing").near.some((n) => n.title === "Reel Studio"));
+  for (const q of ["logo", "design", "chatbot"]) {
+    const r = search(q), shown = new Set(r.items.map((i) => i.href + i.title));
+    assert.ok(r.near.length <= NEAR && !r.near.some((n) => shown.has(n.href + n.title)), q);
+  }
 });

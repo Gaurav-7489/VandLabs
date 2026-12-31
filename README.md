@@ -47,7 +47,7 @@ Chromium (`npm i -D playwright && npx playwright install chromium` if you don't 
 - the service pages: the parts a visitor can try, and that what is marked there begins the first message
 - the contact letter: what is missing, the flight, the messages for WhatsApp and email, and that **nothing is sent to a server and nothing claims to be sent**
 - the legacy contact endpoint: honeypot, minimum fill time and rate limiting
-- the search: from the button and from the keyboard to the page, results page by page, what happens without a connection, and the API's answers, refusals and limit
+- the search: from the button and from the keyboard to the page, results page by page, misspellings, what is not here and its suggestions, a press before the page has loaded, what happens without a connection, and the API's answers, refusals and limit
 - the question about cookies: nothing is kept before a yes, yes and no look the same, and what is taken back is deleted
 - every page with axe (WCAG 2.2 A and AA), and with the Tab key: whatever has the focus has to be in sight and marked
 - every page with WebGL disabled, that every heading and paragraph can be read with reduced motion, and that pages stand when the code of their scenes never arrives

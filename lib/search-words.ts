@@ -1,10 +1,10 @@
 /** What the search box and the search itself (lib/search.ts, on the server) have in common. */
 
-/** The longest search we answer. */
-export const LONGEST = 80;
+/** The longest search we answer: room for somebody who describes a whole situation. */
+export const LONGEST = 400;
 
 /** Words to start with, for somebody who does not know yet what there is. Each of them finds something. */
-export const TRY = ["A logo", "Online booking", "Mobile apps", "Used cars", "Dashboards", "What it costs"];
+export const TRY = ["A logo", "Online booking", "Mobile apps", "Dashboards", "What it costs"];
 
 /** The same search, however it was typed. */
 export const tidy = (query: string) => query.normalize("NFC").replace(/\s+/g, " ").trim().toLowerCase();

@@ -33,12 +33,15 @@ declare global {
   interface Window {
     __vlWelcome?: WelcomeRuntime;
     __vlStartWelcome?: () => void;
+    /** the search was asked for before it could open, or listens by itself now */
+    __vlSearch?: "asked" | "ready";
   }
 }
 
 /* Things may wait to be revealed only where scripts run. If the site's own scripts have not arrived after a while,
    nothing waits any longer (components/layout/RevealObserver.tsx). */
-export const arrivalScript = `document.documentElement.classList.add("js");setTimeout(()=>{const r=document.documentElement;if(!("alive" in r.dataset))r.classList.remove("js")},7000);`;
+/* A press on the search before the site's scripts have arrived is kept for them (components/search/SearchButton.tsx). */
+export const arrivalScript = `addEventListener("click",(e)=>{if(!window.__vlSearch&&e.target.closest&&e.target.closest("[data-search]"))window.__vlSearch="asked"},true);document.documentElement.classList.add("js");setTimeout(()=>{const r=document.documentElement;if(!("alive" in r.dataset))r.classList.remove("js")},7000);`;
 
 /* A synchronous, tiny bootstrap prevents a flash of the underlying landing page. No third-party assets. */
 export const welcomeInitScript = `(() => {

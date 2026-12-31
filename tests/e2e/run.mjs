@@ -522,7 +522,25 @@ async function checkSearch(browser, url) {
     pass(`a project opens from ${from}`);
   }
   await page.keyboard.press("/");
+  await look("webste desgn");
+  await sheet.getByRole("status").getByText("website design").waitFor();
+  await sheet.getByRole("button", { name: "Find it" }).click();
+  await page.waitForFunction(() => document.activeElement === document.querySelector("dialog[open] ol a"));
+  pass("a misspelled search is understood, and the button goes to its first result");
+  await sheet.getByRole("textbox").fill("pizza");
+  await sheet.getByText("Nothing here.", { exact: true }).waitFor();
+  const near = await sheet.getByRole("navigation").getByRole("link").count();
+  if (near > 0 && near <= 5 && !(await rows.count())) pass(`what is not here is not found, with ${near} suggestions`);
+  else fail(`nothing found: ${near} suggestions, ${await rows.count()} results`);
+  await page.keyboard.press("Escape");
+  await sheet.waitFor({ state: "hidden" });
+  // pressed before the page's scripts have arrived
+  await page.route("**/_next/static/**/*.js", async (r) => { await new Promise((ok) => setTimeout(ok, 1200)); await r.continue(); });
+  await page.goto(url + "/works", { waitUntil: "commit" });
+  await page.getByRole("button", { name: "Search", exact: true }).click();
   await sheet.waitFor({ state: "visible" });
+  await page.unroute("**/_next/static/**/*.js");
+  pass("a press on the search is not lost while the page is still loading");
   await page.route("**/api/search**", (r) => r.abort());
   await sheet.getByRole("textbox").fill("data");
   await sheet.getByRole("alert").getByText(/check your connection/).waitFor();
@@ -540,7 +558,7 @@ async function checkSearch(browser, url) {
   const pages = one.json.items.length === 8 && two.json.items.length === 8 && one.json.total === two.json.total && one.json.pages === Math.ceil(one.json.total / 8) && !two.json.items.some((i) => one.json.items.some((j) => j.href === i.href && j.title === i.title)) && beyond.json.items.length === 0 && three.json.items.length === 3 && three.json.items[0].href === one.json.items[0].href;
   if (pages && /s-maxage=21600/.test(one.headers.get("cache-control") ?? "")) pass("the API answers in pages, and lets the CDN keep them");
   else fail(`API pages: ${JSON.stringify([one.json.total, one.json.pages, one.json.items.length, two.json.items.length, one.headers.get("cache-control")])}`);
-  const wrong = await Promise.all(["", "q=a", `q=${"x".repeat(81)}`, "q=design&page=0", "q=design&size=900"].map((q) => get(q)));
+  const wrong = await Promise.all(["", "q=a", `q=${"x".repeat(401)}`, "q=design&page=0", "q=design&size=900"].map((q) => get(q)));
   if (wrong.every((r) => r.status === 400 && r.json.error && r.headers.get("cache-control") === "no-store")) pass("a question that makes no sense is refused (400)");
   else fail(`API refusals: ${wrong.map((r) => r.status)}`);
   const busy = `10.2.${Math.floor(Math.random() * 250)}.${Math.floor(Math.random() * 250)}`, many = await Promise.all(Array.from({ length: 61 }, () => get("q=logo", busy)));

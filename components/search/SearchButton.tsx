@@ -24,6 +24,12 @@ export function SearchButton({ tabIndex, onOpen }: { tabIndex?: number; onOpen?:
   };
 
   useEffect(() => {
+    // eslint-disable-next-line react-hooks/set-state-in-effect -- somebody pressed it before this script was here
+    if (window.__vlSearch === "asked") setOpen(true);
+    window.__vlSearch = "ready";
+  }, []);
+
+  useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
       const typing = (e.target as Element | null)?.closest?.("input, textarea, select, [contenteditable]");
       const asked = (e.key.toLowerCase() === "k" && (e.metaKey || e.ctrlKey)) || (e.key === "/" && !typing && !e.metaKey && !e.ctrlKey && !e.altKey);
@@ -38,7 +44,7 @@ export function SearchButton({ tabIndex, onOpen }: { tabIndex?: number; onOpen?:
 
   return (
     <>
-      <button ref={button} type="button" tabIndex={tabIndex} aria-label="Search" aria-haspopup="dialog" aria-keyshortcuts="/ Control+K Meta+K" className={styles.button} data-open={open ? "" : undefined} onPointerEnter={() => ahead(getSearch)} onFocus={() => ahead(getSearch)} onClick={start}>
+      <button ref={button} type="button" data-search tabIndex={tabIndex} aria-label="Search" aria-haspopup="dialog" aria-keyshortcuts="/ Control+K Meta+K" className={styles.button} data-open={open ? "" : undefined} onPointerEnter={() => ahead(getSearch)} onFocus={() => ahead(getSearch)} onClick={start}>
         <svg viewBox="0 0 20 20" aria-hidden>
           <path d="M12.6 12.6 17 17" />
           <circle cx="8.6" cy="8.6" r="5.4" />
