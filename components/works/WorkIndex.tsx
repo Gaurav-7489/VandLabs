@@ -16,6 +16,9 @@ const NOTE: Record<(typeof KINDS)[number], string> = {
   Lab: "Hackathon entries, college projects, prototypes and small tools. Where we try things first.",
 };
 
+/** how many rows there are at first, and how many more each time */
+const ROWS = 8;
+
 type Entry = Pick<Project, "slug" | "name" | "kind" | "line" | "state" | "image" | "href">;
 
 function Row({ p }: { p: Entry }) {
@@ -33,10 +36,17 @@ function Row({ p }: { p: Entry }) {
 export function WorkIndex({ projects }: { projects: Entry[] }) {
   const open = useOpenProject();
   const [kind, setKind] = useState<(typeof KINDS)[number]>("All");
+  const [shown, setShown] = useState(ROWS);
   const [over, setOver] = useState<string | null>(null);
   const list = useRef<HTMLDivElement>(null);
   const float = useRef<HTMLDivElement>(null);
-  const rows = projects.filter((p) => kind === "All" || p.kind === kind);
+  const all = projects.filter((p) => kind === "All" || p.kind === kind);
+  const rows = all.slice(0, shown), left = all.length - rows.length;
+  const more = () => {
+    setShown(shown + ROWS);
+    // whoever pressed the button goes on reading where the new ones begin
+    window.setTimeout(() => list.current?.querySelectorAll<HTMLElement>("li > a, li > button")[shown]?.focus({ preventScroll: true }), 30);
+  };
 
   useEffect(() => {
     const el = list.current!;
@@ -80,7 +90,7 @@ export function WorkIndex({ projects }: { projects: Entry[] }) {
     <div>
       <div className={styles.filters} role="group" aria-label="Show">
         {KINDS.map((k) => (
-          <button key={k} type="button" aria-pressed={kind === k} onClick={() => setKind(k)}>
+          <button key={k} type="button" aria-pressed={kind === k} onClick={() => { setKind(k); setShown(ROWS); }}>
             {k}
           </button>
         ))}
@@ -105,8 +115,9 @@ export function WorkIndex({ projects }: { projects: Entry[] }) {
           ))}
         </ul>
       </div>
+      {left > 0 ? <button type="button" className="btn btn-ghost mt-8" onClick={more}>Show {Math.min(left, ROWS)} more</button> : null}
       <div ref={float} className={styles.float} data-on={over ? "1" : undefined} aria-hidden>
-        {projects.map((p) => (
+        {rows.map((p) => (
           <Image key={p.slug} src={p.image} alt="" width={1600} height={1000} sizes="420px" loading="lazy" data-on={over === p.slug ? "1" : undefined} />
         ))}
       </div>

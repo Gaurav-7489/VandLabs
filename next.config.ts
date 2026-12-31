@@ -48,6 +48,11 @@ const nextConfig: NextConfig = {
       // Files in /public keep their name when they change, so a browser may keep them for a day, and show what it has
       // for another week while it looks for a newer one. A picture that has to change at once gets a new name.
       { source: "/:folder(images|textures|map|brand)/:path*", headers: [{ key: "Cache-Control", value: "public, max-age=86400, stale-while-revalidate=604800" }] },
+      // The rendered films, the Earth and the map never change under their address: a browser keeps them for a year and
+      // does not ask again. After rendering them anew, put them in a new folder. (The later rule wins.)
+      ...["/images/night/:path*", "/images/services/shop/night/:path*", "/textures/:path*", "/map/:path*"].map((source) => (
+        { source, headers: [{ key: "Cache-Control", value: "public, max-age=31536000, immutable" }] }
+      )),
     ];
   },
   // Preserve URLs from the previous Framer site.

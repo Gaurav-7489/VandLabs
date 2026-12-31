@@ -9,7 +9,6 @@ export const WELCOME_ASSETS = [
   "/images/handshake.webp",
   "/images/statement/mark.webp",
   "/images/day/dawn.webp",
-  "/images/day/morning.webp",
   "/images/day/noon.webp",
   "/images/day/dusk.webp",
   "/images/day/night.webp",

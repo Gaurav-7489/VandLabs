@@ -50,6 +50,8 @@ Vercel serves everything from its CDN and compresses text with Brotli; nothing h
   answer is never older than a day, which is what `/privacy` says.
 - Files in `/public` may be kept by a browser for a day, and shown for another week while it looks for a newer one
   (`next.config.ts`). **To replace a picture at once, give it a new name.**
+- The rendered films (`/images/night`, `/images/services/shop/night`), `/textures` and `/map` are kept for a year.
+  **If one of them changes, it needs a new folder or name**, or returning visitors go on seeing the old one.
 - Pictures go through `next/image`, which makes WebP or AVIF in the size that is needed.
 
 ## Cookies and analytics

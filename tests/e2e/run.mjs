@@ -869,6 +869,14 @@ async function main() {
       // the dialog's close event follows a moment after it is hidden
       await page.waitForFunction(() => window.location.hash === "", null, { timeout: 3000 });
       pass("Escape closes the sheet and clears the link");
+      const listed = page.locator("#everything li"), more = page.locator("#everything").getByRole("button", { name: /^Show \d+ more$/ });
+      const few = await listed.count();
+      await more.click();
+      await page.waitForFunction((i) => document.querySelectorAll("#everything li")[i]?.contains(document.activeElement), few, { timeout: 3000 });
+      while (await more.count()) await more.click();
+      const every = await listed.count();
+      if (few === 8 && every > 16) pass(`the list of work grows a few rows at a time (${few} of ${every} at first)`);
+      else fail(`list of work: ${few} rows at first, ${every} in the end`);
       await page.getByRole("button", { name: "Lab", exact: true }).click();
       const rows = page.locator("#everything li");
       const names = await rows.allInnerTexts();
